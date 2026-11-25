@@ -1,0 +1,413 @@
+// Core components, bound to the Lagos Sunset tokens. Mirrors src/components/ui/*.
+const page = await pageNamed("Design system");
+if (findByName(page, "Button", "COMPONENT_SET")) return { skipped: "components exist" };
+const out = {};
+const rnd = async (n, name) => radius(n, name);
+
+// ---------- Button: Variant × Size ----------
+const BTN = {
+  Primary: ["color/bg/accent", "color/text/on-accent"],
+  Secondary: ["color/bg/surface", "color/text/brand", "color/border/strong"],
+  Ghost: [null, "color/text/brand"],
+  Gold: ["color/bg/highlight", "color/text/on-accent"],
+};
+const btns = [];
+for (const [variant, [bg, fg, stroke]] of Object.entries(BTN))
+  for (const size of ["Medium", "Large"]) {
+    const c = figma.createComponent();
+    c.name = `Variant=${variant}, Size=${size}`;
+    c.layoutMode = "HORIZONTAL";
+    c.primaryAxisAlignItems = "CENTER";
+    c.counterAxisAlignItems = "CENTER";
+    c.resize(160, size === "Medium" ? 44 : 52);
+    c.primaryAxisSizingMode = "AUTO";
+    c.counterAxisSizingMode = "FIXED";
+    await pad(c, size === "Medium" ? "spacing/5" : "spacing/6", "spacing/2");
+    await gap(c, "spacing/2");
+    await rnd(c, "radius/md");
+    c.fills = bg ? [await paint(bg)] : [];
+    if (stroke) {
+      c.strokes = [await paint(stroke)];
+      c.strokeWeight = 2;
+    }
+    await text(c, "Join Amor free", "Label/M", fg, { name: "Label" });
+    btns.push(c);
+  }
+const btnSet = figma.combineAsVariants(btns, page);
+btnSet.name = "Button";
+const bk = btnSet.addComponentProperty("Label", "TEXT", "Join Amor free");
+for (const c of btnSet.children)
+  c.findOne((n) => n.type === "TEXT").componentPropertyReferences = { characters: bk };
+btnSet.description =
+  'Code: src/components/ui/Button.tsx — <Button variant="primary|secondary|ghost|gold" size="md|lg" href?>. Primary = sunset coral with deep-wine text. Min height 44px.';
+btnSet.children.forEach((c, i) => {
+  c.x = 24 + (i % 2) * 200;
+  c.y = 24 + Math.floor(i / 2) * 72;
+});
+btnSet.resize(424, 312);
+btnSet.x = 0;
+btnSet.y = 0;
+out.Button = btnSet.id;
+
+// ---------- Badge: Tone ----------
+const BADGE = {
+  Verified: ["color/bg/brand", "color/text/on-brand", "✓ Verified"],
+  Compatibility: ["color/bg/highlight", "color/text/on-accent", "82% compatible"],
+  "Your type": ["color/bg/accent-soft", "color/text/on-accent", "Your type"],
+  Neutral: ["color/bg/app", "color/text/primary", "Yaba"],
+};
+const badges = [];
+for (const [tone, [bg, fg, label]] of Object.entries(BADGE)) {
+  const c = figma.createComponent();
+  c.name = `Tone=${tone}`;
+  c.layoutMode = "HORIZONTAL";
+  c.primaryAxisSizingMode = "AUTO";
+  c.counterAxisSizingMode = "AUTO";
+  c.paddingTop = 4;
+  c.paddingBottom = 4;
+  c.setBoundVariable("paddingLeft", await v("spacing/3"));
+  c.setBoundVariable("paddingRight", await v("spacing/3"));
+  await rnd(c, "radius/full");
+  c.fills = [await paint(bg)];
+  await text(c, label, "Label/S", fg, { name: "Label" });
+  badges.push(c);
+}
+const badgeSet = figma.combineAsVariants(badges, page);
+badgeSet.name = "Badge";
+
+badgeSet.description =
+  'Code: src/components/ui/Badge.tsx — <Badge tone="verified|compat|type|neutral">.';
+badgeSet.children.forEach((c, i) => {
+  c.x = 24 + i * 150;
+  c.y = 24;
+});
+badgeSet.resize(624, 80);
+badgeSet.x = 480;
+badgeSet.y = 0;
+out.Badge = badgeSet.id;
+
+// ---------- Input: State ----------
+const INPUT = {
+  Default: ["color/border/default", "We'll text you a 6-digit code.", "color/text/secondary"],
+  Focus: ["color/border/focus", "We'll text you a 6-digit code.", "color/text/secondary"],
+  Error: [
+    "color/border/danger",
+    "Enter an 11-digit Nigerian number, e.g. 0803 123 4567.",
+    "color/text/danger",
+  ],
+};
+const inputs = [];
+for (const [state, [border, hint, hintColor]] of Object.entries(INPUT)) {
+  const c = figma.createComponent();
+  c.name = `State=${state}`;
+  c.layoutMode = "VERTICAL";
+  c.resize(320, 100);
+  c.primaryAxisSizingMode = "AUTO";
+  c.counterAxisSizingMode = "FIXED";
+  await gap(c, "spacing/2");
+  c.fills = [];
+  await text(c, "Phone number", "Label/S", "color/text/primary", { name: "Label" });
+  const field = AL("HORIZONTAL", c, "Field", { fill: true });
+  field.counterAxisSizingMode = "FIXED";
+  field.resize(320, 48);
+  field.counterAxisAlignItems = "CENTER";
+  field.setBoundVariable("paddingLeft", await v("spacing/4"));
+  field.setBoundVariable("paddingRight", await v("spacing/4"));
+  await rnd(field, "radius/md");
+  field.fills = [await paint("color/bg/surface")];
+  field.strokes = [await paint(border)];
+  field.strokeWeight = state === "Default" ? 1.5 : 2;
+  await text(field, "0803 000 0000", "Body/M", "color/text/primary", { name: "Value" });
+  await text(c, hint, "Body/S", hintColor, { name: "Hint", fill: true });
+  inputs.push(c);
+}
+const inputSet = figma.combineAsVariants(inputs, page);
+inputSet.name = "Input";
+inputSet.description =
+  "Code: src/components/ui/Input.tsx — <Input label hint error>. Label always visible; focus ring coral-600.";
+inputSet.children.forEach((c, i) => {
+  c.x = 24 + i * 360;
+  c.y = 24;
+});
+inputSet.resize(1104, 160);
+inputSet.x = 0;
+inputSet.y = 360;
+out.Input = inputSet.id;
+
+// ---------- SunsetPattern + ProfileCard ----------
+const pattern = (w, h, parent) => {
+  const f = figma.createFrame();
+  f.name = "Sunset pattern";
+  f.resize(w, h);
+  f.clipsContent = true;
+  parent.appendChild(f);
+  return f;
+};
+const card = figma.createComponent();
+card.name = "ProfileCard";
+card.resize(342, 480);
+card.clipsContent = true;
+await rnd(card, "radius/lg");
+card.fills = [await paint("color/bg/brand")];
+const ph = pattern(342, 480, card);
+ph.name = "Photo";
+ph.fills = [await paint("color/bg/brand")];
+for (let i = -480; i < 342 + 480; i += 28) {
+  const r = figma.createRectangle();
+  r.resize(14, 960);
+  r.rotation = -45;
+  r.x = i;
+  r.y = -240;
+  r.fills = [await paint("color/bg/brand-soft")];
+  r.opacity = 0.35;
+  ph.appendChild(r);
+}
+for (const [cx, cy, d] of [
+  [103, 154, 144],
+  [246, 336, 88],
+]) {
+  const e = figma.createEllipse();
+  e.resize(d, d);
+  e.x = cx - d / 2;
+  e.y = cy - d / 2;
+  e.fills = [await paint("color/bg/accent")];
+  e.opacity = 0.85;
+  ph.appendChild(e);
+}
+const meta = AL("VERTICAL", card, "Meta");
+meta.resize(342, 150);
+meta.counterAxisSizingMode = "FIXED";
+meta.primaryAxisSizingMode = "AUTO";
+await pad(meta, "spacing/4", "spacing/4");
+meta.setBoundVariable("paddingTop", await v("spacing/6"));
+await gap(meta, "spacing/1");
+meta.fills = [
+  {
+    type: "GRADIENT_LINEAR",
+    gradientTransform: [
+      [0, 1, 0],
+      [-1, 0, 1],
+    ],
+    gradientStops: [
+      { position: 0, color: { ...hex("#2E0A14"), a: 0 } },
+      { position: 0.45, color: { ...hex("#2E0A14"), a: 0.92 } },
+    ],
+  },
+];
+await text(meta, "Temi, 27", "Heading/L", "color/text/on-brand", { name: "Name" });
+await text(meta, "Yaba, Lagos", "Body/M", "color/text/on-brand", { name: "Area" });
+const chips = AL("HORIZONTAL", meta, "Badges");
+chips.itemSpacing = 6;
+chips.paddingTop = 8;
+const badge = (tone, label, parent) => {
+  const i = badgeSet.children.find((c) => c.name === `Tone=${tone}`).createInstance();
+  i.findOne((n) => n.type === "TEXT").characters = label;
+  parent.appendChild(i);
+  return i;
+};
+badge("Compatibility", "82% compatible", chips);
+badge("Verified", "✓ Verified", chips);
+badge("Your type", "Your type", chips);
+meta.x = 0;
+meta.y = 480 - meta.height;
+const pick = badge("Compatibility", "Top pick", card);
+pick.name = "Top pick";
+pick.x = 16;
+pick.y = 16;
+card.description =
+  "Code: src/components/ui/ProfileCard.tsx — <ProfileCard name age area compatibility isYourType topPick photoUrl>. No photo → sunset pattern.";
+card.x = 0;
+card.y = 600;
+out.ProfileCard = card.id;
+
+// ---------- ChatBubble: From ----------
+const bubbles = [];
+for (const from of ["Them", "Me"]) {
+  const c = figma.createComponent();
+  c.name = `From=${from}`;
+  c.layoutMode = "VERTICAL";
+  c.resize(260, 60);
+  c.counterAxisSizingMode = "FIXED";
+  c.primaryAxisSizingMode = "AUTO";
+  await pad(c, "spacing/4", "spacing/3");
+  await gap(c, "spacing/1");
+  await rnd(c, "radius/lg");
+  if (from === "Me") c.bottomRightRadius = 6;
+  else c.bottomLeftRadius = 6;
+  c.fills = [await paint(from === "Me" ? "color/bg/brand" : "color/bg/surface")];
+  await text(
+    c,
+    from === "Me"
+      ? "Party jollof, no contest. When are we testing that theory?"
+      : "Okay, your Saturday answer has me curious. Suya in Yaba?",
+    "Body/M",
+    from === "Me" ? "color/text/on-brand" : "color/text/primary",
+    { name: "Message", fill: true },
+  );
+  const t = await text(
+    c,
+    "8:42 pm",
+    "Label/S",
+    from === "Me" ? "color/text/on-brand" : "color/text/secondary",
+    { name: "Time" },
+  );
+  t.opacity = 0.8;
+  bubbles.push(c);
+}
+const bubbleSet = figma.combineAsVariants(bubbles, page);
+bubbleSet.name = "ChatBubble";
+bubbleSet.description =
+  'Code: src/components/ui/ChatBubble.tsx — <ChatBubble from="me|them" time safetyTip?>.';
+bubbleSet.children.forEach((c, i) => {
+  c.x = 24 + i * 300;
+  c.y = 24;
+});
+bubbleSet.resize(624, 140);
+bubbleSet.x = 400;
+bubbleSet.y = 600;
+out.ChatBubble = bubbleSet.id;
+
+// ---------- NavItem, BottomNav, Sidebar ----------
+const ICONS = {
+  Discover:
+    '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.2 5.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z" stroke="#000" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
+  Likes:
+    '<path d="M12 20s-7-4.4-9.3-8.6C1 8 3 4.5 6.5 4.5c2 0 3.5 1.1 5.5 3.2 2-2.1 3.5-3.2 5.5-3.2C21 4.5 23 8 21.3 11.4 19 15.6 12 20 12 20Z" stroke="#000" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
+  Chats:
+    '<path d="M4 5h16v11H9l-5 4V5Z" stroke="#000" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
+  Profile:
+    '<circle cx="12" cy="8" r="4" stroke="#000" stroke-width="1.8" fill="none"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
+};
+// Icons as components, so nav items can swap them with an INSTANCE_SWAP property.
+const iconComps = {};
+let ix = 1700;
+for (const [name, body] of Object.entries(ICONS)) {
+  const svg = figma.createNodeFromSvg(
+    `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${body}</svg>`,
+  );
+  const c = figma.createComponent();
+  c.name = `icon/${name.toLowerCase()}`;
+  c.resize(24, 24);
+  c.fills = [];
+  for (const ch of [...svg.children]) c.appendChild(ch);
+  svg.remove();
+  const p = await paint("color/text/secondary");
+  for (const vec of c.findAll((x) => "strokes" in x && x.strokes.length)) vec.strokes = [p];
+  c.description = `Icon: ${name}. Code uses the same SVG path.`;
+  c.x = ix;
+  c.y = 1120;
+  ix += 48;
+  iconComps[name] = c;
+}
+const tint = async (inst, colorName) => {
+  const p = await paint(colorName);
+  for (const vec of inst.findAll((x) => "strokes" in x && x.strokes.length)) vec.strokes = [p];
+};
+const navItems = [];
+for (const state of ["Default", "Active"])
+  for (const layout of ["Bottom", "Side"]) {
+    const c = figma.createComponent();
+    c.name = `State=${state}, Layout=${layout}`;
+    c.layoutMode = layout === "Bottom" ? "VERTICAL" : "HORIZONTAL";
+    c.primaryAxisAlignItems = layout === "Bottom" ? "CENTER" : "MIN";
+    c.counterAxisAlignItems = "CENTER";
+    c.resize(layout === "Bottom" ? 76 : 216, layout === "Bottom" ? 56 : 48);
+    c.primaryAxisSizingMode = "FIXED";
+    c.counterAxisSizingMode = "FIXED";
+    await gap(c, layout === "Bottom" ? "spacing/1" : "spacing/3");
+    if (layout === "Side") {
+      c.setBoundVariable("paddingLeft", await v("spacing/4"));
+      await rnd(c, "radius/md");
+    }
+    c.fills = state === "Active" && layout === "Side" ? [await paint("color/bg/app")] : [];
+    const color = state === "Active" ? "color/text/brand" : "color/text/secondary";
+    const ic = iconComps.Discover.createInstance();
+    ic.name = "Icon";
+    c.appendChild(ic);
+    await tint(ic, color);
+    await text(c, "Discover", "Label/S", color, { name: "Label" });
+    navItems.push(c);
+  }
+const navSet = figma.combineAsVariants(navItems, page);
+navSet.name = "NavItem";
+const nk = navSet.addComponentProperty("Label", "TEXT", "Discover");
+const ik = navSet.addComponentProperty("Icon", "INSTANCE_SWAP", iconComps.Discover.id);
+for (const c of navSet.children) {
+  c.findOne((n) => n.type === "TEXT").componentPropertyReferences = { characters: nk };
+  c.findOne((n) => n.name === "Icon").componentPropertyReferences = { mainComponent: ik };
+}
+navSet.description =
+  "Code: src/components/ui/BottomNav.tsx + Sidebar.tsx. Bottom below 1024px, Side at 1024px and up. Active = aria-current=page.";
+navSet.children.forEach((c, i) => {
+  c.x = 24 + (i % 2) * 260;
+  c.y = 24 + Math.floor(i / 2) * 80;
+});
+navSet.resize(544, 200);
+navSet.x = 1060;
+navSet.y = 600;
+out.NavItem = navSet.id;
+const variant = (state, layout) =>
+  navSet.children.find((c) => c.name === `State=${state}, Layout=${layout}`);
+const LABELS = ["Discover", "Likes", "Chats", "Profile"];
+const navInstance = async (state, layout, label) => {
+  const inst = variant(state, layout).createInstance();
+  inst.setProperties({ [nk]: label, [ik]: iconComps[label].id });
+  await tint(
+    inst.findOne((n) => n.type === "INSTANCE"),
+    state === "Active" ? "color/text/brand" : "color/text/secondary",
+  );
+  return inst;
+};
+
+const bn = figma.createComponent();
+bn.name = "BottomNav";
+bn.layoutMode = "HORIZONTAL";
+bn.primaryAxisAlignItems = "SPACE_BETWEEN";
+bn.counterAxisAlignItems = "CENTER";
+bn.resize(390, 76);
+bn.primaryAxisSizingMode = "FIXED";
+bn.counterAxisSizingMode = "FIXED";
+bn.paddingLeft = 12;
+bn.paddingRight = 12;
+bn.paddingBottom = 12;
+bn.fills = [await paint("color/bg/surface")];
+bn.strokes = [await paint("color/border/subtle")];
+bn.strokeTopWeight = 1;
+bn.strokeBottomWeight = 0;
+bn.strokeLeftWeight = 0;
+bn.strokeRightWeight = 0;
+for (const [i, l] of LABELS.entries())
+  bn.appendChild(await navInstance(i === 0 ? "Active" : "Default", "Bottom", l));
+bn.description = "Phone navigation, fixed to the bottom, with safe-area padding.";
+bn.x = 0;
+bn.y = 1120;
+out.BottomNav = bn.id;
+
+const sb = figma.createComponent();
+sb.name = "Sidebar";
+sb.layoutMode = "VERTICAL";
+sb.resize(248, 640);
+sb.primaryAxisSizingMode = "FIXED";
+sb.counterAxisSizingMode = "FIXED";
+await pad(sb, "spacing/4", "spacing/6");
+await gap(sb, "spacing/2");
+sb.fills = [await paint("color/bg/surface")];
+sb.strokes = [await paint("color/border/subtle")];
+sb.strokeRightWeight = 1;
+sb.strokeLeftWeight = 0;
+sb.strokeTopWeight = 0;
+sb.strokeBottomWeight = 0;
+await text(sb, "amor", "Heading/L", "color/text/brand", { name: "Logo" });
+const spacer = figma.createFrame();
+spacer.name = "Spacer";
+spacer.resize(10, 16);
+spacer.fills = [];
+sb.appendChild(spacer);
+for (const [i, l] of LABELS.entries())
+  sb.appendChild(await navInstance(i === 0 ? "Active" : "Default", "Side", l));
+sb.description = "Desktop navigation (1024px and up).";
+sb.x = 440;
+sb.y = 1120;
+out.Sidebar = sb.id;
+
+return out;

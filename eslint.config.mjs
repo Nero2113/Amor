@@ -21,6 +21,7 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "docs/brand/**",
     ".superpowers/**",
+    "design/**",
   ]),
 ]);
 
