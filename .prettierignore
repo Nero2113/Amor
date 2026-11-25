@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+.next
+docs
+.superpowers
+test-results
+playwright-report
+supabase/.temp
