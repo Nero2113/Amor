@@ -62,38 +62,47 @@ flowchart LR
   CR --> EF
 ```
 
-**Domains:** one Next.js project. `middleware.ts` looks at the hostname: `amor.example` serves the `(site)` route group and `app.amor.example` serves the `(app)` route group. Locally: `localhost:3000` (site) and `app.localhost:3000` (app).
+**Domains:** one Next.js project. `src/proxy.ts` (Next 16's name for middleware) looks at the hostname: `amor.example` serves the `(site)` route group as-is, and `app.amor.example` is rewritten into the internal `src/app/app/` segment (so `/discover` there renders `src/app/app/(tabs)/discover`). Locally: `localhost:3000` (site) and `app.localhost:3000` (app).
 
-## 3. Folder structure
+## 3. Folder structure (as built at the end of Phase 1)
 
 ```
 amor/
-├─ docs/                     # spec, architecture, threat model, plan, how-it-works
+├─ design/                   # THE DESIGN (source of truth): amor.fig + build scripts + PNG exports
+│  ├─ amor.fig               #   OpenPencil/Figma-compatible design file
+│  ├─ scripts/*.js           #   build tokens, components, every screen (Figma Plugin API)
+│  ├─ build.sh, tokens.sh    #   pnpm design:build / pnpm design:tokens
+│  └─ icon.svg               #   app icon source
+├─ docs/                     # spec, architecture, threat model, plans, how-it-works
 ├─ src/
+│  ├─ proxy.ts               # host routing (website vs app)
+│  ├─ content/               # site.json, app.json — copy shared by design scripts and pages
 │  ├─ app/
+│  │  ├─ globals.css         # Tailwind theme + text styles; imports tokens.css
+│  │  ├─ tokens.css          # GENERATED from design/amor.fig
 │  │  ├─ (site)/             # marketing website pages
-│  │  ├─ (app)/              # the product: onboarding, discover, matches, chat, settings
-│  │  ├─ (admin)/            # moderation dashboard, venues, events, mixers
-│  │  └─ api/                # small Next.js route handlers (e.g. health)
+│  │  └─ app/                # the product (app host): welcome, (tabs)/…, offline, manifest, design gallery
+│  │                         # (admin)/ arrives with moderation in Phase 4
 │  ├─ components/
-│  │  ├─ ui/                 # design system: Button, Input, Card, ChatBubble, Nav...
-│  │  └─ features/           # DiscoverDeck, ProfileView, ChatThread...
-│  ├─ lib/
-│  │  ├─ supabase/           # browser + server clients
-│  │  ├─ safety/             # money/off-app pattern rules (shared with DB tests)
-│  │  ├─ compatibility/      # compatibility % formula (pure functions)
-│  │  └─ openers/            # template openers
-│  └─ middleware.ts          # host-based routing + auth session refresh
+│  │  ├─ ui/                 # design system: Button, Input, Badge, ProfileCard, ChatBubble, AppNav…
+│  │  ├─ site/               # website header/menu/footer/blocks
+│  │  └─ app/                # app-only client pieces (service worker registration…)
+│  └─ lib/
+│     ├─ routing/            # resolveHostRoute, toPublicAppPath
+│     ├─ site/               # appUrl
+│     └─ supabase/           # browser + server clients
+│     # safety/, compatibility/, openers/ arrive in Phases 4–5
 ├─ supabase/
+│  ├─ config.jsonc
 │  ├─ migrations/            # SQL: tables, RLS policies, functions, cron jobs
-│  ├─ functions/             # Edge Functions: dojah-*, sms-hook, paystack-webhook, push-*
-│  ├─ tests/                 # pgTAP database tests (RLS, matching, limits)
-│  └─ seed.sql               # fake test users (no real NINs or faces)
+│  ├─ tests/                 # pgTAP database tests
+│  └─ test-support/          # test-only Supabase auth stand-in (local runs only)
+├─ public/                   # sw.js (service worker), icons/
+├─ scripts/                  # db-test.sh, make-icons.mjs
 ├─ tests/
 │  ├─ unit/                  # Vitest
 │  └─ e2e/                   # Playwright (360×800, 390×844, 1440×900)
-├─ public/                   # icons, manifest, offline page
-├─ .github/workflows/ci.yml  # lint + unit + db + e2e on every push
+├─ .github/workflows/ci.yml
 └─ .env.example
 ```
 
@@ -166,7 +175,7 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 
 ## 6. Testing strategy
 
-- **pgTAP** tests run against a local Supabase (Docker), e.g. "user B (unverified) selects from profiles → 0 rows".
+- **pgTAP** tests: locally `pnpm db:test` runs them against a throwaway PostgreSQL with a small test-only stand-in for Supabase's `auth.uid()` and roles (the full Supabase Docker stack can't be downloaded in the build environment); **CI runs the same tests on the real Supabase stack** (`supabase test db`).
 - **Vitest** for pure logic: compatibility %, safety patterns, opener templates, overlap finding.
 - **Playwright** for ⭐ browser flows at 360×800, 390×844, 1440×900, with screenshots. Dojah/Paystack/Termii are replaced by **local fake servers** that mimic their sandbox responses (no real NINs or faces ever), plus manual runs against the real sandboxes once keys exist.
 - **Controllable clock:** time-based SQL uses `app_now()`, which tests can override, so the 72h expiry is tested without waiting 3 days.
