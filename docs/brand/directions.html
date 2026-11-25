@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amor brand directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Figtree:wght@400;600&family=Shrikhand&family=DM+Sans:wght@400;600&family=Big+Shoulders+Display:wght@700;900&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --page: #f6f6f4; --text: #1d1d1f; --muted: #5d5d63; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; padding: 40px 16px 64px; }
+  .intro { max-width: 70ch; margin: 0 auto 40px; }
+  .intro h1 { font-size: 28px; margin-bottom: 8px; }
+  .intro p { color: var(--muted); }
+  .grid { display: grid; gap: 32px; max-width: 1400px; margin: 0 auto; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+  .dir { border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+  .dir header { padding: 24px 24px 8px; }
+  .dir header h2 { font-size: 26px; line-height: 1.1; }
+  .dir header p { color: var(--muted); margin-top: 6px; max-width: 46ch; font-size: 15px; }
+  .swatches { display: flex; padding: 16px 24px; gap: 8px; flex-wrap: wrap; }
+  .sw { flex: 1 1 60px; border-radius: 10px; height: 64px; padding: 6px 8px; font: 600 11px/1.2 system-ui; display: flex; flex-direction: column; justify-content: flex-end; }
+  .type { padding: 0 24px 16px; font-size: 14px; color: var(--muted); }
+  .stage { padding: 28px 24px 32px; display: flex; gap: 20px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .phone { width: 260px; border-radius: 34px; padding: 10px; background: #000; flex: none; }
+  .screen { border-radius: 26px; overflow: hidden; height: 520px; display: flex; flex-direction: column; position: relative; }
+  .hero { width: 100%; border-radius: 14px; padding: 28px 24px; }
+  .note { padding: 0 24px 24px; font-size: 14px; color: var(--muted); }
+  .note b { color: var(--text); }
+
+  /* ---------- A: ADIRE ---------- */
+  .a { --ind: #1f2b6b; --deep: #111943; --pale: #e3e7f6; --gold: #f2a81d; --white: #fff; }
+  .a h2, .a .disp { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; }
+  .a .screen { background: var(--pale); font-family: Figtree, sans-serif; color: var(--deep); }
+  .a .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+  .a .logo { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 22px; color: var(--ind); letter-spacing: -.02em; }
+  .a .pick { font-size: 12px; font-weight: 600; background: var(--gold); color: var(--deep); padding: 3px 10px; border-radius: 99px; }
+  .a .card { margin: 4px 12px; flex: 1; border-radius: 20px; overflow: hidden; position: relative; background:
+      radial-gradient(circle at 30% 35%, #3a4a9e 0 18%, transparent 19%),
+      radial-gradient(circle at 70% 70%, #3a4a9e 0 12%, transparent 13%),
+      repeating-linear-gradient(45deg, var(--ind) 0 14px, #26337a 14px 28px); }
+  .a .card .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px; background: linear-gradient(transparent, rgba(17,25,67,.92) 40%); color: #fff; }
+  .a .name { font-family: 'Bricolage Grotesque'; font-weight: 700; font-size: 26px; }
+  .a .chip { display: inline-block; font-size: 12px; background: rgba(255,255,255,.16); padding: 2px 8px; border-radius: 99px; margin: 4px 4px 0 0; }
+  .a .chip.g { background: var(--gold); color: var(--deep); font-weight: 600; }
+  .a .acts { display: flex; justify-content: center; gap: 18px; padding: 12px 0 16px; }
+  .a .btn { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: #fff; color: var(--ind); border: 2px solid var(--ind); }
+  .a .btn.like { background: var(--ind); color: var(--gold); }
+  .a .hero { background: var(--ind); color: #fff; background-image: radial-gradient(circle at 92% 20%, #34449a 0 40px, transparent 41px), radial-gradient(circle at 80% 80%, #34449a 0 24px, transparent 25px); }
+  .a .hero h3 { font-family: 'Bricolage Grotesque'; font-weight: 800; font-size: 34px; line-height: 1.02; letter-spacing: -.02em; max-width: 12ch; }
+  .a .hero p { font-family: Figtree; margin: 10px 0 16px; max-width: 34ch; color: var(--pale); }
+  .a .cta { display: inline-block; background: var(--gold); color: var(--deep); font-family: Figtree; font-weight: 600; padding: 12px 20px; border-radius: 12px; }
+
+  /* ---------- B: OWAMBE ---------- */
+  .b { --hib: #d92e68; --emer: #0e7c5a; --sun: #ffd23f; --plum: #2a1433; --blush: #fff1f5; }
+  .b h2, .b .disp { font-family: Shrikhand, serif; font-weight: 400; }
+  .b .screen { background: var(--blush); font-family: 'DM Sans', sans-serif; color: var(--plum); }
+  .b .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+  .b .logo { font-family: Shrikhand; font-size: 24px; color: var(--hib); }
+  .b .pick { font-size: 12px; font-weight: 600; background: var(--emer); color: #fff; padding: 3px 10px; border-radius: 99px; }
+  .b .card { margin: 4px 12px; flex: 1; border-radius: 28px 28px 28px 6px; overflow: hidden; position: relative; background:
+      conic-gradient(from 200deg at 50% 30%, var(--sun), var(--hib), var(--emer), var(--sun)); }
+  .b .card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 38%, transparent 0 60px, rgba(42,20,51,.15) 61px); }
+  .b .card .meta { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; padding: 12px 14px; background: #fff; border-radius: 18px; }
+  .b .name { font-family: Shrikhand; font-size: 24px; color: var(--hib); }
+  .b .chip { display: inline-block; font-size: 12px; background: var(--blush); padding: 2px 8px; border-radius: 99px; margin: 4px 4px 0 0; }
+  .b .chip.g { background: var(--sun); font-weight: 600; }
+  .b .acts { display: flex; justify-content: center; gap: 18px; padding: 12px 0 16px; }
+  .b .btn { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: #fff; color: var(--plum); box-shadow: 0 4px 0 var(--plum); }
+  .b .btn.like { background: var(--hib); color: #fff; }
+  .b .hero { background: var(--hib); color: #fff; }
+  .b .hero h3 { font-family: Shrikhand; font-weight: 400; font-size: 36px; line-height: 1.05; max-width: 11ch; color: var(--sun); }
+  .b .hero p { font-family: 'DM Sans'; margin: 10px 0 16px; max-width: 34ch; }
+  .b .cta { display: inline-block; background: var(--plum); color: #fff; font-family: 'DM Sans'; font-weight: 600; padding: 12px 22px; border-radius: 99px; }
+
+  /* ---------- C: DANFO ---------- */
+  .c { --danfo: #ffc20e; --ink: #000; --red: #e3243b; --concrete: #ecebe6; --white: #fff; }
+  .c h2, .c .disp { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 32px; }
+  .c .screen { background: var(--concrete); font-family: 'Work Sans', sans-serif; color: var(--ink); }
+  .c .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--danfo); border-bottom: 6px solid var(--ink); }
+  .c .logo { font-family: 'Big Shoulders Display'; font-weight: 900; font-size: 28px; letter-spacing: .01em; }
+  .c .pick { font-size: 12px; font-weight: 600; background: var(--ink); color: var(--danfo); padding: 3px 10px; border-radius: 4px; }
+  .c .card { margin: 12px; flex: 1; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; position: relative; background:
+      repeating-linear-gradient(0deg, #d9d6cc 0 2px, transparent 2px 22px), #c9c5b8; }
+  .c .card .meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px; background: var(--white); border-top: 3px solid var(--ink); }
+  .c .name { font-family: 'Big Shoulders Display'; font-weight: 900; font-size: 30px; line-height: 1; }
+  .c .chip { display: inline-block; font-size: 12px; border: 1.5px solid var(--ink); padding: 1px 7px; border-radius: 4px; margin: 6px 4px 0 0; }
+  .c .chip.g { background: var(--danfo); }
+  .c .acts { display: flex; justify-content: center; gap: 14px; padding: 4px 0 16px; }
+  .c .btn { width: 92px; height: 48px; border-radius: 6px; display: grid; place-items: center; font: 600 15px 'Work Sans'; background: var(--white); border: 3px solid var(--ink); }
+  .c .btn.like { background: var(--red); color: #fff; }
+  .c .hero { background: var(--danfo); border: 3px solid var(--ink); box-shadow: 0 10px 0 -3px var(--ink), 0 10px 0 0 var(--ink); }
+  .c .hero h3 { font-family: 'Big Shoulders Display'; font-weight: 900; font-size: 46px; line-height: .92; max-width: 10ch; }
+  .c .hero p { font-family: 'Work Sans'; margin: 10px 0 16px; max-width: 34ch; }
+  .c .cta { display: inline-block; background: var(--ink); color: var(--danfo); font-family: 'Work Sans'; font-weight: 600; padding: 12px 20px; border-radius: 6px; }
+  .prompt { padding: 0 14px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Amor: three brand directions</h1>
+  <p>Each direction shows its colours, typefaces, the Discover card on a phone and the top of the website. Pick one, or mix parts (for example, B's colours with A's type).</p>
+</div>
+
+<div class="grid">
+
+  <!-- A -->
+  <section class="dir a">
+    <header>
+      <h2>A. Adire</h2>
+      <p>Built on Yoruba indigo resist-dyed cloth. Calm, rooted and trustworthy, so it suits a verified, safety-first app. The gold is saved for compatibility and Top Picks.</p>
+    </header>
+    <div class="swatches">
+      <div class="sw" style="background:#1f2b6b;color:#fff">Indigo<br>#1F2B6B</div>
+      <div class="sw" style="background:#111943;color:#fff">Night<br>#111943</div>
+      <div class="sw" style="background:#e3e7f6;color:#111943">Pale dye<br>#E3E7F6</div>
+      <div class="sw" style="background:#f2a81d;color:#111943">Marigold<br>#F2A81D</div>
+      <div class="sw" style="background:#fff;color:#111943;border:1px solid #ddd">White<br>#FFFFFF</div>
+    </div>
+    <p class="type"><b>Bricolage Grotesque</b> for headings (warm, slightly quirky) and <b>Figtree</b> for text (very readable on small screens).</p>
+    <div class="stage">
+      <div class="phone"><div class="screen">
+        <div class="bar"><span class="logo">amor</span><span class="pick">Top pick</span></div>
+        <div class="card"><div class="meta">
+          <div class="name">Temi, 27</div>
+          <div>Yaba, Lagos</div>
+          <span class="chip g">82% compatible</span><span class="chip">✓ Verified</span><span class="chip">Your type</span>
+        </div></div>
+        <div class="acts"><span class="btn" aria-label="Pass">✕</span><span class="btn like" aria-label="Like">♥</span></div>
+      </div></div>
+      <div class="hero">
+        <h3>Real people. Real dates.</h3>
+        <p>Everyone on Amor is NIN-verified, so the person you match with is who they say they are.</p>
+        <span class="cta">Join Amor free</span>
+      </div>
+    </div>
+    <p class="note"><b>Feel:</b> grown-up and reassuring. <b>Risk:</b> calmer than Tinder-style apps, so it relies on photos and copy for energy.</p>
+  </section>
+
+  <!-- B -->
+  <section class="dir b">
+    <header>
+      <h2>B. Owambe</h2>
+      <p>Party-colour energy: hibiscus, gele green and sunshine. Joyful and flirty, so it says "this is fun" before anything else.</p>
+    </header>
+    <div class="swatches">
+      <div class="sw" style="background:#d92e68;color:#fff">Hibiscus<br>#D92E68</div>
+      <div class="sw" style="background:#0e7c5a;color:#fff">Gele green<br>#0E7C5A</div>
+      <div class="sw" style="background:#ffd23f;color:#2a1433">Sun<br>#FFD23F</div>
+      <div class="sw" style="background:#2a1433;color:#fff">Plum<br>#2A1433</div>
+      <div class="sw" style="background:#fff1f5;color:#2a1433;border:1px solid #eee">Blush<br>#FFF1F5</div>
+    </div>
+    <p class="type"><b>Shrikhand</b> for headings (retro, celebratory) and <b>DM Sans</b> for text (clean and neutral).</p>
+    <div class="stage">
+      <div class="phone"><div class="screen">
+        <div class="bar"><span class="logo">amor</span><span class="pick">Top pick</span></div>
+        <div class="card"><div class="meta">
+          <div class="name">Temi, 27</div>
+          <div>Yaba, Lagos</div>
+          <span class="chip g">82% compatible</span><span class="chip">✓ Verified</span><span class="chip">Your type</span>
+        </div></div>
+        <div class="acts"><span class="btn" aria-label="Pass">✕</span><span class="btn like" aria-label="Like">♥</span></div>
+      </div></div>
+      <div class="hero">
+        <h3>Find your plus-one.</h3>
+        <p>Swipe, match and plan a real date. Every single person is NIN-verified.</p>
+        <span class="cta">Join Amor free</span>
+      </div>
+    </div>
+    <p class="note"><b>Feel:</b> celebratory and youthful. <b>Risk:</b> the most playful, so safety messaging must work harder to feel serious.</p>
+  </section>
+
+  <!-- C -->
+  <section class="dir c">
+    <header>
+      <h2>C. Danfo</h2>
+      <p>Lagos danfo-bus yellow, black stripes and hand-painted signage. Loud, local and unmistakably Lagos, so it stands out from every global dating app.</p>
+    </header>
+    <div class="swatches">
+      <div class="sw" style="background:#ffc20e;color:#000">Danfo<br>#FFC20E</div>
+      <div class="sw" style="background:#000;color:#ffc20e">Ink<br>#000000</div>
+      <div class="sw" style="background:#e3243b;color:#fff">Love red<br>#E3243B</div>
+      <div class="sw" style="background:#ecebe6;color:#000">Concrete<br>#ECEBE6</div>
+      <div class="sw" style="background:#fff;color:#000;border:1px solid #ddd">White<br>#FFFFFF</div>
+    </div>
+    <p class="type"><b>Big Shoulders Display</b> for headings (condensed, sign-painter feel) and <b>Work Sans</b> for text.</p>
+    <div class="stage">
+      <div class="phone"><div class="screen">
+        <div class="bar"><span class="logo">AMOR</span><span class="pick">Top pick</span></div>
+        <div class="card"><div class="meta">
+          <div class="name">Temi, 27</div>
+          <div>Yaba, Lagos</div>
+          <span class="chip g">82% compatible</span><span class="chip">✓ Verified</span><span class="chip">Your type</span>
+        </div></div>
+        <div class="acts"><span class="btn" aria-label="Pass">Pass</span><span class="btn like" aria-label="Like">Like ♥</span></div>
+      </div></div>
+      <div class="hero">
+        <h3>Next stop: a real date.</h3>
+        <p>Lagos dating, verified. Every person on Amor has passed a NIN check.</p>
+        <span class="cta">Join Amor free</span>
+      </div>
+    </div>
+    <p class="note"><b>Feel:</b> bold, witty, street-smart. <b>Risk:</b> the least "romantic" palette, and it may feel Lagos-only when Abuja and PH launch.</p>
+  </section>
+
+</div>
+</body>
+</html>
