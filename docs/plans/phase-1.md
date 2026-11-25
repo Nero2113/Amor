@@ -13,10 +13,10 @@
 ## Global Constraints
 
 - Hosts: website `amor.example` / app `app.amor.example` in production; `localhost:3000` / `app.localhost:3000` locally. Read from env `SITE_HOST` and `APP_HOST`; never hard-code.
-- Colours (exact): Indigo `#1F2B6B` · Night `#111943` · Pale dye `#E3E7F6` · Marigold `#F2A81D` · White `#FFFFFF`. Add only neutral greys and an error red that pass WCAG AA.
-- Marigold is **never** used as text on a light background (fails contrast). It's for fills, and for text only on Indigo/Night.
-- Type: Bricolage Grotesque (headings), Figtree (body/UI), loaded with `next/font/google` (self-hosted, no runtime Google requests).
-- Adire motif (circles + diagonal stripes) used sparingly, never behind body text.
+- Colours (exact, "Lagos Sunset", see PRODUCT_SPEC §14): tokens named as in the Figma file (`--color-bg-app`, `--color-bg-brand`, `--color-bg-accent`, `--color-bg-highlight`, `--color-text-primary`, ...).
+- Coral `#FF6B4A` and golden `#FFB547` always carry deep-wine `#2E0A14` text, never white (contrast).
+- Type: Fraunces SemiBold (headings), Plus Jakarta Sans (body/UI), loaded with `next/font/google` (self-hosted, no runtime Google requests).
+- Decorative motif: soft sunset circles + diagonal stripes, used sparingly, never behind body text.
 - Viewports for all browser tests: 360×800 (touch), 390×844 (touch), 1440×900. No horizontal page scroll at any of them.
 - Interactive targets ≥ 44×44 px. Visible keyboard focus everywhere. `prefers-reduced-motion` disables non-essential animation.
 - Copy: sentence case, active voice, plain language. Main CTA is exactly **"Join Amor free"**. Prices: **Amor Plus ₦6,000/month**; **mixer tickets ₦10,000**. Free list: discovering, liking, chatting, verification, every safety tool.
@@ -133,7 +133,7 @@ export function resolveHostRoute(input: { host: string; pathname: string; siteHo
 - [ ] **Step 2:** Verify syntax: `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:latest` → no errors. Run `gitleaks detect --no-git -s .` via Docker → no leaks.
 - [ ] **Step 3:** Commit `ci: run lint, unit, database and browser tests on every push`. (The first real CI run happens once the GitHub repo is attached; report its result then.)
 
-### Task 5: Adire design tokens and UI components
+### Task 5: Lagos Sunset design tokens and UI components
 
 **Files:** Modify `src/app/globals.css`, `src/app/layout.tsx`. Create `src/components/ui/{Button,Input,Badge,ProfileCard,ChatBubble,AdirePattern}.tsx`, `src/app/app/design/page.tsx`, `tests/e2e/design-system.spec.ts`.
 
