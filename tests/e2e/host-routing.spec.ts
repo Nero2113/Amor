@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import site from "../../src/content/site.json";
 
 const SITE = "http://localhost:3000";
 const APP = "http://app.localhost:3000";
@@ -6,7 +7,9 @@ const APP = "http://app.localhost:3000";
 test.describe("host routing", () => {
   test("the website host serves the website", async ({ page }) => {
     await page.goto(`${SITE}/`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Amor");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      site.home.title.replace("\n", " "),
+    );
   });
 
   test("the app host serves the app", async ({ page }) => {
