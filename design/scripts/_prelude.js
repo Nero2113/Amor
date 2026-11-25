@@ -19,12 +19,28 @@ const v = async (name) => {
   if (!_vars[name]) throw new Error(`No variable ${name}`);
   return _vars[name];
 };
-const paint = async (name) =>
-  figma.variables.setBoundVariableForPaint(
-    { type: "SOLID", color: { r: 0, g: 0, b: 0 } },
+// Resolve a colour variable through its aliases to the actual colour value.
+const resolveColor = async (variable) => {
+  let cur = variable;
+  for (let i = 0; i < 5; i++) {
+    const val = Object.values(cur.valuesByMode)[0];
+    if (val && val.type === "VARIABLE_ALIAS")
+      cur = await figma.variables.getVariableByIdAsync(val.id);
+    else return val;
+  }
+  return { r: 0, g: 0, b: 0 };
+};
+// A paint bound to a colour token. Its base colour is the token's real value, so it renders
+// correctly even where a renderer ignores the binding (e.g. overrides inside swapped instances).
+const paint = async (name) => {
+  const x = await v(name);
+  const c = await resolveColor(x);
+  return figma.variables.setBoundVariableForPaint(
+    { type: "SOLID", color: { r: c.r, g: c.g, b: c.b } },
     "color",
-    await v(name),
+    x,
   );
+};
 const radius = async (n, name) => {
   const x = await v(name);
   for (const p of ["topLeftRadius", "topRightRadius", "bottomLeftRadius", "bottomRightRadius"])

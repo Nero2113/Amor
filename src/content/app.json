@@ -1,0 +1,26 @@
+{
+  "welcome": {
+    "title": "Welcome to Amor",
+    "body": "Sign-up opens soon. Every member verifies with their NIN and a live selfie, so everyone you meet here is real.",
+    "back": "Back to the website"
+  },
+  "offline": {
+    "title": "You're offline",
+    "body": "Amor needs a connection to load new people and messages. Check your data or Wi-Fi, then try again.",
+    "retry": "Try again"
+  },
+  "tabs": [
+    {
+      "href": "/discover",
+      "label": "Discover",
+      "body": "Your daily Top Picks and the swipe deck will appear here."
+    },
+    { "href": "/likes", "label": "Likes", "body": "People who like you will appear here." },
+    { "href": "/chats", "label": "Chats", "body": "Your matches and messages will appear here." },
+    {
+      "href": "/profile",
+      "label": "Profile",
+      "body": "Your photos, prompts and settings will live here."
+    }
+  ]
+}

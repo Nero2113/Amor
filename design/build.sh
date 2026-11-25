@@ -17,7 +17,7 @@ for s in "$DIR"/scripts/[0-9]*.js; do
   [ -n "$ONLY" ] && [[ "$name" != "$ONLY"* ]] && continue
   echo "▶ $name"
   extra=""; [[ "$name" > "02" ]] && extra="$DIR/scripts/_screen.js"
-  out="$( { printf 'const SITE = %s;\n' "$(cat "$DIR/../src/content/site.json")"; cat "$DIR/scripts/_prelude.js" $extra; echo; echo "return await (async () => {"; cat "$s"; echo; echo "})();"; } | openpencil eval "$FIG" --stdin -w --json 2>&1 )" || { echo "$out" | grep -v '^\s*at ' | tail -20; exit 1; }
+  out="$( { printf 'const SITE = %s;\nconst APP = %s;\n' "$(cat "$DIR/../src/content/site.json")" "$(cat "$DIR/../src/content/app.json")"; cat "$DIR/scripts/_prelude.js" $extra; echo; echo "return await (async () => {"; cat "$s"; echo; echo "})();"; } | openpencil eval "$FIG" --stdin -w --json 2>&1 )" || { echo "$out" | grep -v '^\s*at ' | tail -20; exit 1; }
   echo "$out" | grep -v "Written to" | tr -d '\n' | sed 's/  */ /g' | cut -c1-400; echo
 done
 

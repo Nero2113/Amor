@@ -292,7 +292,10 @@ for (const [name, body] of Object.entries(ICONS)) {
   for (const ch of [...svg.children]) c.appendChild(ch);
   svg.remove();
   const p = await paint("color/text/secondary");
-  for (const vec of c.findAll((x) => "strokes" in x && x.strokes.length)) vec.strokes = [p];
+  for (const vec of c.findAll((x) => x.type === "VECTOR")) {
+    vec.strokes = [p];
+    vec.fills = [];
+  }
   c.description = `Icon: ${name}. Code uses the same SVG path.`;
   c.x = ix;
   c.y = 1120;
@@ -301,7 +304,10 @@ for (const [name, body] of Object.entries(ICONS)) {
 }
 const tint = async (inst, colorName) => {
   const p = await paint(colorName);
-  for (const vec of inst.findAll((x) => "strokes" in x && x.strokes.length)) vec.strokes = [p];
+  for (const vec of inst.findAll((x) => x.type === "VECTOR")) {
+    vec.strokes = [p];
+    vec.fills = [];
+  }
 };
 const navItems = [];
 for (const state of ["Default", "Active"])
