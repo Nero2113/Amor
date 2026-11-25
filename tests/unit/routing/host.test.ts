@@ -26,12 +26,16 @@ describe("resolveHostRoute", () => {
     });
   });
 
-  it.each(["/_next/static/x.js", "/sw.js", "/icons/192.png", "/favicon.ico", "/icon.png?abc123"])(
-    "lets shared asset %s pass through on the app host",
-    (path) => {
-      expect(app(path)).toEqual({ kind: "site" });
-    },
-  );
+  it.each([
+    "/_next/static/x.js",
+    "/sw.js",
+    "/icons/192.png",
+    "/favicon.ico",
+    "/icon.png?abc123",
+    "/offline.html",
+  ])("lets shared asset %s pass through on the app host", (path) => {
+    expect(app(path)).toEqual({ kind: "site" });
+  });
 
   it("serves website pages on the site host as-is", () => {
     expect(site("/pricing")).toEqual({ kind: "site" });
@@ -42,6 +46,17 @@ describe("resolveHostRoute", () => {
       kind: "redirect",
       url: "http://app.localhost:3000/discover",
     });
+  });
+
+  it("keeps the query string when redirecting to the app host", () => {
+    expect(
+      resolveHostRoute({
+        ...base,
+        host: "localhost:3000",
+        pathname: "/app/discover",
+        search: "?ref=ig&code=abc",
+      }),
+    ).toEqual({ kind: "redirect", url: "http://app.localhost:3000/discover?ref=ig&code=abc" });
   });
 
   it("redirects bare /app on the site host to the app host root", () => {

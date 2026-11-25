@@ -15,10 +15,20 @@ export interface HostRouteInput {
   siteHost: string;
   appHost: string;
   protocol: "http" | "https";
+  /** The query string including "?", e.g. "?ref=ig". Kept on redirects (tracking, auth callbacks). */
+  search?: string;
 }
 
 /** Files shared by both hosts (framework assets, service worker, icons). */
-const SHARED_PREFIXES = ["/_next/", "/sw.js", "/icons/", "/icon.png", "/favicon", "/fonts/"];
+const SHARED_PREFIXES = [
+  "/_next/",
+  "/sw.js",
+  "/icons/",
+  "/icon.png",
+  "/favicon",
+  "/fonts/",
+  "/offline.html",
+];
 
 const APP_SEGMENT = "/app";
 
@@ -44,7 +54,10 @@ export function resolveHostRoute(input: HostRouteInput): HostRoute {
 
   if (isInternalAppPath(pathname)) {
     const rest = pathname.slice(APP_SEGMENT.length) || "/";
-    return { kind: "redirect", url: `${input.protocol}://${input.appHost}${rest}` };
+    return {
+      kind: "redirect",
+      url: `${input.protocol}://${input.appHost}${rest}${input.search ?? ""}`,
+    };
   }
 
   return { kind: "site" };

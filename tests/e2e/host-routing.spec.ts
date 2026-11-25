@@ -22,3 +22,11 @@ test.describe("host routing", () => {
     expect(page.url()).toBe(`${APP}/discover`);
   });
 });
+
+test.describe("host routing redirect", () => {
+  test("uses a temporary redirect and keeps the query string", async ({ request }) => {
+    const res = await request.get("http://localhost:3000/app/discover?ref=ig", { maxRedirects: 0 });
+    expect(res.status()).toBe(307); // not 308: browsers cache permanent redirects forever
+    expect(res.headers()["location"]).toBe("http://app.localhost:3000/discover?ref=ig");
+  });
+});

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getEnv } from "@/lib/env";
 import { resolveHostRoute } from "@/lib/routing/host";
 
 /**
@@ -9,8 +10,9 @@ export function proxy(request: NextRequest) {
   const route = resolveHostRoute({
     host: request.headers.get("host") ?? "",
     pathname: request.nextUrl.pathname,
-    siteHost: process.env.SITE_HOST ?? "localhost:3000",
-    appHost: process.env.APP_HOST ?? "app.localhost:3000",
+    search: request.nextUrl.search,
+    siteHost: getEnv("SITE_HOST"),
+    appHost: getEnv("APP_HOST"),
     protocol: request.nextUrl.protocol === "https:" ? "https" : "http",
   });
 
@@ -21,7 +23,9 @@ export function proxy(request: NextRequest) {
       return NextResponse.rewrite(url);
     }
     case "redirect":
-      return NextResponse.redirect(route.url, 308);
+      // 307 (temporary): a permanent 308 is cached by browsers forever, so a config
+      // mistake could never be undone for people who already followed it.
+      return NextResponse.redirect(route.url, 307);
     default:
       return NextResponse.next();
   }

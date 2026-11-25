@@ -60,21 +60,33 @@ test.describe("installable app (PWA)", () => {
     expect(siteRegs).toBe(0);
   });
 
-  test("going offline shows the Amor offline page", async ({ page, context }) => {
+  test("going offline shows a working, styled Amor offline page", async ({ page, context }) => {
     await page.goto(`${APP}/discover`);
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
-      // wait until the worker controls the page (first load claims it)
       if (!navigator.serviceWorker.controller) {
         await new Promise((r) =>
           navigator.serviceWorker.addEventListener("controllerchange", r, { once: true }),
         );
       }
     });
+    // Simulate real life: weeks later, after deploys, the browser's HTTP cache no longer
+    // holds this build's CSS/JS. Only what the service worker cached can be used.
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Network.clearBrowserCache");
     await context.setOffline(true);
     await page.goto(`${APP}/chats`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.offline.title);
-    await expect(page.getByRole("button", { name: app.offline.retry })).toBeVisible();
+    await expect(page.getByText(app.offline.body)).toBeVisible();
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg, "offline page is styled without the network").toBe("rgb(255, 237, 228)");
+    const retry = page.getByRole("button", { name: app.offline.retry });
+    await expect(retry).toBeVisible();
+    // "Try again" must work without any JavaScript bundle: it reloads the page.
+    const reloaded = page.waitForEvent("framenavigated");
+    await retry.click();
+    await reloaded;
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.offline.title);
     await context.setOffline(false);
   });
 });

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6B1D2F" />
+    <title>Offline · Amor</title>
+    <!--
+  Self-contained offline page (design: "Offline — Mobile 390"). The service worker serves this
+  when there's no connection, so it must not need ANY other file: styles and the image are inline,
+  and "Try again" works without JavaScript bundles. Colours = Lagos Sunset tokens (src/app/tokens.css).
+  Words must match src/content/app.json "offline" (a unit test checks this).
+-->
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        padding: 48px 24px;
+        text-align: center;
+        background: #ffede4;
+        color: #2e0a14;
+        font-family:
+          "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      h1 {
+        font-family: Fraunces, Georgia, "Times New Roman", serif;
+        font-weight: 600;
+        font-size: 1.875rem;
+        line-height: 2.25rem;
+      }
+      p {
+        max-width: 18.75rem;
+        font-size: 1rem;
+        line-height: 1.5rem;
+        color: #7a4a42;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      button {
+        min-height: 52px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 12px;
+        background: #ff6b4a;
+        color: #2e0a14;
+        font: 600 1rem/1.25rem inherit;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #e0482b;
+        outline-offset: 2px;
+      }
+      @media (min-width: 64rem) {
+        h1 {
+          font-size: 2.5rem;
+          line-height: 2.875rem;
+        }
+        p {
+          max-width: 26.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stack">
+      <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+        <circle cx="48" cy="40" r="36" fill="#FF6B4A" />
+        <rect y="68" width="96" height="28" rx="8" fill="#6B1D2F" />
+      </svg>
+      <h1>You&#39;re offline</h1>
+      <p>
+        Amor needs a connection to load new people and messages. Check your data or Wi-Fi, then try
+        again.
+      </p>
+      <form method="get"><button type="submit">Try again</button></form>
+    </main>
+  </body>
+</html>
