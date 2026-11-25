@@ -69,3 +69,16 @@ describe("resolveHostRoute", () => {
     expect(app("/app/discover")).toEqual({ kind: "rewrite", pathname: "/app/app/discover" });
   });
 });
+
+import { toPublicAppPath } from "@/lib/routing/host";
+
+describe("toPublicAppPath", () => {
+  it("strips the internal /app segment that the proxy rewrites into", () => {
+    expect(toPublicAppPath("/app/discover")).toBe("/discover");
+    expect(toPublicAppPath("/app")).toBe("/");
+  });
+  it("leaves public paths unchanged", () => {
+    expect(toPublicAppPath("/discover")).toBe("/discover");
+    expect(toPublicAppPath("/apple")).toBe("/apple");
+  });
+});

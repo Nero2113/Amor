@@ -49,3 +49,12 @@ export function resolveHostRoute(input: HostRouteInput): HostRoute {
 
   return { kind: "site" };
 }
+
+/**
+ * The path the user sees on the app host, given Next's internal path.
+ * The proxy rewrites app.amor.example/discover to /app/discover internally, and
+ * usePathname() reports that internal path, so components convert it back.
+ */
+export function toPublicAppPath(pathname: string): string {
+  return isInternalAppPath(pathname) ? pathname.slice(APP_SEGMENT.length) || "/" : pathname;
+}
