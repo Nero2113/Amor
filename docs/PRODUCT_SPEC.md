@@ -166,7 +166,10 @@ Pages: Home, How it works (5 steps), Verification & safety, Real dates (booking,
 
 ## 14. Brand
 
-No brand yet. **2–3 visual directions** will be proposed (frontend-design skill) for the owner to pick **before Phase 1 starts**.
+**Chosen: Direction A "Adire"** (see `docs/brand/directions.html`). Inspired by Yoruba indigo resist-dyed cloth.
+- Colours: Indigo `#1F2B6B` (primary), Night `#111943` (text/dark), Pale dye `#E3E7F6` (app background), Marigold `#F2A81D` (accent, reserved for compatibility, Top Picks and primary CTAs on dark), White `#FFFFFF`.
+- Type: **Bricolage Grotesque** (headings), **Figtree** (body and UI).
+- Motif: adire-style circles and diagonal resist-dye stripes, used sparingly as a pattern, never behind text.
 
 ## 15. Non-goals (for now)
 
