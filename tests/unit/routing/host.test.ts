@@ -26,7 +26,7 @@ describe("resolveHostRoute", () => {
     });
   });
 
-  it.each(["/_next/static/x.js", "/sw.js", "/icons/192.png", "/favicon.ico"])(
+  it.each(["/_next/static/x.js", "/sw.js", "/icons/192.png", "/favicon.ico", "/icon.png?abc123"])(
     "lets shared asset %s pass through on the app host",
     (path) => {
       expect(app(path)).toEqual({ kind: "site" });

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Amor app icon: the sunset mark (coral sun over a wine horizon) on peach. Full-bleed, so it also works as a maskable icon. -->
+  <rect width="512" height="512" fill="#FFEDE4"/>
+  <circle cx="256" cy="226" r="118" fill="#FF6B4A"/>
+  <rect x="120" y="318" width="272" height="78" rx="24" fill="#6B1D2F"/>
+</svg>

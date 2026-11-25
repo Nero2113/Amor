@@ -18,7 +18,7 @@ export interface HostRouteInput {
 }
 
 /** Files shared by both hosts (framework assets, service worker, icons). */
-const SHARED_PREFIXES = ["/_next/", "/sw.js", "/icons/", "/favicon", "/fonts/"];
+const SHARED_PREFIXES = ["/_next/", "/sw.js", "/icons/", "/icon.png", "/favicon", "/fonts/"];
 
 const APP_SEGMENT = "/app";
 
