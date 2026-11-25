@@ -1,0 +1,44 @@
+# Amor — Threat Model
+
+> Status: **Draft for approval (Phase 0)**. Method: STRIDE + abuse cases, written by hand (no `claude-security:threat-model` skill is available). A `claude-security` code scan runs at the end of Phases 2, 4, 6, 7 and 8 against the real code.
+
+## What we protect (most → least sensitive)
+1. **Identity data:** NIN-linked results, date of birth, legal name, temporary selfies/passport images (biometric = NDPA *sensitive personal data*)
+2. **Safety of people meeting in person:** whereabouts, date plans, share-my-date details
+3. **Private chats and voice notes**
+4. **Payment records** and entitlements
+5. **Admin/moderator powers** (ban, view identity data)
+
+## Attackers we expect
+Romance scammers ("send me ₦20k"), catfish, stalkers/ex-partners, harassers, bots/mass-likers, fraudsters faking payments, curious or malicious insiders (moderators), outside attackers after the identity database.
+
+## Threats and defences
+
+| # | Threat | How it could happen | Defences | Phase |
+|---|---|---|---|---|
+| T-01 | **Identity data leak** | DB breach, leaked backup, over-broad query | No raw NIN stored (keyed HMAC only, pepper kept outside the DB). Selfies deleted after verification (≤7 days if under review). `identity_verifications` unreadable by users. Moderator views go through an audited function only. EU region with encryption at rest. | 2 |
+| T-02 | **Bypassing the verification gate** | Calling the Supabase API directly while unverified | RLS on every people-facing table checks `is_active_verified()`. pgTAP + API tests (⭐). | 2 |
+| T-03 | **Fake / duplicate accounts** | Reusing a NIN, someone else's NIN, photo spoofing | Dojah liveness + face match. Unique NIN hash. Banned hash list. 3 attempts/day. Phone OTP. | 2 |
+| T-04 | **Catfish photo swap after onboarding** | User replaces the main photo with someone else's | *Owner decided: no re-check after onboarding.* Mitigation: reports for "not the person in photos" are prioritised, and moderators can force re-verification. **Residual risk accepted.** | 2/4 |
+| T-05 | **Forged Dojah result** | Attacker posts a fake "verified" to our webhook | Verify Dojah's signature/secret. Re-fetch the result from Dojah server-side. The browser can never set `verification_status`. | 2 |
+| T-06 | **Romance / money scams** | Requests for money, bank details, gift cards, moving to WhatsApp | Automatic pattern warnings to the recipient (English). Report in one tap. Permanent NIN ban. Safety tips on the website. | 4 |
+| T-07 | **Harassment / abusive messages** | Repeated unwanted messages, explicit content | Match-only chat. Two-way block. Report with chat context. Urgent 1h target. NIN ban. | 4 |
+| T-08 | **Ban evasion** | Banned user signs up again | NIN hash on the banned list survives account deletion. New phone numbers don't help. | 2/4 |
+| T-09 | **Stalking via location** | Inferring where someone is or lives | No GPS anywhere. Area-level only. Event check-ins store **no coordinates** (⭐ test), tags show for 14 days only, and only to verified co-attendees. Event codes are valid only during the event. | 6 |
+| T-10 | **Event code abuse** | Code leaked online so people fake attendance | Codes expire when the event ends. Organiser can rotate the code. One check-in per user per event. Admin can remove check-ins. | 6 |
+| T-11 | **Unsafe date, no one alerted** | User misses the check-in | *Owner decided: no automatic friend alert.* The friend has details via WhatsApp. The app checks in at the end time. **Residual risk accepted** and stated honestly in the UI ("Amor won't contact your friend"). | 6 |
+| T-12 | **Chat/voice note data exposure** | Guessable storage URLs, cached files | Private buckets. Short-lived signed URLs only for match members. Blocked → access removed. | 4 |
+| T-13 | **Payment fraud** | Fake success in the browser, forged/replayed webhooks | Credit only from Paystack webhooks with a valid HMAC-SHA512 signature. Re-verify the transaction via Paystack's API. Unique event id = exactly once (⭐). | 6/7 |
+| T-14 | **Insider abuse** | A moderator snoops on identity data or chats | Role-based access. Moderators see chat context only for reported conversations. Every identity view logged. Appeals go to a different moderator. | 4 |
+| T-15 | **Bots & mass-liking** | Scripts swiping everyone | 50 likes/day. OTP. Verification cost. Rate limits on functions. | 3 |
+| T-16 | **Account takeover** | SIM swap, OTP brute force | OTP rate limits + expiry. Notify on new device login **[Claude's call]**. Session revocation in Settings. | 2 |
+| T-17 | **Malicious uploads** | Oversized/malformed images or audio, EXIF GPS in photos | Size/type limits. Re-encode images and **strip EXIF (removes GPS)**. Audio length limits. | 2/4 |
+| T-18 | **NDPA non-compliance** | No consent, no erasure, no DPIA | Explicit biometric consent screen. 14-day erasure job. DPIA + legal review on the launch checklist. | 2/8 |
+| T-19 | **Secrets leakage** | Keys in git or the browser bundle | `.env` only, `.env.example` committed. Secret scanning in CI. Service keys only in Edge Functions. | 1 |
+| T-20 | **Minors** | Under-18 signs up | Age from verified DOB only. Urgent report category. | 2 |
+
+## Accepted residual risks (owner decisions)
+- T-04: no main-photo re-check after onboarding.
+- T-11: no automatic friend alert on a missed check-in.
+- Safety patterns are English-only, so Pidgin scam phrasing will be missed.
+- Free tiers have no backups. **Must be resolved before any real user data.**

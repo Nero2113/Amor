@@ -1,0 +1,98 @@
+# Amor — Content Drafts (for your approval)
+
+> Everything here is a **draft by Claude**. Edit freely. Strike out what you don't want and add your own. Nothing here is built until you approve it in the phase where it's used.
+
+## 1. Lagos areas (Phase 2)
+Ajah · Apapa · Festac · Gbagada · Ikeja · Ikeja GRA · Ikorodu · Ikoyi · Ilupeju · Isolo · Lekki Phase 1 · Lekki (Chevron–Ajah) · Magodo · Maryland · Ogba · Ojodu-Berger · Ojota · Oshodi · Surulere · Victoria Island · Yaba · Mainland (other) · Island (other)
+
+## 2. Profile prompts (Phase 2): users answer 3
+1. My perfect Lagos Saturday looks like…
+2. The way to my heart is…
+3. Jollof, fried rice or ofada? Defend your answer.
+4. I'm looking for someone who…
+5. A green flag I look for…
+6. A red flag for me is…
+7. My love language is…
+8. The most spontaneous thing I've done…
+9. I'll know it's going well when…
+10. My friends would describe me as…
+11. On Sunday you'll find me…
+12. The song I'd play on our road trip…
+13. I'm weirdly good at…
+14. My ideal first date is…
+15. Something I'm working on…
+16. Owambe or quiet night in?
+17. The last thing that made me laugh out loud…
+18. A dream I haven't given up on…
+19. I geek out about…
+20. Two truths and a lie…
+
+## 3. Values questions → compatibility % (Phase 5)
+
+Each question has a **weight** (total 100). The **fit table** says how well two answers go together (1 = perfect, 0.5 = workable, 0 = clash). Any question can be marked **dealbreaker**: then a fit of 0 hides the pair from each other.
+
+### Q1 Faith (weight 25): "How important is shared faith to you?"
+Answers: **A** Christian, faith is central · **B** Muslim, faith is central · **C** Religious but flexible · **D** Spiritual / Traditional · **E** Not religious
+
+| | A | B | C | D | E |
+|---|---|---|---|---|---|
+| A | 1 | 0 | 0.5 | 0 | 0 |
+| B | 0 | 1 | 0.5 | 0 | 0 |
+| C | 0.5 | 0.5 | 1 | 0.5 | 0.5 |
+| D | 0 | 0 | 0.5 | 1 | 0.5 |
+| E | 0 | 0 | 0.5 | 0.5 | 1 |
+
+### Q2 Kids (weight 25): "Do you want children?"
+**A** Yes, definitely · **B** Maybe / open · **C** No · **D** I have kids and want more · **E** I have kids, don't want more
+Fit: same answer = 1. B with anything = 0.5. A–C, A–E, D–C, D–E = 0. A–D, C–E = 1.
+
+### Q3 Relocation (weight 15): "Would you relocate (japa) or move cities for the right person or opportunity?"
+**A** Planning to japa · **B** Open to moving · **C** Staying in Nigeria · **D** Staying in my city
+Fit: same = 1. B with anything = 0.5. A–C, A–D = 0. C–D = 0.5.
+
+### Q4 Career (weight 15): "How do you see work and family balance?"
+**A** Both partners build careers · **B** One focuses on home when kids come · **C** Flexible, we decide together
+Fit: same = 1. C with anything = 0.5. A–B = 0.
+
+### Q5 Family (weight 20): "How involved should extended family be in our relationship?"
+**A** Very, family approval matters · **B** Involved but we decide · **C** Mostly private between us
+Fit: same = 1. A–B, B–C = 0.5. A–C = 0.
+
+### Worked example
+Ada: Faith C, Kids A, Relocation B, Career A, Family B. Tunde: Faith A, Kids A, Relocation C, Career C, Family A.
+- Faith 25×0.5 = 12.5 · Kids 25×1 = 25 · Relocation 15×0.5 = 7.5 · Career 15×0.5 = 7.5 · Family 20×0.5 = 10
+- Total 62.5 / 100 → **63% compatible**. No zeros, so no dealbreaker applies.
+
+## 4. My Type traits (Phase 5)
+- **Height:** under 160cm · 160–170 · 170–180 · 180–190 · 190+
+- **Build:** slim · athletic · average · curvy · big & beautiful
+- **Style:** corporate · casual · Afro/native wear lover · streetwear · church/mosque fine
+- **Personality (pick up to 3):** calm · outgoing · ambitious · funny · romantic · homebody · adventurous · intellectual · spiritual · family-oriented
+- **Interests (pick up to 5):** football · Afrobeats & concerts · cooking · tech · fitness · travel · reading · Nollywood & movies · fashion · church/mosque activities · business/hustle · gaming · art
+
+## 5. Chat question cards & games (Phase 5)
+**Jollof debate:** Nigerian or Ghanaian jollof, and what's the secret ingredient? · Party jollof vs home jollof?
+**Love language:** Which do you need most: words, time, gifts, help, or touch? · How did you know your love language?
+**Would you rather:** Live on the Island with traffic or the Mainland with peace? · Suya date or fine dining? · Owambe every weekend or never again? · Detty December in Lagos or a quiet trip abroad?
+**Quick-fire:** Best Nigerian snack? · Most played song this month? · Early bird or night crawler?
+**Deeper:** What does a good relationship look like to you? · What's something your parents got right about love?
+**Two truths and a lie:** take turns.
+**Date-night themes (Fridays):** "Throwback Friday" (90s/00s Naija music) · "Foodie Friday" · "Dream holiday".
+
+## 6. Money / off-app warning patterns (Phase 4, English)
+Triggers a safety tip for the **recipient**:
+- Naira amounts: `₦\d+`, `N\d+k`, `\d+k` near *send/transfer/borrow/lend/need*
+- "account number", "acct no", "bank details", "send to my account", bank names (GTB, Access, Opay, Palmpay, Kuda, Moniepoint, UBA, First Bank, Zenith…)
+- "gift card", "itunes", "steam card", "airtime", "recharge card"
+- crypto: "bitcoin", "usdt", "wallet address"
+- "investment", "double your money", "forex"
+- off-app: "whatsapp", "telegram", "snap", "my number is", phone-number patterns (`0[789][01]\d{8}`, `+234…`)
+
+Safety tip text: *"Heads up: Amor members never need to send money to someone they haven't met. If anyone asks for money, bank details or gift cards, please report them."*
+
+## 7. Suggested opener templates (Phase 4)
+- "You said '{prompt_answer_short}' for *{prompt}*. Tell me more!"
+- "{prompt}: I'd have said ___. How did you pick yours?"
+- "Okay, your answer to *{prompt}* has me curious…"
+- (if voice intro) "Loved your voice intro! What's the story behind it?"
+- (if same area) "Another {area} person! Favourite spot around there?"
