@@ -120,7 +120,14 @@ for (const [key, x] of [
       b.textAlignHorizontal = "CENTER";
       b.resize(desktop ? 520 : 320, b.height);
       b.textAutoResize = "HEIGHT";
-      button(f, "Primary", "Large", d.back);
+      // Matches src/app/app/page.tsx: "Get started" → sign-in, then a quiet link back to the website.
+      const actions = AL("VERTICAL", f, "Actions");
+      await gap(actions, "spacing/3");
+      actions.resize(320, 10);
+      actions.counterAxisSizingMode = "FIXED";
+      button(actions, "Primary", "Large", d.start, true);
+      const back = button(actions, "Ghost", "Large", d.back, true);
+      back.findOne((n) => n.type === "TEXT").fills = [await paint("color/text/on-brand")];
     } else {
       const c = await emptyState(f, d.title, d.body, desktop);
       c.layoutGrow = 0;
