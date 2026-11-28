@@ -12,6 +12,7 @@ create schema if not exists extensions;
 
 create table if not exists auth.users (
   id uuid primary key,
+  email text unique,
   phone text unique,
   created_at timestamptz not null default now()
 );
@@ -37,3 +38,10 @@ $$;
 
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid(), auth.role() to anon, authenticated, service_role;
+
+-- Supabase's default privileges: new tables/functions in public are granted to the API roles,
+-- and Row Level Security decides what each role can actually see.
+grant usage on schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
