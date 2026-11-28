@@ -1,0 +1,115 @@
+{
+ "fileKey": "aR1wzxNvWVam2d43M4Agi8",
+ "fileUrl": "https://www.figma.com/design/aR1wzxNvWVam2d43M4Agi8",
+ "collections": {
+  "primitives": "VariableCollectionId:2:2",
+  "color": "VariableCollectionId:2:16",
+  "spacing": "VariableCollectionId:2:37"
+ },
+ "variables": {
+  "color/bg/app": "VariableID:2:17",
+  "color/bg/surface": "VariableID:2:18",
+  "color/bg/brand": "VariableID:2:19",
+  "color/bg/brand-strong": "VariableID:2:20",
+  "color/bg/brand-soft": "VariableID:2:21",
+  "color/bg/accent": "VariableID:2:22",
+  "color/bg/accent-soft": "VariableID:2:23",
+  "color/bg/danger-soft": "VariableID:2:24",
+  "color/text/primary": "VariableID:2:25",
+  "color/text/secondary": "VariableID:2:26",
+  "color/text/brand": "VariableID:2:27",
+  "color/text/on-brand": "VariableID:2:28",
+  "color/text/accent-on-brand": "VariableID:2:29",
+  "color/text/danger": "VariableID:2:30",
+  "color/text/success": "VariableID:2:31",
+  "color/border/default": "VariableID:2:32",
+  "color/border/subtle": "VariableID:2:33",
+  "color/border/strong": "VariableID:2:34",
+  "color/border/focus": "VariableID:2:35",
+  "color/border/danger": "VariableID:2:36",
+  "spacing/1": "VariableID:2:38",
+  "spacing/2": "VariableID:2:39",
+  "spacing/3": "VariableID:2:40",
+  "spacing/4": "VariableID:2:41",
+  "spacing/5": "VariableID:2:42",
+  "spacing/6": "VariableID:2:43",
+  "spacing/8": "VariableID:2:44",
+  "spacing/10": "VariableID:2:45",
+  "spacing/12": "VariableID:2:46",
+  "spacing/16": "VariableID:2:47",
+  "radius/sm": "VariableID:2:48",
+  "radius/md": "VariableID:2:49",
+  "radius/lg": "VariableID:2:50",
+  "radius/xl": "VariableID:2:51",
+  "radius/full": "VariableID:2:52"
+ },
+ "completedSteps": [
+  "variables",
+  "textStyles",
+  "components"
+ ],
+ "pages": {
+  "Design system": "0:1",
+  "Website": "3:14",
+  "App": "3:15"
+ },
+ "textStyles": [
+  "Display/XL",
+  "Display/L",
+  "Heading/L",
+  "Heading/M",
+  "Heading/S",
+  "Body/L",
+  "Body/M",
+  "Body/S",
+  "Label/M",
+  "Label/S"
+ ],
+ "components": {
+  "Button": "4:18",
+  "Badge": "4:27",
+  "Input": "4:43",
+  "ProfileCard": "5:2",
+  "ChatBubble": "5:71",
+  "NavItem": "5:84",
+  "BottomNav": "5:85",
+  "Sidebar": "5:98"
+ },
+ "notes": [
+  "Starter plan: max 3 pages per file"
+ ],
+ "theme": {
+  "palette": "Lagos Sunset",
+  "primitives": {
+   "wine/500": "#6B1D2F",
+   "wine/900": "#2E0A14",
+   "wine/400": "#8A3346",
+   "peach/100": "#FFEDE4",
+   "coral/500": "#FF6B4A",
+   "coral/100": "#FFD9CC",
+   "coral/600": "#E0482B",
+   "golden/400": "#FFB547",
+   "clay/600": "#7A4A42",
+   "clay/400": "#A97A6E",
+   "clay/200": "#F3DDD5",
+   "white": "#FFFFFF",
+   "red/600": "#B42318",
+   "red/100": "#FDE7E5",
+   "green/600": "#16794C"
+  },
+  "fonts": {
+   "chosen": "Fraunces (headings, SemiBold) + Plus Jakarta Sans (body Regular, labels SemiBold)",
+   "appliedInFigma": false
+  }
+ },
+ "frames": {
+  "Home \u2014 Desktop 1440": "7:22",
+  "Home \u2014 Mobile 390": "8:90"
+ },
+ "pendingInFigma": [
+  "Apply Fraunces/Plus Jakarta Sans to 10 text styles (sizes: Display/XL 56/60, Display/L 40/46, Heading/L 30/36, Heading/M 24/30, Heading/S 20/26, Body/L 18/28, Body/M 16/24, Body/S 14/20, Label/M 16/20, Label/S 13/16)",
+  "Delete boards: Palette options, Font options (page Design system)",
+  "Re-apply Heading/L to Sidebar logo text"
+ ],
+ "blocker": "Figma Starter/View seat: 20 MCP calls per month \u2014 limit reached 2026-11-25"
+}

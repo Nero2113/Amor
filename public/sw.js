@@ -1,0 +1,33 @@
+/* Amor service worker (app.amor.example only).
+ * - Precaches the self-contained offline page (public/offline.html: inline styles,
+ *   no other files), so it always renders correctly with no connection.
+ * - Page navigations: network first; if the network fails, show the offline page.
+ * Nothing else is cached, so users never see stale profiles or messages.
+ * Bump VERSION whenever offline.html changes so installed apps pick up the new copy. */
+const VERSION = "amor-v2";
+const OFFLINE_URL = "/offline.html";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then((c) => c.add(new Request(OFFLINE_URL, { cache: "reload" })))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(
+    fetch(event.request).catch(() => caches.match("/offline.html", { cacheName: VERSION })),
+  );
+});

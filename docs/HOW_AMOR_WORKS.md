@@ -1,25 +1,114 @@
 # How Amor Works (plain-language guide)
 
-> Updated at the end of every phase. **Current: end of Phase 0. No code yet, only planning.**
+> Updated at the end of every phase. **Current: end of Phase 1** (foundation, design system, website, installable app shell). Sign-up, verification and everything people do in the app arrive from Phase 2.
 
-## The big picture
-Amor is one Next.js project that serves two things:
-- **The website** (`amor.example`): pages that explain Amor and send people to sign up.
-- **The app** (`app.amor.example`): the product itself, installable on a phone's home screen like an app (a "PWA").
+## 1. The big picture
 
-Behind both sits **Supabase**, which is four things in one: a **Postgres database** (where profiles, likes, matches and messages live), **login** (phone number + SMS code), **realtime** (pushes new chat messages instantly), and **file storage** (photos, voice notes).
+Amor is **one Next.js project** that answers on two web addresses:
 
-## The most important design idea
-**The database enforces the rules, not the screens.** For example, "you can't see anyone until you're verified" is written as a rule on the database tables themselves (called Row-Level Security). So even if someone skips our screens and talks to the database directly, they get nothing back.
+| Address | What it serves | Code lives in |
+|---|---|---|
+| `amor.example` (locally `localhost:3000`) | The **website**: Home, How it works, Safety, Real dates, Pricing, FAQ, Privacy, Terms | `src/app/(site)/` |
+| `app.amor.example` (locally `app.localhost:3000`) | The **app**: welcome screen, the four tabs, offline page. Installable on a phone's home screen. | `src/app/app/` |
 
-## Outside services
-- **Dojah** checks a NIN and a live selfie. We never keep the NIN itself, only a scrambled fingerprint of it (a "keyed hash"). That's enough to stop the same NIN signing up twice and to enforce bans.
-- **Termii** sends the SMS login codes.
-- **Paystack** takes payments. We only believe a payment happened when Paystack's server tells our server, with a signature we check.
+Behind both sits **Supabase**: the database, login, real-time chat and file storage. In Phase 1 it's connected but stores nothing yet.
 
-## Where to read more
-- `PRODUCT_SPEC.md`: what Amor does, feature by feature
-- `ARCHITECTURE.md`: the technical layout, data tables and a diagram
-- `THREAT_MODEL.md`: what could go wrong and how we defend against it
-- `PLAN.md`: what gets built in each phase
-- `CONTENT_DRAFTS.md`: prompts, values questions, games and safety phrases awaiting approval
+## 2. How one project serves two addresses
+
+Every request first goes through **`src/proxy.ts`** (Next 16 calls middleware "proxy"). It asks `resolveHostRoute()` in `src/lib/routing/host.ts` what to do:
+
+- **Website address:** show the page as-is.
+- **App address:** quietly *rewrite* the request into the internal `/app` folder. So `app.amor.example/discover` shows `src/app/app/(tabs)/discover/page.tsx`, but the address bar still says `/discover`.
+- **`/app/...` typed on the website address:** redirect to the app address, so the internal folder name is never exposed.
+- **Shared files** (`/_next/…`, `/icons/…`, `/sw.js`, the favicon) pass straight through on both addresses.
+- **Unknown addresses** (e.g. Vercel preview links) are treated as the website.
+
+One gotcha, fixed: inside the app, Next reports the *internal* path (`/app/discover`). The nav converts it back with `toPublicAppPath()` so the right tab lights up.
+
+## 3. Design → code: how they stay linked
+
+The design is the source of truth, and it lives **in the repo**:
+
+```
+design/amor.fig        ← the design file (open in OpenPencil or Figma)
+design/scripts/*.js    ← scripts that build it: tokens, components, every screen
+design/exports/*.png   ← rendered screens for review
+design/icon.svg        ← the app icon
+```
+
+`pnpm design:build` rebuilds the design file and the PNGs with the OpenPencil command-line tool. Three links keep design and code in step:
+
+1. **Colours.** `pnpm design:tokens` writes `src/app/tokens.css` straight from the design file's variables. The app never hand-types a colour. A unit test fails if anyone does, and another checks that every text/background pair is readable (WCAG AA).
+2. **Words.** All website copy is in `src/content/site.json`, and app copy in `src/content/app.json`. The design scripts *and* the pages read these files, so the text in the design and on the site is always the same.
+3. **Names.** Design variable `color/bg/accent` is CSS `var(--color-bg-accent)`, the Tailwind class is `bg-accent`, and text style `Heading/L` is the class `text-heading-l`. Each design component's description names its React file.
+
+**Brand: "Lagos Sunset".** Wine `#6B1D2F`, deep wine `#2E0A14`, sunset coral `#FF6B4A` (main buttons, always with dark text), golden hour `#FFB547` (compatibility, Top Picks), peach `#FFEDE4` (app background). Fonts: **Fraunces** for headings and **Plus Jakarta Sans** for everything else, served from our own domain (no requests to Google from users' phones).
+
+## 4. Folder tour
+
+```
+src/
+  proxy.ts                    every request starts here (host routing)
+  lib/routing/host.ts         the routing decisions, unit-tested
+  lib/site/urls.ts            appUrl(): where "Join Amor free" points
+  lib/supabase/               database connection helpers (used from Phase 2)
+  content/site.json           website words (shared with the design)
+  content/app.json            app words (shared with the design)
+  app/
+    layout.tsx                fonts, page title, theme colour
+    globals.css               imports tokens.css; Tailwind theme; text styles; focus + reduced motion
+    tokens.css                GENERATED from the design file
+    (site)/                   website pages + header/footer layout
+    app/                      the app (installable)
+      layout.tsx              manifest link + service worker registration
+      page.tsx                Welcome
+      (tabs)/                 Discover, Likes, Chats, Profile + bottom nav / sidebar
+      offline/                shown when there's no connection
+      manifest.webmanifest/   the install manifest
+      design/                 living component gallery (hidden in production)
+  components/
+    ui/                       Button, Input, Badge, ProfileCard, ChatBubble, EmptyState, icons, AppNav
+    site/                     SiteHeader, SiteNav (mobile menu), SiteFooter, page blocks
+    app/                      RegisterSW, RetryButton
+public/sw.js                  the service worker (offline fallback)
+public/icons/                 app icons (generated by pnpm icons)
+supabase/                     database: migrations, tests, test-only Supabase stand-in
+tests/unit/                   logic tests (Vitest)
+tests/e2e/                    browser tests (Playwright) at 360, 390 and 1440px
+design/                       the design (see section 3)
+docs/                         spec, architecture, threat model, plans, this guide
+```
+
+## 5. The installable app (PWA)
+
+- **Manifest** (`/manifest.webmanifest`, app address only) tells phones the app's name, colours and icons, so it can be added to the home screen.
+- **Service worker** (`public/sw.js`) is a small script the browser keeps running for the app. Right now it does one job: if you open a page with no connection, it shows the Amor offline page instead of the browser's error. It deliberately caches nothing else, so nobody ever sees stale profiles or messages.
+
+## 6. Tests and CI
+
+| Command | What it checks | Count (end of Phase 1) |
+|---|---|---|
+| `pnpm test` | Logic: host routing, colour contrast, single colour source | 39 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 3 |
+| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline | 97 (+2 phone-only skips on desktop) |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
+
+**CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database tests on the **real** Supabase stack: https://github.com/Nero2113/Amor/actions
+
+## 7. Run it locally
+
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
+
+Website: http://localhost:3000 · App: http://app.localhost:3000 · Component gallery: http://app.localhost:3000/design
+
+To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.json`), run `pnpm design:build`, check `design/exports/`, then `pnpm design:tokens` if colours changed. Building the design needs `npm i -g @open-pencil/cli` and network access to the font hosts.
+
+## 8. Decisions and workarounds worth knowing
+
+- **Design tool:** Figma's free plan allows only 20 AI tool calls a month, so the design moved to OpenPencil (open source, Figma-compatible `.fig` files). An early Figma copy exists but is out of date.
+- **Local database tests** use plain PostgreSQL plus a tiny stand-in for Supabase's `auth.uid()`, because this build environment can't download the full Supabase stack. CI runs the same tests on real Supabase.
+- **Before real users:** Supabase Pro (backups) and Vercel Pro (commercial use) are required, plus legal review of Privacy/Terms and a DPIA. These are on the launch checklist.

@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Files that only contain dummy example values"
+paths = ['''\.env\.example$''', '''pnpm-lock\.yaml$''']
+
+[[allowlists]]
+description = "Figma file keys identify a file; they grant no access on their own"
+regexTarget = "line"
+regexes = ['''"fileKey":\s*"[A-Za-z0-9]{22}"''']

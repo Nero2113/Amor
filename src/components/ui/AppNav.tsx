@@ -1,0 +1,72 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { toPublicAppPath } from "@/lib/routing/host";
+import { cn } from "./cn";
+import { NAV_ITEMS } from "./nav-items";
+
+/** Design: NavItem (Layout = Bottom). Phones and tablets below 1024px. */
+export function BottomNav() {
+  const pathname = toPublicAppPath(usePathname());
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
+    >
+      {NAV_ITEMS.map(({ href, label, Icon }) => {
+        const active = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex min-h-14 min-w-[4.75rem] flex-col items-center justify-center gap-1 rounded-md text-label-s",
+              active ? "text-ink-brand" : "text-ink-muted",
+            )}
+          >
+            <Icon />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Design: Sidebar. Desktop, 1024px and up. */
+export function Sidebar() {
+  const pathname = toPublicAppPath(usePathname());
+  return (
+    <nav
+      aria-label="Main"
+      className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 border-r border-line-subtle bg-surface px-4 pt-6 lg:flex"
+    >
+      <Link
+        href="/discover"
+        className="mb-4 min-h-11 text-heading-l text-ink-brand"
+        aria-label="Amor home"
+      >
+        amor
+      </Link>
+      {NAV_ITEMS.map(({ href, label, Icon }) => {
+        const active = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex min-h-12 items-center gap-3 rounded-md px-4 text-label-s transition-colors",
+              active ? "bg-app text-ink-brand" : "text-ink-muted hover:bg-app",
+            )}
+          >
+            <Icon />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

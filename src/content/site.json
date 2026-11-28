@@ -1,0 +1,368 @@
+{
+  "cta": "Join Amor free",
+  "nav": [
+    { "path": "/how-it-works", "label": "How it works" },
+    { "path": "/safety", "label": "Safety" },
+    { "path": "/real-dates", "label": "Real dates" },
+    { "path": "/pricing", "label": "Pricing" },
+    { "path": "/faq", "label": "FAQ" }
+  ],
+  "footer": [
+    { "path": "/how-it-works", "label": "How it works" },
+    { "path": "/safety", "label": "Safety" },
+    { "path": "/real-dates", "label": "Real dates" },
+    { "path": "/pricing", "label": "Pricing" },
+    { "path": "/faq", "label": "FAQ" },
+    { "path": "/privacy", "label": "Privacy" },
+    { "path": "/terms", "label": "Terms" }
+  ],
+  "copyright": "© 2026 Amor. Made in Lagos.",
+  "home": {
+    "title": "Real people.\nReal dates.",
+    "intro": "Everyone on Amor is NIN-verified, so the person you match with is who they say they are.",
+    "secondaryCta": "See how it works",
+    "trust": ["NIN + live selfie for everyone", "Safety tools always free", "Lagos first"],
+    "stepsHeading": "From swipe to a real date",
+    "safetyHeading": "Safe by design, and always free",
+    "safetyIntro": "Every safety tool is free, forever. Nobody pays to be protected.",
+    "datesHeading": "Chats that turn into dates",
+    "pricingHeading": "Free where it matters",
+    "finalCta": "Ready to meet someone real?"
+  },
+  "steps": [
+    {
+      "title": "Verify",
+      "short": "NIN and a live selfie. Takes about two minutes.",
+      "body": "Enter your NIN and take a live selfie. We check that you're a real person, that the face matches your NIN record and that you're 18 or older. If it doesn't work first time, you can try again or ask a person to review it."
+    },
+    {
+      "title": "Build your profile",
+      "short": "Photos, three prompts and an optional voice intro.",
+      "body": "Add 2 to 6 photos, answer three prompts and, if you like, record a voice intro of up to 30 seconds. Your name and age come from your verified ID, and everyone gets the verified badge."
+    },
+    {
+      "title": "Discover",
+      "short": "Top Picks, compatibility % and a deck that's easy to swipe.",
+      "body": "Each day starts with your Top Picks, the people most compatible with you. Then swipe right to like and left to pass. Tap any card to see their full profile, prompts and voice intro."
+    },
+    {
+      "title": "Match and chat",
+      "short": "Say hello within 72 hours, or the match fades.",
+      "body": "When you both like each other, it's a match. Either of you can message first, and we suggest openers so nobody starts with just \"hi\". If nobody says anything within 72 hours, the match disappears."
+    },
+    {
+      "title": "Meet",
+      "short": "Suggested spots, Friday date night and monthly mixers.",
+      "body": "Share when you're free and we'll find times that work for both of you, with suggested spots nearby. Send your plans to a friend before you go."
+    }
+  ],
+  "safety": [
+    {
+      "title": "We never store your NIN",
+      "body": "Only a scrambled fingerprint, so one NIN means one account and bans stick."
+    },
+    {
+      "title": "Your selfie is deleted",
+      "body": "Right after it's checked. We keep the result, not the face."
+    },
+    {
+      "title": "Money-request warnings",
+      "body": "We flag messages asking for money, bank details or gift cards."
+    },
+    { "title": "Report or block in one tap", "body": "Blocked people disappear from both sides." },
+    {
+      "title": "No live location, ever",
+      "body": "You show an area like Yaba or Lekki, never your exact spot."
+    },
+    {
+      "title": "Real people review reports",
+      "body": "Urgent reports get a response within an hour."
+    }
+  ],
+  "dateFeatures": [
+    {
+      "title": "Friday date night",
+      "body": "Every Friday, 7 to 11pm: extra Top Picks, a live counter and themed games.",
+      "tone": "brand"
+    },
+    {
+      "title": "Monthly mixers",
+      "body": "Meet verified members in person. Tickets are ₦10,000.",
+      "tone": "accent"
+    },
+    {
+      "title": "Share my date",
+      "body": "Send your plans to a friend on WhatsApp before you go.",
+      "tone": "surface"
+    }
+  ],
+  "plans": {
+    "free": {
+      "title": "Free forever",
+      "price": "₦0",
+      "items": [
+        "Discover and like",
+        "Chat with your matches",
+        "NIN verification",
+        "Every safety tool",
+        "1 Super Like a day"
+      ]
+    },
+    "plus": {
+      "title": "Amor Plus",
+      "price": "₦6,000/month",
+      "items": [
+        "See everyone who liked you",
+        "5 Super Likes a week",
+        "1 Boost a week",
+        "Cancel anytime"
+      ]
+    }
+  },
+  "pages": {
+    "how-it-works": {
+      "navLabel": "How it works",
+      "title": "How Amor works",
+      "intro": "Five steps from sign-up to a real date. Everything on this page is free.",
+      "closing": {
+        "title": "Ready when you are",
+        "body": "Verification takes about two minutes, and it's free."
+      }
+    },
+    "safety": {
+      "navLabel": "Safety",
+      "title": "Verified, and safe by design",
+      "intro": "Everyone on Amor has passed a NIN check and a live selfie. Here's exactly what we check, what we keep, and how we protect you.",
+      "sections": [
+        {
+          "title": "What we check",
+          "items": [
+            { "title": "You're a real person", "body": "A live selfie, not a photo of a photo." },
+            {
+              "title": "You match your NIN",
+              "body": "Your face is compared with your NIN record by our verification partner, Dojah."
+            },
+            {
+              "title": "You're 18 or older",
+              "body": "Your age comes from your verified date of birth. Nobody can type their own."
+            },
+            {
+              "title": "One NIN, one account",
+              "body": "The same NIN can't open a second account, and banned NINs can't come back."
+            }
+          ]
+        },
+        {
+          "title": "What we keep, and what we don't",
+          "rows": [
+            {
+              "label": "Your NIN number",
+              "value": "Never stored. We keep a scrambled fingerprint only."
+            },
+            {
+              "label": "Your live selfie",
+              "value": "Deleted right after the check. If you ask a person to review a failed check, it's kept for up to 7 days, then deleted."
+            },
+            {
+              "label": "Your name and date of birth",
+              "value": "Kept, from your verified ID, so your profile is real."
+            },
+            { "label": "Your location", "value": "Never. You choose an area, like Yaba or Lekki." }
+          ]
+        },
+        {
+          "title": "Tools that protect you",
+          "items": [
+            {
+              "title": "Money-request warnings",
+              "body": "If someone asks for money, bank details or gift cards, or pushes you to move to WhatsApp, we show you a safety tip."
+            },
+            {
+              "title": "Report or block in one tap",
+              "body": "From any profile or chat. Blocked people disappear from both sides."
+            },
+            {
+              "title": "Bans that stick",
+              "body": "Serious offences get a permanent ban tied to the NIN, with one appeal reviewed by a different moderator."
+            },
+            {
+              "title": "Share my date",
+              "body": "Send your date's details to a friend on WhatsApp, and we'll check in when the date should be over."
+            },
+            {
+              "title": "People, not just software",
+              "body": "Our moderators answer reports within 24 hours, and within 1 hour for anything urgent."
+            }
+          ]
+        }
+      ],
+      "closing": {
+        "title": "Safety tools are never paid",
+        "body": "Every tool on this page is free, forever."
+      }
+    },
+    "real-dates": {
+      "navLabel": "Real dates",
+      "title": "From chat to a real date",
+      "intro": "Amor is built to get you off your phone and onto a date, safely.",
+      "sections": [
+        {
+          "title": "Ways to meet",
+          "items": [
+            {
+              "title": "Date booking",
+              "body": "Both of you share when you're free. We find the times that work and suggest spots nearby."
+            },
+            {
+              "title": "Share my date",
+              "body": "Before you go, send who, where and when to a friend on WhatsApp. We'll check in when the date should be over."
+            },
+            {
+              "title": "You were both at…",
+              "body": "Check in to a wedding, concert or church programme with the organiser's event code. Other verified guests who checked in see \"You were both at…\" for 14 days. Your location is never shared or stored."
+            },
+            {
+              "title": "Friday date night",
+              "body": "Every Friday from 7 to 11pm: 5 extra Top Picks, a live counter of who's swiping in your city, and themed games."
+            },
+            {
+              "title": "Monthly mixers",
+              "body": "In-person events for verified members only. Tickets are ₦10,000, places are limited, and there's a waitlist when they're full."
+            }
+          ]
+        }
+      ],
+      "closing": {
+        "title": "Your next date starts here",
+        "body": "Join free, get verified, and see who's near you."
+      }
+    },
+    "pricing": {
+      "navLabel": "Pricing",
+      "title": "Free where it matters",
+      "intro": "Meeting people and staying safe should never cost money. Amor Plus is there if you want extras.",
+      "notes": [
+        {
+          "title": "Mixer tickets",
+          "body": "₦10,000 per event, paid separately. Tickets aren't refundable."
+        },
+        {
+          "title": "How you pay",
+          "body": "Card, bank transfer or USSD, through Paystack. Cancel Amor Plus anytime; it lasts until the end of the month you paid for."
+        },
+        {
+          "title": "Safety tools are never paid",
+          "body": "Reporting, blocking, verification and every safety feature stay free, forever."
+        }
+      ]
+    },
+    "faq": {
+      "navLabel": "FAQ",
+      "title": "Questions, answered",
+      "intro": "Can't find your answer? Email hello@amor.example.",
+      "items": [
+        {
+          "q": "Why do you need my NIN?",
+          "a": "So everyone on Amor is a real, verified person who is 18 or older, and so banned people can't simply make a new account."
+        },
+        {
+          "q": "Do you keep my NIN or my selfie?",
+          "a": "No. We never store your NIN number, only a scrambled fingerprint of it. Your selfie is deleted right after it's checked."
+        },
+        {
+          "q": "Is Amor free?",
+          "a": "Yes. Discovering, liking, chatting, verification and every safety tool are free. Amor Plus (₦6,000/month) adds extras like seeing everyone who liked you."
+        },
+        {
+          "q": "Which cities is Amor in?",
+          "a": "Lagos first, then Abuja and Port Harcourt. If you're somewhere else, you can verify and join the waitlist for your city."
+        },
+        {
+          "q": "What happens if nobody messages after a match?",
+          "a": "If neither of you sends a message within 72 hours, the match disappears. You can see the countdown on new matches."
+        },
+        {
+          "q": "I'm Nigerian but live abroad. Can I join?",
+          "a": "Soon. You'll be able to verify with your international passport and choose a Nigerian city to meet people in."
+        },
+        {
+          "q": "What if my verification fails?",
+          "a": "You can try again up to 3 times a day. After that, you can ask a person to review it."
+        },
+        {
+          "q": "Someone asked me for money. What should I do?",
+          "a": "Don't send it. Report them from the chat in one tap. Amor members never need to send money to someone they haven't met."
+        },
+        {
+          "q": "How do I delete my account?",
+          "a": "In Settings. Your profile disappears straight away, you have 14 days to change your mind, and then your data is erased."
+        }
+      ]
+    },
+    "privacy": {
+      "navLabel": "Privacy",
+      "title": "Privacy policy",
+      "draft": "Draft — needs legal review before launch.",
+      "intro": "How Amor collects, uses and protects your personal data under the Nigeria Data Protection Act 2023 (NDPA).",
+      "legal": [
+        {
+          "title": "Who we are",
+          "body": "Amor is a dating service for adults in Nigeria. For privacy questions, contact our Data Protection Officer at privacy@amor.example."
+        },
+        {
+          "title": "What we collect",
+          "body": "Your phone number; your verified name and date of birth; a scrambled fingerprint of your NIN (never the number itself); your profile (photos, prompts, voice intro, area); your likes, matches and messages; and, if you buy anything, a record of the payment."
+        },
+        {
+          "title": "Identity verification and your selfie",
+          "body": "We use Dojah to check your NIN and live selfie. Your selfie is biometric data, so we ask for your explicit consent first. It is deleted right after the check, unless you ask for a manual review, in which case it's kept encrypted for up to 7 days."
+        },
+        {
+          "title": "Why we use your data",
+          "body": "To verify that members are real adults, to show you people and help you match, to keep members safe, to handle payments, and to meet our legal obligations."
+        },
+        {
+          "title": "Where your data is stored",
+          "body": "With our hosting provider in the European Union, protected by the safeguards the NDPA requires for transfers outside Nigeria."
+        },
+        {
+          "title": "How long we keep it",
+          "body": "For as long as your account is open. When you delete your account, your profile is hidden immediately and erased after 14 days. We keep the NIN fingerprint only if your account was banned, and payment records only as long as the law requires."
+        },
+        {
+          "title": "Your rights",
+          "body": "You can see, correct, download or delete your data, withdraw consent, and complain to the Nigeria Data Protection Commission. Most of this you can do in Settings; for anything else, contact our DPO."
+        }
+      ]
+    },
+    "terms": {
+      "navLabel": "Terms",
+      "title": "Terms of use",
+      "draft": "Draft — needs legal review before launch.",
+      "intro": "The rules for using Amor. By joining, you agree to them.",
+      "legal": [
+        {
+          "title": "Who can join",
+          "body": "You must be 18 or older and pass NIN (or passport) and live-selfie verification. One person, one account."
+        },
+        {
+          "title": "How to behave",
+          "body": "Be honest and respectful. No harassment, hate, explicit content without consent, scams, requests for money, or pretending to be someone else."
+        },
+        {
+          "title": "Safety and moderation",
+          "body": "We review reports and may warn, suspend or permanently ban accounts. Bans are tied to your verified NIN. You can appeal a ban once."
+        },
+        {
+          "title": "Paid features",
+          "body": "Amor Plus is a monthly subscription you can cancel anytime; it lasts until the end of the paid period. Mixer tickets are not refundable. Safety tools are never paid."
+        },
+        {
+          "title": "Meeting in person",
+          "body": "Meet in public places and tell a friend your plans. Amor checks identities, but we can't guarantee how anyone behaves."
+        },
+        { "title": "Contact", "body": "Questions about these terms: legal@amor.example." }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+/* GENERATED from design/amor.fig by design/tokens.sh. Do not edit by hand: change the design, then run pnpm design:tokens. */
+:root {
+  --wine-500: #6B1D2F;
+  --wine-900: #2E0A14;
+  --wine-400: #8A3346;
+  --peach-100: #FFEDE4;
+  --coral-500: #FF6B4A;
+  --coral-100: #FFD9CC;
+  --coral-600: #E0482B;
+  --golden-400: #FFB547;
+  --clay-600: #7A4A42;
+  --clay-400: #A97A6E;
+  --clay-200: #F3DDD5;
+  --white: #FFFFFF;
+  --red-600: #B42318;
+  --red-100: #FDE7E5;
+  --green-600: #16794C;
+}
+:root {
+  --color-bg-app: var(--peach-100);
+  --color-bg-surface: var(--white);
+  --color-bg-brand: var(--wine-500);
+  --color-bg-brand-strong: var(--wine-900);
+  --color-bg-brand-soft: var(--wine-400);
+  --color-bg-accent: var(--coral-500);
+  --color-bg-accent-soft: var(--coral-100);
+  --color-bg-highlight: var(--golden-400);
+  --color-bg-danger-soft: var(--red-100);
+  --color-text-primary: var(--wine-900);
+  --color-text-secondary: var(--clay-600);
+  --color-text-brand: var(--wine-500);
+  --color-text-on-brand: var(--white);
+  --color-text-accent-on-brand: var(--golden-400);
+  --color-text-on-accent: var(--wine-900);
+  --color-text-danger: var(--red-600);
+  --color-text-success: var(--green-600);
+  --color-border-default: var(--clay-400);
+  --color-border-subtle: var(--clay-200);
+  --color-border-strong: var(--wine-500);
+  --color-border-focus: var(--coral-600);
+  --color-border-danger: var(--red-600);
+}

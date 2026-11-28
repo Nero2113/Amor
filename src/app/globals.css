@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/*
+ * Amor design tokens: "Lagos Sunset". GENERATED from the design file
+ * (design/amor.fig) by `pnpm design:tokens` — the design is the single source.
+ * Names match the design's variables: color/bg/accent → var(--color-bg-accent).
+ */
+@import "./tokens.css";
+
+/* Tailwind utilities that point at the tokens above, e.g. bg-app, text-ink, border-line. */
+@theme inline {
+  --color-app: var(--color-bg-app);
+  --color-surface: var(--color-bg-surface);
+  --color-brand: var(--color-bg-brand);
+  --color-brand-strong: var(--color-bg-brand-strong);
+  --color-brand-soft: var(--color-bg-brand-soft);
+  --color-accent: var(--color-bg-accent);
+  --color-accent-soft: var(--color-bg-accent-soft);
+  --color-highlight: var(--color-bg-highlight);
+  --color-danger-soft: var(--color-bg-danger-soft);
+
+  --color-ink: var(--color-text-primary);
+  --color-ink-muted: var(--color-text-secondary);
+  --color-ink-brand: var(--color-text-brand);
+  --color-on-brand: var(--color-text-on-brand);
+  --color-on-brand-accent: var(--color-text-accent-on-brand);
+  --color-on-accent: var(--color-text-on-accent);
+  --color-danger: var(--color-text-danger);
+  --color-success: var(--color-text-success);
+
+  --color-line: var(--color-border-default);
+  --color-line-subtle: var(--color-border-subtle);
+  --color-line-strong: var(--color-border-strong);
+  --color-focus: var(--color-border-focus);
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+}
+
+/* Text styles: same names and sizes as the Figma text styles. */
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 2.875rem;
+  letter-spacing: -0.01em;
+  @media (width >= 64rem) {
+    font-size: 3.5rem;
+    line-height: 3.75rem;
+    letter-spacing: -0.015em;
+  }
+}
+@utility text-display-l {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.005em;
+  @media (width >= 64rem) {
+    font-size: 2.5rem;
+    line-height: 2.875rem;
+    letter-spacing: -0.01em;
+  }
+}
+@utility text-heading-l {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.005em;
+}
+@utility text-heading-m {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+}
+@utility text-heading-s {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+}
+@utility text-body-l {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+@utility text-body-m {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+@utility text-body-s {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+@utility text-label-m {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+@utility text-label-s {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* People who turn on "reduce motion" get no transitions or animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
