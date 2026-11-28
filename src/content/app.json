@@ -15,12 +15,159 @@
       "label": "Discover",
       "body": "Your daily Top Picks and the swipe deck will appear here."
     },
-    { "href": "/likes", "label": "Likes", "body": "People who like you will appear here." },
-    { "href": "/chats", "label": "Chats", "body": "Your matches and messages will appear here." },
+    {
+      "href": "/likes",
+      "label": "Likes",
+      "body": "People who like you will appear here."
+    },
+    {
+      "href": "/chats",
+      "label": "Chats",
+      "body": "Your matches and messages will appear here."
+    },
     {
       "href": "/profile",
       "label": "Profile",
       "body": "Your photos, prompts and settings will live here."
     }
-  ]
+  ],
+  "signIn": {
+    "title": "Sign in or join",
+    "body": "Enter your email and we'll send you a 6-digit code. No password needed.",
+    "emailLabel": "Email address",
+    "emailHint": "We only use it to sign you in and for important account messages.",
+    "submit": "Send my code",
+    "legal": "By continuing you agree to our Terms and Privacy policy.",
+    "errors": {
+      "invalidEmail": "Enter an email address like name@example.com.",
+      "rateLimited": "Too many codes requested. Wait a minute, then try again."
+    }
+  },
+  "code": {
+    "title": "Check your email",
+    "body": "We sent a 6-digit code to {email}. It expires in 10 minutes.",
+    "codeLabel": "6-digit code",
+    "submit": "Continue",
+    "resend": "Send a new code",
+    "changeEmail": "Use a different email",
+    "errors": {
+      "invalid": "That code didn't work. Check it, or send a new code.",
+      "expired": "That code has expired. Send a new code."
+    }
+  },
+  "onboarding": {
+    "progress": "Step {n} of {total}",
+    "back": "Back",
+    "next": "Continue",
+    "skip": "Skip for now",
+    "steps": {
+      "consent": {
+        "title": "Before we start",
+        "body": "Amor is for adults looking for real connections. Please read and agree to how we keep everyone safe.",
+        "items": [
+          "I'm 18 or older",
+          "I agree to the Terms of use",
+          "I've read the Privacy policy and how Amor uses my data"
+        ],
+        "cta": "I agree"
+      },
+      "about": {
+        "title": "About you",
+        "firstName": "First name",
+        "firstNameHint": "This is how you'll appear. Once you verify, it comes from your ID.",
+        "dob": "Date of birth",
+        "dobHint": "You must be 18 or older. Only your age is shown.",
+        "dobError": "You must be 18 or older to join Amor.",
+        "gender": "I am a",
+        "genders": {
+          "woman": "Woman",
+          "man": "Man"
+        },
+        "interestedIn": "I'm interested in",
+        "interests": {
+          "women": "Women",
+          "men": "Men",
+          "everyone": "Everyone"
+        }
+      },
+      "area": {
+        "title": "Where are you?",
+        "body": "Amor is starting in Lagos. Choose your area so we can show people nearby. We never use your exact location.",
+        "city": "City",
+        "area": "Area",
+        "other": "I'm not in Lagos"
+      },
+      "waitlist": {
+        "title": "You're on the list",
+        "body": "Amor isn't in {city} yet. We'll let you know as soon as it opens. You can still finish your profile now.",
+        "cta": "Finish my profile"
+      },
+      "verify": {
+        "title": "Verification is coming soon",
+        "body": "Soon every member will verify with their NIN and a live selfie. For now, your profile will show \"Not verified yet\".",
+        "cta": "Continue"
+      },
+      "photos": {
+        "title": "Add your photos",
+        "body": "Add 2 to 6 photos. Your first photo is your main one, so make sure your face is clear.",
+        "add": "Add photo",
+        "main": "Main",
+        "minError": "Add at least 2 photos to continue.",
+        "privacy": "We remove location data from every photo."
+      },
+      "prompts": {
+        "title": "Answer 3 prompts",
+        "body": "Prompts help people start a real conversation with you.",
+        "choose": "Choose a prompt",
+        "answer": "Your answer",
+        "limit": "Up to 300 characters"
+      },
+      "voice": {
+        "title": "Add a voice intro",
+        "body": "Say hello in up to 30 seconds. It's optional, but people love hearing a real voice.",
+        "record": "Record",
+        "stop": "Stop",
+        "again": "Record again",
+        "play": "Play",
+        "noMic": "We couldn't use your microphone. You can add a voice intro later."
+      },
+      "review": {
+        "title": "Looking good",
+        "body": "This is how people will see you. You can change anything later in your profile.",
+        "cta": "Start meeting people"
+      }
+    }
+  },
+  "profile": {
+    "title": "Your profile",
+    "edit": "Edit profile",
+    "settings": "Settings",
+    "notVerified": "Not verified yet",
+    "verified": "✓ Verified"
+  },
+  "settings": {
+    "title": "Settings",
+    "pause": {
+      "title": "Pause my account",
+      "body": "Hide your profile from everyone. Your matches and chats stay. Turn it back on any time.",
+      "on": "Paused",
+      "off": "Visible"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "matches": "New matches",
+      "messages": "Messages",
+      "expiry": "Match about to expire",
+      "dateNight": "Friday date night",
+      "mixers": "Mixers"
+    },
+    "delete": {
+      "title": "Delete my account",
+      "body": "Your profile disappears straight away. You have 14 days to change your mind, then everything is erased.",
+      "cta": "Delete my account",
+      "confirm": "Yes, delete my account",
+      "undo": "Keep my account"
+    },
+    "signOut": "Sign out"
+  }
 }
