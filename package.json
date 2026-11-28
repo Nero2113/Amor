@@ -46,7 +46,6 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "jsdom": "^31.0.1",
-    "lucide-static": "0.460.0",
     "prettier": "^3.10.1",
     "sharp": "^0.35.5",
     "supabase": "^3.4.0",
