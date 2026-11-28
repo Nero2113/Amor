@@ -24,21 +24,23 @@
 
 🛑 Screenshots of every page, both viewports → approval
 
-## Phase 2 — Sign-up, verification, profiles
-1. Phone OTP login via Supabase Auth + Termii SMS hook (fake SMS server in tests)
-2. Consent screens (NDPA, biometric consent naming Dojah + EU hosting)
-3. Dojah NIN + selfie flow via Edge Function. Keyed NIN hash, selfie deletion, 3/day limit, manual-review request (7-day encrypted selfie hold)
-4. RLS verification gate on every people-facing table
-5. Duplicate-NIN and banned-NIN checks
-6. Profile builder: 2–6 photos (face in main photo, EXIF stripped), prompts, optional 30s voice intro, details, area. Waitlist for non-Lagos.
-7. Settings: pause, delete (hide now, erase after 14 days via cron), notification prefs
-- ⭐ Unverified user can't load any other profile (API + browser)
-- ⭐ Failed selfie match blocks access
-- ⭐ Same NIN can't create two accounts
-- ⭐ Banned NIN rejected
-- ⭐ Full sign-up → verify → profile flow (browser, both viewports, sandbox/fake provider)
+## Phase 2 — Sign-up, profiles, verification gate (re-scoped 2026-11-28)
+Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verification deferred**, behind the `REQUIRE_VERIFICATION` switch (off for testing).
+1. Email one-time-code login (Supabase Auth): sign up, log in, log out, session in cookies, protected app routes
+2. Consent screens (NDPA): terms + privacy acceptance; biometric consent screen built but only used once verification is on
+3. Database: profiles, identity_verifications (NIN hash only), banned_identities, photos, prompts, areas, waitlist; RLS on every table
+4. **Verification gate in the database**, controlled by `REQUIRE_VERIFICATION` (app_settings table): on = unverified users see nobody; off = onboarded users can see others
+5. Verification step placeholder: "Verification is coming soon" screen when off; NIN/selfie screens + Dojah wired when the owner is ready
+6. Profile builder: name, self-declared DOB (18+), gender, interested in, area, 2–6 photos (EXIF stripped), 3 prompts, optional 30s voice intro; "Not verified yet" vs Verified badge
+7. Settings: pause, delete (hide now, erase after 14 days), notification preferences
+- ⭐ With the switch ON: an unverified user cannot load any other profile (database + API + browser)
+- ⭐ With the switch OFF: an onboarded user can see others, and profiles show "Not verified yet"
+- ⭐ Under-18 date of birth is rejected (database + browser)
+- ⭐ One NIN hash = one account; banned NIN hash rejected (database level, ready for Dojah)
+- ⭐ Full sign-up (email code) → profile flow (browser, both viewports)
+- Deferred to when the owner is ready: SMS login (Termii), Dojah NIN + selfie, manual review
 
-🛑 Security review (claude-security) on identity data → approval
+🛑 Security review on identity data and auth → approval
 
 ## Phase 3 — Discover deck, likes, matches
 1. Deck query (eligibility, filters, exclusions, ordering: noted likes first)
@@ -126,4 +128,4 @@
 7. Production deploy (**Supabase Pro + Vercel Pro required**: Vercel's free Hobby plan is non-commercial only), real domain, instructions
 8. Final `HOW_AMOR_WORKS.md`
 
-🛑 Launch checklist (incl. legal review, DPIA, Dojah live keys, backups) → final approval
+🛑 Launch checklist (incl. legal review, DPIA, Dojah live keys, **REQUIRE_VERIFICATION switched ON**, SMS login if wanted, real email sender (e.g. Resend), backups) → final approval

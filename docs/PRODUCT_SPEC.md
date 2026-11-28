@@ -19,8 +19,8 @@ Two products, one codebase:
 
 | Rule | Decision |
 |---|---|
-| Sign-up / login | **Phone number + SMS one-time code** (Termii, DND-bypass OTP route) |
-| Minimum age | **18+**, computed from the **date of birth returned by Dojah** for the NIN/passport. The user can't type their own age. |
+| Sign-up / login | **For now (owner, 2026-11-28): email + 6-digit one-time code** (Supabase Auth). Phone + SMS code via Termii is deferred and will be added alongside email later. |
+| Minimum age | **18+**, computed from the **date of birth returned by Dojah** for the NIN/passport. The user can't type their own age. **While verification is switched off (see §3), age is self-declared (18+ enforced on the entered date of birth).** |
 | Gender | Man / Woman |
 | Interested in | Men / Women / Everyone |
 | Launch city | **Lagos**. Then Abuja and Port Harcourt (Phase 7). |
@@ -28,6 +28,11 @@ Two products, one codebase:
 | Nigerians abroad (Phase 7) | Verify with passport, then **pick a Nigerian city deck** (Lagos/Abuja/PH). Profile shows e.g. "Lives in London · visits Lagos". |
 
 ## 3. Identity verification (Dojah)
+
+> **Status (owner, 2026-11-28): NIN verification is deferred.** Everything below is the target design. Until Dojah is connected, a single setting **`REQUIRE_VERIFICATION`** controls the gate:
+> - **Off (testing, current):** onboarded users can use the app; profiles show **"Not verified yet"** instead of the Verified badge; age is self-declared 18+.
+> - **On:** the database blocks unverified users from seeing anyone (the full rules below). Flipping it on needs no code change.
+> - **It must be ON, with Dojah live, before any public launch** (launch checklist item).
 
 - **Everyone** must pass **NIN + live selfie** (liveness + face match to the NIN record) before seeing anyone. Nigerians abroad use **international passport + selfie** (Phase 7).
 - The gate is **enforced in the database**, not just hidden in the UI. Unverified users get zero rows back for other profiles, chats or likes.

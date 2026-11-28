@@ -38,6 +38,7 @@ Romance scammers ("send me ₦20k"), catfish, stalkers/ex-partners, harassers, b
 | T-20 | **Minors** | Under-18 signs up | Age from verified DOB only. Urgent report category. | 2 |
 
 ## Accepted residual risks (owner decisions)
+- **Testing period only (2026-11-28): verification switched off** (`REQUIRE_VERIFICATION=false`) and email login instead of phone. During this period T-02, T-03, T-08 and T-20 are NOT mitigated (anyone with an email can join, age is self-declared). Acceptable only for closed testing with invited people; the switch must be on with Dojah live before public launch.
 - T-04: no main-photo re-check after onboarding.
 - T-11: no automatic friend alert on a missed check-in.
 - Safety patterns are English-only, so Pidgin scam phrasing will be missed.
