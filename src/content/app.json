@@ -1,8 +1,9 @@
 {
   "welcome": {
     "title": "Welcome to Amor",
-    "body": "Sign-up opens soon. Every member verifies with their NIN and a live selfie, so everyone you meet here is real.",
-    "back": "Back to the website"
+    "body": "Real people, real dates in Lagos. Join or sign in with just your email: no password needed.",
+    "back": "Back to the website",
+    "start": "Get started"
   },
   "offline": {
     "title": "You're offline",
@@ -40,7 +41,8 @@
     "legal": "By continuing you agree to our Terms and Privacy policy.",
     "errors": {
       "invalidEmail": "Enter an email address like name@example.com.",
-      "rateLimited": "Too many codes requested. Wait a minute, then try again."
+      "rateLimited": "Too many codes requested. Wait a minute, then try again.",
+      "generic": "We couldn't send your code just now. Try again in a moment."
     }
   },
   "code": {
@@ -52,8 +54,11 @@
     "changeEmail": "Use a different email",
     "errors": {
       "invalid": "That code didn't work. Check it, or send a new code.",
-      "expired": "That code has expired. Send a new code."
-    }
+      "expired": "That code has expired. Send a new code.",
+      "format": "Enter the 6 digits from the email."
+    },
+    "back": "Back",
+    "resent": "We sent a new code. Check your email."
   },
   "onboarding": {
     "progress": "Step {n} of {total}",

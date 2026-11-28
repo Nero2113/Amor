@@ -1,12 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getEnv } from "@/lib/env";
-import { resolveHostRoute } from "@/lib/routing/host";
+import { appAccess } from "@/lib/auth/access";
+import { PENDING_COOKIE } from "@/lib/auth/pending";
+import { resolveHostRoute, toPublicAppPath } from "@/lib/routing/host";
+import { readSession } from "@/lib/supabase/proxy-session";
 
 /**
  * Runs before every request. Sends the website host to src/app/(site) and the
  * app host to the internal src/app/app segment. See src/lib/routing/host.ts.
+ * On the app host it also refreshes the member's session and sends signed-out
+ * visitors to sign-in (src/lib/auth/access.ts).
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const route = resolveHostRoute({
     host: request.headers.get("host") ?? "",
     pathname: request.nextUrl.pathname,
@@ -18,9 +23,19 @@ export function proxy(request: NextRequest) {
 
   switch (route.kind) {
     case "rewrite": {
+      const session = await readSession(request);
+      const access = appAccess({
+        path: toPublicAppPath(route.pathname),
+        search: request.nextUrl.search,
+        signedIn: session.signedIn,
+        codeSent: request.cookies.has(PENDING_COOKIE),
+      });
+      if (access !== "allow") {
+        return session.finish(NextResponse.redirect(new URL(access.redirect, request.url), 307));
+      }
       const url = request.nextUrl.clone();
       url.pathname = route.pathname;
-      return NextResponse.rewrite(url);
+      return session.finish(NextResponse.rewrite(url, { request }));
     }
     case "redirect":
       // 307 (temporary): a permanent 308 is cached by browsers forever, so a config

@@ -20,12 +20,8 @@ async function api(method, url, body) {
 const sql = (query) => api("POST", "/database/query", { query });
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://app.localhost:3000";
-const CODE_EMAIL = (title) => `<div style="font-family:system-ui,sans-serif;color:#2E0A14">
-<h2 style="font-family:Georgia,serif">${title}</h2>
-<p>Your Amor code is:</p>
-<p style="font-size:32px;font-weight:700;letter-spacing:6px">{{ .Token }}</p>
-<p>It expires in 10 minutes. If you didn't ask for it, you can ignore this email.</p>
-</div>`;
+// The same code email is used locally, in CI and in the cloud (supabase/templates/code.html).
+const CODE_EMAIL = await readFile(path.join(root, "supabase/templates/code.html"), "utf8");
 
 async function auth() {
   const wanted = {
@@ -37,9 +33,9 @@ async function auth() {
     mailer_otp_length: 6,
     mailer_otp_exp: 600,
     mailer_subjects_confirmation: "Your Amor code",
-    mailer_templates_confirmation_content: CODE_EMAIL("Welcome to Amor"),
+    mailer_templates_confirmation_content: CODE_EMAIL,
     mailer_subjects_magic_link: "Your Amor code",
-    mailer_templates_magic_link_content: CODE_EMAIL("Sign in to Amor"),
+    mailer_templates_magic_link_content: CODE_EMAIL,
   };
   await api("PATCH", "/config/auth", wanted);
   // Read back until the settings are live (updates can take a few seconds to show).

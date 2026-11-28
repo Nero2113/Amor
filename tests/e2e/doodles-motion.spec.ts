@@ -37,11 +37,20 @@ test.describe("doodle backgrounds", () => {
     }
   });
 
-  test("app screens and the welcome screen use the doodle pattern", async ({ page }) => {
+  test("app screens use the doodle pattern", async ({ page }) => {
     await page.goto(`${APP}/discover`);
     expect(await bg(page.locator("main"))).toContain("doodles-light");
-    await page.goto(`${APP}/`);
-    expect(await bg(page.locator("main"))).toContain("doodles-dark");
+  });
+
+  test.describe("signed out", () => {
+    test.use({ storageState: { cookies: [], origins: [] } });
+
+    test("the welcome and sign-in screens use the doodle pattern", async ({ page }) => {
+      await page.goto(`${APP}/`);
+      expect(await bg(page.locator("main"))).toContain("doodles-dark");
+      await page.goto(`${APP}/sign-in`);
+      expect(await bg(page.locator("main"))).toContain("doodles-");
+    });
   });
 });
 

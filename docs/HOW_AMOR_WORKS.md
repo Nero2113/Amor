@@ -84,16 +84,25 @@ docs/                         spec, architecture, threat model, plans, this guid
 - **Manifest** (`/manifest.webmanifest`, app address only) tells phones the app's name, colours and icons, so it can be added to the home screen.
 - **Service worker** (`public/sw.js`) is a small script the browser keeps running for the app. Right now it does one job: if you open a page with no connection, it shows the Amor offline page instead of the browser's error. It deliberately caches nothing else, so nobody ever sees stale profiles or messages.
 
+## 5b. Signing in (email code)
+
+1. **Email step** (`/sign-in`): the person types their email. A server action asks Supabase to email a 6-digit code (it creates the account the first time). The email is kept in a short-lived, httpOnly cookie (`amor_signin`, 10 minutes) so it never appears in the address bar.
+2. **Code step** (`/sign-in/code`): one real input drawn as six boxes (paste and phone auto-fill work). Supabase checks the code; if it's right, it sets the login cookies and we send the person to the page they were trying to open.
+3. **Members only:** on every app page the proxy (`src/proxy.ts`) checks the login cookie's signature and refreshes it when needed. Signed-out visitors to Discover, Likes, Chats, Profile, Settings or onboarding go to `/sign-in?next=…`. The `next` value is checked by `safeNextPath` so a crafted link can't send anyone to another site. Signed-in members skip the welcome and sign-in screens.
+4. **Sign out** is on the Profile tab for now (it moves to Settings in task 9).
+
+The code email is `supabase/templates/code.html`, used locally, in CI and in the cloud (`pnpm cloud:auth`). Verification (NIN + selfie) is still switched off (`REQUIRE_VERIFICATION`), so the "✓ Verified" badge was removed from the app header until profiles show the real status.
+
 ## 6. Tests and CI
 
-| Command | What it checks | Count (end of Phase 1) |
+| Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, colour contrast, single colour source | 39 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 3 |
-| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline | 121 (+2 phone-only skips on desktop) |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page | 88 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 20 |
+| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 176 (+2 phone-only skips on desktop) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
-**CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database tests on the **real** Supabase stack: https://github.com/Nero2113/Amor/actions
+**CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database and browser tests on the **real** Supabase stack (local, with Mailpit catching the code emails): https://github.com/Nero2113/Amor/actions
 
 ## 7. Run it locally
 

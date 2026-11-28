@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const SITE_URL = "http://localhost:3000";
+const MEMBER_STATE = "tests/.auth/member.json";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -10,9 +11,13 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: SITE_URL, trace: "off" },
   projects: [
+    // Signs a test member in once; the viewport projects reuse that session (tests/.auth).
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
       name: "mobile-360",
+      dependencies: ["setup"],
       use: {
+        storageState: MEMBER_STATE,
         ...devices["Pixel 5"],
         viewport: { width: 360, height: 800 },
         hasTouch: true,
@@ -21,13 +26,19 @@ export default defineConfig({
     },
     {
       name: "mobile-390",
+      dependencies: ["setup"],
       use: {
+        storageState: MEMBER_STATE,
         ...devices["iPhone 13"],
         browserName: "chromium",
         viewport: { width: 390, height: 844 },
       },
     },
-    { name: "desktop-1440", use: { viewport: { width: 1440, height: 900 } } },
+    {
+      name: "desktop-1440",
+      dependencies: ["setup"],
+      use: { storageState: MEMBER_STATE, viewport: { width: 1440, height: 900 } },
+    },
   ],
   webServer: {
     command: "pnpm build && pnpm start",

@@ -31,10 +31,12 @@ Romance scammers ("send me ₦20k"), catfish, stalkers/ex-partners, harassers, b
 | T-13 | **Payment fraud** | Fake success in the browser, forged/replayed webhooks | Credit only from Paystack webhooks with a valid HMAC-SHA512 signature. Re-verify the transaction via Paystack's API. Unique event id = exactly once (⭐). | 6/7 |
 | T-14 | **Insider abuse** | A moderator snoops on identity data or chats | Role-based access. Moderators see chat context only for reported conversations. Every identity view logged. Appeals go to a different moderator. | 4 |
 | T-15 | **Bots & mass-liking** | Scripts swiping everyone | 50 likes/day. OTP. Verification cost. Rate limits on functions. | 3 |
-| T-16 | **Account takeover** | SIM swap, OTP brute force | OTP rate limits + expiry. Notify on new device login **[Claude's call]**. Session revocation in Settings. | 2 |
+| T-16 | **Account takeover** | SIM swap, OTP brute force | Email codes: 6 digits, 10-minute expiry, Supabase per-IP verify limit (30 per 5 min), one send per 60s per address in the cloud. The pending email lives in an httpOnly cookie, not the URL. Notify on new device login **[Claude's call]**. Session revocation in Settings. | 2 |
 | T-17 | **Malicious uploads** | Oversized/malformed images or audio, EXIF GPS in photos | Size/type limits. Re-encode images and **strip EXIF (removes GPS)**. Audio length limits. | 2/4 |
 | T-18 | **NDPA non-compliance** | No consent, no erasure, no DPIA | Explicit biometric consent screen. 14-day erasure job. DPIA + legal review on the launch checklist. | 2/8 |
 | T-19 | **Secrets leakage** | Keys in git or the browser bundle | `.env` only, `.env.example` committed. Secret scanning in CI. Service keys only in Edge Functions. | 1 |
+| T-21 | **Open redirect after sign-in** | Crafted `?next=//evil.example` link used for phishing | `safeNextPath` accepts only plain app paths (no other hosts, `//`, backslashes, encoded slashes or control characters); unit + browser tests. | 2 |
+| T-22 | **Forged login cookie** | Hand-made cookie to reach member pages | The proxy uses `getClaims()`, which checks the token's signature; pages re-check before showing private data. Browser test with a forged cookie. | 2 |
 | T-20 | **Minors** | Under-18 signs up | Age from verified DOB only. Urgent report category. | 2 |
 
 ## Accepted residual risks (owner decisions)

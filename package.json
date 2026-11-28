@@ -19,9 +19,9 @@
     "design:build": "bash design/build.sh",
     "design:tokens": "bash design/tokens.sh",
     "icons": "node scripts/make-icons.mjs",
-    "cloud:auth": "node scripts/supabase-cloud.mjs auth",
-    "cloud:push": "node scripts/supabase-cloud.mjs push",
-    "cloud:status": "node scripts/supabase-cloud.mjs status",
+    "cloud:auth": "NODE_USE_ENV_PROXY=1 node scripts/supabase-cloud.mjs auth",
+    "cloud:push": "NODE_USE_ENV_PROXY=1 node scripts/supabase-cloud.mjs push",
+    "cloud:status": "NODE_USE_ENV_PROXY=1 node scripts/supabase-cloud.mjs status",
     "pattern": "node scripts/make-pattern.mjs"
   },
   "dependencies": {
