@@ -20,6 +20,16 @@ test.describe("design system gallery", () => {
     ).toBeVisible();
   });
 
+  test("shows the doodle wallpaper in both colourways, and chats sit on it", async ({ page }) => {
+    await page.goto(GALLERY);
+    await expect(page.getByRole("heading", { level: 2, name: "Wallpaper" })).toBeVisible();
+    const bg = (id: string) =>
+      page.getByTestId(id).evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(await bg("wallpaper-light")).toContain("doodles-light");
+    expect(await bg("wallpaper-dark")).toContain("doodles-dark");
+    expect(await bg("chat-backdrop")).toContain("doodles-light");
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await page.goto(GALLERY);
     await expect(page.getByRole("heading", { level: 1, name: "Design system" })).toBeVisible();

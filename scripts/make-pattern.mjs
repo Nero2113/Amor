@@ -1,8 +1,10 @@
 // Generates Amor's doodle background: a repeating tile of our own line doodles
 // (design/doodles.mjs) with a slight hand-drawn wobble and a few coral/gold accents.
 //   node scripts/make-pattern.mjs  →  public/patterns/doodles-light.svg, doodles-dark.svg
-import { writeFile } from "node:fs/promises";
+//   plus design/patterns/*.png (2x) for the design file, and the inline copy in public/offline.html.
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 import { DOODLES } from "../design/doodles.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -126,13 +128,28 @@ const make = ({ ink, line, accent }) =>
   `</g></svg>\n`;
 
 // Colourways: wine ink on light backgrounds, peach ink on wine backgrounds (Lagos Sunset tokens).
+const light = make({ ink: "#6B1D2F", line: 0.17, accent: 0.4 });
+const dark = make({ ink: "#FFEDE4", line: 0.14, accent: 0.45 });
+await writeFile(path.join(root, "public/patterns/doodles-light.svg"), light);
+await writeFile(path.join(root, "public/patterns/doodles-dark.svg"), dark);
+// 2x PNGs for the design file (OpenPencil tiles images, not SVGs).
+for (const [name, svg] of [
+  ["light", light],
+  ["dark", dark],
+])
+  await sharp(Buffer.from(svg), { density: 144 })
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(root, `design/patterns/doodles-${name}.png`));
+// The offline page can't load other files, so it carries its own copy of the light pattern.
+const offlinePath = path.join(root, "public/offline.html");
+const offline = await readFile(offlinePath, "utf8");
+const uri = `url("data:image/svg+xml;base64,${Buffer.from(light).toString("base64")}")`;
 await writeFile(
-  path.join(root, "public/patterns/doodles-light.svg"),
-  make({ ink: "#6B1D2F", line: 0.17, accent: 0.4 }),
-);
-await writeFile(
-  path.join(root, "public/patterns/doodles-dark.svg"),
-  make({ ink: "#FFEDE4", line: 0.14, accent: 0.45 }),
+  offlinePath,
+  offline.replace(
+    /\/\* doodles:start \*\/[\s\S]*?\/\* doodles:end \*\//,
+    `/* doodles:start */ ${uri} /* doodles:end */`,
+  ),
 );
 const used = new Set(placed.filter((p) => p.name).map((p) => p.name));
 console.log(

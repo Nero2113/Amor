@@ -80,6 +80,8 @@ test.describe("installable app (PWA)", () => {
     await expect(page.getByText(app.offline.body)).toBeVisible();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg, "offline page is styled without the network").toBe("rgb(255, 237, 228)");
+    const wallpaper = await page.evaluate(() => getComputedStyle(document.body).backgroundImage);
+    expect(wallpaper, "doodle wallpaper shows offline").toContain("data:image/svg+xml");
     const retry = page.getByRole("button", { name: app.offline.retry });
     await expect(retry).toBeVisible();
     // "Try again" must work without any JavaScript bundle: it reloads the page.

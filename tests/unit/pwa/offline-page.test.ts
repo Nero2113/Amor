@@ -22,6 +22,19 @@ describe("offline page (public/offline.html)", () => {
     expect(html).not.toMatch(/url\(\s*["']?(https?:|\/)/i);
   });
 
+  it("carries the same doodle wallpaper as the app, built in so it shows with no connection", () => {
+    const light = readFileSync(
+      path.resolve(__dirname, "../../../public/patterns/doodles-light.svg"),
+    );
+    expect(html).toContain(`data:image/svg+xml;base64,${light.toString("base64")}`);
+  });
+
+  it("has the rising sun, which stays still for people who prefer reduced motion", () => {
+    expect(html).toMatch(/class="sun"/);
+    expect(html).toMatch(/@keyframes sunrise/);
+    expect(html).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none/);
+  });
+
   it("is what the service worker precaches and serves when offline", () => {
     expect(sw).toContain('"/offline.html"');
     expect(sw).toMatch(/caches\.match\("\/offline\.html"/);

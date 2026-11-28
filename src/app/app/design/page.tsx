@@ -75,6 +75,34 @@ export default function DesignSystemPage() {
         </div>
       </section>
 
+      <section aria-labelledby="wallpaper" className="flex flex-col gap-4">
+        <h2 id="wallpaper" className="text-heading-m text-ink">
+          Wallpaper
+        </h2>
+        <p className="max-w-[45rem] text-body-m text-ink-muted">
+          58 Amor doodles in one repeating tile. Light (wine ink) goes on peach app screens and page
+          headers; dark (cream ink) goes on wine heroes and closing bands.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div
+            data-testid="wallpaper-light"
+            className="flex h-56 items-end rounded-lg bg-app bg-doodle-light p-4 ring-1 ring-line-subtle"
+          >
+            <span className="rounded-md bg-surface px-3 py-1 text-label-s text-ink">
+              bg-doodle-light
+            </span>
+          </div>
+          <div
+            data-testid="wallpaper-dark"
+            className="flex h-56 items-end rounded-lg bg-brand bg-doodle-dark p-4"
+          >
+            <span className="rounded-md bg-surface px-3 py-1 text-label-s text-ink">
+              bg-doodle-dark
+            </span>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="cards" className="grid gap-8 sm:grid-cols-2">
         <div className="flex flex-col gap-4">
           <h2 id="cards" className="text-heading-m text-ink">
@@ -91,7 +119,10 @@ export default function DesignSystemPage() {
         </div>
         <div className="flex flex-col gap-4">
           <h2 className="text-heading-m text-ink">Chat</h2>
-          <div className="flex flex-col gap-3 rounded-lg bg-app p-4 ring-1 ring-line-subtle">
+          <div
+            data-testid="chat-backdrop"
+            className="flex flex-col gap-3 rounded-lg bg-app bg-doodle-light p-4 ring-1 ring-line-subtle"
+          >
             <ChatBubble from="them" time="8:40 pm">
               Okay, your Saturday answer has me curious. Suya in Yaba?
             </ChatBubble>
