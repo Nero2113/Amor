@@ -8,6 +8,8 @@ export const REQUIRED_ENV = [
   "APP_HOST",
   "NEXT_PUBLIC_SITE_URL",
   "NEXT_PUBLIC_APP_URL",
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
 ] as const;
 export type RequiredEnv = (typeof REQUIRED_ENV)[number];
 type Env = Record<string, string | undefined>;
@@ -17,6 +19,9 @@ const LOCAL_DEFAULTS: Record<RequiredEnv, string> = {
   APP_HOST: "app.localhost:3000",
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
   NEXT_PUBLIC_APP_URL: "http://app.localhost:3000",
+  // Local Supabase (`supabase start`); the publishable key is public by design.
+  NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local-dev",
 };
 
 const isSet = (v: string | undefined) => typeof v === "string" && v.trim() !== "";

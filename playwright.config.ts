@@ -40,6 +40,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: SITE_URL,
       NEXT_PUBLIC_APP_URL: "http://app.localhost:3000",
       SHOW_DESIGN: "1",
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_local-dev",
     },
   },
 });

@@ -18,7 +18,10 @@
     "db:test:supabase": "supabase test db",
     "design:build": "bash design/build.sh",
     "design:tokens": "bash design/tokens.sh",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "cloud:auth": "node scripts/supabase-cloud.mjs auth",
+    "cloud:push": "node scripts/supabase-cloud.mjs push",
+    "cloud:status": "node scripts/supabase-cloud.mjs status"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
