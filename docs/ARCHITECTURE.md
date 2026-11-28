@@ -7,7 +7,7 @@
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend + server code | **Next.js (App Router, TypeScript)** | One codebase for the website and the app. Server rendering for SEO. Largest React hiring pool in Nigeria. |
-| Database, auth, realtime, file storage | **Supabase** (Postgres), **EU region (London/Frankfurt)** | Real SQL for matching. Row-Level Security lets the **database itself** enforce rules. Built-in realtime chat. |
+| Database, auth, realtime, file storage | **Supabase** (Postgres), **EU region (project `amor`, eu-west-1 Ireland)** | Real SQL for matching. Row-Level Security lets the **database itself** enforce rules. Built-in realtime chat. |
 | Where rules live | **In the database**: Postgres Row-Level Security (RLS) policies + SQL functions | Even a bug in the app or a hand-crafted API call can't bypass "unverified users see nothing". |
 | Background jobs | **Supabase pg_cron** (scheduled SQL) + **Edge Functions** (small server functions) | Runs every minute on the free tier, for 72h expiry, end-of-date check-in, 14-day erasure, daily Top Picks |
 | Hosting | **Vercel (free tier)** for Next.js, **Supabase (free tier)** for data | $0 while building. **Must move to Supabase Pro before real users** (free has no backups and pauses when idle). |
