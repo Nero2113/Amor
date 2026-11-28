@@ -11,7 +11,7 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
           <span className="text-heading-l text-ink-brand">amor</span>
           <Badge tone="verified">✓ Verified</Badge>
         </header>
-        <main className="flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
+        <main className="bg-doodle-light flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
           {children}
         </main>
       </div>

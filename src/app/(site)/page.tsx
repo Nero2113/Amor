@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Band, Card, CtaBand, PlanCard, StepNumber } from "@/components/site/blocks";
 import { Badge } from "@/components/ui/Badge";
+import { FloatingHearts } from "@/components/ui/FloatingHearts";
+import { Reveal } from "@/components/ui/Reveal";
 import { buttonClasses } from "@/components/ui/Button";
 import { ProfileCard } from "@/components/ui/ProfileCard";
 import site from "@/content/site.json";
@@ -13,16 +15,29 @@ export default function HomePage() {
   const [line1, line2] = site.home.title.split("\n");
   return (
     <>
-      <section className="bg-brand text-on-brand">
+      <section
+        data-testid="home-hero"
+        className="animate-doodle-drift bg-brand bg-doodle-dark text-on-brand"
+      >
         <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-4 py-12 lg:flex-row lg:items-center lg:gap-16 lg:px-16 lg:py-24 xl:px-30">
           <div className="flex flex-1 flex-col gap-6">
             <h1 className="text-display-l lg:text-display-xl">
-              {line1} <br />
-              {line2}
+              <span className="block animate-rise">{line1} </span>
+              <span className="block animate-rise [animation-delay:150ms]">{line2}</span>
             </h1>
-            <p className="max-w-[32.5rem] text-body-m lg:text-body-l">{site.home.intro}</p>
+            <p className="max-w-[32.5rem] animate-fade text-body-m [animation-delay:350ms] lg:text-body-l">
+              {site.home.intro}
+            </p>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-              <a href={appUrl()} className={buttonClasses("primary", "lg", "w-full lg:w-auto")}>
+              <a
+                href={appUrl()}
+                data-testid="hero-cta"
+                className={buttonClasses(
+                  "primary",
+                  "lg",
+                  "shine w-full animate-fade [animation-delay:500ms] lg:w-auto",
+                )}
+              >
                 {site.cta}
               </a>
               <Link
@@ -40,15 +55,19 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <ProfileCard
-            name="Temi"
-            age={27}
-            area="Yaba, Lagos"
-            compatibility={82}
-            isYourType
-            topPick
-            className="lg:w-[342px]"
-          />
+          <div className="relative mx-auto w-full max-w-[342px] lg:mx-0 lg:w-[342px]">
+            <FloatingHearts />
+            <div data-testid="floating-card" className="animate-float">
+              <ProfileCard
+                name="Temi"
+                age={27}
+                area="Yaba, Lagos"
+                compatibility={82}
+                isYourType
+                topPick
+              />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -58,15 +77,17 @@ export default function HomePage() {
         </h2>
         <ol className="flex flex-col gap-4 lg:flex-row">
           {site.steps.map((s, i) => (
-            <li
-              key={s.title}
-              className="flex flex-1 gap-4 lg:flex-col lg:gap-3 lg:rounded-lg lg:bg-app lg:p-6"
-            >
-              <StepNumber n={i + 1} />
-              <div className="flex flex-col gap-1 lg:gap-3">
-                <h3 className="text-heading-s">{s.title}</h3>
-                <p className="text-body-s text-ink-muted">{s.short}</p>
-              </div>
+            <li key={s.title} className="flex flex-1">
+              <Reveal
+                delay={i * 0.1}
+                className="flex flex-1 gap-4 lg:flex-col lg:gap-3 lg:rounded-lg lg:bg-app lg:p-6"
+              >
+                <StepNumber n={i + 1} />
+                <div className="flex flex-col gap-1 lg:gap-3">
+                  <h3 className="text-heading-s">{s.title}</h3>
+                  <p className="text-body-s text-ink-muted">{s.short}</p>
+                </div>
+              </Reveal>
             </li>
           ))}
         </ol>
@@ -81,9 +102,13 @@ export default function HomePage() {
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           {site.safety.map((s, i) => (
-            <div key={s.title} className={i === 5 ? "hidden lg:block" : undefined}>
+            <Reveal
+              key={s.title}
+              delay={(i % 3) * 0.1}
+              className={i === 5 ? "hidden lg:block" : undefined}
+            >
               <Card title={s.title} body={s.body} />
-            </div>
+            </Reveal>
           ))}
         </div>
       </Band>
@@ -93,15 +118,16 @@ export default function HomePage() {
           {site.home.datesHeading}
         </h2>
         <div className="grid gap-4 lg:grid-cols-3">
-          {site.dateFeatures.map((d) => (
-            <Card
-              key={d.title}
-              title={d.title}
-              body={d.body}
-              tone={DATE_TONES[d.tone as keyof typeof DATE_TONES]}
-              large
-              outlined={d.tone === "surface"}
-            />
+          {site.dateFeatures.map((d, i) => (
+            <Reveal key={d.title} delay={i * 0.1}>
+              <Card
+                title={d.title}
+                body={d.body}
+                tone={DATE_TONES[d.tone as keyof typeof DATE_TONES]}
+                large
+                outlined={d.tone === "surface"}
+              />
+            </Reveal>
           ))}
         </div>
       </Band>
@@ -111,8 +137,12 @@ export default function HomePage() {
           {site.home.pricingHeading}
         </h2>
         <div className="flex flex-col gap-6 lg:flex-row">
-          <PlanCard plan={site.plans.free} dark={false} />
-          <PlanCard plan={site.plans.plus} dark />
+          <Reveal className="flex flex-1">
+            <PlanCard plan={site.plans.free} dark={false} />
+          </Reveal>
+          <Reveal delay={0.12} className="flex flex-1">
+            <PlanCard plan={site.plans.plus} dark />
+          </Reveal>
         </div>
       </Band>
 

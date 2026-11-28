@@ -26,7 +26,7 @@ export function BottomNav() {
               active ? "text-ink-brand" : "text-ink-muted",
             )}
           >
-            <Icon />
+            <Icon className={active ? "animate-tab-bounce" : undefined} />
             {label}
           </Link>
         );
@@ -62,7 +62,7 @@ export function Sidebar() {
               active ? "bg-app text-ink-brand" : "text-ink-muted hover:bg-app",
             )}
           >
-            <Icon />
+            <Icon className={active ? "animate-tab-bounce" : undefined} />
             {label}
           </Link>
         );

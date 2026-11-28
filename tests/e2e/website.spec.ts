@@ -32,6 +32,15 @@ test.describe("website", () => {
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
       expect(overflow, "horizontal overflow (px)").toBeLessThanOrEqual(0);
+      // Let one-off entrance animations finish (cards fade while sliding in); loops never "finish".
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+            .map((a) => a.finished),
+        ),
+      );
       const axe = await new AxeBuilder({ page }).analyze();
       const serious = axe.violations.filter((v) =>
         ["serious", "critical"].includes(v.impact ?? ""),

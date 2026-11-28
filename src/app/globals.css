@@ -42,6 +42,134 @@
   --radius-xl: 28px;
 }
 
+/* ---------- Motion (design/doodles + the motion preview). All off under reduced motion. ---------- */
+@theme {
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-doodle-drift: doodle-drift 120s linear infinite;
+  --animate-sunrise: sunrise 5s ease-in-out infinite alternate;
+  --animate-tab-bounce: tab-bounce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-heart-up: heart-up 5s ease-in infinite;
+  --animate-menu-in: menu-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-12px) rotate(1.5deg);
+    }
+  }
+  @keyframes doodle-drift {
+    to {
+      background-position: 480px 240px;
+    }
+  }
+  @keyframes sunrise {
+    from {
+      transform: translateY(30px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes tab-bounce {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(0.8) translateY(2px);
+    }
+    70% {
+      transform: scale(1.18) translateY(-3px);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes heart-up {
+    0% {
+      opacity: 0;
+      transform: translateY(0) scale(0.6);
+    }
+    15% {
+      opacity: 0.95;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--sway, 20px), -230px) scale(1.1);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes shine {
+    0%,
+    70% {
+      transform: translateX(-120%);
+    }
+    100% {
+      transform: translateX(120%);
+    }
+  }
+}
+
+/* Doodle backgrounds: our own line-art tile (scripts/make-pattern.mjs). */
+@utility bg-doodle-light {
+  background-image: url("/patterns/doodles-light.svg");
+  background-size: 480px;
+}
+@utility bg-doodle-dark {
+  background-image: url("/patterns/doodles-dark.svg");
+  background-size: 480px;
+}
+/* A soft light sweeping across a button every few seconds. */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.55) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    animation: shine 4.5s 1.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+/* Cards are always visible; this plays once when they scroll into view (see Reveal). */
+.in-view {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 /* Text styles: same names and sizes as the Figma text styles. */
 @utility text-display-xl {
   font-family: var(--font-display);
@@ -130,8 +258,11 @@
   }
 }
 
-/* People who turn on "reduce motion" get no transitions or animations. */
+/* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
 @media (prefers-reduced-motion: reduce) {
+  [data-motion-decor] {
+    display: none !important;
+  }
   *,
   *::before,
   *::after {

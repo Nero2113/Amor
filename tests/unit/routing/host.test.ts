@@ -33,6 +33,7 @@ describe("resolveHostRoute", () => {
     "/favicon.ico",
     "/icon.png?abc123",
     "/offline.html",
+    "/patterns/doodles-light.svg",
   ])("lets shared asset %s pass through on the app host", (path) => {
     expect(app(path)).toEqual({ kind: "site" });
   });

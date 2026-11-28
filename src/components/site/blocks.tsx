@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
+import { Reveal } from "@/components/ui/Reveal";
 import site from "@/content/site.json";
 import { appUrl } from "@/lib/site/urls";
 
@@ -10,11 +11,16 @@ export function Band({
   className,
   children,
   labelledBy,
+  pattern,
+  testId,
 }: {
   tone?: "surface" | "app" | "brand" | "brand-strong";
   className?: string;
   children: ReactNode;
   labelledBy?: string;
+  /** Doodle background: light (wine ink, for peach/white) or dark (cream ink, for wine). */
+  pattern?: "light" | "dark";
+  testId?: string;
 }) {
   const bg = {
     surface: "bg-surface",
@@ -23,7 +29,15 @@ export function Band({
     "brand-strong": "bg-brand-strong",
   }[tone];
   return (
-    <section aria-labelledby={labelledBy} className={bg}>
+    <section
+      aria-labelledby={labelledBy}
+      data-testid={testId}
+      className={cn(
+        bg,
+        pattern === "light" && "bg-doodle-light",
+        pattern === "dark" && "animate-doodle-drift bg-doodle-dark",
+      )}
+    >
       <div
         className={cn(
           "mx-auto flex max-w-[90rem] flex-col gap-6 px-4 py-10 lg:gap-8 lg:px-16 lg:py-20 xl:px-30",
@@ -47,13 +61,13 @@ export function PageHero({
   draft?: string;
 }) {
   return (
-    <Band tone="app" className="gap-3 lg:gap-4">
+    <Band tone="app" pattern="light" testId="page-hero" className="gap-3 lg:gap-4">
       {draft && (
         <p className="self-start rounded-md bg-highlight px-4 py-2 text-label-s text-on-accent">
           {draft}
         </p>
       )}
-      <h1 className="text-heading-l text-ink lg:text-display-l">{title}</h1>
+      <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{title}</h1>
       <p className="max-w-[45rem] text-body-m text-ink-muted lg:text-body-l">{intro}</p>
     </Band>
   );
@@ -75,6 +89,7 @@ export function Card({
   headingLevel = 3,
   large = false,
   outlined = false,
+  reveal,
 }: {
   title: string;
   body: string;
@@ -82,10 +97,12 @@ export function Card({
   headingLevel?: 2 | 3;
   large?: boolean;
   outlined?: boolean;
+  /** Slide up when scrolled into view (value = delay in seconds). */
+  reveal?: boolean | number;
 }) {
   const H = `h${headingLevel}` as "h2" | "h3";
   const muted = tone === "surface" || tone === "app";
-  return (
+  const card = (
     <div
       className={cn(
         "flex flex-col gap-2 rounded-lg p-4 lg:px-8 lg:py-6",
@@ -97,15 +114,22 @@ export function Card({
       <p className={cn("text-body-m", muted && "text-ink-muted")}>{body}</p>
     </div>
   );
+  if (reveal === undefined || reveal === false) return card;
+  return <Reveal delay={typeof reveal === "number" ? reveal : 0}>{card}</Reveal>;
 }
 
 /** Design: "Closing CTA" (deep-wine band). */
 export function CtaBand({ title, body }: { title: string; body?: string }) {
   return (
-    <Band tone="brand-strong" className="items-start text-on-brand lg:items-center lg:text-center">
+    <Band
+      tone="brand-strong"
+      pattern="dark"
+      testId="cta-band"
+      className="items-start text-on-brand lg:items-center lg:text-center"
+    >
       <h2 className="text-heading-l lg:text-display-l">{title}</h2>
       {body && <p className="text-body-l">{body}</p>}
-      <a href={appUrl()} className={buttonClasses("primary", "lg", "w-full lg:w-auto")}>
+      <a href={appUrl()} className={buttonClasses("primary", "lg", "shine w-full lg:w-auto")}>
         {site.cta}
       </a>
     </Band>

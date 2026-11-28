@@ -90,7 +90,7 @@ docs/                         spec, architecture, threat model, plans, this guid
 |---|---|---|
 | `pnpm test` | Logic: host routing, colour contrast, single colour source | 39 |
 | `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 3 |
-| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline | 97 (+2 phone-only skips on desktop) |
+| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline | 121 (+2 phone-only skips on desktop) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
 **CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database tests on the **real** Supabase stack: https://github.com/Nero2113/Amor/actions
@@ -112,3 +112,5 @@ To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.
 - **Design tool:** Figma's free plan allows only 20 AI tool calls a month, so the design moved to OpenPencil (open source, Figma-compatible `.fig` files). An early Figma copy exists but is out of date.
 - **Local database tests** use plain PostgreSQL plus a tiny stand-in for Supabase's `auth.uid()`, because this build environment can't download the full Supabase stack. CI runs the same tests on real Supabase.
 - **Before real users:** Supabase Pro (backups) and Vercel Pro (commercial use) are required, plus legal review of Privacy/Terms and a DPIA. These are on the launch checklist.
+- **Doodle background:** the WhatsApp-style wallpaper is made of 58 doodles we drew ourselves (`design/doodles.mjs`: jollof, danfo, gele, Third Mainland Bridge, a dinner for two and more). `pnpm pattern` arranges them into one 480px square that repeats with no visible seam and writes `public/patterns/doodles-light.svg` (wine on peach, for app screens and page headers) and `doodles-dark.svg` (cream on wine, for the hero and closing bands). The website and the app both serve `/patterns/`.
+- **Motion:** headlines rise, the hero card floats with drifting hearts, cards slide up as you scroll to them (`Reveal`), the empty-screen sun rises, the chosen tab bounces and the main button has a shine. Anyone whose phone is set to "reduce motion" gets a still page with the decorations hidden; a browser test checks this.

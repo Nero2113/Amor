@@ -24,7 +24,7 @@ export default function RealDatesPage() {
                 i === sec.items.length - 1 && sec.items.length % 2 === 1 && "lg:col-span-2",
               )}
             >
-              <Card title={it.title} body={it.body} tone={TONES[i % 3]} />
+              <Card reveal={(i % 2) * 0.1} title={it.title} body={it.body} tone={TONES[i % 3]} />
             </div>
           ))}
         </div>
