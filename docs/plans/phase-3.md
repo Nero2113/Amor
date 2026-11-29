@@ -16,7 +16,7 @@
 - **Limits (free), per day starting 00:00 WAT (Africa/Lagos):** 50 likes, 3 rewinds. Never a paywall: the limit message says when it resets.
 - **Rewind:** undo one of today's passes (the most recent first), up to 3 a day. Otherwise **a passed person never reappears.**
 - **Like with a note:** 1–140 characters. (Money/off-app checks on notes arrive with the Phase 4 safety patterns.)
-- **Never in the deck:** yourself, anyone you've liked or passed (unless rewound), anyone you've matched, anyone not visible (paused, pending deletion, banned, onboarding, unverified when the switch is on, waitlisted/out-of-city), anyone outside your age range or trip filter, and anyone whose gender/interests don't match yours **both ways**.
+- **Never in the deck:** yourself, anyone you've liked or passed (unless rewound), anyone you've matched, anyone not visible (paused, pending deletion, banned, onboarding, unverified when the switch is on, waitlisted/out-of-city), anyone outside your age range, and anyone whose gender/interests don't match yours **both ways**.
 - **Order:** (1) people who liked you **with a note** (newest first, note shown on the card) → (2) everyone else, **people close to you shown more often**: sorted by trip time plus a daily-stable shuffle of up to 30 minutes, so nearby people mostly come first and some from further away are mixed in. Plain likes are **not** marked and don't change order.
 - **Free members never see who liked them** (that's Amor Plus, Phase 7). A note-like shows its note on the card in the deck; that's the only incoming like they see.
 - **Match:** mutual like → exactly one match (`user_a < user_b`, unique).
