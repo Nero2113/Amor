@@ -15,7 +15,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
     >
       {NAV_ITEMS.map(({ href, label, Icon }) => {
-        const active = pathname === href;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
             key={href}
@@ -51,7 +51,7 @@ export function Sidebar() {
         amor
       </Link>
       {NAV_ITEMS.map(({ href, label, Icon }) => {
-        const active = pathname === href;
+        const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
             key={href}

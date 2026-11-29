@@ -117,4 +117,19 @@ test.describe("Your profile: scrapbook", () => {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `screenshots/app-profile-${testInfo.project.name}.png` });
   });
+
+  test("a preview of a filled-in Profile tab (sample data, hidden on the live site)", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/profile/sample`);
+    await expect(page.getByRole("heading", { level: 1, name: app.profile.title })).toBeVisible();
+    const book = page.getByTestId("scrapbook");
+    await expect(book.getByRole("heading", { name: "Temi, 27" })).toBeVisible();
+    await expect(book.locator("img")).toHaveCount(2);
+    const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
 });

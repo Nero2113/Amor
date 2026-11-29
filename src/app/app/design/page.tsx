@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { PenIcon } from "@/components/ui/icons";
 import { ProfileCard } from "@/components/ui/ProfileCard";
 import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
+import { SAMPLE_PROFILE } from "@/components/profile/sample";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
@@ -110,22 +111,7 @@ export default function DesignSystemPage() {
         </h2>
         <div className="bg-doodle-light rounded-lg bg-app p-4 ring-1 ring-line-subtle lg:p-8">
           <ProfileScrapbook
-            profile={{
-              name: "Temi",
-              age: 27,
-              area: "Yaba, Lagos",
-              verified: false,
-              photos: [{ src: "/samples/lagoon-wide.jpg" }, { src: "/samples/palm-tall.jpg" }, {}],
-              prompts: [
-                {
-                  question: "My perfect Lagos Saturday looks like…",
-                  answer: "Suya at Yaba, then live music in Lekki",
-                },
-                { question: "Jollof, fried rice or ofada?", answer: "Party jollof. No contest." },
-              ],
-              voiceIntroSeconds: 24,
-              myType: ["Ambitious", "Funny", "Loves an owambe"],
-            }}
+            profile={SAMPLE_PROFILE}
             actions={
               <Button variant="primary">
                 <PenIcon />
