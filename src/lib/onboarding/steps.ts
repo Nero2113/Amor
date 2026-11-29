@@ -22,9 +22,10 @@ export function currentStep({
   consented: boolean;
   profile: { onboarding_step: string; status: string } | null;
 }): Position {
+  // A finished profile is finished (the database only lets it finish with consent given).
+  if (profile && profile.status !== "onboarding") return "done";
   if (!consented) return "consent";
   if (!profile) return "about";
-  if (profile.status !== "onboarding") return "done";
   const saved = profile.onboarding_step;
   // A profile exists, so consent and about are done; an unknown value resumes at area.
   return isStep(saved) && STEPS.indexOf(saved) >= STEPS.indexOf("area") ? saved : "area";

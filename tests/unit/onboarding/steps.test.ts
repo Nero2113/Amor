@@ -56,4 +56,14 @@ describe("onboarding steps", () => {
     expect(canOpen("review", "prompts")).toBe(false);
     expect(canOpen("consent", "done")).toBe(true);
   });
+
+  it("a finished profile is finished, whatever else is missing (never sent back to step 1)", () => {
+    expect(
+      currentStep({ consented: false, profile: { onboarding_step: "area", status: "active" } }),
+    ).toBe("done");
+    expect(
+      currentStep({ consented: false, profile: { onboarding_step: "area", status: "paused" } }),
+    ).toBe("done");
+  });
 });
+
