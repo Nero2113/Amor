@@ -1,13 +1,13 @@
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType } from "react";
 import app from "@/content/app.json";
-import { ChatsIcon, DiscoverIcon, LikesIcon, ProfileIcon } from "./icons";
+import { ChatsIcon, DiscoverIcon, LikesIcon, ProfileIcon, type TabIconProps } from "./icons";
 
 export type NavHref = "/discover" | "/likes" | "/chats" | "/profile";
 export interface NavItem {
   href: NavHref;
   label: string;
   body: string;
-  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon: ComponentType<TabIconProps>;
 }
 
 const ICONS: Record<NavHref, NavItem["Icon"]> = {

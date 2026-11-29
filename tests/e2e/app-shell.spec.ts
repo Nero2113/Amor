@@ -33,8 +33,18 @@ test.describe("app shell", () => {
     for (const tab of app.tabs) {
       await nav.getByRole("link", { name: tab.label }).click();
       await expect(page).toHaveURL(`${APP}${tab.href}`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
-      await expect(page.getByText(tab.body)).toBeVisible();
+      if (tab.href === "/discover") {
+        // Discover shows a scrapbook preview of the swipe deck until Phase 3.
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
+        await expect(page.getByText(app.discover.note)).toBeVisible();
+      } else if (tab.href === "/profile") {
+        // Profile is built (the scrapbook); the other tabs are still placeholders.
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.profile.title);
+        await expect(page.getByTestId("scrapbook")).toBeVisible();
+      } else {
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
+        await expect(page.getByText(tab.body)).toBeVisible();
+      }
       await expect(nav.getByRole("link", { name: tab.label })).toHaveAttribute(
         "aria-current",
         "page",
@@ -65,26 +75,62 @@ test.describe("app shell", () => {
     }
   });
 
-  test("welcome screen has no tab bar and links back to the website", async ({ page }) => {
-    await page.goto(`${APP}/`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.welcome.title);
-    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: app.welcome.back })).toHaveAttribute(
-      "href",
-      "http://localhost:3000/",
-    );
+  test("tab icons are Amor's own doodles, and only the current tab fills with coral", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/likes`);
+    const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    const current = nav.locator('[aria-current="page"] svg');
+    await expect(current.locator("[data-accent]")).toHaveAttribute("fill", "#FF6B4A");
+    const others = nav.locator("a:not([aria-current]) svg [data-accent]");
+    await expect(others).toHaveCount(0);
+    // Each tab has its own drawing (no shared generic outline).
+    const shapes = await nav
+      .locator("a svg")
+      .evaluateAll((svgs) => svgs.map((s) => s.getAttribute("data-icon")));
+    expect(shapes).toEqual(["sunrise", "cupid-heart", "love-chat", "gele"]);
   });
 
   test("screenshots", async ({ page }, testInfo) => {
-    for (const path of ["/", "/discover"]) {
+    for (const path of ["/discover"]) {
       await page.goto(`${APP}${path}`);
       await page.evaluate(() => document.fonts.ready);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
       expect(overflow, `horizontal overflow on ${path}`).toBeLessThanOrEqual(0);
-      const slug = path === "/" ? "welcome" : path.slice(1);
+      const slug = path.slice(1);
       await page.screenshot({ path: `screenshots/app-${slug}-${testInfo.project.name}.png` });
     }
+  });
+});
+
+test.describe("welcome screen (signed out)", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("has no tab bar, starts sign-in, and links back to the website", async ({
+    page,
+  }, testInfo) => {
+    await page.goto(`${APP}/`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.welcome.title);
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: app.welcome.start })).toHaveAttribute(
+      "href",
+      "/sign-in",
+    );
+    await expect(page.getByRole("link", { name: app.welcome.back })).toHaveAttribute(
+      "href",
+      "http://localhost:3000/",
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `screenshots/app-welcome-${testInfo.project.name}.png` });
+  });
+
+  test("signed-in members skip it and go straight to Discover", async ({ browser }) => {
+    const member = await browser.newContext({ storageState: "tests/.auth/member.json" });
+    const page = await member.newPage();
+    await page.goto(`${APP}/`);
+    await expect(page).toHaveURL(`${APP}/discover`);
+    await member.close();
   });
 });

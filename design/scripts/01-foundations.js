@@ -104,16 +104,16 @@ for (const [name, val] of Object.entries(NUM)) {
 }
 
 const T = [
-  ["Display/XL", "Fraunces", "SemiBold", 56, 60, -1.5],
-  ["Display/L", "Fraunces", "SemiBold", 40, 46, -1],
-  ["Heading/L", "Fraunces", "SemiBold", 30, 36, -0.5],
-  ["Heading/M", "Fraunces", "SemiBold", 24, 30, 0],
-  ["Heading/S", "Fraunces", "SemiBold", 20, 26, 0],
-  ["Body/L", "Plus Jakarta Sans", "Regular", 18, 28, 0],
-  ["Body/M", "Plus Jakarta Sans", "Regular", 16, 24, 0],
-  ["Body/S", "Plus Jakarta Sans", "Regular", 14, 20, 0],
-  ["Label/M", "Plus Jakarta Sans", "SemiBold", 16, 20, 0],
-  ["Label/S", "Plus Jakarta Sans", "SemiBold", 13, 16, 0],
+  ["Display/XL", "Nunito", "ExtraBold", 56, 60, -1.5],
+  ["Display/L", "Nunito", "ExtraBold", 40, 46, -1],
+  ["Heading/L", "Nunito", "ExtraBold", 30, 36, -0.5],
+  ["Heading/M", "Nunito", "ExtraBold", 24, 30, 0],
+  ["Heading/S", "Nunito", "ExtraBold", 20, 26, 0],
+  ["Body/L", "Nunito", "Regular", 18, 28, 0],
+  ["Body/M", "Nunito", "Regular", 16, 24, 0],
+  ["Body/S", "Nunito", "Regular", 14, 20, 0],
+  ["Label/M", "Nunito", "Bold", 16, 20, 0],
+  ["Label/S", "Nunito", "Bold", 13, 16, 0],
 ];
 // Type specimen: one line per text style. (Also needed so the styles are saved: OpenPencil keeps only styles in use.)
 const ds = figma.root.children[0];

@@ -20,7 +20,7 @@ export default function PricingPage() {
         <h2 className="sr-only">Good to know</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           {page.notes.map((n) => (
-            <Card key={n.title} title={n.title} body={n.body} />
+            <Card reveal key={n.title} title={n.title} body={n.body} />
           ))}
         </div>
       </Band>

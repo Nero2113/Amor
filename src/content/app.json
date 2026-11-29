@@ -1,8 +1,9 @@
 {
   "welcome": {
     "title": "Welcome to Amor",
-    "body": "Sign-up opens soon. Every member verifies with their NIN and a live selfie, so everyone you meet here is real.",
-    "back": "Back to the website"
+    "body": "Real people, real dates in Lagos. Join or sign in with just your email: no password needed.",
+    "back": "Back to the website",
+    "start": "Get started"
   },
   "offline": {
     "title": "You're offline",
@@ -15,12 +16,282 @@
       "label": "Discover",
       "body": "Your daily Top Picks and the swipe deck will appear here."
     },
-    { "href": "/likes", "label": "Likes", "body": "People who like you will appear here." },
-    { "href": "/chats", "label": "Chats", "body": "Your matches and messages will appear here." },
+    {
+      "href": "/likes",
+      "label": "Likes",
+      "body": "People who like you will appear here."
+    },
+    {
+      "href": "/chats",
+      "label": "Chats",
+      "body": "Your matches and messages will appear here."
+    },
     {
       "href": "/profile",
       "label": "Profile",
       "body": "Your photos, prompts and settings will live here."
     }
-  ]
+  ],
+  "signIn": {
+    "title": "Sign in or join",
+    "body": "Enter your email and we'll send you a 6-digit code. No password needed.",
+    "emailLabel": "Email address",
+    "emailHint": "We only use it to sign you in and for important account messages.",
+    "submit": "Send my code",
+    "legal": "By continuing you agree to our Terms and Privacy policy.",
+    "errors": {
+      "invalidEmail": "Enter an email address like name@example.com.",
+      "rateLimited": "Too many codes requested. Wait a minute, then try again.",
+      "generic": "We couldn't send your code just now. Try again in a moment."
+    }
+  },
+  "code": {
+    "title": "Check your email",
+    "body": "We sent a 6-digit code to {email}. It expires in 10 minutes.",
+    "codeLabel": "6-digit code",
+    "submit": "Continue",
+    "resend": "Send a new code",
+    "changeEmail": "Use a different email",
+    "errors": {
+      "invalid": "That code didn't work. Check it, or send a new code.",
+      "expired": "That code has expired. Send a new code.",
+      "format": "Enter the 6 digits from the email."
+    },
+    "back": "Back",
+    "resent": "We sent a new code. Check your email."
+  },
+  "onboarding": {
+    "progress": "Step {n} of {total}",
+    "back": "Back",
+    "next": "Continue",
+    "skip": "Skip for now",
+    "steps": {
+      "consent": {
+        "title": "Before we start",
+        "body": "Amor is for adults looking for real connections. Please read and agree to how we keep everyone safe.",
+        "items": [
+          "I'm 18 or older",
+          "I agree to the Terms of use",
+          "I've read the Privacy policy and how Amor uses my data"
+        ],
+        "cta": "I agree",
+        "card": "The Amor promise",
+        "error": "Tick all three to continue."
+      },
+      "about": {
+        "title": "About you",
+        "firstName": "First name",
+        "firstNameHint": "This is how you'll appear. Once you verify, it comes from your ID.",
+        "dob": "Date of birth",
+        "dobHint": "You must be 18 or older. Only your age is shown.",
+        "dobError": "You must be 18 or older to join Amor.",
+        "gender": "I am a",
+        "genders": {
+          "woman": "Woman",
+          "man": "Man"
+        },
+        "interestedIn": "I'm interested in",
+        "interests": {
+          "women": "Women",
+          "men": "Men",
+          "everyone": "Everyone"
+        },
+        "hello": "HELLO",
+        "myNameIs": "my name is",
+        "admitOne": "ADMIT ONE",
+        "ageShown": "Only your age is shown: {age}"
+      },
+      "area": {
+        "title": "Where are you?",
+        "body": "Amor is starting in Lagos. Choose your area so we can show people nearby. We never use your exact location.",
+        "city": "City",
+        "area": "Area",
+        "other": "I'm not in Lagos",
+        "yourArea": "Your area",
+        "allAreas": "All areas",
+        "cityLabel": "Which city are you in?",
+        "join": "Join the waitlist",
+        "backToLagos": "I'm in Lagos after all",
+        "error": "Choose your area to continue."
+      },
+      "waitlist": {
+        "title": "You're on the list",
+        "body": "Amor isn't in {city} yet. We'll let you know as soon as it opens. You can still finish your profile now.",
+        "cta": "Finish my profile"
+      },
+      "verify": {
+        "title": "Verification is coming soon",
+        "body": "Soon every member will verify with their NIN and a live selfie. For now, your profile will show \"Not verified yet\".",
+        "cta": "Continue",
+        "stamp": "NIN + SELFIE",
+        "postmark": "NOT VERIFIED YET · LAGOS"
+      },
+      "photos": {
+        "title": "Add your photos",
+        "body": "Add 2 to 6 photos. Your first photo is your main one, so make sure your face is clear.",
+        "add": "Add photo",
+        "main": "Main",
+        "minError": "Add at least 2 photos to continue.",
+        "privacy": "We remove location data from every photo.",
+        "pickError": "Choose a photo to add.",
+        "uploading": "Adding your photo…",
+        "makeMain": "Make main",
+        "photoAlt": "Your photo {n}",
+        "pcHint": "Tip: on a computer you can also drag a photo onto any frame.",
+        "count": "{n} of 6 photos",
+        "mainError": "Put a photo in frame 1. It's your main photo.",
+        "addLabel": "Add photo, frame {n}",
+        "dropHere": "Drop here",
+        "frame": "Frame {n}",
+        "tapToEdit": "Tap to edit",
+        "editLabel": "Edit photo {n}",
+        "tooBig": "That photo is too big. Try one under 15 MB."
+      },
+      "prompts": {
+        "title": "Give them something to talk about",
+        "body": "Answer 3 prompts so your matches have an easy way to start the chat.",
+        "choose": "Choose a prompt",
+        "answer": "Your answer",
+        "limit": "Up to 300 characters",
+        "numbered": "Prompt {n}"
+      },
+      "voice": {
+        "title": "Add a voice intro",
+        "body": "Say hello in up to 30 seconds. It's optional, but people love hearing a real voice.",
+        "record": "Record",
+        "stop": "Stop",
+        "again": "Record again",
+        "play": "Play",
+        "noMic": "We couldn't use your microphone. You can skip this and add a voice intro later from your profile.",
+        "pause": "Pause",
+        "save": "Tape it in",
+        "remove": "Remove",
+        "skip": "Skip for now",
+        "recording": "Recording",
+        "left": "{s} s left",
+        "saved": "Your voice intro is saved.",
+        "label": "{name}'s voice intro",
+        "tips": "Tip: say your name, what you're into, and your perfect Lagos weekend.",
+        "unsupported": "This browser can't record audio. You can skip this and add a voice intro later.",
+        "countdown": "Recording in {n}"
+      },
+      "review": {
+        "title": "Looking good",
+        "body": "This is how people will see you. You can change anything later in your profile.",
+        "cta": "Start meeting people"
+      }
+    }
+  },
+  "profile": {
+    "title": "Your profile",
+    "edit": "Edit profile",
+    "settings": "Settings",
+    "notVerified": "Not verified yet",
+    "verified": "✓ Verified",
+    "addPhotos": "Add photos",
+    "addPrompt": "Answer a prompt",
+    "addVoice": "Record a voice intro",
+    "voice": "Voice intro",
+    "myType": "My type",
+    "emptyNote": "Your scrapbook fills in as you set up your profile.",
+    "playVoice": "Play {name}'s voice intro",
+    "pauseVoice": "Pause voice intro"
+  },
+  "settings": {
+    "title": "Settings",
+    "pause": {
+      "title": "Pause my account",
+      "body": "Hide your profile from everyone. Your matches and chats stay. Turn it back on any time.",
+      "on": "Paused",
+      "off": "Visible",
+      "resume": "Show my profile again",
+      "pauseCta": "Pause my account",
+      "pausedNote": "Your profile is hidden. Nobody new can see you until you turn it back on."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "matches": "New matches",
+      "messages": "Messages",
+      "expiry": "Match about to expire",
+      "dateNight": "Friday date night",
+      "mixers": "Mixers",
+      "body": "Choose what Amor tells you about. Notifications arrive on your phone once chats launch.",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "delete": {
+      "title": "Delete my account",
+      "body": "Your profile disappears straight away. You have 14 days to change your mind, then everything is erased.",
+      "cta": "Delete my account",
+      "confirm": "Yes, delete my account",
+      "undo": "Keep my account",
+      "sure": "Are you sure? Your profile disappears straight away.",
+      "cancel": "Not now",
+      "pending": "Your account will be erased on {date}. Until then you can keep it.",
+      "kept": "Welcome back. Your account is safe."
+    },
+    "signOut": "Sign out",
+    "open": "Settings",
+    "account": "Your account",
+    "finishFirst": "Finish setting up your profile first."
+  },
+  "discover": {
+    "note": "Your Top Picks land here soon",
+    "body": "Every morning you'll get the people most compatible with you, then a deck of people near you in Lagos to swipe.",
+    "like": "Swipe right to like",
+    "pass": "Swipe left to pass",
+    "deckLabel": "Preview of the swipe deck: a stack of taped polaroids, the top one swiping right with a like.",
+    "topPick": "Top pick",
+    "stamp": "LIKE"
+  },
+  "photos": {
+    "editor": {
+      "frame": "Frame {n}",
+      "queue": "Photo {i} of {total}",
+      "close": "Close",
+      "crop": "Crop",
+      "whole": "Whole photo",
+      "cropHint": "Drag to move · pinch or scroll to zoom",
+      "zoom": "Zoom",
+      "tapeIn": "Tape it in",
+      "useAnyway": "Use it anyway",
+      "chooseAnother": "Choose another",
+      "save": "Save",
+      "makeMain": "Make main",
+      "remove": "Remove",
+      "cropArea": "Crop area. Drag to move the photo, or use the arrow keys; plus and minus zoom.",
+      "issues": {
+        "blurry": {
+          "title": "This photo looks a bit blurry.",
+          "body": "Faces come through best in sharp, steady photos."
+        },
+        "dark": {
+          "title": "This photo is quite dark.",
+          "body": "Try one taken in daylight or a well-lit room."
+        },
+        "small": {
+          "title": "This photo is very small.",
+          "body": "It may look pixelated on bigger screens. The original from your gallery works best."
+        }
+      }
+    },
+    "viewer": {
+      "open": "Open {name} full screen",
+      "label": "Photo {n} of {total}",
+      "hint": "Double-tap or pinch to zoom · drag to look around",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "close": "Close"
+    }
+  },
+  "people": {
+    "title": "Profile",
+    "preview": "This is how other members see you.",
+    "backToProfile": "Back to your profile",
+    "previewButton": "Preview my profile",
+    "notFoundTitle": "This profile isn't available",
+    "notFoundBody": "They may have paused or deleted their account, or they haven't been verified yet.",
+    "backToDiscover": "Back to Discover",
+    "back": "Back"
+  }
 }

@@ -6,15 +6,19 @@ const full = {
   APP_HOST: "app.amor.example",
   NEXT_PUBLIC_SITE_URL: "https://amor.example",
   NEXT_PUBLIC_APP_URL: "https://app.amor.example",
+  NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
 };
 
 describe("required environment variables", () => {
-  it("lists the host and URL settings", () => {
+  it("lists the host, URL and Supabase settings", () => {
     expect(REQUIRED_ENV).toEqual([
       "SITE_HOST",
       "APP_HOST",
       "NEXT_PUBLIC_SITE_URL",
       "NEXT_PUBLIC_APP_URL",
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     ]);
   });
 

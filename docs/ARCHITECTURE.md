@@ -7,12 +7,12 @@
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend + server code | **Next.js (App Router, TypeScript)** | One codebase for the website and the app. Server rendering for SEO. Largest React hiring pool in Nigeria. |
-| Database, auth, realtime, file storage | **Supabase** (Postgres), **EU region (London/Frankfurt)** | Real SQL for matching. Row-Level Security lets the **database itself** enforce rules. Built-in realtime chat. |
+| Database, auth, realtime, file storage | **Supabase** (Postgres), **EU region (project `amor`, eu-west-1 Ireland)** | Real SQL for matching. Row-Level Security lets the **database itself** enforce rules. Built-in realtime chat. |
 | Where rules live | **In the database**: Postgres Row-Level Security (RLS) policies + SQL functions | Even a bug in the app or a hand-crafted API call can't bypass "unverified users see nothing". |
-| Background jobs | **Supabase pg_cron** (scheduled SQL) + **Edge Functions** (small server functions) | Runs every minute on the free tier, for 72h expiry, end-of-date check-in, 14-day erasure, daily Top Picks |
+| Background jobs | **Supabase pg_cron** (scheduled SQL) + **Edge Functions** (small server functions); jobs that need the Storage API are **protected app routes** called on a schedule | Runs every minute on the free tier, for 72h expiry, end-of-date check-in, daily Top Picks. The 14-day erasure (Phase 2) is `POST /api/jobs/erase-accounts` with a secret, called daily (Vercel Cron, or pg_cron + pg_net) |
 | Hosting | **Vercel (free tier)** for Next.js, **Supabase (free tier)** for data | $0 while building. **Must move to Supabase Pro before real users** (free has no backups and pauses when idle). |
 | Identity verification | **Dojah** (NIN + liveness selfie; passport later) | Owner's choice |
-| SMS (login codes) | **Termii** via a Supabase "Send SMS" auth hook | Nigerian, DND-bypass OTP route |
+| Login codes | **Email 6-digit code** (Supabase Auth) now; **Termii SMS** via a Supabase "Send SMS" auth hook later, if wanted | Owner decision (2026-11-28): email first, SMS deferred |
 | Payments | **Paystack** (signed webhooks, subscriptions) | Owner's choice |
 | Push | **Web Push** (VAPID) from Edge Functions | Free |
 | Testing | **Vitest** (unit), **pgTAP** (database rule tests), **Playwright** (browser) | See §6 |
@@ -37,7 +37,7 @@ flowchart LR
     N[Next.js<br/>pages + server actions]
   end
   subgraph Supabase EU
-    AU[Auth<br/>phone OTP]
+    AU[Auth<br/>email code]
     DB[(Postgres<br/>RLS + SQL functions)]
     RT[Realtime<br/>chat]
     ST[Storage<br/>photos, voice]
@@ -53,8 +53,10 @@ flowchart LR
   A <-->|live messages| RT
   N --> AU
   N --> DB
-  A -->|signed upload URLs| ST
-  AU -->|send SMS hook| EF --> TM
+  N -->|cleaned photos, checked audio| ST
+  A -->|1-hour signed links| ST
+  SC[Daily scheduler] -->|erase-accounts job + secret| N
+  AU -.->|later: send SMS hook| EF -.-> TM
   N -->|start verification| EF --> DJ
   DJ -->|signed result webhook| EF --> DB
   PS -->|signed payment webhook| EF --> DB
@@ -64,44 +66,42 @@ flowchart LR
 
 **Domains:** one Next.js project. `src/proxy.ts` (Next 16's name for middleware) looks at the hostname: `amor.example` serves the `(site)` route group as-is, and `app.amor.example` is rewritten into the internal `src/app/app/` segment (so `/discover` there renders `src/app/app/(tabs)/discover`). Locally: `localhost:3000` (site) and `app.localhost:3000` (app).
 
-## 3. Folder structure (as built at the end of Phase 1)
+## 3. Folder structure (as built at the end of Phase 2)
 
 ```
 amor/
 ├─ design/                   # THE DESIGN (source of truth): amor.fig + build scripts + PNG exports
-│  ├─ amor.fig               #   OpenPencil/Figma-compatible design file
-│  ├─ scripts/*.js           #   build tokens, components, every screen (Figma Plugin API)
-│  ├─ build.sh, tokens.sh    #   pnpm design:build / pnpm design:tokens
-│  └─ icon.svg               #   app icon source
-├─ docs/                     # spec, architecture, threat model, plans, how-it-works
+├─ docs/                     # spec, architecture, threat model, plans, research, how-it-works
 ├─ src/
-│  ├─ proxy.ts               # host routing (website vs app)
-│  ├─ content/               # site.json, app.json — copy shared by design scripts and pages
+│  ├─ proxy.ts               # host routing (website vs app) + session refresh + members-only pages
+│  ├─ content/               # site.json, app.json: copy shared by design scripts and pages
 │  ├─ app/
-│  │  ├─ globals.css         # Tailwind theme + text styles; imports tokens.css
-│  │  ├─ tokens.css          # GENERATED from design/amor.fig
+│  │  ├─ globals.css, tokens.css, wave.css   # theme, generated tokens, page-change wave
 │  │  ├─ (site)/             # marketing website pages
-│  │  └─ app/                # the product (app host): welcome, (tabs)/…, offline, manifest, design gallery
-│  │                         # (admin)/ arrives with moderation in Phase 4
+│  │  └─ app/                # the product (app host)
+│  │     ├─ sign-in/         #   email + 6-digit code
+│  │     ├─ onboarding/      #   8 steps: consent, about, area, verify, photos, prompts, voice, review
+│  │     ├─ (tabs)/          #   discover, likes, chats, profile, settings (+ design sample pages)
+│  │     ├─ people/[id]/     #   another member's profile (full screen)
+│  │     └─ api/jobs/        #   erase-accounts (scheduled, secret-protected)
 │  ├─ components/
-│  │  ├─ ui/                 # design system: Button, Input, Badge, ProfileCard, ChatBubble, AppNav…
-│  │  ├─ site/               # website header/menu/footer/blocks
-│  │  └─ app/                # app-only client pieces (service worker registration…)
+│  │  ├─ ui/                 # design system: Button, AppNav, PageTransition (doodle wave)…
+│  │  ├─ site/, auth/, onboarding/, photos/, voice/, profile/, settings/, discover/
 │  └─ lib/
+│     ├─ auth/               # access rules, safe next-path, sign-in actions
+│     ├─ onboarding/, photos/, voice/, profile/, settings/   # server actions + data loaders
+│     ├─ jobs/               # job secret check
 │     ├─ routing/            # resolveHostRoute, toPublicAppPath
-│     ├─ site/               # appUrl
-│     └─ supabase/           # browser + server clients
-│     # safety/, compatibility/, openers/ arrive in Phases 4–5
+│     └─ supabase/           # browser, server, proxy-session, admin (jobs only) clients
 ├─ supabase/
-│  ├─ config.jsonc
-│  ├─ migrations/            # SQL: tables, RLS policies, functions, cron jobs
+│  ├─ migrations/            # SQL: tables, RLS, column grants, storage rules, functions
 │  ├─ tests/                 # pgTAP database tests
-│  └─ test-support/          # test-only Supabase auth stand-in (local runs only)
-├─ public/                   # sw.js (service worker), icons/
-├─ scripts/                  # db-test.sh, make-icons.mjs
+│  └─ test-support/          # test-only Supabase stand-in (local runs only)
+├─ public/                   # sw.js, icons/, patterns/, samples/ (scenery only)
+├─ scripts/                  # db-test.sh, make-pattern.mjs, make-wave.mjs, supabase-cloud.mjs…
 ├─ tests/
 │  ├─ unit/                  # Vitest
-│  └─ e2e/                   # Playwright (360×800, 390×844, 1440×900)
+│  └─ e2e/                   # Playwright (360×800, 390×844, 1440×900, plus a "gate" project)
 ├─ .github/workflows/ci.yml
 └─ .env.example
 ```
@@ -113,20 +113,21 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 ### Identity & accounts (P2)
 | Table | Key columns | Notes |
 |---|---|---|
-| `profiles` | `id` (= auth user), `first_name`, `dob`, `gender`, `interested_in[]`, `city_id`, `area_id`, `height_cm`, `relationship_goal`, `kids`, `status` (`onboarding`/`active`/`paused`/`pending_deletion`/`banned`), `verification_status`, `deletion_requested_at` | `first_name` and `dob` are written **only** by the verification function |
+| `profiles` | `id` (= auth user), `first_name`, `dob`, `gender`, `interested_in[]`, `city_id`, `area_id`, `onboarding_step`, `status` (`onboarding`/`active`/`paused`/`pending_deletion`/`banned`), `verification_status`, `deletion_requested_at`, `status_before_deletion` | Members write their own name and birthday during onboarding (18+ checked by trigger); once verification is on, the verified NIN record will be checked against them. **Other members can read only** `id`, `first_name`, `gender`, `interested_in`, `city_id`, `area_id`, `status`, `verification_status` (column grants); age via `person_age()`, own private fields via `my_profile()`. Status changes are limited to the ones the app offers (trigger). |
 | `identity_verifications` | `id`, `user_id`, `method` (`nin`/`passport`), `id_hash` (HMAC), `status` (`pending`/`passed`/`failed`/`manual_review`/`approved`/`rejected`), `match_score`, `reason_codes`, `attempt_date` | **No raw NIN.** Not readable by users at all, only by service role + moderators via an audited function |
 | `verification_review_media` | `verification_id`, `storage_path`, `expires_at` (≤7 days) | Encrypted private bucket. Deleted by cron. |
 | `banned_identities` | `id_hash` PK, `banned_at`, `reason`, `action_id` | Checked at verification |
 | `identity_access_log` | `actor_id`, `action`, `verification_id`, `at` | Every moderator view of identity data |
 | `user_roles` | `user_id`, `role` (`moderator`/`admin`/`venue_admin`/`event_organiser`) | |
-| `cities`, `areas` | `active` flag on cities | Lagos active at launch |
+| `cities`, `areas` | `active` flag on cities | Lagos active at launch; `elsewhere` for the waitlist. Phase 3 adds area centre points, Island/Mainland side and travel times (see `docs/research/LOCATION_AND_MAPS.md`) |
+| `consents` | `user_id`, `terms_version`, `privacy_version`, `accepted_at` | NDPA record of what each member agreed to (P2) |
 | `city_waitlist` | `user_id`, `city_name` | |
 
 ### Profile content (P2, P5)
 | Table | Notes |
 |---|---|
-| `photos` | `user_id`, `position` 1–6, `storage_path`, `face_checked` |
-| `voice_intros` | `user_id`, `storage_path`, `duration_s` ≤30 |
+| `photos` | `user_id`, `position` 1–6 (frame; 1 = main), `storage_path` (must be in the owner's folder), `width`, `height`, `crop_x`, `crop_y`, `crop_zoom`. Files: private `photos` bucket, WebP only, re-encoded by the server with metadata stripped |
+| `voice_intros` | `user_id`, `storage_path` (owner's folder), `duration_s` ≤30. Files: private `voice` bucket, WebM/Ogg/MP4 audio only, checked by signature on the server |
 | `prompts` / `prompt_answers` | 3 answers per profile |
 | `values_questions` / `values_answers` | P5. `answer`, `is_dealbreaker` |
 | `traits` / `profile_traits` / `type_preferences` | P5 My Type (about-me traits and wanted traits) |
@@ -165,7 +166,11 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 
 | Rule | Enforced by |
 |---|---|
-| Unverified users can't see anyone | RLS on every people-facing table: `is_active_verified(auth.uid())` |
+| Unverified users can't see anyone (switch on) | RLS on every people-facing table and on storage: `can_see_people(auth.uid())` and `is_visible_profile(id)`, both reading the `app_settings.require_verification` switch |
+| Only what the app shows is readable | Column grants on `profiles`; `person_age()` returns age only; `my_profile()` for your own row |
+| 18+ only; onboarding can't finish without consent, 3 prompts, 2 photos | Profile triggers (`enforce_profile_rules`, `check_profile_onboarding`); only allowed status changes (`check_profile_settings`) |
+| Members write only their own files; nobody reads private files except visible people | Storage policies on the owner's folder; reads through 1-hour signed links |
+| Delete: hidden now, undo for 14 days, then erased (banned NIN hash kept) | `check_profile_settings` (server clock), `accounts_due_for_erasure()` + `erase_account()` (service role only), daily erase-accounts job (files via the Storage API first) |
 | One NIN = one account; banned NINs rejected | Unique index on `identity_verifications.id_hash` (passed rows) + `banned_identities` check inside the verification function |
 | Mutual like → exactly one match | `like_user()` function + unique (`user_a`,`user_b`) |
 | Chat only between matched, unblocked users | RLS on `messages` + realtime authorisation |

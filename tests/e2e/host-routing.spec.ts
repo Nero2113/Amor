@@ -5,6 +5,7 @@ const SITE = "http://localhost:3000";
 const APP = "http://app.localhost:3000";
 
 test.describe("host routing", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
   test("the website host serves the website", async ({ page }) => {
     await page.goto(`${SITE}/`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -18,8 +19,8 @@ test.describe("host routing", () => {
   });
 
   test("app paths on the website host redirect to the app host", async ({ page }) => {
-    await page.goto(`${SITE}/app/discover`);
-    expect(page.url()).toBe(`${APP}/discover`);
+    await page.goto(`${SITE}/app/sign-in`);
+    expect(page.url()).toBe(`${APP}/sign-in`);
   });
 });
 

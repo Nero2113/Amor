@@ -21,6 +21,7 @@ export default function SafetyPage() {
               <div className="grid gap-4 lg:grid-cols-2">
                 {sec.items.map((it) => (
                   <Card
+                    reveal
                     key={it.title}
                     title={it.title}
                     body={it.body}

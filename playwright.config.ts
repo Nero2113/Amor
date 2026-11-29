@@ -1,6 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
+import { TEST_CRON_SECRET } from "./tests/e2e/support/jobs";
 
 const SITE_URL = "http://localhost:3000";
+const MEMBER_STATE = "tests/.auth/member.json";
+/** Tests that flip the verification switch for the whole database run last, on their own. */
+const GATE = /people-gate\.spec\.ts/;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -10,9 +14,14 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: SITE_URL, trace: "off" },
   projects: [
+    // Signs a test member in once; the viewport projects reuse that session (tests/.auth).
+    { name: "setup", testMatch: /auth\.setup\.ts/ },
     {
       name: "mobile-360",
+      dependencies: ["setup"],
+      testIgnore: GATE,
       use: {
+        storageState: MEMBER_STATE,
         ...devices["Pixel 5"],
         viewport: { width: 360, height: 800 },
         hasTouch: true,
@@ -21,13 +30,27 @@ export default defineConfig({
     },
     {
       name: "mobile-390",
+      dependencies: ["setup"],
+      testIgnore: GATE,
       use: {
+        storageState: MEMBER_STATE,
         ...devices["iPhone 13"],
         browserName: "chromium",
         viewport: { width: 390, height: 844 },
       },
     },
-    { name: "desktop-1440", use: { viewport: { width: 1440, height: 900 } } },
+    {
+      name: "desktop-1440",
+      dependencies: ["setup"],
+      testIgnore: GATE,
+      use: { storageState: MEMBER_STATE, viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: "gate",
+      testMatch: GATE,
+      dependencies: ["mobile-360", "mobile-390", "desktop-1440"],
+      use: { viewport: { width: 390, height: 844 } },
+    },
   ],
   webServer: {
     command: "pnpm build && pnpm start",
@@ -40,6 +63,12 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: SITE_URL,
       NEXT_PUBLIC_APP_URL: "http://app.localhost:3000",
       SHOW_DESIGN: "1",
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_local-dev",
+      // Background jobs (the daily account erasure). In CI the key comes from `supabase status`.
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+      CRON_SECRET: process.env.CRON_SECRET ?? TEST_CRON_SECRET,
     },
   },
 });

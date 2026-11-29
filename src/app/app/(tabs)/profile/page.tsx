@@ -1,11 +1,66 @@
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { NAV_ITEMS } from "@/components/ui/nav-items";
+import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
+import { loadScrapbook } from "@/lib/profile/data";
+import { createServerClient } from "@/lib/supabase/server";
+import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
+import { Button } from "@/components/ui/Button";
+import app from "@/content/app.json";
 
-const tab = NAV_ITEMS.find((t) => t.href === "/profile")!;
-export const metadata: Metadata = { title: tab.label };
+export const metadata: Metadata = { title: app.profile.title };
 
-// Placeholder until this tab is built in a later phase (see docs/PLAN.md).
+/** The member's own scrapbook; anything missing shows as an empty slot to fill in. */
+async function MyScrapbook() {
+  await connection(); // per-request: never part of the prerendered shell
+  let profile: ScrapbookProfile | null = null;
+  let me: string | undefined;
+  try {
+    const supabase = await createServerClient();
+    const { data } = await supabase.auth.getClaims();
+    me = data?.claims?.sub;
+    if (me) profile = await loadScrapbook(supabase, me);
+  } catch (e) {
+    unstable_rethrow(e); // let Next.js handle its own signals (e.g. request-time rendering)
+    console.error(e); // a data error: show the unfinished scrapbook rather than an error page
+  }
+  return <Book profile={profile ?? {}} me={me} />;
+}
+
+function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
+  return (
+    <>
+      <ProfileScrapbook
+        profile={profile}
+        actions={
+          <>
+            {me && profile.name && (
+              <Button href={`/people/${me}`} variant="secondary">
+                {app.people.previewButton}
+              </Button>
+            )}
+            <Button href="/settings" variant="ghost">
+              {app.settings.open}
+            </Button>
+          </>
+        }
+      />
+      {!profile.name && <p className="text-body-s text-ink-muted">{app.profile.emptyNote}</p>}
+    </>
+  );
+}
+
+/** Design: "Profile — Mobile 390" (Scrapbook). */
 export default function Page() {
-  return <EmptyState title={tab.label} body={tab.body} />;
+  return (
+    <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch lg:self-center">
+      <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">
+        {app.profile.title}
+      </h1>
+      <Suspense>
+        <MyScrapbook />
+      </Suspense>
+    </div>
+  );
 }

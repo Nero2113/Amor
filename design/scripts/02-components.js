@@ -5,14 +5,21 @@ const out = {};
 const rnd = async (n, name) => radius(n, name);
 
 // ---------- Button: Variant × Size ----------
+// "Taped label" (owner's pick): a label held on with a strip of tape. Screens tilt each
+// instance by 1.2° (see button() in _screen.js). Ghost = quiet link with a dashed coral underline.
 const BTN = {
-  Primary: ["color/bg/accent", "color/text/on-accent"],
-  Secondary: ["color/bg/surface", "color/text/brand", "color/border/strong"],
-  Ghost: [null, "color/text/brand"],
-  Gold: ["color/bg/highlight", "color/text/on-accent"],
+  Primary: [{ token: "color/bg/accent" }, "color/text/on-accent", { hex: "#FFB547", a: 0.8 }],
+  Secondary: [{ hex: "#FFE7B8" }, "color/text/primary", { hex: "#FF6B4A", a: 0.55 }],
+  Ghost: [null, "color/text/brand", null],
+  Gold: [{ token: "color/bg/highlight" }, "color/text/on-accent", { hex: "#FF6B4A", a: 0.55 }],
 };
+const rgb = (h) => ({
+  r: parseInt(h.slice(1, 3), 16) / 255,
+  g: parseInt(h.slice(3, 5), 16) / 255,
+  b: parseInt(h.slice(5, 7), 16) / 255,
+});
 const btns = [];
-for (const [variant, [bg, fg, stroke]] of Object.entries(BTN))
+for (const [variant, [bg, fg, tape]] of Object.entries(BTN))
   for (const size of ["Medium", "Large"]) {
     const c = figma.createComponent();
     c.name = `Variant=${variant}, Size=${size}`;
@@ -22,15 +29,47 @@ for (const [variant, [bg, fg, stroke]] of Object.entries(BTN))
     c.resize(160, size === "Medium" ? 44 : 52);
     c.primaryAxisSizingMode = "AUTO";
     c.counterAxisSizingMode = "FIXED";
+    c.clipsContent = false;
     await pad(c, size === "Medium" ? "spacing/5" : "spacing/6", "spacing/2");
     await gap(c, "spacing/2");
-    await rnd(c, "radius/md");
-    c.fills = bg ? [await paint(bg)] : [];
-    if (stroke) {
-      c.strokes = [await paint(stroke)];
-      c.strokeWeight = 2;
+    c.cornerRadius = 6;
+    c.fills = !bg
+      ? []
+      : bg.token
+        ? [await paint(bg.token)]
+        : [{ type: "SOLID", color: rgb(bg.hex) }];
+    if (bg)
+      c.effects = [
+        {
+          type: "DROP_SHADOW",
+          color: { r: 0.18, g: 0.04, b: 0.08, a: 0.2 },
+          offset: { x: 0, y: 3 },
+          radius: 8,
+          spread: 0,
+          visible: true,
+          blendMode: "NORMAL",
+        },
+      ];
+    if (!bg) {
+      c.paddingLeft = c.paddingRight = 4;
+      c.cornerRadius = 0;
+      c.strokes = [await paint("color/bg/accent")];
+      c.strokeTopWeight = c.strokeLeftWeight = c.strokeRightWeight = 0;
+      c.strokeBottomWeight = 2;
+      c.dashPattern = [5, 3];
     }
     await text(c, "Join Amor free", "Label/M", fg, { name: "Label" });
+    if (tape) {
+      const t = figma.createRectangle();
+      t.name = "Tape";
+      c.appendChild(t);
+      t.layoutPositioning = "ABSOLUTE";
+      t.resize(34, 14);
+      t.x = 14;
+      t.y = -8;
+      t.rotation = 6;
+      t.fills = [{ type: "SOLID", color: rgb(tape.hex), opacity: tape.a }];
+    }
     btns.push(c);
   }
 const btnSet = figma.combineAsVariants(btns, page);
@@ -39,7 +78,7 @@ const bk = btnSet.addComponentProperty("Label", "TEXT", "Join Amor free");
 for (const c of btnSet.children)
   c.findOne((n) => n.type === "TEXT").componentPropertyReferences = { characters: bk };
 btnSet.description =
-  'Code: src/components/ui/Button.tsx — <Button variant="primary|secondary|ghost|gold" size="md|lg" href?>. Primary = sunset coral with deep-wine text. Min height 44px.';
+  'Code: src/components/ui/Button.tsx — <Button variant="primary|secondary|ghost|gold" size="md|lg" href?>. Taped label: tilted 1.2°, gold tape, straightens on hover/tap. Primary = sunset coral with deep-wine text. Min height 44px.';
 btnSet.children.forEach((c, i) => {
   c.x = 24 + (i % 2) * 200;
   c.y = 24 + Math.floor(i / 2) * 72;
@@ -268,31 +307,60 @@ bubbleSet.y = 600;
 out.ChatBubble = bubbleSet.id;
 
 // ---------- NavItem, BottomNav, Sidebar ----------
+// Tab icons: Amor's "Lagos sunset" doodles. Same paths as src/components/ui/icons.tsx (TAB_ICONS);
+// tests/unit/design/tab-icons.test.ts checks they match. Accent = the shape that fills coral on the current tab.
 const ICONS = {
-  Discover:
-    '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.2 5.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z" stroke="#000" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
-  Likes:
-    '<path d="M12 20s-7-4.4-9.3-8.6C1 8 3 4.5 6.5 4.5c2 0 3.5 1.1 5.5 3.2 2-2.1 3.5-3.2 5.5-3.2C21 4.5 23 8 21.3 11.4 19 15.6 12 20 12 20Z" stroke="#000" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
-  Chats:
-    '<path d="M4 5h16v11H9l-5 4V5Z" stroke="#000" stroke-width="1.8" stroke-linejoin="round" fill="none"/>',
-  Profile:
-    '<circle cx="12" cy="8" r="4" stroke="#000" stroke-width="1.8" fill="none"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="#000" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
+  Discover: {
+    line: "M5.5 15a6.5 6.5 0 0 1 13 0M12 4.5v2M5.8 8.3l1.4 1.4M18.2 8.3l-1.4 1.4M2.5 15h2M19.5 15h2M3 18.6c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0",
+    accent: "M5.5 15a6.5 6.5 0 0 1 13 0Z",
+  },
+  Likes: {
+    line: "M12 19s-6.2-3.9-8-7.4C2.8 9 4.4 6 7.3 6c1.8 0 3.1.9 4.7 2.7C13.6 6.9 14.9 6 16.7 6c2.9 0 4.5 3 3.3 5.6C18.2 15.1 12 19 12 19ZM2.5 21.5 5.8 18.2M18.2 5.8l3.3-3.3M21.5 2.5h-3.2M21.5 2.5v3.2",
+    accent:
+      "M12 19s-6.2-3.9-8-7.4C2.8 9 4.4 6 7.3 6c1.8 0 3.1.9 4.7 2.7C13.6 6.9 14.9 6 16.7 6c2.9 0 4.5 3 3.3 5.6C18.2 15.1 12 19 12 19Z",
+  },
+  Chats: {
+    line: "M3 6.5A2.5 2.5 0 0 1 5.5 4h8A2.5 2.5 0 0 1 16 6.5v4a2.5 2.5 0 0 1-2.5 2.5H8.5l-4 3.3V13A2.5 2.5 0 0 1 3 10.5ZM16.5 9h2A2.5 2.5 0 0 1 21 11.5v4a2.5 2.5 0 0 1-1.5 2.3V21l-3.3-2.5H13A2.5 2.5 0 0 1 10.5 16v-.5",
+    accent:
+      "M9.5 10.8s-2.3-1.4-2.3-2.8c0-.8.6-1.4 1.3-1.4.4 0 .8.2 1 .6.2-.4.6-.6 1-.6.7 0 1.3.6 1.3 1.4 0 1.4-2.3 2.8-2.3 2.8Z",
+  },
+  Profile: {
+    line: "M8.6 11.5a3.4 3.4 0 1 0 6.8 0M6.3 10.2C6.3 6.7 8.8 4 12 4s5.7 2.7 5.7 6.2c-1.6-.9-3.6-1.4-5.7-1.4s-4.1.5-5.7 1.4ZM16.6 5.4 19 3.8M17.6 7.2l2.6-.5M5 21c1-2.8 3.8-4.5 7-4.5s6 1.7 7 4.5",
+    accent: "M6.3 10.2C6.3 6.7 8.8 4 12 4s5.7 2.7 5.7 6.2c-1.6-.9-3.6-1.4-5.7-1.4s-4.1.5-5.7 1.4Z",
+  },
 };
 // Icons as components, so nav items can swap them with an INSTANCE_SWAP property.
 const iconComps = {};
 let ix = 1700;
-for (const [name, body] of Object.entries(ICONS)) {
-  const svg = figma.createNodeFromSvg(
-    `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${body}</svg>`,
-  );
+for (const [name, icon] of Object.entries(ICONS)) {
+  const svgOf = (d, attrs) =>
+    figma.createNodeFromSvg(
+      `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="${d}" ${attrs}/></svg>`,
+    );
   const c = figma.createComponent();
   c.name = `icon/${name.toLowerCase()}`;
   c.resize(24, 24);
   c.fills = [];
-  for (const ch of [...svg.children]) c.appendChild(ch);
-  svg.remove();
+  const acc = svgOf(icon.accent, 'fill="#FF6B4A" stroke="none"');
+  for (const ch of [...acc.children]) {
+    ch.name = "Accent";
+    ch.fills = [await paint("color/bg/accent")];
+    ch.strokes = [];
+    ch.visible = false; // shown only on the current tab
+    c.appendChild(ch);
+  }
+  acc.remove();
+  const line = svgOf(
+    icon.line,
+    'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"',
+  );
+  for (const ch of [...line.children]) {
+    ch.name = "Line";
+    c.appendChild(ch);
+  }
+  line.remove();
   const p = await paint("color/text/secondary");
-  for (const vec of c.findAll((x) => x.type === "VECTOR")) {
+  for (const vec of c.findAll((x) => x.type === "VECTOR" && x.name !== "Accent")) {
     vec.strokes = [p];
     vec.fills = [];
   }
@@ -302,9 +370,13 @@ for (const [name, body] of Object.entries(ICONS)) {
   ix += 48;
   iconComps[name] = c;
 }
-const tint = async (inst, colorName) => {
+const tint = async (inst, colorName, active = false) => {
   const p = await paint(colorName);
   for (const vec of inst.findAll((x) => x.type === "VECTOR")) {
+    if (vec.name === "Accent") {
+      vec.visible = active;
+      continue;
+    }
     vec.strokes = [p];
     vec.fills = [];
   }
@@ -330,7 +402,7 @@ for (const state of ["Default", "Active"])
     const ic = iconComps.Discover.createInstance();
     ic.name = "Icon";
     c.appendChild(ic);
-    await tint(ic, color);
+    await tint(ic, color, state === "Active");
     await text(c, "Discover", "Label/S", color, { name: "Label" });
     navItems.push(c);
   }
@@ -361,6 +433,7 @@ const navInstance = async (state, layout, label) => {
   await tint(
     inst.findOne((n) => n.type === "INSTANCE"),
     state === "Active" ? "color/text/brand" : "color/text/secondary",
+    state === "Active",
   );
   return inst;
 };

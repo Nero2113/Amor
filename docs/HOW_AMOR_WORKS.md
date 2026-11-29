@@ -42,7 +42,7 @@ design/icon.svg        ← the app icon
 2. **Words.** All website copy is in `src/content/site.json`, and app copy in `src/content/app.json`. The design scripts *and* the pages read these files, so the text in the design and on the site is always the same.
 3. **Names.** Design variable `color/bg/accent` is CSS `var(--color-bg-accent)`, the Tailwind class is `bg-accent`, and text style `Heading/L` is the class `text-heading-l`. Each design component's description names its React file.
 
-**Brand: "Lagos Sunset".** Wine `#6B1D2F`, deep wine `#2E0A14`, sunset coral `#FF6B4A` (main buttons, always with dark text), golden hour `#FFB547` (compatibility, Top Picks), peach `#FFEDE4` (app background). Fonts: **Fraunces** for headings and **Plus Jakarta Sans** for everything else, served from our own domain (no requests to Google from users' phones).
+**Brand: "Lagos Sunset".** Wine `#6B1D2F`, deep wine `#2E0A14`, sunset coral `#FF6B4A` (main buttons, always with dark text), golden hour `#FFB547` (compatibility, Top Picks), peach `#FFEDE4` (app background). Font: **Nunito** everywhere (ExtraBold headings, Bold labels, Regular text), served from our own domain (no requests to Google from users' phones).
 
 ## 4. Folder tour
 
@@ -84,16 +84,52 @@ docs/                         spec, architecture, threat model, plans, this guid
 - **Manifest** (`/manifest.webmanifest`, app address only) tells phones the app's name, colours and icons, so it can be added to the home screen.
 - **Service worker** (`public/sw.js`) is a small script the browser keeps running for the app. Right now it does one job: if you open a page with no connection, it shows the Amor offline page instead of the browser's error. It deliberately caches nothing else, so nobody ever sees stale profiles or messages.
 
+## 5b. Signing in (email code)
+
+1. **Email step** (`/sign-in`): the person types their email. A server action asks Supabase to email a 6-digit code (it creates the account the first time). The email is kept in a short-lived, httpOnly cookie (`amor_signin`, 10 minutes) so it never appears in the address bar.
+2. **Code step** (`/sign-in/code`): one real input drawn as six boxes (paste and phone auto-fill work). Supabase checks the code; if it's right, it sets the login cookies and we send the person to the page they were trying to open.
+3. **Members only:** on every app page the proxy (`src/proxy.ts`) checks the login cookie's signature and refreshes it when needed. Signed-out visitors to Discover, Likes, Chats, Profile, Settings or onboarding go to `/sign-in?next=…`. The `next` value is checked by `safeNextPath` so a crafted link can't send anyone to another site. Signed-in members skip the welcome and sign-in screens.
+4. **Sign out** is on the Profile tab for now (it moves to Settings in task 9).
+
+The code email is `supabase/templates/code.html`, used locally, in CI and in the cloud (`pnpm cloud:auth`). Verification (NIN + selfie) is still switched off (`REQUIRE_VERIFICATION`), so the "✓ Verified" badge was removed from the app header until profiles show the real status.
+
+## 5c. Onboarding ("build your scrapbook")
+
+Eight steps, each adding a piece to your scrapbook: consent (an index card of promises), about you (a "HELLO, my name is" tag, a ticket-stub birthday, stickers), area (a doodle map of Lagos, or the waitlist if you're elsewhere), verification (a postcard; switched off for now), photos, prompts (sticky notes), voice intro (a cassette), and review (your finished scrapbook).
+
+- **Saved as you go:** every step writes to the database as you, so closing the app and coming back resumes at the right step (`src/lib/onboarding/steps.ts`). You can go back to earlier steps but not skip ahead.
+- **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent, 3 prompt answers and 2 photos (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
+- **Routing without a database lookup:** when you finish, the database marks your login token "onboarded" (app_metadata, which members can't edit). The proxy uses that to send unfinished members to onboarding and finished ones past it.
+- **Photos (step 5):** six numbered polaroids in reading order (1 2 3 / 4 5 6); frame 1 is your main photo. Tap an empty frame (or, on a computer, drag a photo onto it) and the photo opens full screen in the **darkroom** (`src/components/photos/PhotoEditor.tsx`):
+  - **Crop:** the whole photo sits under a white 4:5 polaroid window; drag, pinch, scroll or use the slider to choose what shows. Arrow keys and + / − work too. The crop (a focus point and a zoom) is saved with the photo, and every frame, whatever its shape, shows that part (`src/lib/photos/crop.ts`).
+  - **Whole photo:** a toggle to see the photo uncropped, with double-tap or pinch zoom.
+  - **Friendly quality check:** if the photo looks blurry, dark or very small (under 600px), a sticky note says so. "Choose another" reopens the picker; "Use it anyway" keeps it. It's advice only (`src/lib/photos/quality.ts`, checked on the device).
+  - **Tape it in** puts it in the frame. Tap a filled frame to reopen the darkroom: adjust the crop, **Make main** (swaps with frame 1) or **Remove** (the frame becomes empty). Picking several photos at once goes through them one by one, filling the next empty frames.
+  - You need at least 2 photos, one of them in frame 1.
+- **Full-screen viewer:** tapping a polaroid on a profile opens the photo full screen, uncropped, with zoom and previous / next (`src/components/photos/PhotoViewer.tsx`).
+- How a photo is handled:
+  1. The device shrinks it (longest side 2000px) so it uploads quickly on mobile data (`src/lib/photos/shrink.ts`).
+  2. The server re-encodes it whatever was sent: turned upright, at most 1600px, saved as WebP, with **all location and camera data removed**. Files that aren't photos, are under 300px, or are over 15 MB are refused with a clear message (`src/lib/photos/process.ts`).
+  3. The server stores it (members can't upload files themselves, so nothing skips the cleaning) in a **private** bucket, in the member's own folder. Other members can read it only while you're active and visible to them, and only through links that expire after an hour (`supabase/migrations/20261129000002_photos.sql`, `src/lib/photos/`).
+  4. The database refuses to finish onboarding with fewer than 2 photos. "Make main" is a single database step, so two photos never share a frame.
+- **Voice intro (step 7, optional):** recorded onto a cassette (`src/components/voice/VoiceRecorder.tsx`). Tap Record (the phone asks for the microphone), talk for up to 30 seconds while the tape winds and a countdown runs; it stops by itself at 30 s. Listen back, Record again, then **Tape it in**. "Skip for now" carries on without one.
+  - Recorded on the device as Opus (WebM/Ogg, ~32 kbps, about 120 KB for 30 s), or AAC (MP4) on iPhones that can't record Opus.
+  - The server checks the file really is audio (by its first bytes, never the name), at most 30 s and 600 KB (`src/lib/voice/check.ts`), then stores it in a **private** `voice` bucket, in the member's own folder. Re-recording replaces the old file; Remove deletes it.
+  - Others can hear it only while the member is active and visible to them, through links that expire after an hour (`supabase/migrations/20261129000004_voice.sql`).
+  - Without a microphone (or if it's blocked), a note explains and the step can be skipped.
+  - On the profile, the cassette strip is a play button; the reels speed up while it plays.
+- **Testing:** the full journey runs in CI on real Supabase. This build machine has no Supabase data API, so those browser tests report as skipped here rather than pretending to pass.
+
 ## 6. Tests and CI
 
-| Command | What it checks | Count (end of Phase 1) |
+| Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, colour contrast, single colour source | 39 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 3 |
-| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline | 97 (+2 phone-only skips on desktop) |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 142 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 109 |
+| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
-**CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database tests on the **real** Supabase stack: https://github.com/Nero2113/Amor/actions
+**CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database and browser tests on the **real** Supabase stack (local, with Mailpit catching the code emails): https://github.com/Nero2113/Amor/actions
 
 ## 7. Run it locally
 
@@ -112,3 +148,19 @@ To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.
 - **Design tool:** Figma's free plan allows only 20 AI tool calls a month, so the design moved to OpenPencil (open source, Figma-compatible `.fig` files). An early Figma copy exists but is out of date.
 - **Local database tests** use plain PostgreSQL plus a tiny stand-in for Supabase's `auth.uid()`, because this build environment can't download the full Supabase stack. CI runs the same tests on real Supabase.
 - **Before real users:** Supabase Pro (backups) and Vercel Pro (commercial use) are required, plus legal review of Privacy/Terms and a DPIA. These are on the launch checklist.
+- **Doodle background:** the WhatsApp-style wallpaper is made of 58 doodles we drew ourselves (`design/doodles.mjs`: jollof, danfo, gele, Third Mainland Bridge, a dinner for two and more). `pnpm pattern` arranges them into one 480px square that repeats with no visible seam and writes `public/patterns/doodles-light.svg` (wine on peach, for app screens and page headers) and `doodles-dark.svg` (cream on wine, for the hero and closing bands). The website and the app both serve `/patterns/`.
+- **Tab icons:** Discover, Likes, Chats and Profile are our own "Lagos sunset" doodles (a sunrise over the lagoon, a heart with Cupid's arrow, chat bubbles with a heart, a face in a gele). The current tab fills its accent shape with coral. Code and design file share the same drawings (`TAB_ICONS` in `src/components/ui/icons.tsx`); a unit test fails if they drift apart.
+- **Your profile = a scrapbook** (`src/components/profile/ProfileScrapbook.tsx`): taped polaroids for photos (with your crop), prompt answers on sticky notes, the voice intro as a playable cassette, and "My type" as dashed stickers. Anything not filled in yet shows as an empty slot inviting you to add it. The Profile tab shows your own; **Preview my profile** opens it the way other members see it.
+- **Other members' profiles** (`/people/{id}`, `src/app/app/people/[id]/page.tsx`): open full screen with a back arrow, read as you, so the database decides who you can see. Paused members, people still onboarding, made-up links and (with the verification switch on) anyone unverified all show the same "This profile isn't available" page, so nothing about a hidden person leaks. You need a finished profile to open one.
+- **What other members can read:** only what the app shows. The database lets members read other people's name, gender, interests, city, area, status and verification, never the exact birthday or bookkeeping such as deletion dates; age comes from `person_age()` (age only, only for people you may see), and your own private fields from `my_profile()`. Members can only make the status changes the app offers (finish onboarding, pause, resume, delete, undo).
+- **Verification badge** (`src/components/profile/VerificationBadge.tsx`): verified members get an ink "✓ Verified" rubber stamp; everyone else gets a gold "Not verified yet" sticker. While the switch is off (testing), unverified members are visible but always carry the sticker; once it's on (launch), they can't be seen at all, and they can't see anyone either.
+- **Settings** (`/settings`, from the Profile tab; `src/app/app/(tabs)/settings/page.tsx`):
+  - **Pause:** hidden from everyone straight away; resume any time.
+  - **Notifications:** on/off for matches, messages, "match about to expire", Friday date night and mixers (saved now; delivered once push notifications arrive in Phase 4).
+  - **Delete:** asks to confirm, then hides you straight away and shows the date you'll be erased (14 days later); "Keep my account" undoes it and returns you to how you were (visible or paused). The database sets the date from its own clock, so it can't be backdated, and during the 14 days your NIN can't open another account (`supabase/migrations/20261129000005_settings.sql`).
+  - **Erasure:** a daily job (`POST /api/jobs/erase-accounts` on the app host, needs `Authorization: Bearer $CRON_SECRET`) finds accounts whose 14 days are up, deletes their photo and voice files through the Storage API, then erases the account: login, profile, photos, voice, prompts, consents and preferences all go. Only a banned person's NIN hash is kept. It needs `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` on the server, and a daily schedule (set up at deploy: Vercel Cron, or Supabase `pg_cron` + `pg_net` calling the URL).
+  - **Sign out** lives here now.
+- **Buttons are "taped labels"** (owner's pick): each is a slightly tilted label held on with a strip of gold tape, straightening on hover and pressing in on tap. Quiet links have a dashed coral underline. One place to change it: `src/components/ui/Button.tsx` (the offline page copies the look in plain CSS).
+- **Website scrapbook touches:** cards are taped notes with a gentle tilt (the same angle every visit, from the title), the steps are sticky notes with hand-drawn numbers, page titles get a coral doodle underline that draws itself in, and the home hero is a taped polaroid collage. Same on PC and phone.
+- **Photos in polaroids** are cropped to fill the frame whatever their shape (never stretched), keeping the part just above the middle where faces usually are.
+- **Motion:** headlines rise, the hero card floats with drifting hearts, cards slide up as you scroll to them (`Reveal`), the empty-screen sun rises, the chosen tab bounces and the main button has a shine. Anyone whose phone is set to "reduce motion" gets a still page with the decorations hidden; a browser test checks this.

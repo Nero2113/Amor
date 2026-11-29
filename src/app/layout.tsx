@@ -1,18 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Nunito } from "next/font/google";
+import { DoodleWave } from "@/components/ui/PageTransition";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no requests to Google from users' phones.
-const fraunces = Fraunces({
+// One family everywhere: Nunito (ExtraBold headings, Bold labels, Regular text).
+const nunito = Nunito({
   subsets: ["latin"],
-  weight: ["600"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-jakarta",
+  weight: ["400", "700", "800"],
+  variable: "--font-nunito",
   display: "swap",
 });
 
@@ -30,8 +26,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${jakarta.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={nunito.variable}>
+      <body>
+        {children}
+        <DoodleWave />
+      </body>
     </html>
   );
 }

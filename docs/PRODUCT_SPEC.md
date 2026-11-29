@@ -19,8 +19,8 @@ Two products, one codebase:
 
 | Rule | Decision |
 |---|---|
-| Sign-up / login | **Phone number + SMS one-time code** (Termii, DND-bypass OTP route) |
-| Minimum age | **18+**, computed from the **date of birth returned by Dojah** for the NIN/passport. The user can't type their own age. |
+| Sign-up / login | **For now (owner, 2026-11-28): email + 6-digit one-time code** (Supabase Auth). Phone + SMS code via Termii is deferred and will be added alongside email later. |
+| Minimum age | **18+**, computed from the **date of birth returned by Dojah** for the NIN/passport. The user can't type their own age. **While verification is switched off (see §3), age is self-declared (18+ enforced on the entered date of birth).** |
 | Gender | Man / Woman |
 | Interested in | Men / Women / Everyone |
 | Launch city | **Lagos**. Then Abuja and Port Harcourt (Phase 7). |
@@ -28,6 +28,11 @@ Two products, one codebase:
 | Nigerians abroad (Phase 7) | Verify with passport, then **pick a Nigerian city deck** (Lagos/Abuja/PH). Profile shows e.g. "Lives in London · visits Lagos". |
 
 ## 3. Identity verification (Dojah)
+
+> **Status (owner, 2026-11-28): NIN verification is deferred.** Everything below is the target design. Until Dojah is connected, a single setting **`REQUIRE_VERIFICATION`** controls the gate:
+> - **Off (testing, current):** onboarded users can use the app; profiles show **"Not verified yet"** instead of the Verified badge; age is self-declared 18+.
+> - **On:** the database blocks unverified users from seeing anyone (the full rules below). Flipping it on needs no code change.
+> - **It must be ON, with Dojah live, before any public launch** (launch checklist item).
 
 - **Everyone** must pass **NIN + live selfie** (liveness + face match to the NIN record) before seeing anyone. Nigerians abroad use **international passport + selfie** (Phase 7).
 - The gate is **enforced in the database**, not just hidden in the UI. Unverified users get zero rows back for other profiles, chats or likes.
@@ -168,9 +173,17 @@ Pages: Home, How it works (5 steps), Verification & safety, Real dates (booking,
 
 **Chosen: "Lagos Sunset"** (owner, 2026-11-25; replaced the earlier Adire direction). Warm and romantic.
 - Colours: Wine `#6B1D2F` (brand surfaces, my chat bubbles), Deep wine `#2E0A14` (text, footer), Sunset coral `#FF6B4A` (main actions, always with deep-wine text), Golden hour `#FFB547` (compatibility, Top Picks, highlights), Peach `#FFEDE4` (app background), White `#FFFFFF`. Supporting: wine-400 `#8A3346`, coral-100 `#FFD9CC`, coral-600 `#E0482B` (focus ring), clay-600 `#7A4A42` (secondary text), clay-400 `#A97A6E` (input borders), clay-200 `#F3DDD5` (dividers), red-600 `#B42318` (errors), green-600 `#16794C` (success).
-- Type: **Fraunces** SemiBold (headings, names, prices) + **Plus Jakarta Sans** (body Regular, labels SemiBold).
+- Type: **Nunito** everywhere: ExtraBold (headings, names, prices), Bold (labels, buttons), Regular (body). Owner chose it over Outfit and DM Sans for its soft, friendly feel.
 - Design source: Figma file "Amor — Design System & Screens" (tokens + components). Screens are designed in the browser until Figma tool calls are available again, then synced to Figma.
 
 ## 15. Non-goals (for now)
 
 Native iOS/Android apps · AI-generated openers or AI moderation · real venue reservations · Yoruba/Igbo/Hausa/Pidgin safety patterns · live location of any kind · automatic friend alerts.
+
+### Visual direction for later screens (owner's request, Nov 2026)
+Every screen should be as creative as the scrapbook profile. When these are built:
+- **Onboarding (Phase 2, task 5):** photos as polaroids you tape in, prompts on sticky notes, the voice intro recorded onto a cassette.
+- **Discover (Phase 3):** profile cards as taped polaroids with sticky-note prompts; Top Picks as a pinned board.
+- **Chats (Phase 4):** voice notes as mini cassettes, love-letter touches, taped photo messages.
+- Buttons everywhere are taped labels; quiet actions are dashed-underline links.
+

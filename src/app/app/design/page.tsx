@@ -1,10 +1,14 @@
+import { VerificationBadge } from "@/components/profile/VerificationBadge";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ChatBubble } from "@/components/ui/ChatBubble";
 import { Input } from "@/components/ui/Input";
+import { PenIcon } from "@/components/ui/icons";
 import { ProfileCard } from "@/components/ui/ProfileCard";
+import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
+import { SAMPLE_PROFILE } from "@/components/profile/sample";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
@@ -17,8 +21,7 @@ export default function DesignSystemPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-display-l text-ink">Design system</h1>
         <p className="text-body-l text-ink-muted">
-          Lagos Sunset tokens with Fraunces and Plus Jakarta Sans. Mirrors the design file
-          (design/amor.fig).
+          Lagos Sunset tokens with Nunito. Mirrors the design file (design/amor.fig).
         </p>
       </header>
 
@@ -73,6 +76,56 @@ export default function DesignSystemPage() {
           <Badge tone="type">Your type</Badge>
           <Badge tone="neutral">Yaba</Badge>
         </div>
+        {/* The profile's verification mark: an ink stamp, or a gold "not verified yet" sticker. */}
+        <div className="flex flex-wrap items-center gap-6 rounded-lg bg-surface p-6">
+          <VerificationBadge verified />
+          <VerificationBadge verified={false} />
+        </div>
+      </section>
+
+      <section aria-labelledby="wallpaper" className="flex flex-col gap-4">
+        <h2 id="wallpaper" className="text-heading-m text-ink">
+          Wallpaper
+        </h2>
+        <p className="max-w-[45rem] text-body-m text-ink-muted">
+          58 Amor doodles in one repeating tile. Light (wine ink) goes on peach app screens and page
+          headers; dark (cream ink) goes on wine heroes and closing bands.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div
+            data-testid="wallpaper-light"
+            className="flex h-56 items-end rounded-lg bg-app bg-doodle-light p-4 ring-1 ring-line-subtle"
+          >
+            <span className="rounded-md bg-surface px-3 py-1 text-label-s text-ink">
+              bg-doodle-light
+            </span>
+          </div>
+          <div
+            data-testid="wallpaper-dark"
+            className="flex h-56 items-end rounded-lg bg-brand bg-doodle-dark p-4"
+          >
+            <span className="rounded-md bg-surface px-3 py-1 text-label-s text-ink">
+              bg-doodle-dark
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="scrapbook" className="flex flex-col gap-4">
+        <h2 id="scrapbook" className="text-heading-m text-ink">
+          Profile scrapbook
+        </h2>
+        <div className="bg-doodle-light rounded-lg bg-app p-4 ring-1 ring-line-subtle lg:p-8">
+          <ProfileScrapbook
+            profile={SAMPLE_PROFILE}
+            actions={
+              <Button variant="primary">
+                <PenIcon />
+                Edit profile
+              </Button>
+            }
+          />
+        </div>
       </section>
 
       <section aria-labelledby="cards" className="grid gap-8 sm:grid-cols-2">
@@ -91,7 +144,10 @@ export default function DesignSystemPage() {
         </div>
         <div className="flex flex-col gap-4">
           <h2 className="text-heading-m text-ink">Chat</h2>
-          <div className="flex flex-col gap-3 rounded-lg bg-app p-4 ring-1 ring-line-subtle">
+          <div
+            data-testid="chat-backdrop"
+            className="flex flex-col gap-3 rounded-lg bg-app bg-doodle-light p-4 ring-1 ring-line-subtle"
+          >
             <ChatBubble from="them" time="8:40 pm">
               Okay, your Saturday answer has me curious. Suya in Yaba?
             </ChatBubble>

@@ -9,6 +9,7 @@ const button = (parent, variant, size, label, fill) => {
   i.setProperties({ [labelKey(i)]: label });
   parent.appendChild(i);
   if (fill) i.layoutSizingHorizontal = "FILL";
+  if (variant !== "Ghost") i.rotation = 1.2; // taped label tilt (CSS rotate(-1.2deg))
   return i;
 };
 const badge = (parent, tone, label) => {

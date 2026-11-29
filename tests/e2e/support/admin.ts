@@ -1,0 +1,165 @@
+import { createHmac } from "node:crypto";
+
+/**
+ * Test-only access to Supabase's admin API (the local stack in CI, or this machine's local
+ * auth server). Never used by the app. In CI the key comes from `supabase status`.
+ */
+const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+
+function localServiceKey() {
+  // Local development secret only (the Supabase CLI's documented default), never a real key.
+  const secret =
+    process.env.SUPABASE_JWT_SECRET ?? "super-secret-jwt-token-with-at-least-32-characters-long";
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const body = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ role: "service_role", iss: "supabase-demo", exp: 1983812996 })}`;
+  return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`;
+}
+const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY || localServiceKey();
+const headers = () => ({
+  apikey: key(),
+  authorization: `Bearer ${key()}`,
+  "content-type": "application/json",
+});
+
+async function userIdFor(email: string) {
+  const res = await fetch(`${SUPABASE}/auth/v1/admin/users?page=1&per_page=1000`, {
+    headers: headers(),
+  });
+  if (!res.ok) throw new Error(`admin list users: ${res.status} ${await res.text()}`);
+  const { users } = (await res.json()) as { users: { id: string; email: string }[] };
+  const u = users.find((x) => x.email === email);
+  if (!u) throw new Error(`no user ${email}`);
+  return u.id;
+}
+
+/** Marks a test member as having finished onboarding (what the database does on "Start meeting people"). */
+export async function markOnboarded(email: string) {
+  const id = await userIdFor(email);
+  const res = await fetch(`${SUPABASE}/auth/v1/admin/users/${id}`, {
+    method: "PUT",
+    headers: headers(),
+    body: JSON.stringify({ app_metadata: { onboarded: true } }),
+  });
+  if (!res.ok) throw new Error(`admin update user: ${res.status} ${await res.text()}`);
+}
+
+/** Is the Supabase data API (PostgREST) running? It is in CI; this sandbox has only auth. */
+export async function hasDataApi() {
+  try {
+    const res = await fetch(`${SUPABASE}/rest/v1/`, { headers: { apikey: key() } });
+    return res.status !== 404;
+  } catch {
+    return false;
+  }
+}
+
+async function rest(path: string, init: RequestInit & { prefer?: string } = {}) {
+  const res = await fetch(`${SUPABASE}/rest/v1/${path}`, {
+    ...init,
+    headers: { ...headers(), prefer: init.prefer ?? "return=minimal", ...(init.headers ?? {}) },
+  });
+  if (!res.ok) throw new Error(`rest ${path}: ${res.status} ${await res.text()}`);
+  return res;
+}
+
+/**
+ * Gives a signed-up test member a finished, active profile (what onboarding produces), so they
+ * can see other people. Test-only: made with the admin key, never by the app.
+ */
+export async function activateProfile(
+  email: string,
+  { firstName = "Temi", verified = false }: { firstName?: string; verified?: boolean } = {},
+) {
+  const id = await userIdFor(email);
+  await rest("profiles", {
+    method: "POST",
+    body: JSON.stringify({
+      id,
+      first_name: firstName,
+      dob: "1998-04-12",
+      gender: "woman",
+      interested_in: ["men"],
+      city_id: "lagos",
+      status: "active",
+      onboarding_step: "review",
+      verification_status: verified ? "verified" : "unverified",
+    }),
+  });
+  await rest("prompt_answers", {
+    method: "POST",
+    body: JSON.stringify(
+      [1, 2, 3].map((n) => ({
+        user_id: id,
+        position: n,
+        prompt_id: n,
+        answer: `${firstName}'s answer ${n}.`,
+      })),
+    ),
+  });
+  return id;
+}
+
+/** Another member who exists only in the database (they never open the app in the test). */
+export async function createMember(opts: {
+  firstName: string;
+  verified?: boolean;
+  status?: "active" | "onboarding" | "paused";
+}) {
+  const email = `${opts.firstName.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`;
+  const res = await fetch(`${SUPABASE}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ email, email_confirm: true }),
+  });
+  if (!res.ok) throw new Error(`admin create user: ${res.status} ${await res.text()}`);
+  const id = await activateProfile(email, opts);
+  if (opts.status && opts.status !== "active")
+    await rest(`profiles?id=eq.${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: opts.status }),
+    });
+  return id;
+}
+
+/** The verification switch (app_settings.require_verification). */
+export async function setRequireVerification(on: boolean) {
+  await rest("app_settings?id=eq.true", {
+    method: "PATCH",
+    body: JSON.stringify({ require_verification: on }),
+  });
+}
+
+/** Test-only: move a member's deletion request back in time (as if they asked `days` ago). */
+export async function backdateDeletion(id: string, days: number) {
+  await rest(`profiles?id=eq.${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      deletion_requested_at: new Date(Date.now() - days * 86_400_000).toISOString(),
+    }),
+  });
+}
+
+/** Does this login still exist? */
+export async function userExists(id: string) {
+  const res = await fetch(`${SUPABASE}/auth/v1/admin/users/${id}`, { headers: headers() });
+  return res.ok;
+}
+
+/** Put a small test file in a member's photo folder (as the app would), and list it back. */
+export async function putTestPhoto(id: string, bytes: Buffer) {
+  const res = await fetch(`${SUPABASE}/storage/v1/object/photos/${id}/test.webp`, {
+    method: "POST",
+    headers: { apikey: key(), authorization: `Bearer ${key()}`, "content-type": "image/webp" },
+    body: new Uint8Array(bytes),
+  });
+  if (!res.ok) throw new Error(`storage upload: ${res.status} ${await res.text()}`);
+}
+export async function photoFiles(id: string): Promise<string[]> {
+  const res = await fetch(`${SUPABASE}/storage/v1/object/list/photos`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ prefix: id, limit: 100 }),
+  });
+  if (!res.ok) throw new Error(`storage list: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as { name: string }[]).map((f) => f.name);
+}

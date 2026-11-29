@@ -74,7 +74,7 @@ export function SiteNav() {
       <div
         id="site-menu"
         hidden={!open}
-        className="absolute inset-x-0 top-full z-30 border-b border-line-subtle bg-surface px-4 pb-6 shadow-[0_12px_24px_-12px_rgb(46_10_20/0.25)] lg:hidden"
+        className="absolute inset-x-0 top-full z-30 animate-menu-in border-b border-line-subtle bg-surface px-4 pb-6 shadow-[0_12px_24px_-12px_rgb(46_10_20/0.25)] lg:hidden"
       >
         <nav aria-label="Main" className="flex flex-col py-2">
           {links.map((l) => (

@@ -49,3 +49,9 @@ next-env.d.ts
 # executor workspace
 .superpowers/
 /screenshots/
+
+# Saved test sessions (Playwright)
+/tests/.auth/
+
+# Local Haskell (cabal) build output, not part of the app
+/dist-newstyle/

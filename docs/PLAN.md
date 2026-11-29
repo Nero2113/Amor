@@ -24,29 +24,33 @@
 
 🛑 Screenshots of every page, both viewports → approval
 
-## Phase 2 — Sign-up, verification, profiles
-1. Phone OTP login via Supabase Auth + Termii SMS hook (fake SMS server in tests)
-2. Consent screens (NDPA, biometric consent naming Dojah + EU hosting)
-3. Dojah NIN + selfie flow via Edge Function. Keyed NIN hash, selfie deletion, 3/day limit, manual-review request (7-day encrypted selfie hold)
-4. RLS verification gate on every people-facing table
-5. Duplicate-NIN and banned-NIN checks
-6. Profile builder: 2–6 photos (face in main photo, EXIF stripped), prompts, optional 30s voice intro, details, area. Waitlist for non-Lagos.
-7. Settings: pause, delete (hide now, erase after 14 days via cron), notification prefs
-- ⭐ Unverified user can't load any other profile (API + browser)
-- ⭐ Failed selfie match blocks access
-- ⭐ Same NIN can't create two accounts
-- ⭐ Banned NIN rejected
-- ⭐ Full sign-up → verify → profile flow (browser, both viewports, sandbox/fake provider)
+## Phase 2 — Sign-up, profiles, verification gate (re-scoped 2026-11-28)
+Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verification deferred**, behind the `REQUIRE_VERIFICATION` switch (off for testing).
+1. Email one-time-code login (Supabase Auth): sign up, log in, log out, session in cookies, protected app routes
+2. Consent screens (NDPA): terms + privacy acceptance; biometric consent screen built but only used once verification is on
+3. Database: profiles, identity_verifications (NIN hash only), banned_identities, photos, prompts, areas, waitlist; RLS on every table
+4. **Verification gate in the database**, controlled by `REQUIRE_VERIFICATION` (app_settings table): on = unverified users see nobody; off = onboarded users can see others
+5. Verification step placeholder: "Verification is coming soon" screen when off; NIN/selfie screens + Dojah wired when the owner is ready
+6. Profile builder: name, self-declared DOB (18+), gender, interested in, area, 2–6 photos (EXIF stripped), 3 prompts, optional 30s voice intro; "Not verified yet" vs Verified badge
+7. Settings: pause, delete (hide now, erase after 14 days), notification preferences
+- ⭐ With the switch ON: an unverified user cannot load any other profile (database + API + browser)
+- ⭐ With the switch OFF: an onboarded user can see others, and profiles show "Not verified yet"
+- ⭐ Under-18 date of birth is rejected (database + browser)
+- ⭐ One NIN hash = one account; banned NIN hash rejected (database level, ready for Dojah)
+- ⭐ Full sign-up (email code) → profile flow (browser, both viewports)
+- Deferred to when the owner is ready: SMS login (Termii), Dojah NIN + selfie, manual review
 
-🛑 Security review (claude-security) on identity data → approval
+🛑 Security review on identity data and auth → approval
 
 ## Phase 3 — Discover deck, likes, matches
+0. **Closeness in the deck order (added 2026-11-29, refined 2026-11-30, see `docs/research/LOCATION_AND_MAPS.md`):** behind the scenes, ~60 Lagos neighbourhoods with centre points and travel times between them; people close to you come up more often (no separate "near you" section, no distance cut-off); cards show "Yaba · ~25 min away"; optional "use my location once to suggest my area" (on the phone, never stored). No GPS stored, no live location.
 1. Deck query (eligibility, filters, exclusions, ordering: noted likes first)
 2. `like_user` / `pass_user` / `rewind` functions with daily limits (50 likes, 3 rewinds)
 3. Swipe UI: touch, buttons, ← → keys, reduced-motion fallback
 4. Full-profile view on tap
 5. Like with a note
 6. "It's a match" moment
+- ⭐ People close to you come up more often (others still appear); nobody's exact location can be worked out from what cards show
 - ⭐ Mutual like → exactly one match; one-sided → none
 - ⭐ Like with note appears first for the receiver
 - ⭐ Passed/blocked/paused users never appear (rewind restores only the last passes, within the limit)
@@ -89,12 +93,14 @@
 
 ## Phase 6 — Real life (+ Paystack core)
 1. Availability + overlap finder, venue suggestions, venue admin
+1a. **Date spots and the map (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** measure Lagos venue coverage in Foursquare Open Source Places, Overture Places and OpenStreetMap, then import the best into a PostGIS venues table (category, price band, vibe, safety) curated by the venue admin; spots in your area and fair "halfway" spots for a match; MapLibre map with OpenFreeMap tiles (self-hosted Protomaps Lagos extract as fallback); pins for date spots only, never people
 2. Share-my-date: WhatsApp share link + single end-time check-in
 3. Events with time-limited codes, check-ins (no coordinates), "You were both at…" for 14 days
 4. Friday 7–11pm date night: +5 Top Picks, live online counter, themed games
 5. **Paystack core:** signed webhook Edge Function, idempotent crediting, receipts
 6. Mixers: listings, verified-only registration, capacity + waitlist + time-limited offers, ₦10,000 tickets, no refunds
 - ⭐ Overlap finder returns correct slots
+- ⭐ Suggested spots are in or near your area; halfway spots are fair to both people (neither trip much longer); no person is ever shown on the map
 - ⭐ Share link has the right details; end-time check-in fires
 - ⭐ "You were both at…" only for two co-attendees
 - ⭐ No coordinates stored for check-ins
@@ -104,7 +110,7 @@
 🛑 Security/privacy review on location, share-my-date and payments → approval
 
 ## Phase 7 — Grow + Amor Plus
-1. Abuja + Port Harcourt: city switching, city decks, waitlist promotion
+1. Abuja + Port Harcourt: city switching, city decks, waitlist promotion (plus each city's areas, travel times and date spots)
 2. Passport + selfie flow (Dojah) for Nigerians abroad
 3. Amor Plus ₦6,000/mo via Paystack subscriptions: see who liked you, 5 Super Likes/week, 1 Boost/week. Cancel flow, receipts, history.
 4. "Nothing free becomes paid" guard tests
@@ -126,4 +132,4 @@
 7. Production deploy (**Supabase Pro + Vercel Pro required**: Vercel's free Hobby plan is non-commercial only), real domain, instructions
 8. Final `HOW_AMOR_WORKS.md`
 
-🛑 Launch checklist (incl. legal review, DPIA, Dojah live keys, backups) → final approval
+🛑 Launch checklist (incl. legal review, DPIA, Dojah live keys, **REQUIRE_VERIFICATION switched ON**, SMS login if wanted, real email sender (e.g. Resend), backups) → final approval

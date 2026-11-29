@@ -13,7 +13,14 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
-        <circle cx="48" cy="40" r="36" fill="var(--color-bg-accent)" />
+        <circle
+          data-testid="sunset-sun"
+          className="animate-sunrise"
+          cx="48"
+          cy="40"
+          r="36"
+          fill="var(--color-bg-accent)"
+        />
         <rect y="68" width="96" height="28" rx="8" fill="var(--color-bg-brand)" />
       </svg>
       <h1 className="text-heading-l text-ink lg:text-display-l">{title}</h1>

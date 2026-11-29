@@ -6,6 +6,7 @@
  * Names match the design's variables: color/bg/accent → var(--color-bg-accent).
  */
 @import "./tokens.css";
+@import "./wave.css";
 
 /* Tailwind utilities that point at the tokens above, e.g. bg-app, text-ink, border-line. */
 @theme inline {
@@ -33,8 +34,8 @@
   --color-line-strong: var(--color-border-strong);
   --color-focus: var(--color-border-focus);
 
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-body: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-nunito), system-ui, sans-serif;
+  --font-body: var(--font-nunito), system-ui, sans-serif;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -42,10 +43,291 @@
   --radius-xl: 28px;
 }
 
+/* ---------- Motion (design/doodles + the motion preview). All off under reduced motion. ---------- */
+@theme {
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-sunrise: sunrise 5s ease-in-out infinite alternate;
+  --animate-tab-bounce: tab-bounce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-heart-up: heart-up 5s ease-in infinite;
+  --animate-menu-in: menu-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Scrapbook: polaroids drop in and settle, notes stick on, cassette reels turn. Uses the
+     translate/scale properties so each item keeps its own tilt (the rotate property). */
+  --animate-drop-in: drop-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  --animate-stick-on: stick-on 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-reel-spin: reel-spin 3s linear infinite;
+  /* Discover preview: the top polaroid swipes right with a LIKE stamp, then rejoins the deck. */
+  --animate-deck-swipe: deck-swipe 4.8s cubic-bezier(0.5, 0, 0.3, 1) 1.2s infinite;
+  --animate-deck-stamp: deck-stamp 4.8s ease-out 1.2s infinite;
+
+  @keyframes deck-swipe {
+    0%,
+    30% {
+      translate: 0 0;
+      rotate: -2deg;
+      opacity: 1;
+      scale: 1;
+    }
+    48% {
+      translate: 150% -8%;
+      rotate: 20deg;
+      opacity: 1;
+    }
+    54% {
+      translate: 170% -10%;
+      rotate: 24deg;
+      opacity: 0;
+    }
+    55% {
+      translate: 0 0;
+      rotate: -2deg;
+      opacity: 0;
+      scale: 0.92;
+    }
+    72%,
+    100% {
+      translate: 0 0;
+      rotate: -2deg;
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes deck-stamp {
+    0%,
+    26% {
+      opacity: 0;
+      scale: 1.6;
+    }
+    34%,
+    50% {
+      opacity: 1;
+      scale: 1;
+    }
+    54%,
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+  /* A doodle line drawing itself (needs pathLength="1" and stroke-dasharray: 1). */
+  --animate-draw: draw 0.9s 0.35s cubic-bezier(0.6, 0, 0.3, 1) both;
+
+  --animate-pin-drop: pin-drop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  @keyframes pin-drop {
+    from {
+      translate: 0 -24px;
+    }
+    60% {
+      translate: 0 3px;
+    }
+  }
+  --animate-heart-fall: heart-fall 3.8s linear infinite;
+  @keyframes heart-fall {
+    to {
+      translate: 0 110dvh;
+      rotate: 200deg;
+    }
+  }
+  --animate-thump: thump 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  @keyframes thump {
+    from {
+      opacity: 0;
+      scale: 1.8;
+    }
+  }
+  --animate-tape-in: tape-in 0.5s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes tape-in {
+    from {
+      scale: 0 1;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      translate: 0 -36px;
+      scale: 1.12;
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+  @keyframes stick-on {
+    from {
+      opacity: 0;
+      translate: 16px 0;
+      scale: 0.92;
+    }
+  }
+  @keyframes reel-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+      transform: translateY(-12px) rotate(1.5deg);
+    }
+  }
+  @keyframes doodle-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(480px, 480px, 0);
+    }
+  }
+  @keyframes sunrise {
+    from {
+      transform: translateY(30px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes tab-bounce {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(0.8) translateY(2px);
+    }
+    70% {
+      transform: scale(1.18) translateY(-3px);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes heart-up {
+    0% {
+      opacity: 0;
+      transform: translateY(0) scale(0.6);
+    }
+    15% {
+      opacity: 0.95;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--sway, 20px), -230px) scale(1.1);
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes shine {
+    0%,
+    70% {
+      background-position: 150% 0;
+    }
+    100% {
+      background-position: -50% 0;
+    }
+  }
+}
+
+/* Doodle backgrounds: our own line-art tile (scripts/make-pattern.mjs). */
+/* The doodle wallpaper drifts slowly and endlessly: a layer behind the content that moves
+   one tile diagonally every 48s (transform only, so it stays smooth and light on phones).
+   Still for people who prefer reduced motion. */
+@utility bg-doodle-light {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  &::before {
+    content: "";
+    position: absolute;
+    /* One tile larger up and left, so moving it a whole tile loops with no seam. */
+    inset: -480px 0 0 -480px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/patterns/doodles-light.svg");
+    background-size: 480px;
+    animation: doodle-drift 48s linear infinite;
+    will-change: transform;
+  }
+}
+@utility bg-doodle-dark {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  &::before {
+    content: "";
+    position: absolute;
+    /* One tile larger up and left, so moving it a whole tile loops with no seam. */
+    inset: -480px 0 0 -480px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/patterns/doodles-dark.svg");
+    background-size: 480px;
+    animation: doodle-drift 48s linear infinite;
+    will-change: transform;
+  }
+}
+/* A soft light sweeping across a button every few seconds. It moves a gradient inside the
+   button (no overflow clipping), so the taped-label tape can stick out over the edge. */
+@utility shine {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        110deg,
+        transparent 35%,
+        rgb(255 255 255 / 0.55) 50%,
+        transparent 65%
+      )
+      0 0 / 300% 100% no-repeat;
+    background-position: 150% 0;
+    animation: shine 4.5s 1.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+/* Cards are always visible; this plays once when they scroll into view (see Reveal). */
+.in-view {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 /* Text styles: same names and sizes as the Figma text styles. */
 @utility text-display-xl {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: 2.5rem;
   line-height: 2.875rem;
   letter-spacing: -0.01em;
@@ -57,7 +339,7 @@
 }
 @utility text-display-l {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.875rem;
   line-height: 2.25rem;
   letter-spacing: -0.005em;
@@ -69,20 +351,20 @@
 }
 @utility text-heading-l {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.875rem;
   line-height: 2.25rem;
   letter-spacing: -0.005em;
 }
 @utility text-heading-m {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.5rem;
   line-height: 1.875rem;
 }
 @utility text-heading-s {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.25rem;
   line-height: 1.625rem;
 }
@@ -103,13 +385,13 @@
 }
 @utility text-label-m {
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
   line-height: 1.25rem;
 }
 @utility text-label-s {
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.8125rem;
   line-height: 1rem;
 }
@@ -130,8 +412,164 @@
   }
 }
 
-/* People who turn on "reduce motion" get no transitions or animations. */
+/* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
+/* Page changes: a wave of Amor doodles washes over the screen (owner's request). A wavy
+   coral-to-wine wash carrying 32 plain line doodles waits just off the left edge; on a page change they
+   sweep across, each doodle tumbling on its own path (wave.css), while the new page is revealed
+   behind the wash. See src/components/ui/PageTransition.tsx and scripts/make-wave.mjs. */
+:root {
+  --wave-time: 1600ms;
+  --wave-ease: cubic-bezier(0.35, 0, 0.25, 1);
+}
+.doodle-wave {
+  position: fixed;
+  top: 0;
+  left: -75vw;
+  width: 75vw;
+  height: 100lvh;
+  z-index: 1000;
+  pointer-events: none;
+  view-transition-name: amor-wave-body;
+  background:
+    url("/patterns/doodles-dark.svg") 0 0 / 300px,
+    linear-gradient(90deg, #2e0a14 0%, var(--color-bg-brand) 45%, #ff6b4a 100%);
+  /* Wavy front and back edges. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M10 0Q0 12.5 10 25T10 50T10 75T10 100H88Q100 87.5 88 75T88 50T88 25T88 0Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.doodle-wave-item {
+  position: fixed;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(46 10 20 / 0.35));
+  & svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(amor-wave-body) {
+  z-index: 20;
+  animation: wave-wash var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-body),
+::view-transition-new(amor-wave-body) {
+  animation-name: none;
+}
+::view-transition-old(.page-out) {
+  animation: none;
+}
+::view-transition-new(.page-in) {
+  animation: wave-reveal var(--wave-time) var(--wave-ease) both;
+}
+/* translate/rotate/scale (not transform): the browser places each layer with transform, and
+   these add to that placement instead of replacing it. */
+@keyframes wave-wash {
+  to {
+    translate: 175vw 0;
+  }
+}
+/* The revealed edge stays inside the wash, so the cut is never seen. */
+@keyframes wave-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Every doodle's layer travels with the wash (wave-ride, the same single sweep, so they stay
+   inside the wave) while the doodle itself spins and swells in its own way (wave-tumble-a..d,
+   on the image, so it turns around its own centre). */
+@keyframes wave-ride {
+  to {
+    translate: 175vw 0;
+  }
+}
+@keyframes wave-tumble-a {
+  0% {
+    rotate: -25deg;
+    scale: 0.9;
+  }
+  50% {
+    rotate: 150deg;
+    scale: 1.15;
+  }
+  100% {
+    rotate: 330deg;
+    scale: 0.95;
+  }
+}
+@keyframes wave-tumble-b {
+  0% {
+    rotate: 20deg;
+    scale: 1;
+  }
+  50% {
+    rotate: -140deg;
+    scale: 1.2;
+  }
+  100% {
+    rotate: -300deg;
+    scale: 0.9;
+  }
+}
+@keyframes wave-tumble-c {
+  0% {
+    rotate: 0deg;
+    scale: 0.85;
+  }
+  35% {
+    rotate: 100deg;
+    scale: 1.2;
+  }
+  100% {
+    rotate: 280deg;
+    scale: 0.95;
+  }
+}
+@keyframes wave-tumble-d {
+  0% {
+    rotate: -10deg;
+    scale: 1.05;
+  }
+  60% {
+    rotate: -200deg;
+    scale: 0.95;
+  }
+  100% {
+    rotate: -350deg;
+    scale: 1.1;
+  }
+}
+
+/* Headers, tab bars and the sidebar are their own layers so the page never covers them. */
+::view-transition-group(.chrome),
+::view-transition-old(.chrome),
+::view-transition-new(.chrome) {
+  animation: none;
+}
+/* Layer order during a page change: page < headers and tab bars < wave wash < doodles. */
+::view-transition-group(.chrome) {
+  z-index: 10;
+}
+::view-transition-group(amor-wave-body) {
+  z-index: 20;
+}
+::view-transition-old(.chrome) {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  [data-motion-decor] {
+    display: none !important;
+  }
   *,
   *::before,
   *::after {
