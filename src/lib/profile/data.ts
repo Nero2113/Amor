@@ -2,6 +2,7 @@ import "server-only";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { ageOn } from "@/lib/onboarding/validate";
 import { loadPhotos } from "@/lib/photos/data";
+import { loadVoice } from "@/lib/voice/data";
 import type { createServerClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
@@ -18,13 +19,14 @@ export async function loadScrapbook(
     .maybeSingle();
   if (error) throw new Error(`profile: could not read (${error.code})`);
   if (!p) return null;
-  const [{ data: answers }, photos] = await Promise.all([
+  const [{ data: answers }, photos, voice] = await Promise.all([
     supabase
       .from("prompt_answers")
       .select("position, answer, prompts(text)")
       .eq("user_id", uid)
       .order("position"),
     loadPhotos(supabase, uid),
+    loadVoice(supabase, uid),
   ]);
   const area = (p.areas as unknown as { name: string } | null)?.name;
   return {
@@ -38,6 +40,8 @@ export async function loadScrapbook(
       height: ph.height,
       crop: ph.crop,
     })),
+    voiceIntroSeconds: voice?.durationS,
+    voiceUrl: voice?.url,
     prompts: (answers ?? []).map((a) => ({
       question: (a.prompts as unknown as { text: string } | null)?.text ?? "",
       answer: a.answer as string,

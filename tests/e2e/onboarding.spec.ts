@@ -8,7 +8,14 @@ import { sceneryJpeg } from "./support/scenery";
 import { APP, signIn } from "./support/sign-in";
 
 const S = app.onboarding.steps;
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({
+  storageState: { cookies: [], origins: [] },
+  // Chromium's fake microphone (a test tone), so the voice recorder can really record.
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+  permissions: ["microphone"],
+});
 test.beforeEach(async () => {
   test.skip(!(await hasDataApi()), "needs the Supabase data API (runs in CI on real Supabase)");
 });
@@ -75,6 +82,28 @@ const photoCount = (page: Page, n: number) =>
   expect(page.getByTestId("photo-count")).toHaveText(P.count.replace("{n}", String(n)), {
     timeout: 20_000,
   });
+const VO = S.voice;
+/** Record on the cassette for about `ms` milliseconds (the fake microphone plays a tone). */
+const recordVoice = async (page: Page, ms: number) => {
+  await page.getByRole("button", { name: VO.record }).click();
+  await expect(page.getByTestId("cassette")).toHaveAttribute("data-recording", "true");
+  await page.waitForTimeout(ms);
+  await page.getByRole("button", { name: VO.stop }).click();
+  await expect(page.getByRole("button", { name: VO.play })).toBeVisible();
+};
+const toVoice = async (page: Page, tag: string) => {
+  await toPhotos(page, tag);
+  await pickPhotos(page, [await sceneryJpeg(), await sceneryJpeg(1600, 1200, 30)]);
+  await photoCount(page, 2);
+  await page.getByRole("button", { name: app.onboarding.next }).click();
+  await expect(page).toHaveURL(`${APP}/onboarding/prompts`);
+  for (const i of [1, 2, 3]) {
+    await page.getByLabel(S.prompts.numbered.replace("{n}", String(i))).selectOption({ index: i });
+    await page.getByLabel(`${S.prompts.answer} ${i}`).fill(`Answer number ${i}.`);
+  }
+  await page.getByRole("button", { name: app.onboarding.next }).click();
+  await expect(page).toHaveURL(`${APP}/onboarding/voice`);
+};
 const noSerious = async (page: Page) => {
   await page.evaluate(() =>
     Promise.all(
@@ -140,7 +169,11 @@ test.describe("onboarding: build your scrapbook", () => {
 
     await expect(page).toHaveURL(`${APP}/onboarding/voice`);
     await expect(page.getByTestId("cassette")).toBeVisible();
+    await noSerious(page);
     await shot("7-voice");
+    await recordVoice(page, 2500);
+    await page.getByRole("button", { name: VO.save }).click();
+    await expect(page.getByText(VO.saved)).toBeVisible();
     await page.getByRole("button", { name: app.onboarding.next }).click();
 
     await expect(page).toHaveURL(`${APP}/onboarding/review`);
@@ -170,6 +203,10 @@ test.describe("onboarding: build your scrapbook", () => {
     await page.getByRole("button", { name: app.photos.viewer.next }).click();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
+    // Their voice intro plays from the cassette.
+    const tape = mine.getByRole("button", { name: /^Play Temi's voice intro$/ });
+    await tape.click();
+    await expect(mine.getByTestId("cassette")).toHaveAttribute("data-playing", "true");
     await expect(page.getByText(app.profile.emptyNote)).toHaveCount(0);
   });
 
@@ -388,5 +425,66 @@ test.describe("onboarding: photos", () => {
     await tapeIn(page);
     await photoCount(page, 1);
     await expect(page.getByRole("img", { name: P.photoAlt.replace("{n}", "3") })).toBeVisible();
+  });
+});
+
+test.describe("onboarding: voice intro", () => {
+  test("record on the cassette, listen back, tape it in; it's stored privately as real audio", async ({
+    page,
+  }, testInfo) => {
+    await toVoice(page, "voice");
+    await recordVoice(page, 3000);
+    await expect(page.getByTestId("cassette")).toContainText(/0:0[2-4]$/);
+    await page.getByRole("button", { name: VO.play }).click();
+    await expect(page.getByRole("button", { name: VO.pause })).toBeVisible();
+    await page.screenshot({ path: `screenshots/voice-take-${testInfo.project.name}.png` });
+    await page.getByRole("button", { name: VO.save }).click();
+    await expect(page.getByText(VO.saved)).toBeVisible();
+
+    await page.reload(); // saved, not just on screen
+    await expect(page.getByRole("button", { name: VO.play })).toBeVisible();
+    const src = await page.getByTestId("voice-audio").getAttribute("src");
+    expect(src, "served through a private, expiring link").toMatch(
+      /\/object\/sign\/voice\/.+token=/,
+    );
+    const file = Buffer.from(await (await page.request.get(src!)).body());
+    const webm = file.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+    const ogg = file.subarray(0, 4).toString("latin1") === "OggS";
+    expect(webm || ogg, "a real Opus recording").toBe(true);
+    expect(file.length).toBeLessThan(60_000); // ~3 s of compressed speech
+
+    // Record again replaces it; Remove takes it away.
+    await recordVoice(page, 1500);
+    await page.getByRole("button", { name: VO.save }).click();
+    await expect(page.getByText(VO.saved)).toBeVisible();
+    expect((await page.request.get(src!)).ok(), "the old recording was deleted").toBe(false);
+    await page.getByRole("button", { name: VO.remove }).click();
+    await expect(page.getByRole("button", { name: VO.record })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: VO.record })).toBeVisible();
+  });
+
+  test("recording stops by itself at 30 seconds, with a countdown", async ({ page }) => {
+    await toVoice(page, "voice30");
+    await page.clock.install();
+    await page.getByRole("button", { name: VO.record }).click();
+    await expect(page.getByText(VO.left.replace("{s}", "30"))).toBeVisible();
+    await page.clock.runFor(10_000);
+    await expect(page.getByText(VO.left.replace("{s}", "20"))).toBeVisible();
+    await page.clock.runFor(21_000);
+    await expect(page.getByRole("button", { name: VO.play })).toBeVisible();
+    await expect(page.getByTestId("cassette")).toContainText("0:00 / 0:30");
+  });
+
+  test("without a microphone, people are told kindly and can skip", async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        Promise.reject(new DOMException("No microphone", "NotFoundError"));
+    });
+    await toVoice(page, "nomic");
+    await page.getByRole("button", { name: VO.record }).click();
+    await expect(page.getByRole("alert").filter({ hasText: VO.noMic })).toBeVisible();
+    await page.getByRole("button", { name: VO.skip }).click();
+    await expect(page).toHaveURL(`${APP}/onboarding/review`);
   });
 });

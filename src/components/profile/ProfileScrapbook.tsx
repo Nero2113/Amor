@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
+import { CassetteStrip } from "@/components/voice/CassetteStrip";
 import { ScrapbookPhotos, type ScrapbookPhoto } from "./ScrapbookPhotos";
 
 /**
@@ -17,6 +18,8 @@ export type ScrapbookProfile = {
   photos?: ScrapbookPhoto[];
   prompts?: { question: string; answer: string }[];
   voiceIntroSeconds?: number;
+  /** A private link to the voice intro; with it, the cassette plays. */
+  voiceUrl?: string;
   myType?: string[];
 };
 
@@ -76,6 +79,7 @@ export function ProfileScrapbook({
     photos = [],
     prompts = [],
     voiceIntroSeconds,
+    voiceUrl,
     myType = [],
   } = profile;
   const Title = headingLevel === 1 ? "h1" : "h2";
@@ -126,18 +130,16 @@ export function ProfileScrapbook({
             </StickyNote>
           )}
 
-          <div
-            data-testid="cassette"
-            className="flex items-center gap-3 rounded-md bg-brand-strong px-4 py-3 text-label-s text-on-brand"
+          <CassetteStrip
+            src={voiceUrl}
+            durationS={voiceIntroSeconds}
+            name={name ?? ""}
+            reel={<Reel />}
           >
-            <Reel />
-            <span className="flex-1 text-center">
-              {voiceIntroSeconds
-                ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
-                : app.profile.addVoice}
-            </span>
-            <Reel />
-          </div>
+            {voiceIntroSeconds
+              ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
+              : app.profile.addVoice}
+          </CassetteStrip>
 
           {myType.length > 0 && (
             <div className="flex flex-col gap-2">

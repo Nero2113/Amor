@@ -161,8 +161,18 @@
         "stop": "Stop",
         "again": "Record again",
         "play": "Play",
-        "noMic": "We couldn't use your microphone. You can add a voice intro later.",
-        "soon": "Recording arrives in the next update. You can add your voice intro later."
+        "noMic": "We couldn't use your microphone. You can skip this and add a voice intro later from your profile.",
+        "pause": "Pause",
+        "save": "Tape it in",
+        "remove": "Remove",
+        "skip": "Skip for now",
+        "recording": "Recording",
+        "left": "{s} s left",
+        "saved": "Your voice intro is saved.",
+        "label": "{name}'s voice intro",
+        "tips": "Tip: say your name, what you're into, and your perfect Lagos weekend.",
+        "unsupported": "This browser can't record audio. You can skip this and add a voice intro later.",
+        "countdown": "Recording in {n}"
       },
       "review": {
         "title": "Looking good",
@@ -182,7 +192,9 @@
     "addVoice": "Record a voice intro",
     "voice": "Voice intro",
     "myType": "My type",
-    "emptyNote": "Your scrapbook fills in as you set up your profile."
+    "emptyNote": "Your scrapbook fills in as you set up your profile.",
+    "playVoice": "Play {name}'s voice intro",
+    "pauseVoice": "Pause voice intro"
   },
   "settings": {
     "title": "Settings",

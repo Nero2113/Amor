@@ -112,15 +112,20 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
   2. The server re-encodes it whatever was sent: turned upright, at most 1600px, saved as WebP, with **all location and camera data removed**. Files that aren't photos, are under 300px, or are over 15 MB are refused with a clear message (`src/lib/photos/process.ts`).
   3. It is stored in a **private** bucket, in a folder only you can write to. Other members can read it only while you're active and visible to them, and only through links that expire after an hour (`supabase/migrations/20261129000002_photos.sql`, `src/lib/photos/`).
   4. The database refuses to finish onboarding with fewer than 2 photos. "Make main" is a single database step, so two photos never share a frame.
-- **Not yet:** voice recording (task 7); that step says so for now.
+- **Voice intro (step 7, optional):** recorded onto a cassette (`src/components/voice/VoiceRecorder.tsx`). Tap Record (the phone asks for the microphone), talk for up to 30 seconds while the tape winds and a countdown runs; it stops by itself at 30 s. Listen back, Record again, then **Tape it in**. "Skip for now" carries on without one.
+  - Recorded on the device as Opus (WebM/Ogg, ~32 kbps, about 120 KB for 30 s), or AAC (MP4) on iPhones that can't record Opus.
+  - The server checks the file really is audio (by its first bytes, never the name), at most 30 s and 600 KB (`src/lib/voice/check.ts`), then stores it in a **private** `voice` bucket, in the member's own folder. Re-recording replaces the old file; Remove deletes it.
+  - Others can hear it only while the member is active and visible to them, through links that expire after an hour (`supabase/migrations/20261129000004_voice.sql`).
+  - Without a microphone (or if it's blocked), a note explains and the step can be skipped.
+  - On the profile, the cassette strip is a play button; the reels speed up while it plays.
 - **Testing:** the full journey runs in CI on real Supabase. This build machine has no Supabase data API, so those browser tests report as skipped here rather than pretending to pass.
 
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page, photo cleaning, crop, quality check | 131 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 59 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 136 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 68 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
