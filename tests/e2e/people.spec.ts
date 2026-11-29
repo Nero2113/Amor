@@ -73,6 +73,8 @@ test.describe("other members' profiles (verification switch off, as now)", () =>
     await page.getByRole("link", { name: app.people.previewButton }).click();
     await expect(page).toHaveURL(new RegExp(`${APP}/people/[0-9a-f-]{36}$`));
     await expect(page.getByText(app.people.preview)).toBeVisible();
+    // The Profile tab stays on screen for a moment while the page change plays out.
+    await expect(page.getByRole("heading", { name: app.profile.title })).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: /^Temi, \d\d$/ })).toBeVisible();
     await expect(page.getByTestId("not-verified")).toBeVisible();
     await page.getByRole("link", { name: app.people.backToProfile }).click();
