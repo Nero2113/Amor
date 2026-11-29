@@ -8,6 +8,8 @@ import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { loadPrefs } from "@/lib/discover/data";
 import { loadDeck, type DeckCard } from "@/lib/discover/deck";
+import { loadMatches, loadUnseenMatchIds, type Match, type MatchPhoto } from "@/lib/matches/data";
+import { loadPhotos } from "@/lib/photos/data";
 import { createServerClient } from "@/lib/supabase/server";
 
 const tab = NAV_ITEMS.find((t) => t.href === "/discover")!;
@@ -33,12 +35,30 @@ async function Filters() {
 async function Cards() {
   await connection();
   const supabase = await createServerClient();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
   let cards: DeckCard[] | null = null;
+  let me: MatchPhoto | null = null;
+  let waiting: Match[] = [];
   try {
     cards = await loadDeck(supabase);
   } catch (e) {
     unstable_rethrow(e);
     console.error(e);
+  }
+  try {
+    // For "It's a match": your photo, and matches you haven't seen the moment for yet.
+    const [mine, unseen, matches] = await Promise.all([
+      uid ? loadPhotos(supabase, uid) : Promise.resolve([]),
+      loadUnseenMatchIds(supabase),
+      loadMatches(supabase),
+    ]);
+    const main = mine.find((p) => p.position === 1);
+    me = main ? { url: main.url, width: main.width, height: main.height, crop: main.crop } : null;
+    waiting = matches.filter((m) => unseen.includes(m.matchId)).reverse();
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // the deck still works without the moment
   }
   if (!cards)
     return (
@@ -46,7 +66,7 @@ async function Cards() {
         {app.discover.deck.loadError}
       </p>
     );
-  return <DiscoverDeck initial={cards} />;
+  return <DiscoverDeck initial={cards} me={me} waiting={waiting} />;
 }
 
 /** Design: Discover (scrapbook deck). People close to you come up more often. */

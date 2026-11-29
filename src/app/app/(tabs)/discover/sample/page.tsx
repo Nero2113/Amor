@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Deck } from "@/components/discover/Deck";
+import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import type { DeckCard } from "@/lib/discover/deck";
 
 export const metadata: Metadata = { title: "Discover preview", robots: { index: false } };
 
 /** The deck with made-up cards and scenery photos (no real people), for design reviews.
  *  Swiping works on screen; nothing is saved. Hidden in production unless SHOW_DESIGN=1. */
-const CARDS: DeckCard[] = [
+const SAMPLE_CARDS: DeckCard[] = [
   {
     id: "00000000-0000-4000-8000-0000000000c1",
     name: "Chioma",
@@ -58,7 +58,15 @@ export default function DiscoverPreviewPage() {
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
-      <Deck initial={CARDS} />
+      <DiscoverDeck
+        initial={SAMPLE_CARDS}
+        me={{
+          url: "/samples/lagoon-wide.jpg",
+          width: 1600,
+          height: 900,
+          crop: { x: 0.5, y: 0.5, zoom: 1 },
+        }}
+      />
     </div>
   );
 }
