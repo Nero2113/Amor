@@ -43,6 +43,13 @@ jobs:
           version: 3.1.0 # pinned: "latest" asks GitHub's API and can hit its rate limit
       - run: supabase start
       - run: supabase test db
+      # The same tests on plain Postgres too: this is where the two-connection race test
+      # (075, two likes at the same moment) can run.
+      - name: Database tests (plain Postgres, incl. the race test)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q postgresql-16 postgresql-16-pgtap libtap-parser-sourcehandler-pgtap-perl
+          PGBIN=/usr/lib/postgresql/16/bin bash scripts/db-test.sh
 
   e2e:
     name: Browser tests (360, 390, 1440)
