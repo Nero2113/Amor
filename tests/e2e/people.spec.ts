@@ -94,7 +94,8 @@ test("finishing onboarding on another device doesn't trap you in a redirect loop
   // Their login token was issued while they were still onboarding…
   const email = newEmail("loop");
   await signIn(page, email, `${APP}/sign-in`, { onboarded: false });
-  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page).toHaveURL(`${APP}/onboarding/consent`); // settled on step 1
+  await page.waitForLoadState("networkidle");
   // …then their profile was finished elsewhere (here: made active directly).
   await activateProfile(email, { firstName: "Temi" });
   await page.goto(`${APP}/discover`);
