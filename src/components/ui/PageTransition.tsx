@@ -1,8 +1,10 @@
 import { ViewTransition, type ReactNode } from "react";
 
 /**
- * Smooth page changes: the old page fades up and out, the new one fades up and in. "default"
- * covers both cases: a layout's content being swapped (update) and whole pages (exit/enter).
+ * Amor's page turn: the old page turns away like a scrapbook page, uncovering the new one
+ * (CSS in globals.css). Wrap the whole page area including its background, so the turning
+ * page looks like paper. "default" covers both a layout's content being swapped (update) and
+ * whole pages (exit/enter).
  * Headers, tab bars and the drifting wallpaper sit outside, so they stay put.
  * (React's ViewTransition; browsers without support simply switch instantly.)
  */

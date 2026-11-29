@@ -10,9 +10,11 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
         <header className="flex items-center justify-between bg-surface px-4 py-3 lg:hidden">
           <span className="text-heading-l text-ink-brand">amor</span>
         </header>
-        <main className="bg-doodle-light flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
-          <PageTransition>{children}</PageTransition>
-        </main>
+        <PageTransition>
+          <main className="bg-doodle-light flex flex-1 bg-app flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
+            {children}
+          </main>
+        </PageTransition>
       </div>
       <BottomNav />
     </div>

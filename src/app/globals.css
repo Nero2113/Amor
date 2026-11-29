@@ -412,28 +412,38 @@
 }
 
 /* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
-/* Page changes (see src/components/ui/PageTransition.tsx). Only the content animates; the
-   rest of the screen (header, tab bar, wallpaper) swaps without a flash. */
+/* Page changes: Amor's scrapbook page turn (owner's pick). The old page turns away from its
+   left edge with a soft shadow, uncovering the new page, which brightens as it's revealed.
+   See src/components/ui/PageTransition.tsx. Headers and tab bars sit outside and stay put. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
 ::view-transition-old(.page) {
-  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+  z-index: 2;
+  transform-origin: left center;
+  animation: page-turn 640ms cubic-bezier(0.45, 0.05, 0.3, 1) both;
 }
 ::view-transition-new(.page) {
-  animation: page-in 300ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  z-index: 1;
+  animation: page-under 640ms ease-out both;
 }
-@keyframes page-out {
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
+@keyframes page-turn {
+  0% {
+    transform: perspective(1600px) rotateY(0deg);
+    filter: drop-shadow(0 0 0 rgb(46 10 20 / 0));
+  }
+  60% {
+    filter: drop-shadow(18px 0 28px rgb(46 10 20 / 0.35));
+  }
+  100% {
+    transform: perspective(1600px) rotateY(-100deg);
+    filter: drop-shadow(30px 0 40px rgb(46 10 20 / 0));
   }
 }
-@keyframes page-in {
+@keyframes page-under {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    filter: brightness(0.82);
   }
 }
 

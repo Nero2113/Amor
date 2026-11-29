@@ -6,9 +6,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteHeader />
-      <main>
-        <PageTransition>{children}</PageTransition>
-      </main>
+      <PageTransition>
+        <main className="bg-surface">{children}</main>
+      </PageTransition>
       <SiteFooter />
     </>
   );

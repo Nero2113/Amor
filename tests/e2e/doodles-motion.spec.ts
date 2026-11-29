@@ -105,6 +105,19 @@ test.describe("smooth page changes", () => {
       .click();
     await expect(page).toHaveURL(`${APP}/likes`);
     expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBeGreaterThan(0);
+    // The transition is Amor's scrapbook page turn (owner's pick).
+    const turn = await page.evaluate(() =>
+      [...document.styleSheets].some((sheet) => {
+        try {
+          return [...sheet.cssRules].some(
+            (r) => r instanceof CSSKeyframesRule && r.name === "page-turn",
+          );
+        } catch {
+          return false;
+        }
+      }),
+    );
+    expect(turn, "page-turn animation is defined").toBe(true);
   });
 
   test("website pages change with a view transition too", async ({ page }, testInfo) => {
