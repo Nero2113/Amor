@@ -43,14 +43,14 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 🛑 Security review on identity data and auth → approval
 
 ## Phase 3 — Discover deck, likes, matches
-0. **"Near you" (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** area centre points and Island/Mainland side; a once-computed area-to-area travel-time table (OSRM or openrouteservice, with a rush-hour adjustment); deck ordering by trip time; a "how far will you go" filter in minutes; "~25 min away" on cards; a finer Lagos area list (~50–80 neighbourhoods; list for approval); optional "use my location once to suggest my area" (on the phone, never stored); default 45 min (30/60/90). Owner approved all four on 2026-11-29. No GPS stored, no live location.
+0. **Closeness in the deck order (added 2026-11-29, refined 2026-11-30, see `docs/research/LOCATION_AND_MAPS.md`):** behind the scenes, ~60 Lagos neighbourhoods with centre points and travel times between them; people close to you come up more often (no separate "near you" section, no distance cut-off); cards show "Yaba · ~25 min away"; optional "use my location once to suggest my area" (on the phone, never stored). No GPS stored, no live location.
 1. Deck query (eligibility, filters, exclusions, ordering: noted likes first)
 2. `like_user` / `pass_user` / `rewind` functions with daily limits (50 likes, 3 rewinds)
 3. Swipe UI: touch, buttons, ← → keys, reduced-motion fallback
 4. Full-profile view on tap
 5. Like with a note
 6. "It's a match" moment
-- ⭐ People in your area and short trips away come first; the minutes filter excludes longer trips; nobody's exact location can be worked out from what cards show
+- ⭐ People close to you come up more often (others still appear); nobody's exact location can be worked out from what cards show
 - ⭐ Mutual like → exactly one match; one-sided → none
 - ⭐ Like with note appears first for the receiver
 - ⭐ Passed/blocked/paused users never appear (rewind restores only the last passes, within the limit)

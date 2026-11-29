@@ -92,5 +92,5 @@ Everything above is free: MapLibre, OpenFreeMap, Protomaps, PostGIS, OSRM or ope
 ## Decisions (owner, 2026-11-29): yes to all four
 1. **Area list grows** from 23 to about 50–80 Lagos neighbourhoods (list to be drafted for approval in Phase 3).
 2. **"Use my location once to suggest my area"** is offered as an option; it runs on the phone, picks the nearest area, and the coordinates are never stored or sent.
-3. **Default "how far will you go": 45 minutes**, with 30, 60 and 90 as options.
+3. ~~Default "how far will you go": 45 minutes~~ **Changed 2026-11-30:** no distance filter. Closeness isn't a separate feature; it shapes the deck order so people near you come up more often, and everyone in your city can still appear.
 4. **Cards show trip times** ("Yaba · ~25 min away"), rounded, between area centres.
