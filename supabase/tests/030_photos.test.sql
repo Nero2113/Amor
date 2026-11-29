@@ -1,6 +1,6 @@
 -- Photos (Phase 2, task 6 ⭐): private storage, owner-only writes, visible-people reads, 2–6 rule.
 begin;
-select plan(11);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'chioma@test.amor'),
@@ -48,10 +48,39 @@ select is((select count(*) from storage.objects where name like '00000000-0000-0
   'nobody sees photos of someone still onboarding');
 select is((select count(*) from storage.objects where bucket_id = 'photos' and name not like '%/%'), 0::bigint,
   'no stray files outside folders');
-select is(
-  (with d as (delete from storage.objects where name = '00000000-0000-0000-0000-0000000000c1/a.webp' returning 1) select count(*) from d),
-  0::bigint, 'nobody can delete someone else''s photo');
+delete from storage.objects where name = '00000000-0000-0000-0000-0000000000c1/a.webp';
 reset role;
+select is((select count(*) from storage.objects where name = '00000000-0000-0000-0000-0000000000c1/a.webp'), 1::bigint,
+  'nobody can delete someone else''s photo');
+
+-- ---------- Rearranging: make main, remove and close the gap ----------
+-- Dele gets 3 photos (positions 1, 2, 3).
+insert into storage.objects (bucket_id, name) values
+  ('photos', '00000000-0000-0000-0000-0000000000d2/1.webp'),
+  ('photos', '00000000-0000-0000-0000-0000000000d2/2.webp'),
+  ('photos', '00000000-0000-0000-0000-0000000000d2/3.webp');
+insert into public.photos (id, user_id, position, storage_path) values
+  ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-0000000000d2', 1, '00000000-0000-0000-0000-0000000000d2/1.webp'),
+  ('00000000-0000-0000-0000-00000000f002', '00000000-0000-0000-0000-0000000000d2', 2, '00000000-0000-0000-0000-0000000000d2/2.webp'),
+  ('00000000-0000-0000-0000-00000000f003', '00000000-0000-0000-0000-0000000000d2', 3, '00000000-0000-0000-0000-0000000000d2/3.webp');
+create or replace function pg_temp.order_of(uid uuid) returns text language sql as $$
+  select string_agg(right(storage_path, 6), ',' order by position) from public.photos where user_id = uid
+$$;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2');
+select public.make_main_photo('00000000-0000-0000-0000-00000000f003');
+select is(pg_temp.order_of(auth.uid()), '3.webp,1.webp,2.webp', 'making a photo main moves it first and shifts the rest along');
+select public.make_main_photo('00000000-0000-0000-0000-00000000f003');
+select is(pg_temp.order_of(auth.uid()), '3.webp,1.webp,2.webp', 'making the main photo main again changes nothing');
+select is(public.remove_photo('00000000-0000-0000-0000-00000000f001'), '00000000-0000-0000-0000-0000000000d2/1.webp',
+  'removing a photo returns its file so the app can delete it');
+select is(pg_temp.order_of(auth.uid()), '3.webp,2.webp', 'removing a photo closes the gap');
+select is(public.remove_photo('00000000-0000-0000-0000-0000000000a0'), null, 'removing a photo that isn''t there does nothing');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
+select public.make_main_photo('00000000-0000-0000-0000-00000000f002');
+select public.remove_photo('00000000-0000-0000-0000-00000000f003');
+reset role;
+select is(pg_temp.order_of('00000000-0000-0000-0000-0000000000d2'), '3.webp,2.webp', 'nobody can rearrange or remove someone else''s photos');
 
 -- ---------- Finishing onboarding needs 2 photos ----------
 insert into public.consents (user_id, terms_version, privacy_version) values ('00000000-0000-0000-0000-0000000000e3', 'v', 'v');
