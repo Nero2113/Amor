@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { ChatBubble } from "@/components/ui/ChatBubble";
 import { Input } from "@/components/ui/Input";
 import { ProfileCard } from "@/components/ui/ProfileCard";
+import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
@@ -17,8 +18,7 @@ export default function DesignSystemPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-display-l text-ink">Design system</h1>
         <p className="text-body-l text-ink-muted">
-          Lagos Sunset tokens with Fraunces and Plus Jakarta Sans. Mirrors the design file
-          (design/amor.fig).
+          Lagos Sunset tokens with Nunito. Mirrors the design file (design/amor.fig).
         </p>
       </header>
 
@@ -100,6 +100,33 @@ export default function DesignSystemPage() {
               bg-doodle-dark
             </span>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="scrapbook" className="flex flex-col gap-4">
+        <h2 id="scrapbook" className="text-heading-m text-ink">
+          Profile scrapbook
+        </h2>
+        <div className="bg-doodle-light rounded-lg bg-app p-4 ring-1 ring-line-subtle lg:p-8">
+          <ProfileScrapbook
+            profile={{
+              name: "Temi",
+              age: 27,
+              area: "Yaba, Lagos",
+              verified: false,
+              photos: [{}, {}, {}],
+              prompts: [
+                {
+                  question: "My perfect Lagos Saturday looks like…",
+                  answer: "Suya at Yaba, then live music in Lekki",
+                },
+                { question: "Jollof, fried rice or ofada?", answer: "Party jollof. No contest." },
+              ],
+              voiceIntroSeconds: 24,
+              myType: ["Ambitious", "Funny", "Loves an owambe"],
+            }}
+            actions={<Button variant="primary">Edit profile</Button>}
+          />
         </div>
       </section>
 

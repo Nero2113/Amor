@@ -75,9 +75,9 @@ const style = async (name) => {
   return _styles[name];
 };
 const FONTS = [
-  ["Fraunces", "SemiBold"],
-  ["Plus Jakarta Sans", "Regular"],
-  ["Plus Jakarta Sans", "SemiBold"],
+  ["Nunito", "Regular"],
+  ["Nunito", "Bold"],
+  ["Nunito", "ExtraBold"],
 ];
 for (const [family, s] of FONTS) await figma.loadFontAsync({ family, style: s });
 const text = async (parent, chars, styleName, colorName, opts = {}) => {

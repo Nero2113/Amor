@@ -42,7 +42,7 @@ design/icon.svg        ← the app icon
 2. **Words.** All website copy is in `src/content/site.json`, and app copy in `src/content/app.json`. The design scripts *and* the pages read these files, so the text in the design and on the site is always the same.
 3. **Names.** Design variable `color/bg/accent` is CSS `var(--color-bg-accent)`, the Tailwind class is `bg-accent`, and text style `Heading/L` is the class `text-heading-l`. Each design component's description names its React file.
 
-**Brand: "Lagos Sunset".** Wine `#6B1D2F`, deep wine `#2E0A14`, sunset coral `#FF6B4A` (main buttons, always with dark text), golden hour `#FFB547` (compatibility, Top Picks), peach `#FFEDE4` (app background). Fonts: **Fraunces** for headings and **Plus Jakarta Sans** for everything else, served from our own domain (no requests to Google from users' phones).
+**Brand: "Lagos Sunset".** Wine `#6B1D2F`, deep wine `#2E0A14`, sunset coral `#FF6B4A` (main buttons, always with dark text), golden hour `#FFB547` (compatibility, Top Picks), peach `#FFEDE4` (app background). Font: **Nunito** everywhere (ExtraBold headings, Bold labels, Regular text), served from our own domain (no requests to Google from users' phones).
 
 ## 4. Folder tour
 
@@ -97,9 +97,9 @@ The code email is `supabase/templates/code.html`, used locally, in CI and in the
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page | 88 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page | 92 |
 | `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 20 |
-| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 176 (+2 phone-only skips on desktop) |
+| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 185 (+2 phone-only skips on desktop) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
 **CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database and browser tests on the **real** Supabase stack (local, with Mailpit catching the code emails): https://github.com/Nero2113/Amor/actions
@@ -122,4 +122,6 @@ To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.
 - **Local database tests** use plain PostgreSQL plus a tiny stand-in for Supabase's `auth.uid()`, because this build environment can't download the full Supabase stack. CI runs the same tests on real Supabase.
 - **Before real users:** Supabase Pro (backups) and Vercel Pro (commercial use) are required, plus legal review of Privacy/Terms and a DPIA. These are on the launch checklist.
 - **Doodle background:** the WhatsApp-style wallpaper is made of 58 doodles we drew ourselves (`design/doodles.mjs`: jollof, danfo, gele, Third Mainland Bridge, a dinner for two and more). `pnpm pattern` arranges them into one 480px square that repeats with no visible seam and writes `public/patterns/doodles-light.svg` (wine on peach, for app screens and page headers) and `doodles-dark.svg` (cream on wine, for the hero and closing bands). The website and the app both serve `/patterns/`.
+- **Tab icons:** Discover, Likes, Chats and Profile are our own "Lagos sunset" doodles (a sunrise over the lagoon, a heart with Cupid's arrow, chat bubbles with a heart, a face in a gele). The current tab fills its accent shape with coral. Code and design file share the same drawings (`TAB_ICONS` in `src/components/ui/icons.tsx`); a unit test fails if they drift apart.
+- **Your profile = a scrapbook** (`src/components/profile/ProfileScrapbook.tsx`): taped polaroids for photos, prompt answers on sticky notes, the voice intro as a cassette, and "My type" as dashed stickers. Anything not filled in yet shows as an empty slot inviting you to add it. It shows real profile data from task 8; until then every member sees the unfinished scrapbook.
 - **Motion:** headlines rise, the hero card floats with drifting hearts, cards slide up as you scroll to them (`Reveal`), the empty-screen sun rises, the chosen tab bounces and the main button has a shine. Anyone whose phone is set to "reduce motion" gets a still page with the decorations hidden; a browser test checks this.

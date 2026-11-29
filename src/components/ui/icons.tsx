@@ -14,27 +14,49 @@ const base = {
   focusable: false,
 } as const;
 
-export const DiscoverIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base} {...p}>
-    <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.2 5.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z" />
-  </svg>
-);
-export const LikesIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base} {...p}>
-    <path d="M12 20s-7-4.4-9.3-8.6C1 8 3 4.5 6.5 4.5c2 0 3.5 1.1 5.5 3.2 2-2.1 3.5-3.2 5.5-3.2C21 4.5 23 8 21.3 11.4 19 15.6 12 20 12 20Z" />
-  </svg>
-);
-export const ChatsIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base} {...p}>
-    <path d="M4 5h16v11H9l-5 4V5Z" />
-  </svg>
-);
-export const ProfileIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base} {...p}>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-  </svg>
-);
+/**
+ * The four tab icons are Amor's own "Lagos sunset" doodles (owner's pick, option A):
+ * a sunrise over the lagoon, a heart with Cupid's arrow, two chat bubbles with a heart,
+ * and a face in a gele. `active` fills the accent shape with sunset coral.
+ * Paths are shared with the design file (design/scripts/02-components.js, TAB_ICONS).
+ */
+export const TAB_ICONS = {
+  sunrise: {
+    line: "M5.5 15a6.5 6.5 0 0 1 13 0M12 4.5v2M5.8 8.3l1.4 1.4M18.2 8.3l-1.4 1.4M2.5 15h2M19.5 15h2M3 18.6c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0",
+    accent: "M5.5 15a6.5 6.5 0 0 1 13 0Z",
+  },
+  "cupid-heart": {
+    line: "M12 19s-6.2-3.9-8-7.4C2.8 9 4.4 6 7.3 6c1.8 0 3.1.9 4.7 2.7C13.6 6.9 14.9 6 16.7 6c2.9 0 4.5 3 3.3 5.6C18.2 15.1 12 19 12 19ZM2.5 21.5 5.8 18.2M18.2 5.8l3.3-3.3M21.5 2.5h-3.2M21.5 2.5v3.2",
+    accent:
+      "M12 19s-6.2-3.9-8-7.4C2.8 9 4.4 6 7.3 6c1.8 0 3.1.9 4.7 2.7C13.6 6.9 14.9 6 16.7 6c2.9 0 4.5 3 3.3 5.6C18.2 15.1 12 19 12 19Z",
+  },
+  "love-chat": {
+    line: "M3 6.5A2.5 2.5 0 0 1 5.5 4h8A2.5 2.5 0 0 1 16 6.5v4a2.5 2.5 0 0 1-2.5 2.5H8.5l-4 3.3V13A2.5 2.5 0 0 1 3 10.5ZM16.5 9h2A2.5 2.5 0 0 1 21 11.5v4a2.5 2.5 0 0 1-1.5 2.3V21l-3.3-2.5H13A2.5 2.5 0 0 1 10.5 16v-.5",
+    accent:
+      "M9.5 10.8s-2.3-1.4-2.3-2.8c0-.8.6-1.4 1.3-1.4.4 0 .8.2 1 .6.2-.4.6-.6 1-.6.7 0 1.3.6 1.3 1.4 0 1.4-2.3 2.8-2.3 2.8Z",
+  },
+  gele: {
+    line: "M8.6 11.5a3.4 3.4 0 1 0 6.8 0M6.3 10.2C6.3 6.7 8.8 4 12 4s5.7 2.7 5.7 6.2c-1.6-.9-3.6-1.4-5.7-1.4s-4.1.5-5.7 1.4ZM16.6 5.4 19 3.8M17.6 7.2l2.6-.5M5 21c1-2.8 3.8-4.5 7-4.5s6 1.7 7 4.5",
+    accent: "M6.3 10.2C6.3 6.7 8.8 4 12 4s5.7 2.7 5.7 6.2c-1.6-.9-3.6-1.4-5.7-1.4s-4.1.5-5.7 1.4Z",
+  },
+} as const;
+export type TabIconName = keyof typeof TAB_ICONS;
+export type TabIconProps = SVGProps<SVGSVGElement> & { active?: boolean };
+
+const tabIcon = (name: TabIconName) =>
+  function TabIcon({ active, ...p }: TabIconProps) {
+    return (
+      <svg {...base} data-icon={name} {...p}>
+        {active && <path data-accent d={TAB_ICONS[name].accent} fill="#FF6B4A" stroke="none" />}
+        <path d={TAB_ICONS[name].line} />
+      </svg>
+    );
+  };
+
+export const DiscoverIcon = tabIcon("sunrise");
+export const LikesIcon = tabIcon("cupid-heart");
+export const ChatsIcon = tabIcon("love-chat");
+export const ProfileIcon = tabIcon("gele");
 export const MenuIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} strokeWidth={2} {...p}>
     <path d="M4 6h16M4 12h16M4 18h16" />

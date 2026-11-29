@@ -33,8 +33,14 @@ test.describe("app shell", () => {
     for (const tab of app.tabs) {
       await nav.getByRole("link", { name: tab.label }).click();
       await expect(page).toHaveURL(`${APP}${tab.href}`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
-      await expect(page.getByText(tab.body)).toBeVisible();
+      if (tab.href === "/profile") {
+        // Profile is built (the scrapbook); the other tabs are still placeholders.
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.profile.title);
+        await expect(page.getByTestId("scrapbook")).toBeVisible();
+      } else {
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
+        await expect(page.getByText(tab.body)).toBeVisible();
+      }
       await expect(nav.getByRole("link", { name: tab.label })).toHaveAttribute(
         "aria-current",
         "page",
@@ -63,6 +69,22 @@ test.describe("app shell", () => {
       expect(b.height).toBeGreaterThanOrEqual(44);
       expect(b.width).toBeGreaterThanOrEqual(44);
     }
+  });
+
+  test("tab icons are Amor's own doodles, and only the current tab fills with coral", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/likes`);
+    const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    const current = nav.locator('[aria-current="page"] svg');
+    await expect(current.locator("[data-accent]")).toHaveAttribute("fill", "#FF6B4A");
+    const others = nav.locator("a:not([aria-current]) svg [data-accent]");
+    await expect(others).toHaveCount(0);
+    // Each tab has its own drawing (no shared generic outline).
+    const shapes = await nav
+      .locator("a svg")
+      .evaluateAll((svgs) => svgs.map((s) => s.getAttribute("data-icon")));
+    expect(shapes).toEqual(["sunrise", "cupid-heart", "love-chat", "gele"]);
   });
 
   test("screenshots", async ({ page }, testInfo) => {

@@ -16,7 +16,7 @@ async function SentTo() {
   return (
     <p className="text-body-m text-ink-muted">
       {before}
-      <strong className="font-semibold text-ink">{pending?.email ?? "your email"}</strong>
+      <strong className="font-bold text-ink">{pending?.email ?? "your email"}</strong>
       {after}
     </p>
   );

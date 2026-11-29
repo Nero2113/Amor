@@ -48,6 +48,8 @@ const icon = (path, color = "#6B1D2F", size = 24, extra = "") => {
   n.fills = [];
   return n;
 };
+const GEAR =
+  "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z";
 const BACK = "M15 18l-6-6 6-6";
 const stepTop = async (f, n, total = 8) => {
   const r = AL("HORIZONTAL", f, "Step header", { fill: true });
@@ -222,6 +224,182 @@ const navBar = (f) => {
   return bn;
 };
 
+// Scrapbook profile (owner's pick). Mirrors src/components/profile/ProfileScrapbook.tsx.
+const SUNSET_STOPS = [
+  [
+    ["#FF9A6B", 0],
+    ["#E0482B", 0.38],
+    ["#8A3346", 0.72],
+    ["#2E0A14", 1],
+  ],
+  [
+    ["#FFB547", 0],
+    ["#FF6B4A", 0.55],
+    ["#6B1D2F", 1],
+  ],
+  [
+    ["#FFD9CC", 0],
+    ["#E0482B", 1],
+  ],
+];
+const hex = (h, a = 1) => ({
+  r: parseInt(h.slice(1, 3), 16) / 255,
+  g: parseInt(h.slice(3, 5), 16) / 255,
+  b: parseInt(h.slice(5, 7), 16) / 255,
+  a,
+});
+const polaroids = async (parent, W, H) => {
+  const box = figma.createFrame();
+  box.name = "Polaroids";
+  parent.appendChild(box);
+  box.resize(W, H);
+  box.fills = [];
+  box.clipsContent = false;
+  const spots = [
+    [0.02, 16, 0.48, H - 30, 6],
+    [0.44, 0, 0.4, (H - 30) * 0.83, -5],
+    [0.6, H * 0.48, 0.36, H * 0.48, 3],
+  ];
+  for (const [i, [x, y, w, h, rot]] of spots.entries()) {
+    const p = figma.createFrame();
+    p.name = `Polaroid ${i + 1}`;
+    box.appendChild(p);
+    p.resize(W * w, h);
+    p.x = W * x;
+    p.y = y;
+    p.cornerRadius = 4;
+    p.fills = [await paint("color/bg/surface")];
+    p.effects = [
+      {
+        type: "DROP_SHADOW",
+        color: hex("#2E0A14", 0.18),
+        offset: { x: 0, y: 3 },
+        radius: 10,
+        spread: 0,
+        visible: true,
+        blendMode: "NORMAL",
+      },
+    ];
+    const ph = figma.createRectangle();
+    ph.name = "Photo";
+    p.appendChild(ph);
+    ph.x = 6;
+    ph.y = 6;
+    ph.resize(W * w - 12, h - 26);
+    ph.cornerRadius = 2;
+    ph.fills = [
+      {
+        type: "GRADIENT_LINEAR",
+        gradientTransform: [
+          [0.6, 0.4, 0],
+          [-0.4, 0.6, 0.4],
+        ],
+        gradientStops: SUNSET_STOPS[i].map(([c, position]) => ({ color: hex(c), position })),
+      },
+    ];
+    const tape = figma.createRectangle();
+    tape.name = "Tape";
+    p.appendChild(tape);
+    tape.resize(40, 14);
+    tape.x = (W * w) / 2 - 20;
+    tape.y = -7;
+    tape.fills = [{ type: "SOLID", color: hex("#FFB547"), opacity: 0.75 }];
+    p.rotation = rot; // Figma turns anticlockwise; CSS rotate(-6deg) = 6 here
+  }
+  return box;
+};
+const stickyNote = async (parent, q, a, i) => {
+  const n = AL("VERTICAL", parent, "Sticky note", { fill: true });
+  n.fills = [{ type: "SOLID", color: hex(i % 2 ? "#FFD9CC" : "#FFE7B8") }];
+  n.cornerRadius = 3;
+  await pad(n, "spacing/4", "spacing/3");
+  n.itemSpacing = 4;
+  await text(n, q, "Label/S", "color/text/secondary", { fill: true });
+  await text(n, a, "Label/M", "color/text/primary", { fill: true });
+  return n;
+};
+const cassette = async (parent, label) => {
+  const c = AL("HORIZONTAL", parent, "Cassette", { fill: true });
+  c.fills = [await paint("color/bg/brand-strong")];
+  await radius(c, "radius/md");
+  await pad(c, "spacing/4", "spacing/3");
+  c.counterAxisAlignItems = "CENTER";
+  c.primaryAxisAlignItems = "SPACE_BETWEEN";
+  const reel = () => {
+    const r = figma.createEllipse();
+    r.name = "Reel";
+    r.resize(20, 20);
+    r.fills = [];
+    r.strokes = [{ type: "SOLID", color: hex("#FFB547") }];
+    r.strokeWeight = 3;
+    c.appendChild(r);
+  };
+  reel();
+  await text(c, label, "Label/S", "color/text/on-brand");
+  reel();
+  return c;
+};
+const typeChips = async (parent, items) => {
+  const w = AL("VERTICAL", parent, "My type", { fill: true });
+  w.itemSpacing = 8;
+  await text(w, C.profile.myType, "Label/S", "color/text/secondary");
+  const r = AL("HORIZONTAL", w, "Chips", { fill: true });
+  r.itemSpacing = 8;
+  for (const t of items) {
+    const ch = AL("HORIZONTAL", r, t);
+    ch.fills = [await paint("color/bg/surface")];
+    ch.cornerRadius = 999;
+    ch.strokes = [await paint("color/border/strong")];
+    ch.strokeWeight = 2;
+    ch.dashPattern = [4, 3];
+    ch.paddingLeft = ch.paddingRight = 12;
+    ch.paddingTop = ch.paddingBottom = 4;
+    await text(ch, t, "Label/S", "color/text/brand");
+  }
+  return w;
+};
+const SAMPLE = {
+  prompts: [
+    ["My perfect Lagos Saturday looks like…", "Suya at Yaba, then live music in Lekki"],
+    ["Jollof, fried rice or ofada?", "Party jollof. No contest."],
+  ],
+  type: ["Ambitious", "Funny", "Loves an owambe"],
+};
+const scrapbookDetails = async (parent) => {
+  const who = AL("VERTICAL", parent, "Name and area");
+  who.itemSpacing = 6;
+  await text(who, "Temi, 27", "Display/L", "color/text/primary");
+  const meta = AL("HORIZONTAL", who, "Meta");
+  meta.itemSpacing = 8;
+  meta.counterAxisAlignItems = "CENTER";
+  await text(meta, "Yaba, Lagos", "Body/M", "color/text/secondary");
+  badge(meta, "Compatibility", C.profile.notVerified); // the gold chip
+  for (const [i, [q, a]] of SAMPLE.prompts.entries()) {
+    const n = await stickyNote(parent, q, a, i);
+    n.rotation = i % 2 ? -1.2 : 1.5;
+  }
+  await cassette(parent, `${C.profile.voice} · 0:24`);
+  await typeChips(parent, SAMPLE.type);
+};
+const bottomActive = async (bn, label) => {
+  const nav = comp("NavItem");
+  for (const inst of bn.children.filter((n) => n.type === "INSTANCE")) {
+    const t = inst.findOne((n) => n.type === "TEXT");
+    if (!t) continue;
+    const on = t.characters === label;
+    const keep = t.characters;
+    inst.swapComponent(
+      nav.children.find((c) => c.name === `State=${on ? "Active" : "Default"}, Layout=Bottom`),
+    );
+    inst.setProperties({ [labelKey(inst)]: keep });
+    const ic = inst.findOne((n) => n.type === "INSTANCE");
+    const color = await paint(on ? "color/text/brand" : "color/text/secondary");
+    for (const v of ic.findAll((n) => n.type === "VECTOR")) {
+      if (v.name === "Accent") v.visible = on;
+      else v.strokes = [color];
+    }
+  }
+};
 // ---------- 1. Sign in ----------
 {
   const f = await phone("Sign in — Mobile 390", 0, 0, "color/bg/brand");
@@ -476,10 +654,11 @@ const navBar = (f) => {
   spacer(f);
   cta(f, O.review.cta);
 }
-// ---------- 11. Profile (own) ----------
+// ---------- 11. Profile (own): Scrapbook ----------
 {
   const f = await phone("Profile — Mobile 390", 0, 2);
   f.paddingBottom = 92;
+  f.itemSpacing = 10;
   const top = AL("HORIZONTAL", f, "Top bar", { fill: true });
   top.primaryAxisAlignItems = "SPACE_BETWEEN";
   top.counterAxisAlignItems = "CENTER";
@@ -490,14 +669,11 @@ const navBar = (f) => {
   gear.counterAxisSizingMode = "FIXED";
   gear.primaryAxisAlignItems = "CENTER";
   gear.counterAxisAlignItems = "CENTER";
-  gear.appendChild(
-    icon(
-      "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
-    ),
-  );
-  await profileCard(f, false);
-  button(f, "Secondary", "Large", C.profile.edit, true);
-  navBar(f);
+  gear.appendChild(icon(GEAR));
+  await polaroids(f, 358, 176);
+  await scrapbookDetails(f);
+  button(f, "Primary", "Large", C.profile.edit);
+  await bottomActive(navBar(f), "Profile");
 }
 // ---------- 12. Settings ----------
 {
@@ -628,29 +804,19 @@ for (const [i, which] of [
   col.primaryAxisSizingMode = "AUTO";
   await gap(col, "spacing/6");
   if (which === "Profile") {
+    col.resize(960, 100);
     const top = AL("HORIZONTAL", col, "Top", { fill: true });
     top.primaryAxisAlignItems = "SPACE_BETWEEN";
     top.counterAxisAlignItems = "CENTER";
     await text(top, C.profile.title, "Display/L", "color/text/primary");
-    button(top, "Secondary", "Medium", C.profile.edit);
-    const row = AL("HORIZONTAL", col, "Content", { fill: true });
-    await gap(row, "spacing/6");
-    await profileCard(row, false);
-    const pr = AL("VERTICAL", row, "Prompts");
-    pr.layoutGrow = 1;
-    await gap(pr, "spacing/3");
-    for (const [q, a] of [
-      [
-        "My perfect Lagos Saturday looks like…",
-        "Suya in Yaba, then arguing about jollof until midnight.",
-      ],
-      ["Owambe or quiet night in?", "Owambe on Saturday, quiet night on Sunday."],
-    ]) {
-      const c = await card(pr, q);
-      c.itemSpacing = 6;
-      await text(c, q, "Label/S", "color/text/brand", { fill: true });
-      await text(c, a, "Body/M", "color/text/primary", { fill: true });
-    }
+    button(top, "Primary", "Medium", C.profile.edit);
+    const row = AL("HORIZONTAL", col, "Scrapbook", { fill: true });
+    row.itemSpacing = 48;
+    await polaroids(row, 416, 288);
+    const right = AL("VERTICAL", row, "Details");
+    right.layoutGrow = 1;
+    right.itemSpacing = 16;
+    await scrapbookDetails(right);
   } else {
     await text(col, C.settings.title, "Display/L", "color/text/primary");
     const p = await card(col, "Pause");

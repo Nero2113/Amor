@@ -148,7 +148,13 @@
     "edit": "Edit profile",
     "settings": "Settings",
     "notVerified": "Not verified yet",
-    "verified": "✓ Verified"
+    "verified": "✓ Verified",
+    "addPhotos": "Add photos",
+    "addPrompt": "Answer a prompt",
+    "addVoice": "Record a voice intro",
+    "voice": "Voice intro",
+    "myType": "My type",
+    "emptyNote": "Your scrapbook fills in as you set up your profile."
   },
   "settings": {
     "title": "Settings",

@@ -173,7 +173,7 @@ Pages: Home, How it works (5 steps), Verification & safety, Real dates (booking,
 
 **Chosen: "Lagos Sunset"** (owner, 2026-11-25; replaced the earlier Adire direction). Warm and romantic.
 - Colours: Wine `#6B1D2F` (brand surfaces, my chat bubbles), Deep wine `#2E0A14` (text, footer), Sunset coral `#FF6B4A` (main actions, always with deep-wine text), Golden hour `#FFB547` (compatibility, Top Picks, highlights), Peach `#FFEDE4` (app background), White `#FFFFFF`. Supporting: wine-400 `#8A3346`, coral-100 `#FFD9CC`, coral-600 `#E0482B` (focus ring), clay-600 `#7A4A42` (secondary text), clay-400 `#A97A6E` (input borders), clay-200 `#F3DDD5` (dividers), red-600 `#B42318` (errors), green-600 `#16794C` (success).
-- Type: **Fraunces** SemiBold (headings, names, prices) + **Plus Jakarta Sans** (body Regular, labels SemiBold).
+- Type: **Nunito** everywhere: ExtraBold (headings, names, prices), Bold (labels, buttons), Regular (body). Owner chose it over Outfit and DM Sans for its soft, friendly feel.
 - Design source: Figma file "Amor — Design System & Screens" (tokens + components). Screens are designed in the browser until Figma tool calls are available again, then synced to Figma.
 
 ## 15. Non-goals (for now)
