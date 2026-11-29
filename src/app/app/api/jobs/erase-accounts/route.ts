@@ -1,0 +1,48 @@
+import { jobAllowed } from "@/lib/jobs/secret";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+/**
+ * Daily job: erase accounts whose 14-day undo window has passed (NDPA right to erasure).
+ * Called by the scheduler with `Authorization: Bearer <CRON_SECRET>`. For each account it
+ * deletes the member's photo and voice files through the Storage API, then erases the
+ * account in the database (which keeps only a banned person's NIN hash).
+ */
+const BUCKETS = ["photos", "voice"] as const;
+
+export async function POST(request: Request) {
+  if (!jobAllowed(request.headers.get("authorization"), process.env.CRON_SECRET))
+    return Response.json({ error: "not allowed" }, { status: 401 });
+  const admin = createAdminClient();
+  if (!admin) return Response.json({ error: "not configured" }, { status: 503 });
+
+  const { data: due, error } = await admin.rpc("accounts_due_for_erasure");
+  if (error) {
+    console.error(`erase job: could not list accounts (${error.code})`);
+    return Response.json({ error: "could not list accounts" }, { status: 500 });
+  }
+  const ids = (due ?? []).map((r: { id: string }) => r.id);
+  const failed: string[] = [];
+  for (const id of ids) {
+    try {
+      for (const bucket of BUCKETS) {
+        const { data: files, error: listError } = await admin.storage
+          .from(bucket)
+          .list(id, { limit: 1000 });
+        if (listError) throw new Error(`list ${bucket}: ${listError.message}`);
+        if (files?.length) {
+          const { error: rmError } = await admin.storage
+            .from(bucket)
+            .remove(files.map((f) => `${id}/${f.name}`));
+          if (rmError) throw new Error(`remove ${bucket}: ${rmError.message}`);
+        }
+      }
+      const { error: eraseError } = await admin.rpc("erase_account", { uid: id });
+      if (eraseError) throw new Error(`erase: ${eraseError.code}`);
+    } catch (e) {
+      // Leave this account for tomorrow's run; never log personal data, only the reason.
+      console.error(`erase job: one account not erased (${(e as Error).message})`);
+      failed.push(id);
+    }
+  }
+  return Response.json({ erased: ids.length - failed.length, failed: failed.length });
+}

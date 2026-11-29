@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import {
+  Card,
+  DeleteCard,
+  NotificationsCard,
+  PauseCard,
+} from "@/components/settings/SettingsCards";
+import { Button } from "@/components/ui/Button";
+import app from "@/content/app.json";
+
+export const metadata: Metadata = { title: "Settings preview", robots: { index: false } };
+
+/** Settings with example values, for design reviews and the prototype (buttons don't save).
+ *  Hidden in production unless SHOW_DESIGN=1. The last card shows the "deletion pending" state. */
+export default function SettingsPreviewPage() {
+  if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
+  const S = app.settings;
+  return (
+    <div className="flex w-full max-w-[40rem] flex-1 flex-col gap-6 self-stretch lg:self-center">
+      <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{S.title}</h1>
+      <div className="flex flex-col gap-7">
+        <PauseCard paused={false} index={0} />
+        <NotificationsCard
+          values={{
+            matches: true,
+            messages: true,
+            expiry_warnings: true,
+            date_night: true,
+            mixers: false,
+          }}
+          index={1}
+        />
+        <DeleteCard erasesOn={null} index={2} />
+        <Card title={S.account} index={3}>
+          <Button type="button" variant="secondary">
+            {S.signOut}
+          </Button>
+        </Card>
+        <DeleteCard erasesOn="2026-12-13T12:00:00Z" index={4} />
+      </div>
+    </div>
+  );
+}

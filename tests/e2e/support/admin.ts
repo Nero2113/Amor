@@ -128,3 +128,38 @@ export async function setRequireVerification(on: boolean) {
     body: JSON.stringify({ require_verification: on }),
   });
 }
+
+/** Test-only: move a member's deletion request back in time (as if they asked `days` ago). */
+export async function backdateDeletion(id: string, days: number) {
+  await rest(`profiles?id=eq.${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      deletion_requested_at: new Date(Date.now() - days * 86_400_000).toISOString(),
+    }),
+  });
+}
+
+/** Does this login still exist? */
+export async function userExists(id: string) {
+  const res = await fetch(`${SUPABASE}/auth/v1/admin/users/${id}`, { headers: headers() });
+  return res.ok;
+}
+
+/** Put a small test file in a member's photo folder (as the app would), and list it back. */
+export async function putTestPhoto(id: string, bytes: Buffer) {
+  const res = await fetch(`${SUPABASE}/storage/v1/object/photos/${id}/test.webp`, {
+    method: "POST",
+    headers: { apikey: key(), authorization: `Bearer ${key()}`, "content-type": "image/webp" },
+    body: new Uint8Array(bytes),
+  });
+  if (!res.ok) throw new Error(`storage upload: ${res.status} ${await res.text()}`);
+}
+export async function photoFiles(id: string): Promise<string[]> {
+  const res = await fetch(`${SUPABASE}/storage/v1/object/list/photos`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ prefix: id, limit: 100 }),
+  });
+  if (!res.ok) throw new Error(`storage list: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as { name: string }[]).map((f) => f.name);
+}

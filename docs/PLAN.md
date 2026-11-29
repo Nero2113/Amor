@@ -43,7 +43,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 🛑 Security review on identity data and auth → approval
 
 ## Phase 3 — Discover deck, likes, matches
-0. **"Near you" (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** area centre points and Island/Mainland side; a once-computed area-to-area travel-time table (OSRM or openrouteservice, with a rush-hour adjustment); deck ordering by trip time; a "how far will you go" filter in minutes; "~25 min away" on cards; a finer Lagos area list **[Needs your approval]**. No GPS, no live location.
+0. **"Near you" (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** area centre points and Island/Mainland side; a once-computed area-to-area travel-time table (OSRM or openrouteservice, with a rush-hour adjustment); deck ordering by trip time; a "how far will you go" filter in minutes; "~25 min away" on cards; a finer Lagos area list (~50–80 neighbourhoods; list for approval); optional "use my location once to suggest my area" (on the phone, never stored); default 45 min (30/60/90). Owner approved all four on 2026-11-29. No GPS stored, no live location.
 1. Deck query (eligibility, filters, exclusions, ordering: noted likes first)
 2. `like_user` / `pass_user` / `rewind` functions with daily limits (50 likes, 3 rewinds)
 3. Swipe UI: touch, buttons, ← → keys, reduced-motion fallback

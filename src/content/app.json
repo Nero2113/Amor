@@ -202,7 +202,10 @@
       "title": "Pause my account",
       "body": "Hide your profile from everyone. Your matches and chats stay. Turn it back on any time.",
       "on": "Paused",
-      "off": "Visible"
+      "off": "Visible",
+      "resume": "Show my profile again",
+      "pauseCta": "Pause my account",
+      "pausedNote": "Your profile is hidden. Nobody new can see you until you turn it back on."
     },
     "notifications": {
       "title": "Notifications",
@@ -210,16 +213,26 @@
       "messages": "Messages",
       "expiry": "Match about to expire",
       "dateNight": "Friday date night",
-      "mixers": "Mixers"
+      "mixers": "Mixers",
+      "body": "Choose what Amor tells you about. Notifications arrive on your phone once chats launch.",
+      "save": "Save",
+      "saved": "Saved."
     },
     "delete": {
       "title": "Delete my account",
       "body": "Your profile disappears straight away. You have 14 days to change your mind, then everything is erased.",
       "cta": "Delete my account",
       "confirm": "Yes, delete my account",
-      "undo": "Keep my account"
+      "undo": "Keep my account",
+      "sure": "Are you sure? Your profile disappears straight away.",
+      "cancel": "Not now",
+      "pending": "Your account will be erased on {date}. Until then you can keep it.",
+      "kept": "Welcome back. Your account is safe."
     },
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "open": "Settings",
+    "account": "Your account",
+    "finishFirst": "Finish setting up your profile first."
   },
   "discover": {
     "note": "Your Top Picks land here soon",

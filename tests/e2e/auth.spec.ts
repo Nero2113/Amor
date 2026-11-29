@@ -189,7 +189,7 @@ test.describe("members-only app", () => {
 
   test("signing out ends the session", async ({ page }) => {
     await signIn(page, newEmail("out"));
-    await page.goto(`${APP}/profile`);
+    await page.goto(`${APP}/settings`);
     await page.getByRole("button", { name: app.settings.signOut }).click();
     await expect(page).toHaveURL(`${APP}/sign-in`);
     await page.goto(`${APP}/discover`);

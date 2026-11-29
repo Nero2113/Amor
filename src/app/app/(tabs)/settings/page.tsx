@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import {
+  Card,
+  DeleteCard,
+  NotificationsCard,
+  PauseCard,
+} from "@/components/settings/SettingsCards";
+import { Button } from "@/components/ui/Button";
+import app from "@/content/app.json";
+import { signOut } from "@/lib/auth/actions";
+import { loadSettings } from "@/lib/settings/data";
+import { createServerClient } from "@/lib/supabase/server";
+
+const S = app.settings;
+export const metadata: Metadata = { title: S.title };
+
+async function Body() {
+  await connection();
+  const supabase = await createServerClient();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
+  if (!uid) redirect("/sign-in?next=%2Fsettings");
+  const settings = await loadSettings(supabase, uid);
+  const pending = settings.status === "pending_deletion";
+  return (
+    <div className="flex flex-col gap-7">
+      {pending ? (
+        <DeleteCard erasesOn={settings.erasesOn} index={0} />
+      ) : (
+        <>
+          <PauseCard paused={settings.status === "paused"} index={0} />
+          <NotificationsCard values={settings.notifications} index={1} />
+          <DeleteCard erasesOn={null} index={2} />
+        </>
+      )}
+      <Card title={S.account} index={3}>
+        <form action={signOut}>
+          <Button type="submit" variant="secondary">
+            {S.signOut}
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
+/** Design: Settings (scrapbook index cards). */
+export default function Page() {
+  return (
+    <div className="flex w-full max-w-[40rem] flex-1 flex-col gap-6 self-stretch lg:self-center">
+      <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{S.title}</h1>
+      <Suspense>
+        <Body />
+      </Suspense>
+    </div>
+  );
+}

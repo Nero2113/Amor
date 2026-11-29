@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { TEST_CRON_SECRET } from "./tests/e2e/support/jobs";
 
 const SITE_URL = "http://localhost:3000";
 const MEMBER_STATE = "tests/.auth/member.json";
@@ -65,6 +66,9 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
         process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_local-dev",
+      // Background jobs (the daily account erasure). In CI the key comes from `supabase status`.
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+      CRON_SECRET: process.env.CRON_SECRET ?? TEST_CRON_SECRET,
     },
   },
 });

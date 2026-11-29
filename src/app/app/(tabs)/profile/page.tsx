@@ -8,7 +8,6 @@ import { createServerClient } from "@/lib/supabase/server";
 import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
-import { signOut } from "@/lib/auth/actions";
 
 export const metadata: Metadata = { title: app.profile.title };
 
@@ -41,11 +40,9 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
                 {app.people.previewButton}
               </Button>
             )}
-            <form action={signOut}>
-              <Button type="submit" variant="ghost">
-                {app.settings.signOut}
-              </Button>
-            </form>
+            <Button href="/settings" variant="ghost">
+              {app.settings.open}
+            </Button>
           </>
         }
       />

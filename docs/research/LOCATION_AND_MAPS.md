@@ -89,8 +89,8 @@ The one thing that makes Lagos different: **distance in kilometres means little;
 
 Everything above is free: MapLibre, OpenFreeMap, Protomaps, PostGIS, OSRM or openrouteservice for the one-off travel times, and the open venue datasets. The only optional spend is one traffic-aware travel-time table from Google, which fits inside Google's free monthly allowance if done once.
 
-## Decisions for the owner
-1. Grow the area list from 23 to about 50–80 Lagos neighbourhoods? (Recommended.)
-2. Allow an optional "use my location once to suggest my area" (coordinates never stored)? Or keep picking from the map only?
-3. Default "how far will you go": 45 minutes? (Recommended, with 30/60/90 options.)
-4. Show trip times on cards ("~25 min away"), or only the area name?
+## Decisions (owner, 2026-11-29): yes to all four
+1. **Area list grows** from 23 to about 50–80 Lagos neighbourhoods (list to be drafted for approval in Phase 3).
+2. **"Use my location once to suggest my area"** is offered as an option; it runs on the phone, picks the nearest area, and the coordinates are never stored or sent.
+3. **Default "how far will you go": 45 minutes**, with 30, 60 and 90 as options.
+4. **Cards show trip times** ("Yaba · ~25 min away"), rounded, between area centres.

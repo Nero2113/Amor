@@ -124,8 +124,8 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 139 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 68 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 142 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 93 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
@@ -153,6 +153,12 @@ To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.
 - **Your profile = a scrapbook** (`src/components/profile/ProfileScrapbook.tsx`): taped polaroids for photos (with your crop), prompt answers on sticky notes, the voice intro as a playable cassette, and "My type" as dashed stickers. Anything not filled in yet shows as an empty slot inviting you to add it. The Profile tab shows your own; **Preview my profile** opens it the way other members see it.
 - **Other members' profiles** (`/people/{id}`, `src/app/app/people/[id]/page.tsx`): open full screen with a back arrow, read as you, so the database decides who you can see. Paused members, people still onboarding, made-up links and (with the verification switch on) anyone unverified all show the same "This profile isn't available" page, so nothing about a hidden person leaks. You need a finished profile to open one.
 - **Verification badge** (`src/components/profile/VerificationBadge.tsx`): verified members get an ink "✓ Verified" rubber stamp; everyone else gets a gold "Not verified yet" sticker. While the switch is off (testing), unverified members are visible but always carry the sticker; once it's on (launch), they can't be seen at all, and they can't see anyone either.
+- **Settings** (`/settings`, from the Profile tab; `src/app/app/(tabs)/settings/page.tsx`):
+  - **Pause:** hidden from everyone straight away; resume any time.
+  - **Notifications:** on/off for matches, messages, "match about to expire", Friday date night and mixers (saved now; delivered once push notifications arrive in Phase 4).
+  - **Delete:** asks to confirm, then hides you straight away and shows the date you'll be erased (14 days later); "Keep my account" undoes it and returns you to how you were (visible or paused). The database sets the date from its own clock, so it can't be backdated, and during the 14 days your NIN can't open another account (`supabase/migrations/20261129000005_settings.sql`).
+  - **Erasure:** a daily job (`POST /api/jobs/erase-accounts` on the app host, needs `Authorization: Bearer $CRON_SECRET`) finds accounts whose 14 days are up, deletes their photo and voice files through the Storage API, then erases the account: login, profile, photos, voice, prompts, consents and preferences all go. Only a banned person's NIN hash is kept. It needs `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` on the server, and a daily schedule (set up at deploy: Vercel Cron, or Supabase `pg_cron` + `pg_net` calling the URL).
+  - **Sign out** lives here now.
 - **Buttons are "taped labels"** (owner's pick): each is a slightly tilted label held on with a strip of gold tape, straightening on hover and pressing in on tap. Quiet links have a dashed coral underline. One place to change it: `src/components/ui/Button.tsx` (the offline page copies the look in plain CSS).
 - **Website scrapbook touches:** cards are taped notes with a gentle tilt (the same angle every visit, from the title), the steps are sticky notes with hand-drawn numbers, page titles get a coral doodle underline that draws itself in, and the home hero is a taped polaroid collage. Same on PC and phone.
 - **Photos in polaroids** are cropped to fill the frame whatever their shape (never stretched), keeping the part just above the middle where faces usually are.
