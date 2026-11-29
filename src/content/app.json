@@ -246,7 +246,16 @@
     "pass": "Swipe left to pass",
     "deckLabel": "Preview of the swipe deck: a stack of taped polaroids, the top one swiping right with a like.",
     "topPick": "Top pick",
-    "stamp": "LIKE"
+    "stamp": "LIKE",
+    "filters": {
+      "open": "Filters",
+      "age": "Ages",
+      "from": "From",
+      "to": "To",
+      "closeness": "People close to you come up more often. Everyone in Lagos can still appear.",
+      "save": "Save",
+      "saved": "Saved. Your deck will follow these."
+    }
   },
   "photos": {
     "editor": {

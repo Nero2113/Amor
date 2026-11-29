@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { FiltersSheet } from "@/components/discover/FiltersSheet";
+import { loadPrefs } from "@/lib/discover/data";
+import { createServerClient } from "@/lib/supabase/server";
 import { DeckPreview } from "@/components/discover/DeckPreview";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
@@ -42,12 +48,32 @@ function Label({
   );
 }
 
+async function Filters() {
+  await connection();
+  const supabase = await createServerClient();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
+  if (!uid) return null;
+  try {
+    return <FiltersSheet prefs={await loadPrefs(supabase, uid)} />;
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // the deck still works without the filters button
+    return null;
+  }
+}
+
 /** Design: "Discover — Mobile 390". Until the deck arrives (Phase 3) it shows a scrapbook
  *  preview of how it will work. */
 export default function Page() {
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
-      <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{tab.label}</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{tab.label}</h1>
+        <Suspense>
+          <Filters />
+        </Suspense>
+      </div>
       <div className="grid flex-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <DeckPreview />
         <div className="relative z-10 flex flex-col gap-5">
