@@ -58,6 +58,59 @@
   --animate-drop-in: drop-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
   --animate-stick-on: stick-on 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   --animate-reel-spin: reel-spin 3s linear infinite;
+  /* Discover preview: the top polaroid swipes right with a LIKE stamp, then rejoins the deck. */
+  --animate-deck-swipe: deck-swipe 4.8s cubic-bezier(0.5, 0, 0.3, 1) 1.2s infinite;
+  --animate-deck-stamp: deck-stamp 4.8s ease-out 1.2s infinite;
+
+  @keyframes deck-swipe {
+    0%,
+    30% {
+      translate: 0 0;
+      rotate: -2deg;
+      opacity: 1;
+      scale: 1;
+    }
+    48% {
+      translate: 150% -8%;
+      rotate: 20deg;
+      opacity: 1;
+    }
+    54% {
+      translate: 170% -10%;
+      rotate: 24deg;
+      opacity: 0;
+    }
+    55% {
+      translate: 0 0;
+      rotate: -2deg;
+      opacity: 0;
+      scale: 0.92;
+    }
+    72%,
+    100% {
+      translate: 0 0;
+      rotate: -2deg;
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes deck-stamp {
+    0%,
+    26% {
+      opacity: 0;
+      scale: 1.6;
+    }
+    34%,
+    50% {
+      opacity: 1;
+      scale: 1;
+    }
+    54%,
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
   /* A doodle line drawing itself (needs pathLength="1" and stroke-dasharray: 1). */
   --animate-draw: draw 0.9s 0.35s cubic-bezier(0.6, 0, 0.3, 1) both;
 

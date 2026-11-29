@@ -33,7 +33,11 @@ test.describe("app shell", () => {
     for (const tab of app.tabs) {
       await nav.getByRole("link", { name: tab.label }).click();
       await expect(page).toHaveURL(`${APP}${tab.href}`);
-      if (tab.href === "/profile") {
+      if (tab.href === "/discover") {
+        // Discover shows a scrapbook preview of the swipe deck until Phase 3.
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
+        await expect(page.getByText(app.discover.note)).toBeVisible();
+      } else if (tab.href === "/profile") {
         // Profile is built (the scrapbook); the other tabs are still placeholders.
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.profile.title);
         await expect(page.getByTestId("scrapbook")).toBeVisible();

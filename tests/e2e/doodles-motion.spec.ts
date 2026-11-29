@@ -81,7 +81,7 @@ test.describe("motion", () => {
   });
 
   test("the app sunset rises and the current tab bounces", async ({ page }) => {
-    await page.goto(`${APP}/discover`);
+    await page.goto(`${APP}/chats`);
     expect((await anim(page.getByTestId("sunset-sun"))).name).toBe("sunrise");
     await page
       .getByRole("navigation", { name: "Main" })
@@ -105,7 +105,7 @@ test.describe("motion", () => {
       expect((await anim(l)).duration, "animation duration").toBeLessThanOrEqual(0.001);
     }
     await expect(page.getByTestId("floating-heart").first()).toBeHidden();
-    await page.goto(`${APP}/discover`);
+    await page.goto(`${APP}/likes`);
     expect((await anim(page.getByTestId("sunset-sun"))).duration).toBeLessThanOrEqual(0.001);
   });
 });

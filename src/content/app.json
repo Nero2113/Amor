@@ -121,8 +121,8 @@
         "privacy": "We remove location data from every photo."
       },
       "prompts": {
-        "title": "Answer 3 prompts",
-        "body": "Prompts help people start a real conversation with you.",
+        "title": "Give them something to talk about",
+        "body": "Answer 3 prompts so your matches have an easy way to start the chat.",
         "choose": "Choose a prompt",
         "answer": "Your answer",
         "limit": "Up to 300 characters"
@@ -180,5 +180,14 @@
       "undo": "Keep my account"
     },
     "signOut": "Sign out"
+  },
+  "discover": {
+    "note": "Your Top Picks land here soon",
+    "body": "Every morning you'll get the people most compatible with you, then a deck of people near you in Lagos to swipe.",
+    "like": "Swipe right to like",
+    "pass": "Swipe left to pass",
+    "deckLabel": "Preview of the swipe deck: a stack of taped polaroids, the top one swiping right with a like.",
+    "topPick": "Top pick",
+    "stamp": "LIKE"
   }
 }
