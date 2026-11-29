@@ -44,9 +44,14 @@ select throws_ok(
   'onboarding cannot finish without 3 prompt answers');
 insert into public.prompt_answers (user_id, position, prompt_id, answer)
 select auth.uid(), n, n, 'Answer ' || n from generate_series(1, 3) n;
+-- (2 photos are needed too; see 030_photos.)
+insert into storage.objects (bucket_id, name)
+select 'photos', auth.uid()::text || '/' || n || '.webp' from generate_series(1, 2) n;
+insert into public.photos (user_id, position, storage_path)
+select auth.uid(), n, auth.uid()::text || '/' || n || '.webp' from generate_series(1, 2) n;
 select lives_ok(
   $$update public.profiles set status = 'active' where id = auth.uid()$$,
-  'with consent and 3 answers, onboarding finishes');
+  'with consent, 3 answers and 2 photos, onboarding finishes');
 reset role;
 select is(pg_temp.onboarded('00000000-0000-0000-0000-0000000000a1'), 'true',
   'finishing onboarding marks the login token as onboarded');
