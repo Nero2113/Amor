@@ -133,7 +133,18 @@
         "main": "Main",
         "minError": "Add at least 2 photos to continue.",
         "privacy": "We remove location data from every photo.",
-        "soon": "Photo uploads arrive in the next update. You'll add them from here and from your profile."
+        "pickError": "Choose a photo to add.",
+        "uploading": "Adding your photo…",
+        "remove": "Remove photo {n}",
+        "makeMain": "Make main",
+        "makeMainLabel": "Make main: photo {n}",
+        "photoAlt": "Your photo {n}",
+        "pcHint": "Tip: on a computer you can also drag a photo onto any frame.",
+        "count": "{n} of 6 photos",
+        "mainError": "Put a photo in frame 1. It's your main photo.",
+        "addLabel": "Add photo, frame {n}",
+        "dropHere": "Drop here",
+        "frame": "Frame {n}"
       },
       "prompts": {
         "title": "Give them something to talk about",

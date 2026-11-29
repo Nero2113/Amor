@@ -98,17 +98,22 @@ The code email is `supabase/templates/code.html`, used locally, in CI and in the
 Eight steps, each adding a piece to your scrapbook: consent (an index card of promises), about you (a "HELLO, my name is" tag, a ticket-stub birthday, stickers), area (a doodle map of Lagos, or the waitlist if you're elsewhere), verification (a postcard; switched off for now), photos, prompts (sticky notes), voice intro (a cassette), and review (your finished scrapbook).
 
 - **Saved as you go:** every step writes to the database as you, so closing the app and coming back resumes at the right step (`src/lib/onboarding/steps.ts`). You can go back to earlier steps but not skip ahead.
-- **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent and 3 prompt answers (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
+- **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent, 3 prompt answers and 2 photos (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
 - **Routing without a database lookup:** when you finish, the database marks your login token "onboarded" (app_metadata, which members can't edit). The proxy uses that to send unfinished members to onboarding and finished ones past it.
-- **Not yet:** photo uploads (task 6) and voice recording (task 7); those steps say so for now.
+- **Photos (step 5):** six numbered polaroids in reading order (1 2 3 / 4 5 6); frame 1 is your main photo. Each frame is its own: tap frame 4 and the photo goes in frame 4 (a phone offers its gallery and camera; a computer opens the file browser), or on a computer drag a photo onto any frame (dropping onto a filled frame replaces that photo). If you pick several, the extras fill the next empty frames. × empties a frame; "Make main" swaps that photo with frame 1. You need at least 2 photos, one of them in frame 1. How a photo is handled:
+  1. The device shrinks it (longest side 2000px) so it uploads quickly on mobile data (`src/lib/photos/shrink.ts`).
+  2. The server re-encodes it whatever was sent: turned upright, at most 1600px, saved as WebP, with **all location and camera data removed**. Files that aren't photos, are under 300px, or are over 15 MB are refused with a clear message (`src/lib/photos/process.ts`).
+  3. It is stored in a **private** bucket, in a folder only you can write to. Other members can read it only while you're active and visible to them, and only through links that expire after an hour (`supabase/migrations/20261129000002_photos.sql`, `src/lib/photos/`).
+  4. The database refuses to finish onboarding with fewer than 2 photos. "Make main" is a single database step, so two photos never share a frame.
+- **Not yet:** voice recording (task 7); that step says so for now.
 - **Testing:** the full journey runs in CI on real Supabase. This build machine has no Supabase data API, so those browser tests report as skipped here rather than pretending to pass.
 
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page | 93 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 20 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page, photo cleaning | 120 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 52 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 

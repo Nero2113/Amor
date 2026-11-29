@@ -1,6 +1,6 @@
 -- Photos (Phase 2, task 6 ⭐): private storage, owner-only writes, visible-people reads, 2–6 rule.
 begin;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'chioma@test.amor'),
@@ -53,34 +53,37 @@ reset role;
 select is((select count(*) from storage.objects where name = '00000000-0000-0000-0000-0000000000c1/a.webp'), 1::bigint,
   'nobody can delete someone else''s photo');
 
--- ---------- Rearranging: make main, remove and close the gap ----------
--- Dele gets 3 photos (positions 1, 2, 3).
+-- ---------- Frames: each photo keeps the frame it was put in ----------
+-- Dele has photos in frames 1, 2 and 4 (frame 3 left empty on purpose).
 insert into storage.objects (bucket_id, name) values
   ('photos', '00000000-0000-0000-0000-0000000000d2/1.webp'),
   ('photos', '00000000-0000-0000-0000-0000000000d2/2.webp'),
-  ('photos', '00000000-0000-0000-0000-0000000000d2/3.webp');
+  ('photos', '00000000-0000-0000-0000-0000000000d2/4.webp');
 insert into public.photos (id, user_id, position, storage_path) values
   ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-0000000000d2', 1, '00000000-0000-0000-0000-0000000000d2/1.webp'),
   ('00000000-0000-0000-0000-00000000f002', '00000000-0000-0000-0000-0000000000d2', 2, '00000000-0000-0000-0000-0000000000d2/2.webp'),
-  ('00000000-0000-0000-0000-00000000f003', '00000000-0000-0000-0000-0000000000d2', 3, '00000000-0000-0000-0000-0000000000d2/3.webp');
-create or replace function pg_temp.order_of(uid uuid) returns text language sql as $$
-  select string_agg(right(storage_path, 6), ',' order by position) from public.photos where user_id = uid
+  ('00000000-0000-0000-0000-00000000f004', '00000000-0000-0000-0000-0000000000d2', 4, '00000000-0000-0000-0000-0000000000d2/4.webp');
+create or replace function pg_temp.frames(uid uuid) returns text language sql as $$
+  select string_agg(position || '=' || right(storage_path, 6), ' ' order by position) from public.photos where user_id = uid
 $$;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000d2');
-select public.make_main_photo('00000000-0000-0000-0000-00000000f003');
-select is(pg_temp.order_of(auth.uid()), '3.webp,1.webp,2.webp', 'making a photo main moves it first and shifts the rest along');
-select public.make_main_photo('00000000-0000-0000-0000-00000000f003');
-select is(pg_temp.order_of(auth.uid()), '3.webp,1.webp,2.webp', 'making the main photo main again changes nothing');
-select is(public.remove_photo('00000000-0000-0000-0000-00000000f001'), '00000000-0000-0000-0000-0000000000d2/1.webp',
+select public.make_main_photo('00000000-0000-0000-0000-00000000f004');
+select is(pg_temp.frames(auth.uid()), '1=4.webp 2=2.webp 4=1.webp', 'making a photo main swaps it with the photo in frame 1');
+select public.make_main_photo('00000000-0000-0000-0000-00000000f004');
+select is(pg_temp.frames(auth.uid()), '1=4.webp 2=2.webp 4=1.webp', 'making the main photo main again changes nothing');
+select is(public.remove_photo('00000000-0000-0000-0000-00000000f002'), '00000000-0000-0000-0000-0000000000d2/2.webp',
   'removing a photo returns its file so the app can delete it');
-select is(pg_temp.order_of(auth.uid()), '3.webp,2.webp', 'removing a photo closes the gap');
+select is(pg_temp.frames(auth.uid()), '1=4.webp 4=1.webp', 'removing a photo leaves its frame empty; the others stay put');
 select is(public.remove_photo('00000000-0000-0000-0000-0000000000a0'), null, 'removing a photo that isn''t there does nothing');
+select public.remove_photo('00000000-0000-0000-0000-00000000f004');
+select public.make_main_photo('00000000-0000-0000-0000-00000000f001');
+select is(pg_temp.frames(auth.uid()), '1=1.webp', 'with frame 1 empty, making a photo main moves it into frame 1');
 reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-select public.make_main_photo('00000000-0000-0000-0000-00000000f002');
-select public.remove_photo('00000000-0000-0000-0000-00000000f003');
+select public.make_main_photo('00000000-0000-0000-0000-00000000f001');
+select public.remove_photo('00000000-0000-0000-0000-00000000f001');
 reset role;
-select is(pg_temp.order_of('00000000-0000-0000-0000-0000000000d2'), '3.webp,2.webp', 'nobody can rearrange or remove someone else''s photos');
+select is(pg_temp.frames('00000000-0000-0000-0000-0000000000d2'), '1=1.webp', 'nobody can rearrange or remove someone else''s photos');
 
 -- ---------- Finishing onboarding needs 2 photos ----------
 insert into public.consents (user_id, terms_version, privacy_version) values ('00000000-0000-0000-0000-0000000000e3', 'v', 'v');

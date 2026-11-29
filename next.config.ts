@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Photo uploads go through a server action. Phones shrink photos before sending
+    // (about 1–2 MB); this leaves room for a photo the browser couldn't shrink.
+    serverActions: { bodySizeLimit: "6mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

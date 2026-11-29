@@ -59,29 +59,22 @@ begin
 end $$;
 revoke execute on function public.check_profile_onboarding() from public, anon, authenticated;
 
--- Rearranging is one statement each, so two photos never hold the same position.
--- Both run as the caller (row security applies) and only touch the caller's own photos.
+-- Each photo keeps the frame (position 1-6) it was put in; frame 1 is the main photo.
+-- Both functions run as the caller (row security applies) and only touch the caller's photos.
+
+-- Swap a photo with whatever is in frame 1 (one statement, so no two photos share a frame).
 create or replace function public.make_main_photo(photo_id uuid) returns void
 language sql security invoker set search_path = public as $$
   update public.photos p
-     set position = case when p.id = photo_id then 1 else p.position + 1 end
+     set position = case when p.id = photo_id then 1 else t.position end
     from (select position from public.photos where id = photo_id and user_id = auth.uid()) t
-   where p.user_id = auth.uid() and p.position <= t.position;
+   where p.user_id = auth.uid() and (p.id = photo_id or p.position = 1);
 $$;
 
--- Removes the record, closes the gap, and returns the file path for the app to delete.
+-- Remove a photo (its frame becomes empty) and return the file path for the app to delete.
 create or replace function public.remove_photo(photo_id uuid) returns text
-language plpgsql security invoker set search_path = public as $$
-declare
-  gone public.photos;
-begin
-  delete from public.photos where id = photo_id and user_id = auth.uid() returning * into gone;
-  if gone.id is null then
-    return null;
-  end if;
-  update public.photos set position = position - 1
-   where user_id = auth.uid() and position > gone.position;
-  return gone.storage_path;
-end $$;
+language sql security invoker set search_path = public as $$
+  delete from public.photos where id = photo_id and user_id = auth.uid() returning storage_path;
+$$;
 revoke execute on function public.make_main_photo(uuid), public.remove_photo(uuid) from public, anon;
 grant execute on function public.make_main_photo(uuid), public.remove_photo(uuid) to authenticated;

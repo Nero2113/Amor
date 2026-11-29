@@ -16,7 +16,7 @@ const MIN_SIDE = 300;
 export async function processPhoto(input: Buffer) {
   if (input.byteLength > MAX_UPLOAD_BYTES)
     throw new PhotoError("That photo is too big. Try one under 15 MB.");
-  let meta: sharp.Metadata;
+  let meta: Awaited<ReturnType<ReturnType<typeof sharp>["metadata"]>>;
   try {
     meta = await sharp(input, { limitInputPixels: 60_000_000 }).metadata();
   } catch {

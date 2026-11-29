@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { StepFrame } from "@/components/onboarding/StepFrame";
+import { PhotoBoard } from "@/components/photos/PhotoBoard";
+import app from "@/content/app.json";
+
+export const metadata: Metadata = { title: "Photos preview", robots: { index: false } };
+
+/** The photos step with sample scenery photos in frames 1, 2 and 4 (no real people), for design reviews and the
+ *  prototype. Hidden in production unless SHOW_DESIGN=1. Buttons don't save anything here. */
+export default function PhotosPreviewPage() {
+  if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
+  const P = app.onboarding.steps.photos;
+  return (
+    <StepFrame step="photos" title={P.title} lead={P.body}>
+      <PhotoBoard
+        initial={[
+          {
+            id: "00000000-0000-4000-8000-000000000001",
+            position: 1,
+            url: "/samples/lagoon-wide.jpg",
+          },
+          {
+            id: "00000000-0000-4000-8000-000000000002",
+            position: 2,
+            url: "/samples/palm-tall.jpg",
+          },
+          {
+            id: "00000000-0000-4000-8000-000000000003",
+            position: 4,
+            url: "/samples/lagoon-wide.jpg",
+          },
+        ]}
+      />
+    </StepFrame>
+  );
+}

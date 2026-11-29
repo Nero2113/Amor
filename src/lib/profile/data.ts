@@ -1,11 +1,12 @@
 import "server-only";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { ageOn } from "@/lib/onboarding/validate";
+import { loadPhotos } from "@/lib/photos/data";
 import type { createServerClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
 
-/** A member's own scrapbook (name, age, area, prompts), read as them. Null if no profile yet. */
+/** A member's own scrapbook (name, age, area, photos, prompts), read as them. Null if no profile yet. */
 export async function loadScrapbook(
   supabase: Client,
   uid: string,
@@ -17,17 +18,21 @@ export async function loadScrapbook(
     .maybeSingle();
   if (error) throw new Error(`profile: could not read (${error.code})`);
   if (!p) return null;
-  const { data: answers } = await supabase
-    .from("prompt_answers")
-    .select("position, answer, prompts(text)")
-    .eq("user_id", uid)
-    .order("position");
+  const [{ data: answers }, photos] = await Promise.all([
+    supabase
+      .from("prompt_answers")
+      .select("position, answer, prompts(text)")
+      .eq("user_id", uid)
+      .order("position"),
+    loadPhotos(supabase, uid),
+  ]);
   const area = (p.areas as unknown as { name: string } | null)?.name;
   return {
     name: p.first_name,
     age: ageOn(new Date(`${p.dob}T00:00:00Z`), new Date()),
     area: area ? `${area}, Lagos` : undefined,
     verified: p.verification_status === "verified",
+    photos: photos.map((ph) => ({ src: ph.url })),
     prompts: (answers ?? []).map((a) => ({
       question: (a.prompts as unknown as { text: string } | null)?.text ?? "",
       answer: a.answer as string,
