@@ -43,12 +43,14 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 🛑 Security review on identity data and auth → approval
 
 ## Phase 3 — Discover deck, likes, matches
+0. **"Near you" (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** area centre points and Island/Mainland side; a once-computed area-to-area travel-time table (OSRM or openrouteservice, with a rush-hour adjustment); deck ordering by trip time; a "how far will you go" filter in minutes; "~25 min away" on cards; a finer Lagos area list **[Needs your approval]**. No GPS, no live location.
 1. Deck query (eligibility, filters, exclusions, ordering: noted likes first)
 2. `like_user` / `pass_user` / `rewind` functions with daily limits (50 likes, 3 rewinds)
 3. Swipe UI: touch, buttons, ← → keys, reduced-motion fallback
 4. Full-profile view on tap
 5. Like with a note
 6. "It's a match" moment
+- ⭐ People in your area and short trips away come first; the minutes filter excludes longer trips; nobody's exact location can be worked out from what cards show
 - ⭐ Mutual like → exactly one match; one-sided → none
 - ⭐ Like with note appears first for the receiver
 - ⭐ Passed/blocked/paused users never appear (rewind restores only the last passes, within the limit)
@@ -91,12 +93,14 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 
 ## Phase 6 — Real life (+ Paystack core)
 1. Availability + overlap finder, venue suggestions, venue admin
+1a. **Date spots and the map (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** measure Lagos venue coverage in Foursquare Open Source Places, Overture Places and OpenStreetMap, then import the best into a PostGIS venues table (category, price band, vibe, safety) curated by the venue admin; spots in your area and fair "halfway" spots for a match; MapLibre map with OpenFreeMap tiles (self-hosted Protomaps Lagos extract as fallback); pins for date spots only, never people
 2. Share-my-date: WhatsApp share link + single end-time check-in
 3. Events with time-limited codes, check-ins (no coordinates), "You were both at…" for 14 days
 4. Friday 7–11pm date night: +5 Top Picks, live online counter, themed games
 5. **Paystack core:** signed webhook Edge Function, idempotent crediting, receipts
 6. Mixers: listings, verified-only registration, capacity + waitlist + time-limited offers, ₦10,000 tickets, no refunds
 - ⭐ Overlap finder returns correct slots
+- ⭐ Suggested spots are in or near your area; halfway spots are fair to both people (neither trip much longer); no person is ever shown on the map
 - ⭐ Share link has the right details; end-time check-in fires
 - ⭐ "You were both at…" only for two co-attendees
 - ⭐ No coordinates stored for check-ins
@@ -106,7 +110,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 🛑 Security/privacy review on location, share-my-date and payments → approval
 
 ## Phase 7 — Grow + Amor Plus
-1. Abuja + Port Harcourt: city switching, city decks, waitlist promotion
+1. Abuja + Port Harcourt: city switching, city decks, waitlist promotion (plus each city's areas, travel times and date spots)
 2. Passport + selfie flow (Dojah) for Nigerians abroad
 3. Amor Plus ₦6,000/mo via Paystack subscriptions: see who liked you, 5 Super Likes/week, 1 Boost/week. Cancel flow, receipts, history.
 4. "Nothing free becomes paid" guard tests

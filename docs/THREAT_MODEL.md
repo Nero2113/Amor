@@ -38,6 +38,7 @@ Romance scammers ("send me ₦20k"), catfish, stalkers/ex-partners, harassers, b
 | T-21 | **Open redirect after sign-in** | Crafted `?next=//evil.example` link used for phishing | `safeNextPath` accepts only plain app paths (no other hosts, `//`, backslashes, encoded slashes or control characters); unit + browser tests. | 2 |
 | T-22 | **Forged login cookie** | Hand-made cookie to reach member pages | The proxy uses `getClaims()`, which checks the token's signature; pages re-check before showing private data. Browser test with a forged cookie. | 2 |
 | T-20 | **Minors** | Under-18 signs up | Age from verified DOB only. Urgent report category. | 2 |
+| T-21 | **Location inference** | Working out where a member is from distances shown (trilateration, as shown against several dating apps in 2024); claiming a false area to reach people elsewhere | Area-level only: no GPS stored, trip times between area centres and rounded, no people on maps, area changes limited and logged (see `docs/research/LOCATION_AND_MAPS.md`) | 3 |
 
 ## Accepted residual risks (owner decisions)
 - **Testing period only (2026-11-28): verification switched off** (`REQUIRE_VERIFICATION=false`) and email login instead of phone. During this period T-02, T-03, T-08 and T-20 are NOT mitigated (anyone with an email can join, age is self-declared). Acceptable only for closed testing with invited people; the switch must be on with Dojah live before public launch.
