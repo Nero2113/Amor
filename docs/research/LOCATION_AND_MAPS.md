@@ -74,7 +74,7 @@ The one thing that makes Lagos different: **distance in kilometres means little;
 - Amor avoids this by design: we only know the **area you chose**, so the most anyone can learn is "this person picked Yaba", which they can already see on the profile. Trip times are between area centres and rounded, so moving around can't narrow anyone down.
 - No GPS is stored. If we ever offer "use my location to suggest my area", it runs once, on the phone, picks the nearest area, and the coordinates are thrown away. **[Needs your approval]**
 - Event check-ins stay code-based with no coordinates (already in the spec).
-- New threat-model entry: **T-21 Location inference** (trilateration, area spoofing to reach people elsewhere). Mitigations: area-level only, rounded trip times, no people on maps, area changes limited (e.g. once a week) and logged.
+- New threat-model entry: **T-22 Location inference** (trilateration, area spoofing to reach people elsewhere). Mitigations: area-level only, rounded trip times, no people on maps, area changes limited (e.g. once a week) and logged.
 
 ## 5. Where it goes in the plan
 
