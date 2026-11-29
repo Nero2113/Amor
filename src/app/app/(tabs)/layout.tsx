@@ -1,4 +1,5 @@
 import { BottomNav, Sidebar } from "@/components/ui/AppNav";
+import { PageTransition } from "@/components/ui/PageTransition";
 
 /** Design: "Discover — Mobile 390" / "Discover — Desktop 1440". */
 export default function TabsLayout({ children }: LayoutProps<"/app">) {
@@ -10,7 +11,7 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
           <span className="text-heading-l text-ink-brand">amor</span>
         </header>
         <main className="bg-doodle-light flex flex-1 flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
       <BottomNav />

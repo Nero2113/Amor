@@ -16,10 +16,7 @@ export default function HomePage() {
   const [line1, line2] = site.home.title.split("\n");
   return (
     <>
-      <section
-        data-testid="home-hero"
-        className="animate-doodle-drift bg-brand bg-doodle-dark text-on-brand"
-      >
+      <section data-testid="home-hero" className="bg-brand bg-doodle-dark text-on-brand">
         <div className="mx-auto flex max-w-[90rem] flex-col gap-6 px-4 py-12 lg:flex-row lg:items-center lg:gap-16 lg:px-16 lg:py-24 xl:px-30">
           <div className="flex flex-1 flex-col gap-6">
             <h1 className="text-display-l lg:text-display-xl">

@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/ui/PageTransition";
 import site from "@/content/site.json";
 
 /** Design: "Sign in — Desktop 1440": wine brand panel on the left, the step on the right.
@@ -5,7 +6,7 @@ import site from "@/content/site.json";
 export default function SignInLayout({ children }: LayoutProps<"/app/sign-in">) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17fr_15fr]">
-      <aside className="animate-doodle-drift bg-doodle-dark hidden flex-col justify-center gap-6 bg-brand px-24 lg:flex">
+      <aside className="bg-doodle-dark hidden flex-col justify-center gap-6 bg-brand px-24 lg:flex">
         <p className="text-display-l text-on-brand-accent" aria-hidden="true">
           amor
         </p>
@@ -14,7 +15,7 @@ export default function SignInLayout({ children }: LayoutProps<"/app/sign-in">) 
         </p>
         <p className="max-w-[28rem] text-body-l text-on-brand">{site.home.intro}</p>
       </aside>
-      {children}
+      <PageTransition>{children}</PageTransition>
     </div>
   );
 }

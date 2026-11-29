@@ -10,7 +10,7 @@ async function Resume() {
 }
 export default function OnboardingStart() {
   return (
-    <Suspense fallback={<main className="bg-doodle-light min-h-dvh bg-app" />}>
+    <Suspense>
       <Resume />
     </Suspense>
   );

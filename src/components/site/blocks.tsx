@@ -51,7 +51,7 @@ export function Band({
       className={cn(
         bg,
         pattern === "light" && "bg-doodle-light",
-        pattern === "dark" && "animate-doodle-drift bg-doodle-dark",
+        pattern === "dark" && "bg-doodle-dark",
       )}
     >
       <div

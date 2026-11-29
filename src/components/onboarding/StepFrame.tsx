@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
+import { PageTransition } from "@/components/ui/PageTransition";
 import app from "@/content/app.json";
 import { STEPS, stepNumber, type Step } from "@/lib/onboarding/steps";
 
@@ -27,7 +28,7 @@ export function StepFrame({
   const n = stepNumber(step);
   const prev = back === undefined ? (n > 1 ? `/onboarding/${STEPS[n - 2]}` : null) : back;
   return (
-    <main className="bg-doodle-light min-h-dvh bg-app px-4 pt-3 pb-8">
+    <PageTransition>
       <div className="mx-auto flex min-h-[calc(100dvh-2.75rem)] w-full max-w-[28rem] flex-col gap-5">
         <div className="flex items-center gap-3">
           {prev ? (
@@ -77,6 +78,6 @@ export function StepFrame({
         </div>
         {children}
       </div>
-    </main>
+    </PageTransition>
   );
 }

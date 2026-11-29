@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site/urls";
 /** Design: "Welcome — Mobile 390" / "Welcome — Desktop 1440". Signed-in members skip it (proxy). */
 export default function WelcomePage() {
   return (
-    <main className="animate-doodle-drift bg-doodle-dark flex min-h-dvh flex-col items-center justify-center gap-6 bg-brand px-6 py-12 text-center">
+    <main className="bg-doodle-dark flex min-h-dvh flex-col items-center justify-center gap-6 bg-brand px-6 py-12 text-center">
       <p className="text-display-l text-on-brand-accent" aria-hidden="true">
         amor
       </p>

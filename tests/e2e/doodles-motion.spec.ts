@@ -3,12 +3,17 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const SITE = "http://localhost:3000";
 const APP = "http://app.localhost:3000";
 
-const bg = (l: Locator) => l.evaluate((el) => getComputedStyle(el).backgroundImage);
-const anim = (l: Locator) =>
-  l.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { name: s.animationName, duration: parseFloat(s.animationDuration) };
-  });
+// The wallpaper is a drifting layer behind the content (the element's ::before).
+const bg = (l: Locator) => l.evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
+const anim = (l: Locator, pseudo?: "::before") =>
+  l.evaluate((el, p) => {
+    const s = getComputedStyle(el, p ?? null);
+    return {
+      name: s.animationName,
+      duration: parseFloat(s.animationDuration),
+      count: s.animationIterationCount,
+    };
+  }, pseudo);
 const reduce = (page: Page) => page.emulateMedia({ reducedMotion: "reduce" });
 
 test.describe("doodle backgrounds", () => {
@@ -54,13 +59,80 @@ test.describe("doodle backgrounds", () => {
   });
 });
 
+test.describe("wallpaper that never stops drifting", () => {
+  test("light and dark doodles drift continuously, on the website and in the app", async ({
+    page,
+  }) => {
+    const checks: [string, string][] = [
+      [`${SITE}/`, '[data-testid="home-hero"]'],
+      [`${SITE}/safety`, '[data-testid="page-hero"]'],
+      [`${APP}/discover`, "main"],
+    ];
+    for (const [url, sel] of checks) {
+      await page.goto(url);
+      const layer = page.locator(sel).first();
+      const a = await anim(layer, "::before");
+      expect(a.name, url).toBe("doodle-drift");
+      expect(a.count, `${url}: loops forever`).toBe("infinite");
+      expect(a.duration, `${url}: slow enough to be calm`).toBeGreaterThanOrEqual(20);
+      expect(a.duration, `${url}: fast enough to notice`).toBeLessThanOrEqual(90);
+      // It really moves: the layer is somewhere else a moment later.
+      const at = () => layer.evaluate((el) => getComputedStyle(el, "::before").transform);
+      const t0 = await at();
+      await page.waitForTimeout(700);
+      expect(await at(), `${url}: moved`).not.toBe(t0);
+    }
+  });
+});
+
+test.describe("smooth page changes", () => {
+  test("moving between app tabs uses a view transition (a smooth crossfade)", async ({ page }) => {
+    await page.goto(`${APP}/discover`);
+    await page.evaluate(() => {
+      const w = window as unknown as { vt: number };
+      w.vt = 0;
+      const original = document.startViewTransition?.bind(document);
+      if (original)
+        document.startViewTransition = ((arg: Parameters<typeof original>[0]) => {
+          w.vt++;
+          return original(arg);
+        }) as typeof document.startViewTransition;
+    });
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .filter({ visible: true })
+      .getByRole("link", { name: "Likes" })
+      .click();
+    await expect(page).toHaveURL(`${APP}/likes`);
+    expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBeGreaterThan(0);
+  });
+
+  test("website pages change with a view transition too", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith("mobile"), "desktop header links");
+    await page.goto(`${SITE}/`);
+    await page.evaluate(() => {
+      const w = window as unknown as { vt: number };
+      w.vt = 0;
+      const original = document.startViewTransition?.bind(document);
+      if (original)
+        document.startViewTransition = ((arg: Parameters<typeof original>[0]) => {
+          w.vt++;
+          return original(arg);
+        }) as typeof document.startViewTransition;
+    });
+    await page.getByRole("link", { name: "Safety", exact: true }).first().click();
+    await expect(page).toHaveURL(`${SITE}/safety`);
+    expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBeGreaterThan(0);
+  });
+});
+
 test.describe("motion", () => {
   test("the home hero animates: headline rises, card floats, hearts drift, button shines", async ({
     page,
   }) => {
     await page.goto(`${SITE}/`);
     const hero = page.getByTestId("home-hero");
-    expect((await anim(hero)).name).toBe("doodle-drift");
+    expect((await anim(hero, "::before")).name).toBe("doodle-drift");
     expect((await anim(hero.locator("h1 > span").first())).name).toBe("rise");
     expect((await anim(page.getByTestId("floating-card"))).name).toBe("float");
     await expect(page.getByTestId("floating-heart")).toHaveCount(4);
@@ -97,8 +169,10 @@ test.describe("motion", () => {
   test("everything is still for people who prefer reduced motion", async ({ page }) => {
     await reduce(page);
     await page.goto(`${SITE}/`);
+    expect((await anim(page.getByTestId("home-hero"), "::before")).duration).toBeLessThanOrEqual(
+      0.001,
+    );
     for (const l of [
-      page.getByTestId("home-hero"),
       page.getByTestId("home-hero").locator("h1 > span").first(),
       page.getByTestId("floating-card"),
     ]) {

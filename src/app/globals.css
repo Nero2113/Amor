@@ -48,7 +48,6 @@
   --animate-fade: fade 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
-  --animate-doodle-drift: doodle-drift 120s linear infinite;
   --animate-sunrise: sunrise 5s ease-in-out infinite alternate;
   --animate-tab-bounce: tab-bounce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-heart-up: heart-up 5s ease-in infinite;
@@ -202,8 +201,11 @@
     }
   }
   @keyframes doodle-drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
     to {
-      background-position: 480px 240px;
+      transform: translate3d(480px, 480px, 0);
     }
   }
   @keyframes sunrise {
@@ -259,13 +261,42 @@
 }
 
 /* Doodle backgrounds: our own line-art tile (scripts/make-pattern.mjs). */
+/* The doodle wallpaper drifts slowly and endlessly: a layer behind the content that moves
+   one tile diagonally every 48s (transform only, so it stays smooth and light on phones).
+   Still for people who prefer reduced motion. */
 @utility bg-doodle-light {
-  background-image: url("/patterns/doodles-light.svg");
-  background-size: 480px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  &::before {
+    content: "";
+    position: absolute;
+    /* One tile larger up and left, so moving it a whole tile loops with no seam. */
+    inset: -480px 0 0 -480px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/patterns/doodles-light.svg");
+    background-size: 480px;
+    animation: doodle-drift 48s linear infinite;
+    will-change: transform;
+  }
 }
 @utility bg-doodle-dark {
-  background-image: url("/patterns/doodles-dark.svg");
-  background-size: 480px;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  &::before {
+    content: "";
+    position: absolute;
+    /* One tile larger up and left, so moving it a whole tile loops with no seam. */
+    inset: -480px 0 0 -480px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("/patterns/doodles-dark.svg");
+    background-size: 480px;
+    animation: doodle-drift 48s linear infinite;
+    will-change: transform;
+  }
 }
 /* A soft light sweeping across a button every few seconds. It moves a gradient inside the
    button (no overflow clipping), so the taped-label tape can stick out over the edge. */
@@ -381,7 +412,37 @@
 }
 
 /* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
+/* Page changes (see src/components/ui/PageTransition.tsx). Only the content animates; the
+   rest of the screen (header, tab bar, wallpaper) swaps without a flash. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page) {
+  animation: page-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.page) {
+  animation: page-in 300ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   [data-motion-decor] {
     display: none !important;
   }

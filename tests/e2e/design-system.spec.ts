@@ -24,7 +24,7 @@ test.describe("design system gallery", () => {
     await page.goto(GALLERY);
     await expect(page.getByRole("heading", { level: 2, name: "Wallpaper" })).toBeVisible();
     const bg = (id: string) =>
-      page.getByTestId(id).evaluate((el) => getComputedStyle(el).backgroundImage);
+      page.getByTestId(id).evaluate((el) => getComputedStyle(el, "::before").backgroundImage); // the drifting layer
     expect(await bg("wallpaper-light")).toContain("doodles-light");
     expect(await bg("wallpaper-dark")).toContain("doodles-dark");
     expect(await bg("chat-backdrop")).toContain("doodles-light");
