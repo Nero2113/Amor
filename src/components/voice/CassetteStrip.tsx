@@ -44,8 +44,6 @@ export function CassetteStrip({
       type="button"
       data-testid="cassette"
       data-playing={playing || undefined}
-      aria-label={playing ? app.profile.pauseVoice : fill(app.profile.playVoice, name)}
-      aria-pressed={playing}
       onClick={() => {
         const a = audio.current;
         if (a) void (a.paused ? a.play() : a.pause());
@@ -63,6 +61,10 @@ export function CassetteStrip({
           className="grid size-6 place-items-center rounded-full bg-highlight text-[0.7rem] text-on-accent"
         >
           {playing ? "❚❚" : "▶"}
+        </span>
+        {/* The spoken name starts with what the button does, then the words people see. */}
+        <span className="sr-only">
+          {playing ? app.profile.pauseVoice : fill(app.profile.playVoice, name)}:{" "}
         </span>
         {app.profile.voice} · {playing || at ? `${clock(at)} / ` : ""}
         {clock(durationS)}

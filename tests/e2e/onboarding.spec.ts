@@ -204,7 +204,9 @@ test.describe("onboarding: build your scrapbook", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
     // Their voice intro plays from the cassette.
-    const tape = mine.getByRole("button", { name: /^Play Temi's voice intro$/ });
+    const tape = mine.getByRole("button", {
+      name: /^Play Temi's voice intro: Voice intro · 0:0\d$/,
+    });
     await tape.click();
     await expect(mine.getByTestId("cassette")).toHaveAttribute("data-playing", "true");
     await expect(page.getByText(app.profile.emptyNote)).toHaveCount(0);
