@@ -66,9 +66,32 @@ async function rest(path: string, init: RequestInit & { prefer?: string } = {}) 
  * Gives a signed-up test member a finished, active profile (what onboarding produces), so they
  * can see other people. Test-only: made with the admin key, never by the app.
  */
+export type MemberOptions = {
+  firstName?: string;
+  verified?: boolean;
+  gender?: "woman" | "man";
+  interestedIn?: readonly ("men" | "women")[];
+  /** A Lagos neighbourhood name, e.g. "Yaba". */
+  area?: string;
+};
+async function areaId(name: string) {
+  const res = await rest(`areas?select=id&city_id=eq.lagos&name=eq.${encodeURIComponent(name)}`, {
+    method: "GET",
+  });
+  const [row] = (await res.json()) as { id: number }[];
+  if (!row) throw new Error(`no Lagos area called ${name}`);
+  return row.id;
+}
+
 export async function activateProfile(
   email: string,
-  { firstName = "Temi", verified = false }: { firstName?: string; verified?: boolean } = {},
+  {
+    firstName = "Temi",
+    verified = false,
+    gender = "woman",
+    interestedIn = ["men"],
+    area,
+  }: MemberOptions = {},
 ) {
   const id = await userIdFor(email);
   await rest("profiles", {
@@ -77,9 +100,10 @@ export async function activateProfile(
       id,
       first_name: firstName,
       dob: "1998-04-12",
-      gender: "woman",
-      interested_in: ["men"],
+      gender,
+      interested_in: interestedIn,
       city_id: "lagos",
+      area_id: area ? await areaId(area) : null,
       status: "active",
       onboarding_step: "review",
       verification_status: verified ? "verified" : "unverified",
@@ -100,11 +124,9 @@ export async function activateProfile(
 }
 
 /** Another member who exists only in the database (they never open the app in the test). */
-export async function createMember(opts: {
-  firstName: string;
-  verified?: boolean;
-  status?: "active" | "onboarding" | "paused";
-}) {
+export async function createMember(
+  opts: MemberOptions & { firstName: string; status?: "active" | "onboarding" | "paused" },
+) {
   const email = `${opts.firstName.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`;
   const res = await fetch(`${SUPABASE}/auth/v1/admin/users`, {
     method: "POST",
@@ -162,4 +184,36 @@ export async function photoFiles(id: string): Promise<string[]> {
   });
   if (!res.ok) throw new Error(`storage list: ${res.status} ${await res.text()}`);
   return ((await res.json()) as { name: string }[]).map((f) => f.name);
+}
+
+/** Today in Lagos (the day the like limit counts), as YYYY-MM-DD. */
+const lagosToday = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+
+/** Test-only: pretend a member has already used `likes` of today's likes. */
+export async function useLikes(id: string, likes: number) {
+  await rest("daily_usage", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates",
+    body: JSON.stringify({ user_id: id, day: lagosToday(), likes }),
+  });
+}
+
+/** Test-only: set a member's deck age range. */
+export async function setAgeRange(id: string, ageMin: number, ageMax: number) {
+  await rest("discovery_prefs", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates",
+    body: JSON.stringify({ user_id: id, age_min: ageMin, age_max: ageMax }),
+  });
+}
+
+/** Test-only: a member's current likes and passes (as the database has them). */
+export async function swipesFrom(
+  id: string,
+): Promise<{ to_id: string; kind: string; note: string | null }[]> {
+  const res = await rest(`swipes?select=to_id,kind,note&from_id=eq.${id}&rewound_at=is.null`, {
+    method: "GET",
+  });
+  return res.json();
 }

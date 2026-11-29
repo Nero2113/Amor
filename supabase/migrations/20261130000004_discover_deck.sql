@@ -2,7 +2,8 @@
 -- liking). Order: people who liked you WITH a note first (newest), then everyone else with
 -- people close to you coming up more often: trip minutes plus a shuffle of 0-30 minutes that
 -- is stable for the day and different for each viewer. Plain likes aren't marked or reordered.
-create or replace function public.discover_deck(p_limit int default 20)
+-- p_only returns just that person's card (e.g. after a rewind), by the same rules.
+create or replace function public.discover_deck(p_limit int default 20, p_only uuid default null)
 returns table (
   id uuid, first_name text, age int, area_name text, minutes int, verified boolean, note text,
   main_photo_path text, photo_width int, photo_height int,
@@ -23,7 +24,7 @@ language sql stable security definer set search_path = public as $$
         where s.from_id = c.id and s.to_id = me.id and s.kind = 'like'
           and s.rewound_at is null and s.note is not null) as liked_at
     from me join public.profiles c on c.city_id = me.city_id
-    where public.is_deck_candidate(me.id, c.id)
+    where (p_only is null or c.id = p_only) and public.is_deck_candidate(me.id, c.id)
   )
   select c.id, c.first_name,
     extract(year from age(public.lagos_today(), c.dob))::int,
@@ -43,5 +44,5 @@ language sql stable security definer set search_path = public as $$
     c.id
   limit greatest(1, least(p_limit, 100))
 $$;
-revoke execute on function public.discover_deck(int) from public, anon;
-grant execute on function public.discover_deck(int) to authenticated;
+revoke execute on function public.discover_deck(int, uuid) from public, anon;
+grant execute on function public.discover_deck(int, uuid) to authenticated;

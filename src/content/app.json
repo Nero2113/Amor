@@ -255,6 +255,25 @@
       "closeness": "People close to you come up more often. Everyone in Lagos can still appear.",
       "save": "Save",
       "saved": "Saved. Your deck will follow these."
+    },
+    "deck": {
+      "label": "People to discover",
+      "like": "Like",
+      "pass": "Pass",
+      "rewind": "Rewind",
+      "likeName": "Like {name}",
+      "passName": "Pass on {name}",
+      "stampLike": "LIKE",
+      "stampPass": "NOPE",
+      "likedYou": "{name} liked you",
+      "keysHint": "Tip: use ← and → on your keyboard.",
+      "limit": "You've used today's 50 likes. More at midnight. You can still pass.",
+      "rewindLimit": "You've used today's 3 rewinds. More at midnight.",
+      "rewindNone": "Nothing to bring back today.",
+      "emptyTitle": "You've seen everyone for now",
+      "emptyBody": "New people join every day. Check back soon, or widen your age range.",
+      "loadError": "We couldn't load your deck just now. Pull down or come back in a moment.",
+      "openProfile": "See {name}'s profile"
     }
   },
   "photos": {

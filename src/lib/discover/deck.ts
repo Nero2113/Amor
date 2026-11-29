@@ -38,8 +38,11 @@ type Row = {
 };
 
 /** The next cards for the signed-in member, with private photo links that work for an hour. */
-export async function loadDeck(supabase: Client, limit = 20): Promise<DeckCard[]> {
-  const { data, error } = await supabase.rpc("discover_deck", { p_limit: limit });
+export async function loadDeck(supabase: Client, limit = 20, only?: string): Promise<DeckCard[]> {
+  const { data, error } = await supabase.rpc("discover_deck", {
+    p_limit: limit,
+    ...(only ? { p_only: only } : {}),
+  });
   if (error) throw new Error(`discover: could not load the deck (${error.code})`);
   const rows = (data ?? []) as Row[];
   const paths = rows.flatMap((r) => (r.main_photo_path ? [r.main_photo_path] : []));

@@ -1,6 +1,6 @@
 -- The deck (Phase 3, task 5 ⭐): who appears, and in what order.
 begin;
-select plan(22);
+select plan(23);
 
 update public.app_settings set require_verification = false;
 create or replace function pg_temp.area(n text) returns int language sql as $$
@@ -82,6 +82,7 @@ select public.like_user(pg_temp.u(12));
 select ok(not (pg_temp.u(11) = any(pg_temp.deck_ids()) or pg_temp.u(12) = any(pg_temp.deck_ids())), 'passed and liked people leave the deck');
 select public.rewind_pass();
 select ok(pg_temp.u(11) = any(pg_temp.deck_ids()), 'a rewound pass comes back');
+select is((select array_agg(id) from public.discover_deck(100, pg_temp.u(11))), array[pg_temp.u(11)], 'one person''s card can be fetched on its own (after a rewind)');
 reset role;
 
 -- Someone who liked her WITH a note comes first, note shown; a plain like is not marked.

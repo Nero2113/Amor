@@ -36,7 +36,7 @@ test.describe("app shell", () => {
       if (tab.href === "/discover") {
         // Discover shows a scrapbook preview of the swipe deck until Phase 3.
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
-        await expect(page.getByText(app.discover.note)).toBeVisible();
+        await expect(page.getByRole("region", { name: app.discover.deck.label })).toBeVisible();
       } else if (tab.href === "/profile") {
         // Profile is built (the scrapbook); the other tabs are still placeholders.
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.profile.title);
