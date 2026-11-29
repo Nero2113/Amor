@@ -54,13 +54,15 @@ async function Filters() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) return null;
+  let prefs;
   try {
-    return <FiltersSheet prefs={await loadPrefs(supabase, uid)} />;
+    prefs = await loadPrefs(supabase, uid);
   } catch (e) {
     unstable_rethrow(e);
     console.error(e); // the deck still works without the filters button
     return null;
   }
+  return <FiltersSheet prefs={prefs} />;
 }
 
 /** Design: "Discover — Mobile 390". Until the deck arrives (Phase 3) it shows a scrapbook
