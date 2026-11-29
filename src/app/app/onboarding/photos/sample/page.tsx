@@ -19,16 +19,25 @@ export default function PhotosPreviewPage() {
             id: "00000000-0000-4000-8000-000000000001",
             position: 1,
             url: "/samples/lagoon-wide.jpg",
+            width: 1600,
+            height: 900,
+            crop: { x: 0.5, y: 0.5, zoom: 1 },
           },
           {
             id: "00000000-0000-4000-8000-000000000002",
             position: 2,
             url: "/samples/palm-tall.jpg",
+            width: 800,
+            height: 1400,
+            crop: { x: 0.5, y: 0.35, zoom: 1 },
           },
           {
             id: "00000000-0000-4000-8000-000000000003",
             position: 4,
             url: "/samples/lagoon-wide.jpg",
+            width: 1600,
+            height: 900,
+            crop: { x: 0.5, y: 0.5, zoom: 1 },
           },
         ]}
       />

@@ -135,16 +135,16 @@
         "privacy": "We remove location data from every photo.",
         "pickError": "Choose a photo to add.",
         "uploading": "Adding your photo…",
-        "remove": "Remove photo {n}",
         "makeMain": "Make main",
-        "makeMainLabel": "Make main: photo {n}",
         "photoAlt": "Your photo {n}",
         "pcHint": "Tip: on a computer you can also drag a photo onto any frame.",
         "count": "{n} of 6 photos",
         "mainError": "Put a photo in frame 1. It's your main photo.",
         "addLabel": "Add photo, frame {n}",
         "dropHere": "Drop here",
-        "frame": "Frame {n}"
+        "frame": "Frame {n}",
+        "tapToEdit": "Tap to edit",
+        "editLabel": "Edit photo {n}"
       },
       "prompts": {
         "title": "Give them something to talk about",
@@ -217,5 +217,45 @@
     "deckLabel": "Preview of the swipe deck: a stack of taped polaroids, the top one swiping right with a like.",
     "topPick": "Top pick",
     "stamp": "LIKE"
+  },
+  "photos": {
+    "editor": {
+      "frame": "Frame {n}",
+      "queue": "Photo {i} of {total}",
+      "close": "Close",
+      "crop": "Crop",
+      "whole": "Whole photo",
+      "cropHint": "Drag to move · pinch or scroll to zoom",
+      "zoom": "Zoom",
+      "tapeIn": "Tape it in",
+      "useAnyway": "Use it anyway",
+      "chooseAnother": "Choose another",
+      "save": "Save",
+      "makeMain": "Make main",
+      "remove": "Remove",
+      "cropArea": "Crop area. Drag to move the photo, or use the arrow keys; plus and minus zoom.",
+      "issues": {
+        "blurry": {
+          "title": "This photo looks a bit blurry.",
+          "body": "Faces come through best in sharp, steady photos."
+        },
+        "dark": {
+          "title": "This photo is quite dark.",
+          "body": "Try one taken in daylight or a well-lit room."
+        },
+        "small": {
+          "title": "This photo is very small.",
+          "body": "It may look pixelated on bigger screens. The original from your gallery works best."
+        }
+      }
+    },
+    "viewer": {
+      "open": "Open {name} full screen",
+      "label": "Photo {n} of {total}",
+      "hint": "Double-tap or pinch to zoom · drag to look around",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "close": "Close"
+    }
   }
 }

@@ -9,10 +9,14 @@ import {
   finishPhotos,
   makeMainPhoto,
   removePhoto,
+  setPhotoCrop,
   type PhotosState,
 } from "@/lib/photos/actions";
+import { DEFAULT_CROP, type Crop } from "@/lib/photos/crop";
 import type { MemberPhoto } from "@/lib/photos/data";
-import { shrinkForUpload } from "@/lib/photos/shrink";
+import { preparePhoto, type PreparedPhoto } from "@/lib/photos/shrink";
+import { CroppedPhoto } from "./CroppedPhoto";
+import { PhotoEditor } from "./PhotoEditor";
 
 const P = app.onboarding.steps.photos;
 const FRAMES = [1, 2, 3, 4, 5, 6];
@@ -28,21 +32,34 @@ const LOOK: Record<number, { tilt: string; tape: string }> = {
 };
 const isImage = (f: File) => f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name);
 
+type Pending = { src: string; width: number; height: number; crop: Crop };
+type Editing =
+  | {
+      mode: "new";
+      frame: number;
+      prepared: PreparedPhoto & { width: number; height: number };
+      src: string;
+      queue: { i: number; total: number };
+      rest: [File, number][];
+    }
+  | { mode: "edit"; frame: number; photo: MemberPhoto };
+
 /**
- * Design: onboarding "build your scrapbook" › photos. Six numbered polaroids in reading
- * order (1 2 3 / 4 5 6); frame 1 is the main photo. Tap a frame to put a photo in that frame
- * (a phone offers its gallery and camera); on a computer you can also drag a photo onto any
- * frame. Dropping onto a frame that has a photo replaces it.
+ * Design: onboarding "build your scrapbook" › photos. Six numbered polaroids in reading order
+ * (1 2 3 / 4 5 6); frame 1 is the main photo. Tap an empty frame (or drag a photo onto it on a
+ * computer) and the photo opens full screen in the "darkroom": choose the crop, get a friendly
+ * note if it looks blurry or dark, then tape it in. Tap a filled frame to edit it.
  */
 export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const [photos, setPhotos] = useState(initial);
-  const [pending, setPending] = useState<Record<number, string>>({}); // frame → local preview
+  const [pending, setPending] = useState<Record<number, Pending>>({}); // uploading, by frame
+  const [editing, setEditing] = useState<Editing | null>(null);
   const [error, setError] = useState<string>();
   const [over, setOver] = useState<number>();
   const [busy, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const target = useRef(1);
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const uploads = useRef<Promise<void>>(Promise.resolve());
   const [next, finish] = useActionState(finishPhotos, {});
 
   const byFrame = new Map(photos.map((p) => [p.position, p]));
@@ -51,15 +68,17 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
     setError(r.error);
   };
 
-  function upload(file: File, frame: number) {
-    const preview = URL.createObjectURL(file);
-    setPending((p) => ({ ...p, [frame]: preview }));
-    // One upload at a time, in order, so a slow connection isn't flooded.
-    queue.current = queue.current.then(async () => {
+  /** Upload in the background, one at a time, so a slow connection isn't flooded. */
+  function upload(blob: Blob, name: string, frame: number, crop: Crop, preview?: Pending) {
+    if (preview) setPending((p) => ({ ...p, [frame]: preview }));
+    uploads.current = uploads.current.then(async () => {
       try {
         const form = new FormData();
-        form.set("photo", await shrinkForUpload(file), file.name);
+        form.set("photo", blob, name);
         form.set("position", String(frame));
+        form.set("cropX", String(crop.x));
+        form.set("cropY", String(crop.y));
+        form.set("cropZoom", String(crop.zoom));
         apply(await addPhoto(form));
       } catch {
         setError("We couldn't add that photo. Check your connection and try again.");
@@ -67,8 +86,30 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
         setPending((p) =>
           Object.fromEntries(Object.entries(p).filter(([k]) => k !== String(frame))),
         );
-        URL.revokeObjectURL(preview);
+        if (preview) URL.revokeObjectURL(preview.src);
       }
+    });
+  }
+
+  /** Open the next picked photo in the darkroom (or send it straight up if it can't be shown). */
+  async function openNext(queue: [File, number][], total: number) {
+    const [item, ...rest] = queue;
+    if (!item) return setEditing(null);
+    const [file, frame] = item;
+    const prepared = await preparePhoto(file);
+    if (prepared.width === null || prepared.height === null) {
+      // The browser can't display this file (some HEIC files): the server converts it, and
+      // the crop can be adjusted afterwards by tapping the frame.
+      upload(prepared.blob, file.name, frame, DEFAULT_CROP);
+      return openNext(rest, total);
+    }
+    setEditing({
+      mode: "new",
+      frame,
+      prepared: { ...prepared, width: prepared.width, height: prepared.height },
+      src: URL.createObjectURL(prepared.blob),
+      queue: { i: total - rest.length, total },
+      rest,
     });
   }
 
@@ -84,12 +125,17 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
       ...FRAMES.filter((f) => free(f) && f > frame),
       ...FRAMES.filter((f) => free(f) && f < frame),
     ];
-    images.slice(0, order.length).forEach((file, i) => upload(file, order[i]!));
+    const queue = images.slice(0, order.length).map((f, i): [File, number] => [f, order[i]!]);
+    void openNext(queue, queue.length);
   }
 
   const pick = (frame: number) => {
     target.current = frame;
     input.current?.click();
+  };
+  const closeEditor = () => {
+    if (editing?.mode === "new") URL.revokeObjectURL(editing.src);
+    setEditing(null);
   };
   const dropOn = (frame: number) => ({
     onDragOver: (e: DragEvent) => {
@@ -105,7 +151,28 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
       place([...e.dataTransfer.files], frame);
     },
   });
-  const run = (fn: () => Promise<PhotosState>) => startTransition(async () => apply(await fn()));
+  const run = (fn: () => Promise<PhotosState>) =>
+    startTransition(async () => {
+      apply(await fn());
+      setEditing(null);
+    });
+
+  const editorPhoto =
+    editing?.mode === "new"
+      ? {
+          src: editing.src,
+          width: editing.prepared.width,
+          height: editing.prepared.height,
+          crop: DEFAULT_CROP,
+        }
+      : editing?.mode === "edit"
+        ? {
+            src: editing.photo.url,
+            width: editing.photo.width,
+            height: editing.photo.height,
+            crop: editing.photo.crop,
+          }
+        : null;
 
   return (
     <div className="flex flex-1 flex-col gap-5">
@@ -125,26 +192,37 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
               data-filled={photo ? "" : undefined}
               {...dropOn(n)}
               className={cn(
-                "relative animate-drop-in rounded-[3px] bg-surface p-1.5 pb-7 shadow-[0_3px_10px_rgba(46,10,20,0.16)] transition-transform duration-200",
+                "relative animate-drop-in rounded-[3px] bg-surface p-1.5 pb-6 shadow-[0_3px_10px_rgba(46,10,20,0.16)] transition-transform duration-200",
                 over === n ? "scale-[1.04] rotate-0" : look.tilt,
               )}
               style={{ animationDelay: `${(n - 1) * 90}ms` }}
             >
-              <div className="relative aspect-[4/5]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[2px]">
                 {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- private, short-lived Storage links
-                  <img
-                    src={photo.url}
-                    alt={fill(P.photoAlt, n)}
-                    className="absolute inset-0 size-full rounded-[2px] object-cover object-[50%_35%]"
-                  />
+                  <>
+                    <CroppedPhoto
+                      src={photo.url}
+                      alt={fill(P.photoAlt, n)}
+                      width={photo.width}
+                      height={photo.height}
+                      crop={photo.crop}
+                    />
+                    <button
+                      type="button"
+                      aria-label={fill(P.editLabel, n)}
+                      onClick={() => setEditing({ mode: "edit", frame: n, photo })}
+                      className="absolute inset-0 cursor-pointer"
+                    />
+                  </>
                 ) : preview ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
-                    <img
-                      src={preview}
+                    <CroppedPhoto
+                      src={preview.src}
                       alt=""
-                      className="absolute inset-0 size-full animate-pulse rounded-[2px] object-cover opacity-70"
+                      width={preview.width}
+                      height={preview.height}
+                      crop={preview.crop}
+                      className="animate-pulse opacity-75"
                     />
                     <span role="status" className="sr-only">
                       {P.uploading}
@@ -180,38 +258,18 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
               >
                 {n}
               </span>
-
               {n === 1 && (
                 <span className="pointer-events-none absolute top-3 -left-2 -rotate-[10deg] rounded-full bg-highlight px-2.5 py-0.5 text-label-s text-on-accent shadow-[0_2px_6px_rgba(46,10,20,0.25)]">
                   {P.main}
                 </span>
               )}
-
               {photo && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => run(() => removePhoto(photo.id))}
-                  aria-label={fill(P.remove, n)}
-                  className="absolute -top-3 -right-3 grid size-11 place-items-center disabled:opacity-50"
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0.5 text-center text-[0.7rem] font-bold text-ink-muted"
                 >
-                  <span className="grid size-7 place-items-center rounded-full bg-brand-strong text-label-m text-on-brand shadow-[0_2px_6px_rgba(46,10,20,0.3)]">
-                    ×
-                  </span>
-                </button>
-              )}
-              {photo && n > 1 && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => run(() => makeMainPhoto(photo.id))}
-                  aria-label={fill(P.makeMainLabel, n)}
-                  className="absolute inset-x-0 -bottom-2 flex min-h-11 items-center justify-center disabled:opacity-50"
-                >
-                  <span className="rotate-[-2deg] rounded-[2px] bg-[#FFE7B8] px-2 py-0.5 text-label-s text-ink shadow-[0_1px_4px_rgba(46,10,20,0.2)]">
-                    {P.makeMain}
-                  </span>
-                </button>
+                  {P.tapToEdit}
+                </span>
               )}
             </li>
           );
@@ -248,6 +306,47 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
         <FormError message={next.error} />
         <SubmitButton>{app.onboarding.next}</SubmitButton>
       </form>
+
+      <PhotoEditor
+        key={editorPhoto?.src ?? "none"}
+        open={!!editing}
+        frame={editing?.frame ?? 1}
+        mode={editing?.mode ?? "new"}
+        photo={editorPhoto}
+        issues={editing?.mode === "new" ? editing.prepared.issues : []}
+        queue={editing?.mode === "new" ? editing.queue : undefined}
+        busy={busy}
+        onClose={closeEditor}
+        onConfirm={(crop) => {
+          if (!editing) return;
+          if (editing.mode === "new") {
+            const { prepared, frame, src, rest, queue } = editing;
+            upload(prepared.blob, `photo-${frame}.jpg`, frame, crop, {
+              src,
+              width: prepared.width,
+              height: prepared.height,
+              crop,
+            });
+            void openNext(rest, queue.total);
+          } else {
+            const { photo } = editing;
+            run(() => setPhotoCrop(photo.id, crop));
+          }
+        }}
+        onChooseAnother={() => {
+          const frame = editing?.frame ?? 1;
+          closeEditor();
+          pick(frame);
+        }}
+        onMakeMain={
+          editing?.mode === "edit" && editing.frame > 1
+            ? () => run(() => makeMainPhoto(editing.photo.id))
+            : undefined
+        }
+        onRemove={
+          editing?.mode === "edit" ? () => run(() => removePhoto(editing.photo.id)) : undefined
+        }
+      />
     </div>
   );
 }

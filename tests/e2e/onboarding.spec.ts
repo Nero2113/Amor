@@ -40,8 +40,10 @@ const toPhotos = async (page: Page, tag: string) => {
   await page.getByRole("button", { name: S.verify.cta }).click();
   await expect(page).toHaveURL(`${APP}/onboarding/photos`);
 };
-/** Tap empty frame `frame` and pick files, as a person would. */
-const pickPhotos = async (page: Page, files: Buffer[], frame = 1) => {
+const E = app.photos.editor;
+const darkroom = (page: Page) => page.getByRole("dialog");
+/** Tap empty frame `frame` and pick files, as a person would (the darkroom doesn't open yet). */
+const choose = async (page: Page, files: Buffer[], frame = 1) => {
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: P.addLabel.replace("{n}", String(frame)) }).click();
   await (
@@ -49,6 +51,22 @@ const pickPhotos = async (page: Page, files: Buffer[], frame = 1) => {
   ).setFiles(
     files.map((buffer, i) => ({ name: `sunset-${i}.jpg`, mimeType: "image/jpeg", buffer })),
   );
+};
+/** Pick photos for a frame and tape each one in from the darkroom, keeping the suggested crop. */
+const pickPhotos = async (page: Page, files: Buffer[], frame = 1) => {
+  await choose(page, files, frame);
+  for (let i = 0; i < files.length; i++) {
+    await expect(darkroom(page)).toBeVisible();
+    await expect(page.getByTestId("crop-window")).toBeVisible();
+    await darkroom(page)
+      .getByRole("button", { name: new RegExp(`^(${E.tapeIn}|${E.useAnyway})$`) })
+      .click();
+  }
+  await expect(darkroom(page)).toBeHidden();
+};
+const editFrame = async (page: Page, n: number) => {
+  await page.getByRole("button", { name: P.editLabel.replace("{n}", String(n)) }).click();
+  await expect(darkroom(page)).toBeVisible();
 };
 const photoCount = (page: Page, n: number) =>
   expect(page.getByTestId("photo-count")).toHaveText(P.count.replace("{n}", String(n)), {
@@ -141,6 +159,14 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(mine.getByRole("heading", { name: /^Temi, \d\d$/ })).toBeVisible();
     await expect(mine.getByText("Words of affirmation.")).toBeVisible();
     await expect(mine.locator("img")).toHaveCount(2);
+    // Tapping a polaroid opens the photo full screen, uncropped, with zoom.
+    await mine.getByRole("button", { name: /^Open Temi, photo 1 full screen$/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("dialog").getByRole("img").dblclick();
+    await expect(page.locator("[data-zoom]")).not.toHaveAttribute("data-zoom", "1.00");
+    await page.getByRole("button", { name: app.photos.viewer.next }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByText(app.profile.emptyNote)).toHaveCount(0);
   });
 
@@ -244,13 +270,16 @@ test.describe("onboarding: photos", () => {
     const first = await photo(page, 1).getAttribute("src");
     const second = await photo(page, 2).getAttribute("src");
 
-    await page.getByRole("button", { name: P.makeMainLabel.replace("{n}", "2") }).click();
+    await editFrame(page, 2);
+    await darkroom(page).getByRole("button", { name: E.makeMain }).click();
+    await expect(darkroom(page)).toBeHidden();
     await expect
       .poll(async () => pathOf(await photo(page, 1).getAttribute("src")))
       .toBe(pathOf(second));
     expect(pathOf(await photo(page, 2).getAttribute("src"))).toBe(pathOf(first));
 
-    await page.getByRole("button", { name: P.remove.replace("{n}", "1") }).click();
+    await editFrame(page, 1);
+    await darkroom(page).getByRole("button", { name: E.remove }).click();
     await photoCount(page, 1);
     await expect(page.getByRole("button", { name: P.addLabel.replace("{n}", "1") })).toBeVisible();
     expect(pathOf(await photo(page, 2).getAttribute("src"))).toBe(pathOf(first)); // stays put
@@ -259,6 +288,68 @@ test.describe("onboarding: photos", () => {
 
     await page.reload();
     await photoCount(page, 1); // saved, not just on screen
+  });
+
+  test("the darkroom: the chosen crop is saved and shown in the frame", async ({
+    page,
+  }, testInfo) => {
+    await toPhotos(page, "crop");
+    await choose(page, [await sceneryJpeg(2400, 1200)]); // a wide photo: lots to choose from
+    await expect(darkroom(page)).toBeVisible();
+    await page.screenshot({ path: `screenshots/photo-darkroom-${testInfo.project.name}.png` });
+    // Zoom in and drag the photo to the left (showing more of its right side).
+    await darkroom(page).getByRole("slider", { name: E.zoom }).fill("2");
+    const box = (await page.getByTestId("crop-window").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    // "Whole photo" shows it uncropped; back to the crop and tape it in.
+    await darkroom(page).getByRole("radio", { name: E.whole }).click();
+    await darkroom(page).getByRole("radio", { name: E.crop }).click();
+    await darkroom(page).getByRole("button", { name: E.tapeIn }).click();
+    await photoCount(page, 1);
+
+    const placed = async () =>
+      photo(page, 1).evaluate((img) => [parseFloat(img.style.width), parseFloat(img.style.left)]);
+    await page.reload();
+    const [width, left] = await placed();
+    // Zoom 2 on a 2:1 photo in a 4:5 frame: 2 × 250% wide. Default crop would centre it (−200%).
+    expect(width).toBeCloseTo(500, 0);
+    expect(left).toBeLessThan(-210);
+
+    // Tap the frame to adjust it again; "Save" keeps the new crop.
+    await editFrame(page, 1);
+    await darkroom(page).getByRole("slider", { name: E.zoom }).fill("1");
+    await darkroom(page).getByRole("button", { name: E.save }).click();
+    await expect(darkroom(page)).toBeHidden();
+    await page.reload();
+    expect((await placed())[0]).toBeCloseTo(250, 0);
+  });
+
+  test("a blurry photo gets a friendly note, and can still be used", async ({ page }) => {
+    await toPhotos(page, "blurry");
+    const blurry = await sharp(await sceneryJpeg())
+      .blur(12)
+      .jpeg()
+      .toBuffer();
+    await choose(page, [blurry]);
+    await expect(page.getByTestId("photo-issue")).toContainText(E.issues.blurry.title);
+    // "Choose another" goes back to the picker for the same frame.
+    const again = page.waitForEvent("filechooser");
+    await darkroom(page).getByRole("button", { name: E.chooseAnother }).click();
+    await (await again).setFiles({ name: "blurry.jpg", mimeType: "image/jpeg", buffer: blurry });
+    await darkroom(page).getByRole("button", { name: E.useAnyway }).click();
+    await photoCount(page, 1);
+  });
+
+  test("a very small photo gets a note about looking pixelated", async ({ page }) => {
+    await toPhotos(page, "small");
+    await choose(page, [await sceneryJpeg(480, 600)]);
+    await expect(page.getByTestId("photo-issue")).toContainText(E.issues.small.title);
+    await darkroom(page).getByRole("button", { name: E.close }).click();
+    await expect(darkroom(page)).toBeHidden();
+    await photoCount(page, 0); // closing the darkroom doesn't add it
   });
 
   test("files that aren't photos get a clear message", async ({ page }) => {
@@ -290,6 +381,7 @@ test.describe("onboarding: photos", () => {
       board.dispatchEvent(new DragEvent("dragover", { bubbles: true, dataTransfer: dt }));
       board.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: dt }));
     }, bytes);
+    await darkroom(page).getByRole("button", { name: E.tapeIn }).click();
     await photoCount(page, 1);
     await expect(page.getByRole("img", { name: P.photoAlt.replace("{n}", "3") })).toBeVisible();
   });

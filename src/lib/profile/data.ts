@@ -32,7 +32,12 @@ export async function loadScrapbook(
     age: ageOn(new Date(`${p.dob}T00:00:00Z`), new Date()),
     area: area ? `${area}, Lagos` : undefined,
     verified: p.verification_status === "verified",
-    photos: photos.map((ph) => ({ src: ph.url })),
+    photos: photos.map((ph) => ({
+      src: ph.url,
+      width: ph.width,
+      height: ph.height,
+      crop: ph.crop,
+    })),
     prompts: (answers ?? []).map((a) => ({
       question: (a.prompts as unknown as { text: string } | null)?.text ?? "",
       answer: a.answer as string,

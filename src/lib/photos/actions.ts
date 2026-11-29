@@ -6,6 +6,7 @@ import app from "@/content/app.json";
 import { continueFrom } from "@/lib/onboarding/actions";
 import { createServerClient } from "@/lib/supabase/server";
 import { loadPhotos, MAX_PHOTOS, MIN_PHOTOS, type MemberPhoto } from "./data";
+import { parseCrop, type Crop } from "./crop";
 import { PhotoError, processPhoto } from "./process";
 
 export type PhotosState = { photos: MemberPhoto[]; error?: string };
@@ -47,6 +48,12 @@ export async function addPhoto(form: FormData): Promise<PhotosState> {
     position > MAX_PHOTOS
   )
     return failed(supabase, uid, P.pickError);
+  const crop = parseCrop({
+    x: form.get("cropX"),
+    y: form.get("cropY"),
+    zoom: form.get("cropZoom"),
+  });
+  if (!crop) return failed(supabase, uid, TRY_AGAIN);
 
   let clean;
   try {
@@ -68,9 +75,17 @@ export async function addPhoto(form: FormData): Promise<PhotosState> {
     .eq("user_id", uid)
     .eq("position", position)
     .maybeSingle();
+  const fields = {
+    storage_path: path,
+    width: clean.width,
+    height: clean.height,
+    crop_x: crop.x,
+    crop_y: crop.y,
+    crop_zoom: crop.zoom,
+  };
   const { error } = old
-    ? await supabase.from("photos").update({ storage_path: path }).eq("id", old.id)
-    : await supabase.from("photos").insert({ user_id: uid, position, storage_path: path });
+    ? await supabase.from("photos").update(fields).eq("id", old.id)
+    : await supabase.from("photos").insert({ user_id: uid, position, ...fields });
   if (error) {
     await supabase.storage.from("photos").remove([path]); // don't leave a stray file behind
     return failed(supabase, uid, TRY_AGAIN, `record ${error.code}`);
@@ -91,6 +106,20 @@ export async function removePhoto(id: string): Promise<PhotosState> {
     const gone = await supabase.storage.from("photos").remove([path as string]);
     if (gone.error) console.error(`photos: file left behind (${gone.error.message})`);
   }
+  return { photos: await loadPhotos(supabase, uid) };
+}
+
+/** Save the part of a photo a member chose to show (their own photos only; row security applies). */
+export async function setPhotoCrop(id: string, input: Crop): Promise<PhotosState> {
+  const { supabase, uid } = await member();
+  const crop = parseCrop(input);
+  if (!UUID.test(id) || !crop) return failed(supabase, uid, TRY_AGAIN);
+  const { error } = await supabase
+    .from("photos")
+    .update({ crop_x: crop.x, crop_y: crop.y, crop_zoom: crop.zoom })
+    .eq("id", id)
+    .eq("user_id", uid);
+  if (error) return failed(supabase, uid, TRY_AGAIN, `crop ${error.code}`);
   return { photos: await loadPhotos(supabase, uid) };
 }
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
+import { ScrapbookPhotos, type ScrapbookPhoto } from "./ScrapbookPhotos";
 
 /**
  * Design: "Profile — Mobile 390" / "Profile — Desktop 1440" (Scrapbook, owner's pick):
@@ -12,70 +13,15 @@ export type ScrapbookProfile = {
   age?: number;
   area?: string;
   verified?: boolean;
-  /** Up to 3 are shown. `src` missing = a sunset placeholder (no real person). */
-  photos?: { src?: string }[];
+  /** Up to 3 are shown, with the member's chosen crop. `src` missing = a sunset placeholder. */
+  photos?: ScrapbookPhoto[];
   prompts?: { question: string; answer: string }[];
   voiceIntroSeconds?: number;
   myType?: string[];
 };
 
-const POLAROIDS = [
-  "left-[2%] top-4 w-[48%] h-[11.5rem] rotate-[-6deg]",
-  "left-[44%] top-0 w-[40%] h-[9.5rem] rotate-[5deg]",
-  "left-[60%] top-[6.5rem] w-[36%] h-[6.5rem] rotate-[-3deg]",
-];
 const NOTES = ["bg-[#FFE7B8] rotate-[-1.5deg]", "bg-[#FFD9CC] rotate-[1.2deg]"];
-const SUNSETS = [
-  "bg-[linear-gradient(160deg,#FF9A6B_0%,#E0482B_38%,#8A3346_72%,#2E0A14_100%)]",
-  "bg-[linear-gradient(170deg,#FFB547,#FF6B4A_55%,#6B1D2F)]",
-  "bg-[linear-gradient(200deg,#FFD9CC,#E0482B)]",
-];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-
-function Polaroid({
-  index,
-  label,
-  photo,
-}: {
-  index: number;
-  label: string;
-  photo?: { src?: string };
-}) {
-  return (
-    <div
-      data-testid="polaroid"
-      className={cn(
-        "absolute animate-drop-in rounded-sm bg-surface p-1.5 pb-5 shadow-[0_3px_10px_rgba(46,10,20,0.18)]",
-        "before:absolute before:-top-2 before:left-1/2 before:h-3.5 before:w-10 before:-translate-x-1/2 before:rotate-[-4deg] before:bg-highlight/75",
-        POLAROIDS[index],
-      )}
-      style={{ animationDelay: `${index * 140}ms` }}
-    >
-      {photo ? (
-        photo.src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- member photos come from Storage (task 6)
-          <img
-            src={photo.src}
-            alt={label}
-            // Any photo shape fills the frame: cropped to cover, never stretched, kept
-            // a little above centre where faces usually are.
-            className="size-full rounded-[2px] object-cover object-[50%_35%]"
-          />
-        ) : (
-          <div
-            role="img"
-            aria-label={label}
-            className={cn("size-full rounded-[2px]", SUNSETS[index])}
-          />
-        )
-      ) : (
-        <div className="flex size-full items-center justify-center rounded-[2px] border-2 border-dashed border-line text-label-s text-ink-muted">
-          {index === 0 ? app.profile.addPhotos : "+"}
-        </div>
-      )}
-    </div>
-  );
-}
 
 function StickyNote({ index, children }: { index: number; children: ReactNode }) {
   return (
@@ -140,14 +86,10 @@ export function ProfileScrapbook({
           in the narrow onboarding column on PC. */}
       <div className="grid gap-6 @3xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] @3xl:items-start @3xl:gap-12">
         <div className="relative mx-auto h-[13.5rem] w-full max-w-[22rem] @3xl:h-[18rem] @3xl:max-w-none">
-          {[0, 1, 2].map((i) => (
-            <Polaroid
-              key={i}
-              index={i}
-              photo={photos[i]}
-              label={`${name ?? who}, photo ${i + 1}`}
-            />
-          ))}
+          <ScrapbookPhotos
+            photos={photos}
+            labels={[1, 2, 3].map((n) => `${name ?? who}, photo ${n}`)}
+          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">

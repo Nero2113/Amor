@@ -100,7 +100,14 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
 - **Saved as you go:** every step writes to the database as you, so closing the app and coming back resumes at the right step (`src/lib/onboarding/steps.ts`). You can go back to earlier steps but not skip ahead.
 - **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent, 3 prompt answers and 2 photos (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
 - **Routing without a database lookup:** when you finish, the database marks your login token "onboarded" (app_metadata, which members can't edit). The proxy uses that to send unfinished members to onboarding and finished ones past it.
-- **Photos (step 5):** six numbered polaroids in reading order (1 2 3 / 4 5 6); frame 1 is your main photo. Each frame is its own: tap frame 4 and the photo goes in frame 4 (a phone offers its gallery and camera; a computer opens the file browser), or on a computer drag a photo onto any frame (dropping onto a filled frame replaces that photo). If you pick several, the extras fill the next empty frames. × empties a frame; "Make main" swaps that photo with frame 1. You need at least 2 photos, one of them in frame 1. How a photo is handled:
+- **Photos (step 5):** six numbered polaroids in reading order (1 2 3 / 4 5 6); frame 1 is your main photo. Tap an empty frame (or, on a computer, drag a photo onto it) and the photo opens full screen in the **darkroom** (`src/components/photos/PhotoEditor.tsx`):
+  - **Crop:** the whole photo sits under a white 4:5 polaroid window; drag, pinch, scroll or use the slider to choose what shows. Arrow keys and + / − work too. The crop (a focus point and a zoom) is saved with the photo, and every frame, whatever its shape, shows that part (`src/lib/photos/crop.ts`).
+  - **Whole photo:** a toggle to see the photo uncropped, with double-tap or pinch zoom.
+  - **Friendly quality check:** if the photo looks blurry, dark or very small (under 600px), a sticky note says so. "Choose another" reopens the picker; "Use it anyway" keeps it. It's advice only (`src/lib/photos/quality.ts`, checked on the device).
+  - **Tape it in** puts it in the frame. Tap a filled frame to reopen the darkroom: adjust the crop, **Make main** (swaps with frame 1) or **Remove** (the frame becomes empty). Picking several photos at once goes through them one by one, filling the next empty frames.
+  - You need at least 2 photos, one of them in frame 1.
+- **Full-screen viewer:** tapping a polaroid on a profile opens the photo full screen, uncropped, with zoom and previous / next (`src/components/photos/PhotoViewer.tsx`).
+- How a photo is handled:
   1. The device shrinks it (longest side 2000px) so it uploads quickly on mobile data (`src/lib/photos/shrink.ts`).
   2. The server re-encodes it whatever was sent: turned upright, at most 1600px, saved as WebP, with **all location and camera data removed**. Files that aren't photos, are under 300px, or are over 15 MB are refused with a clear message (`src/lib/photos/process.ts`).
   3. It is stored in a **private** bucket, in a folder only you can write to. Other members can read it only while you're active and visible to them, and only through links that expire after an hour (`supabase/migrations/20261129000002_photos.sql`, `src/lib/photos/`).
@@ -112,8 +119,8 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page, photo cleaning | 120 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 52 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page, photo cleaning, crop, quality check | 131 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 59 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
