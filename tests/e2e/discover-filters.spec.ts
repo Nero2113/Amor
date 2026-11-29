@@ -16,13 +16,13 @@ test("the deck's age range is saved", async ({ page }) => {
   await activateProfile(email);
   await page.goto(`${APP}/discover`);
   await page.getByRole("button", { name: F.open }).click();
-  await expect(page.getByLabel(F.from)).toHaveValue("18"); // everyone 18+ by default
-  await page.getByLabel(F.from).fill("25");
-  await page.getByLabel(F.to).fill("35");
+  await expect(page.getByLabel(F.from, { exact: true })).toHaveValue("18"); // everyone 18+ by default
+  await page.getByLabel(F.from, { exact: true }).fill("25");
+  await page.getByLabel(F.to, { exact: true }).fill("35");
   await page.getByRole("button", { name: F.save }).click();
   await expect(page.getByRole("status").filter({ hasText: F.saved })).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: F.open }).click();
-  await expect(page.getByLabel(F.from)).toHaveValue("25");
-  await expect(page.getByLabel(F.to)).toHaveValue("35");
+  await expect(page.getByLabel(F.from, { exact: true })).toHaveValue("25");
+  await expect(page.getByLabel(F.to, { exact: true })).toHaveValue("35");
 });

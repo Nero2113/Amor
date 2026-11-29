@@ -5,7 +5,9 @@ create extension if not exists dblink;
 select plan(6);
 
 create or replace function pg_temp.conn() returns text language sql as $$
-  select format('dbname=%s user=postgres host=%s port=%s', current_database(),
+  -- password=postgres is the local Supabase stack's standard dev password (CI's throwaway
+  -- `supabase start`); the local test cluster trusts the socket and ignores it.
+  select format('dbname=%s user=postgres password=postgres host=%s port=%s', current_database(),
     split_part(current_setting('unix_socket_directories'), ',', 1), current_setting('port'))
 $$;
 create or replace function pg_temp.as_user_sql(uid text) returns text language sql as $$

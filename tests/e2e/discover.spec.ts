@@ -176,18 +176,21 @@ test("a like with a note: they see your card first, with the note pinned on", as
   const bEmail = newEmail("noted");
   await signIn(bPage, bEmail);
   const bName = `Bee${tag()}`;
-  await activateProfile(bEmail, { ...same, firstName: bName, area: "Yaba" });
-  // A finds B in her deck (other test runs' members may be there too) and sends a note.
+  await activateProfile(bEmail, { ...same, firstName: bName, area: "Ikorodu" });
+  // A finds B in her deck and sends a note. They're in Ikorodu, far from the other deck tests'
+  // members in Yaba, so B comes up within the first few cards.
   const aPage = await (await browser.newContext()).newPage();
   const aEmail = newEmail("noter");
   await signIn(aPage, aEmail);
   const aName = `Ay${tag()}`;
-  await activateProfile(aEmail, { ...same, firstName: aName, area: "Yaba" });
+  await activateProfile(aEmail, { ...same, firstName: aName, area: "Ikorodu" });
   await aPage.goto(`${APP}/discover`);
-  for (let i = 0; i < 40 && (await topName(aPage)) !== bName; i++)
-    await aPage
-      .getByRole("button", { name: D.passName.replace("{name}", await topName(aPage)) })
-      .click();
+  for (let i = 0; i < 40; i++) {
+    const top = await topName(aPage);
+    if (top === bName) break;
+    await aPage.getByRole("button", { name: D.passName.replace("{name}", top) }).click();
+    await expect.poll(() => topName(aPage)).not.toBe(top); // wait for the pass to be saved
+  }
   expect(await topName(aPage)).toBe(bName);
   await aPage.locator("[data-testid=deck-card][data-top] article").click();
   await aPage.getByRole("button", { name: D.likeNote }).click();

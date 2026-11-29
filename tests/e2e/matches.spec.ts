@@ -28,10 +28,12 @@ const topName = async (page: import("@playwright/test").Page) =>
   (await page.locator("[data-testid=deck-card][data-top] h2").innerText()).split(",")[0]!;
 async function likeInDeck(page: import("@playwright/test").Page, name: string) {
   await page.goto(`${APP}/discover`);
-  for (let i = 0; i < 40 && (await topName(page)) !== name; i++)
-    await page
-      .getByRole("button", { name: D.passName.replace("{name}", await topName(page)) })
-      .click();
+  for (let i = 0; i < 40; i++) {
+    const top = await topName(page);
+    if (top === name) break;
+    await page.getByRole("button", { name: D.passName.replace("{name}", top) }).click();
+    await expect.poll(() => topName(page)).not.toBe(top); // wait for the pass to be saved
+  }
   await page.getByRole("button", { name: D.likeName.replace("{name}", name) }).click();
 }
 
