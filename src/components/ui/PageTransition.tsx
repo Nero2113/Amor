@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { ViewTransition, type ReactNode } from "react";
+import { toPublicAppPath } from "@/lib/routing/host";
 import { WAVE_DOODLES } from "./wave-doodles";
 
 /**
@@ -11,7 +12,9 @@ import { WAVE_DOODLES } from "./wave-doodles";
  * in on the same page doesn't. Wrap the page area including its background.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  // The same key on the server (internal /app/... path) and in the browser (public path),
+  // otherwise React rebuilds the page after loading.
+  const pathname = toPublicAppPath(usePathname());
   return (
     <ViewTransition key={pathname} enter="page-in" exit="page-out" default="none">
       {children}
