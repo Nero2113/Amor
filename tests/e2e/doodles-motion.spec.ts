@@ -105,30 +105,37 @@ test.describe("smooth page changes", () => {
       .click();
     await expect(page).toHaveURL(`${APP}/likes`);
     expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBeGreaterThan(0);
-    // The transition is Amor's doodle curtain (owner's pick): a band of doodle wallpaper that
-    // waits off-screen and sweeps across during page changes, revealing the new page.
-    const curtain = page.locator("[data-doodle-curtain]");
-    await expect(curtain).toHaveCount(1);
-    const c = await curtain.evaluate((el) => {
-      const s = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      return { name: s.viewTransitionName, bg: s.backgroundImage, offscreen: r.right <= 0 };
-    });
-    expect(c.name).toBe("amor-curtain");
-    expect(c.bg).toContain("doodles-dark");
-    expect(c.offscreen, "hidden off-screen between page changes").toBe(true);
-    const sweep = await page.evaluate(() =>
-      [...document.styleSheets].some((sheet) => {
+    // The transition is a wave of Amor doodles washing over the screen (owner's request):
+    // a wavy wash plus individual doodles, each on its own layer so each one tumbles.
+    const wave = page.locator("[data-doodle-wave]");
+    await expect(wave).toHaveCount(1);
+    const parts = await wave.evaluate((el) =>
+      [el, ...el.querySelectorAll("[data-wave-doodle]")].map((n) => {
+        const r = n.getBoundingClientRect();
+        return { name: getComputedStyle(n).viewTransitionName, offscreen: r.right <= 0 };
+      }),
+    );
+    const doodles = parts.slice(1);
+    expect(doodles.length, "a swarm of doodles").toBeGreaterThanOrEqual(18);
+    expect(new Set(parts.map((p) => p.name)).size, "each on its own layer").toBe(parts.length);
+    expect(
+      parts.every((p) => p.offscreen),
+      "waiting off-screen between page changes",
+    ).toBe(true);
+    const keyframes = await page.evaluate(() =>
+      [...document.styleSheets].flatMap((sheet) => {
         try {
-          return [...sheet.cssRules].some(
-            (r) => r instanceof CSSKeyframesRule && r.name === "curtain-sweep",
-          );
+          return [...sheet.cssRules]
+            .filter((r) => r instanceof CSSKeyframesRule)
+            .map((r) => (r as CSSKeyframesRule).name);
         } catch {
-          return false;
+          return [];
         }
       }),
     );
-    expect(sweep, "curtain-sweep animation is defined").toBe(true);
+    expect(keyframes).toEqual(
+      expect.arrayContaining(["wave-wash", "wave-tumble-a", "wave-reveal"]),
+    );
   });
 
   test("website pages change with a view transition too", async ({ page }, testInfo) => {

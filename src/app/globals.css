@@ -6,6 +6,7 @@
  * Names match the design's variables: color/bg/accent → var(--color-bg-accent).
  */
 @import "./tokens.css";
+@import "./wave.css";
 
 /* Tailwind utilities that point at the tokens above, e.g. bg-app, text-ink, border-line. */
 @theme inline {
@@ -412,64 +413,69 @@
 }
 
 /* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
-/* Page changes: Amor's doodle curtain (owner's pick). A band of the doodle wallpaper waits
-   just off the left edge; on a page change it sweeps across the screen while the new page is
-   revealed behind it. See src/components/ui/PageTransition.tsx. */
-.doodle-curtain {
+/* Page changes: a wave of Amor doodles washes over the screen (owner's request). A wavy
+   coral-to-wine wash and 24 doodle stickers wait just off the left edge; on a page change they
+   sweep across, each doodle tumbling on its own path (wave.css), while the new page is revealed
+   behind the wash. See src/components/ui/PageTransition.tsx and scripts/make-wave.mjs. */
+:root {
+  --wave-time: 1100ms;
+  --wave-ease: cubic-bezier(0.35, 0, 0.25, 1);
+}
+.doodle-wave {
   position: fixed;
   top: 0;
-  left: -46vw;
-  width: 46vw;
+  left: -75vw;
+  width: 75vw;
   height: 100lvh;
   z-index: 1000;
   pointer-events: none;
-  view-transition-name: amor-curtain;
-  background: var(--color-bg-brand) url("/patterns/doodles-dark.svg") 0 0 / 360px;
-  box-shadow: 0 0 40px rgb(46 10 20 / 0.45);
+  view-transition-name: amor-wave-body;
+  background:
+    url("/patterns/doodles-dark.svg") 0 0 / 300px,
+    linear-gradient(90deg, #2e0a14 0%, var(--color-bg-brand) 45%, #ff6b4a 100%);
+  /* Wavy front and back edges. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M10 0Q0 12.5 10 25T10 50T10 75T10 100H88Q100 87.5 88 75T88 50T88 25T88 0Z'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+.doodle-wave-item {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgb(46 10 20 / 0.3);
+  & svg {
+    width: 62%;
+    height: 62%;
+  }
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
-/* Headers, tab bars and the sidebar are their own layers so the page never covers them. */
-::view-transition-group(.chrome),
-::view-transition-old(.chrome),
-::view-transition-new(.chrome) {
-  animation: none;
-}
-/* Layer order during a page change: page < headers and tab bars < curtain. */
-::view-transition-group(.chrome) {
-  z-index: 10;
-}
-::view-transition-group(amor-curtain) {
+::view-transition-group(amor-wave-body) {
   z-index: 20;
+  animation: wave-wash var(--wave-time) var(--wave-ease) both;
 }
-::view-transition-old(.chrome) {
-  display: none;
-}
-::view-transition-group(amor-curtain) {
-  animation: curtain-sweep 720ms cubic-bezier(0.6, 0, 0.25, 1) both;
-}
-::view-transition-old(amor-curtain),
-::view-transition-new(amor-curtain) {
-  animation: none;
+::view-transition-old(amor-wave-body),
+::view-transition-new(amor-wave-body) {
+  animation-name: none;
 }
 ::view-transition-old(.page-out) {
   animation: none;
 }
 ::view-transition-new(.page-in) {
-  animation: curtain-reveal 720ms cubic-bezier(0.6, 0, 0.25, 1) both;
+  animation: wave-reveal var(--wave-time) var(--wave-ease) both;
 }
-@keyframes curtain-sweep {
-  from {
-    transform: translateX(0);
-  }
+/* translate/rotate/scale (not transform): the browser places each layer with transform, and
+   these add to that placement instead of replacing it. */
+@keyframes wave-wash {
   to {
-    transform: translateX(146vw);
+    translate: 175vw 0;
   }
 }
-/* The revealed edge always stays under the band, so you never see the cut. */
-@keyframes curtain-reveal {
+/* The revealed edge stays inside the wash, so the cut is never seen. */
+@keyframes wave-reveal {
   from {
     clip-path: inset(0 100% 0 0);
   }
@@ -477,7 +483,87 @@
     clip-path: inset(0 0 0 0);
   }
 }
+/* Every doodle's layer travels with the wash (wave-ride, the same single sweep, so they stay
+   inside the wave) while the doodle itself spins and swells in its own way (wave-tumble-a..d,
+   on the image, so it turns around its own centre). */
+@keyframes wave-ride {
+  to {
+    translate: 175vw 0;
+  }
+}
+@keyframes wave-tumble-a {
+  0% {
+    rotate: -25deg;
+    scale: 0.9;
+  }
+  50% {
+    rotate: 150deg;
+    scale: 1.15;
+  }
+  100% {
+    rotate: 330deg;
+    scale: 0.95;
+  }
+}
+@keyframes wave-tumble-b {
+  0% {
+    rotate: 20deg;
+    scale: 1;
+  }
+  50% {
+    rotate: -140deg;
+    scale: 1.2;
+  }
+  100% {
+    rotate: -300deg;
+    scale: 0.9;
+  }
+}
+@keyframes wave-tumble-c {
+  0% {
+    rotate: 0deg;
+    scale: 0.85;
+  }
+  35% {
+    rotate: 100deg;
+    scale: 1.2;
+  }
+  100% {
+    rotate: 280deg;
+    scale: 0.95;
+  }
+}
+@keyframes wave-tumble-d {
+  0% {
+    rotate: -10deg;
+    scale: 1.05;
+  }
+  60% {
+    rotate: -200deg;
+    scale: 0.95;
+  }
+  100% {
+    rotate: -350deg;
+    scale: 1.1;
+  }
+}
 
+/* Headers, tab bars and the sidebar are their own layers so the page never covers them. */
+::view-transition-group(.chrome),
+::view-transition-old(.chrome),
+::view-transition-new(.chrome) {
+  animation: none;
+}
+/* Layer order during a page change: page < headers and tab bars < wave wash < doodles. */
+::view-transition-group(.chrome) {
+  z-index: 10;
+}
+::view-transition-group(amor-wave-body) {
+  z-index: 20;
+}
+::view-transition-old(.chrome) {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

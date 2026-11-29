@@ -22,7 +22,8 @@
     "cloud:auth": "NODE_USE_ENV_PROXY=1 node scripts/supabase-cloud.mjs auth",
     "cloud:push": "NODE_USE_ENV_PROXY=1 node scripts/supabase-cloud.mjs push",
     "cloud:status": "NODE_USE_ENV_PROXY=1 node scripts/supabase-cloud.mjs status",
-    "pattern": "node scripts/make-pattern.mjs"
+    "pattern": "node scripts/make-pattern.mjs",
+    "wave": "node scripts/make-wave.mjs && prettier --write src/app/wave.css src/components/ui/wave-doodles.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
