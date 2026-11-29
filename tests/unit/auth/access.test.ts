@@ -96,4 +96,24 @@ describe("appAccess (who can open which app page)", () => {
       expect(appAccess({ signedIn: true, onboarded: true, path: id, search: "" })).toBe("allow");
     });
   });
+
+  describe("the session refresh route (/auth/refresh)", () => {
+    // Finished members whose login token is older than their profile pass through here to
+    // pick up a fresh token; it must never bounce them to onboarding or to sign-in itself.
+    it("is open to members whose token still says they're onboarding", () => {
+      expect(
+        appAccess({
+          signedIn: true,
+          onboarded: false,
+          path: "/auth/refresh",
+          search: "?next=%2Fdiscover",
+        }),
+      ).toBe("allow");
+    });
+    it("is open to finished members too", () => {
+      expect(
+        appAccess({ signedIn: true, onboarded: true, path: "/auth/refresh", search: "" }),
+      ).toBe("allow");
+    });
+  });
 });

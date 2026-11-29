@@ -18,8 +18,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     // Photo uploads go through a server action. Phones shrink photos before sending
-    // (about 1–2 MB); this leaves room for a photo the browser couldn't shrink.
-    serverActions: { bodySizeLimit: "6mb" },
+    // (about 1–2 MB); some (e.g. HEIC the browser can't read) arrive as they are, so this
+    // matches the server's 15 MB photo limit (src/lib/photos/process.ts).
+    serverActions: { bodySizeLimit: "16mb" },
   },
   turbopack: {
     rules: {

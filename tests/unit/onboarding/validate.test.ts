@@ -64,4 +64,16 @@ describe("waitlist city", () => {
     expect(validateCity("  Ibadan ")).toEqual({ ok: true, value: "Ibadan" });
     expect(validateCity("I").ok).toBe(false);
   });
+
+  it("refuses a prompt that wasn't chosen (an empty choice arrives as 0)", () => {
+    const answers = [
+      { promptId: 0, answer: "Suya." },
+      { promptId: 2, answer: "Jollof." },
+      { promptId: 3, answer: "Words." },
+    ];
+    expect(validatePrompts(answers)).toEqual({
+      ok: false,
+      errors: { prompts: "Choose a prompt for each answer." },
+    });
+  });
 });

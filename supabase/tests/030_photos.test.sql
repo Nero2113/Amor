@@ -21,10 +21,12 @@ end $$;
 select is((select public from storage.buckets where id = 'photos'), false, 'the photos bucket is private');
 
 -- ---------- Writing ----------
+-- Only the server uploads (after cleaning or checking the file); it uses the service role.
+insert into storage.objects (bucket_id, name) values ('photos', '00000000-0000-0000-0000-0000000000c1/a.webp');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-select lives_ok(
-  $$insert into storage.objects (bucket_id, name) values ('photos', '00000000-0000-0000-0000-0000000000c1/a.webp')$$,
-  'a member uploads into their own folder');
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('photos', '00000000-0000-0000-0000-0000000000c1/raw.bin')$$,
+  '42501', null, 'members can''t upload files directly, even into their own folder (no skipping the server''s checks)');
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('photos', '00000000-0000-0000-0000-0000000000d2/x.webp')$$,
   '42501', null, 'nobody can upload into someone else''s folder');

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
-import { nextStep, STEPS, type Step } from "./steps";
+import { advance } from "./progress";
 import { validateAbout, validateCity, validatePrompts } from "./validate";
 
 export type StepState = {
@@ -30,20 +30,6 @@ const fail = (what: string, code?: string): StepState => {
   console.error(`onboarding: ${what}`, code);
   return { error: "We couldn't save that just now. Try again in a moment." };
 };
-
-/** Record progress, never moving backwards (going back to edit keeps your place). */
-async function advance(
-  supabase: Awaited<ReturnType<typeof createServerClient>>,
-  uid: string,
-  from: Step,
-) {
-  const to = nextStep(from);
-  const { data } = await supabase.rpc("my_profile").select("onboarding_step").maybeSingle();
-  const saved = STEPS.indexOf((data?.onboarding_step ?? "area") as Step);
-  if (to !== "done" && STEPS.indexOf(to) > saved)
-    await supabase.from("profiles").update({ onboarding_step: to }).eq("id", uid);
-  return to;
-}
 
 export async function acceptConsent(_prev: StepState, form: FormData): Promise<StepState> {
   if (form.getAll("agree").length !== S.consent.items.length) return { error: S.consent.error };
@@ -94,7 +80,7 @@ export async function saveArea(_prev: StepState, form: FormData): Promise<StepSt
     .eq("id", uid);
   if (error) return fail("area", error.code);
   await supabase.from("city_waitlist").delete().eq("user_id", uid);
-  await advance(supabase, uid, "area");
+  if (!(await advance(supabase, uid, "area"))) return fail("area progress");
   redirect("/onboarding/verify");
 }
 
@@ -109,15 +95,22 @@ export async function joinWaitlist(_prev: StepState, form: FormData): Promise<St
   if (a.error) return fail("waitlist profile", a.error.code);
   const b = await supabase.from("city_waitlist").upsert({ user_id: uid, city_name: r.value });
   if (b.error) return fail("waitlist", b.error.code);
-  await advance(supabase, uid, "area");
+  if (!(await advance(supabase, uid, "area"))) return fail("waitlist progress");
   redirect(`/onboarding/waitlist`);
 }
 
-/** For the steps with nothing to save yet (verification, and photos/voice until tasks 6–7). */
-export async function continueFrom(step: Step) {
+/** Steps with nothing to save: verification (switched off for now) and the optional voice intro. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
+export async function continueFromVerify(_prev: StepState): Promise<StepState> {
   const { supabase, uid } = await member();
-  const to = await advance(supabase, uid, step);
-  redirect(to === "done" ? "/onboarding/review" : `/onboarding/${to}`);
+  if (!(await advance(supabase, uid, "verify"))) return fail("verify progress");
+  redirect("/onboarding/photos");
+}
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
+export async function continueFromVoice(_prev: StepState): Promise<StepState> {
+  const { supabase, uid } = await member();
+  if (!(await advance(supabase, uid, "voice"))) return fail("voice progress");
+  redirect("/onboarding/review");
 }
 
 export async function savePrompts(_prev: StepState, form: FormData): Promise<StepState> {
@@ -128,13 +121,13 @@ export async function savePrompts(_prev: StepState, form: FormData): Promise<Ste
   const r = validatePrompts(items);
   if (!r.ok) return { errors: r.errors, values: valuesOf(form) };
   const { supabase, uid } = await member();
-  const del = await supabase.from("prompt_answers").delete().eq("user_id", uid);
-  if (del.error) return fail("prompts delete", del.error.code);
-  const ins = await supabase
-    .from("prompt_answers")
-    .insert(r.value.map((v) => ({ ...v, user_id: uid })));
-  if (ins.error) return fail("prompts", ins.error.code);
-  await advance(supabase, uid, "prompts");
+  // All three answers are replaced in one database step, or nothing changes.
+  const { error } = await supabase.rpc("save_prompt_answers", {
+    answers: r.value.map(({ prompt_id, answer }) => ({ prompt_id, answer })),
+  });
+  if (error) return { ...fail("prompts", error.code), values: valuesOf(form) };
+  if (!(await advance(supabase, uid, "prompts")))
+    return { ...fail("prompts progress"), values: valuesOf(form) };
   redirect("/onboarding/voice");
 }
 
@@ -143,6 +136,7 @@ export async function finishOnboarding(): Promise<StepState> {
   const { error } = await supabase.from("profiles").update({ status: "active" }).eq("id", uid);
   if (error) return fail("finish", error.code);
   // The database marked the login token as onboarded; fetch a fresh token that carries it.
-  await supabase.auth.refreshSession();
-  redirect("/discover");
+  // If that fails, the refresh route tries again (or asks them to sign in once more).
+  const refreshed = await supabase.auth.refreshSession();
+  redirect(refreshed.error ? "/auth/refresh?next=%2Fdiscover" : "/discover");
 }

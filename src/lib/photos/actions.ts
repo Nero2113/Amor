@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
-import { continueFrom } from "@/lib/onboarding/actions";
+import { advance } from "@/lib/onboarding/progress";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
 import { loadPhotos, MAX_PHOTOS, MIN_PHOTOS, type MemberPhoto } from "./data";
 import { parseCrop, type Crop } from "./crop";
@@ -63,8 +64,13 @@ export async function addPhoto(form: FormData): Promise<PhotosState> {
     throw e;
   }
 
+  // Only the server writes photo files (members can't upload raw files themselves), always
+  // into the signed-in member's own folder, and only after cleaning.
+  const admin = createAdminClient();
+  if (!admin)
+    return failed(supabase, uid, TRY_AGAIN, "upload: SUPABASE_SERVICE_ROLE_KEY is not set");
   const path = `${uid}/${randomUUID()}.webp`;
-  const up = await supabase.storage
+  const up = await admin.storage
     .from("photos")
     .upload(path, clean.data, { contentType: clean.contentType, upsert: false });
   if (up.error) return failed(supabase, uid, TRY_AGAIN, `upload ${up.error.message}`);
@@ -138,6 +144,6 @@ export async function finishPhotos(_prev: { error?: string }): Promise<{ error?:
   const { data } = await supabase.from("photos").select("position").eq("user_id", uid);
   if ((data?.length ?? 0) < MIN_PHOTOS) return { error: P.minError };
   if (!data?.some((p) => p.position === 1)) return { error: P.mainError };
-  await continueFrom("photos"); // redirects to the next step
-  return {};
+  if (!(await advance(supabase, uid, "photos"))) return { error: TRY_AGAIN };
+  redirect("/onboarding/prompts");
 }

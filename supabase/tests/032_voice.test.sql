@@ -22,10 +22,12 @@ select is((select public from storage.buckets where id = 'voice'), false, 'the v
 select is((select allowed_mime_types from storage.buckets where id = 'voice'),
   array['audio/webm', 'audio/ogg', 'audio/mp4'], 'only recordings can be stored there');
 
+-- Only the server uploads (after cleaning or checking the file); it uses the service role.
+insert into storage.objects (bucket_id, name) values ('voice', '00000000-0000-0000-0000-0000000000c1/intro.webm');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
-select lives_ok(
-  $$insert into storage.objects (bucket_id, name) values ('voice', '00000000-0000-0000-0000-0000000000c1/intro.webm')$$,
-  'a member uploads a recording into their own folder');
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values ('voice', '00000000-0000-0000-0000-0000000000c1/raw.bin')$$,
+  '42501', null, 'members can''t upload files directly, even into their own folder (no skipping the server''s checks)');
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('voice', '00000000-0000-0000-0000-0000000000d2/intro.webm')$$,
   '42501', null, 'nobody can upload into someone else''s folder');

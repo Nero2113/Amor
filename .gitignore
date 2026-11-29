@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Saved test sessions (Playwright)
 /tests/.auth/
+
+# Local Haskell (cabal) build output, not part of the app
+/dist-newstyle/

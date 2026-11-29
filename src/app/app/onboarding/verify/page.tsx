@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { StepFrame } from "@/components/onboarding/StepFrame";
-import { SubmitButton } from "@/components/onboarding/SubmitButton";
+import { ContinueForm } from "@/components/onboarding/ContinueForm";
 import app from "@/content/app.json";
-import { continueFrom } from "@/lib/onboarding/actions";
+import { continueFromVerify } from "@/lib/onboarding/actions";
 import { guard, loadOnboarding } from "@/lib/onboarding/data";
 
 const V = app.onboarding.steps.verify;
@@ -13,7 +13,7 @@ async function Body() {
   const { position } = await loadOnboarding();
   guard(position, "verify");
   return (
-    <form action={continueFrom.bind(null, "verify")} className="flex flex-1 flex-col gap-5">
+    <ContinueForm action={continueFromVerify} cta={V.cta}>
       <div className="relative mb-10 grid -rotate-[1.2deg] animate-drop-in grid-cols-[1fr_5.5rem] gap-3 rounded-sm bg-surface px-4 pt-5 pb-4 shadow-[0_4px_12px_rgba(46,10,20,0.14)]">
         <p className="border-r-[1.5px] border-line-subtle pr-3 text-body-s text-ink-muted">
           {V.body}
@@ -44,9 +44,7 @@ async function Body() {
           {V.postmark}
         </span>
       </div>
-      <div className="flex-1" />
-      <SubmitButton>{V.cta}</SubmitButton>
-    </form>
+    </ContinueForm>
   );
 }
 export default function Page() {

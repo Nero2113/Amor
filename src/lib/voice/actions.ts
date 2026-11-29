@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
 import { checkVoice, VoiceError } from "./check";
 import { loadVoice, type VoiceIntro } from "./data";
@@ -36,8 +37,11 @@ export async function saveVoice(form: FormData): Promise<VoiceState> {
     throw e;
   }
 
+  // Only the server writes recordings (after checking them), into the member's own folder.
+  const admin = createAdminClient();
+  if (!admin) return fail(TRY_AGAIN, "upload: SUPABASE_SERVICE_ROLE_KEY is not set");
   const path = `${uid}/${randomUUID()}.${clip.extension}`;
-  const up = await supabase.storage
+  const up = await admin.storage
     .from("voice")
     .upload(path, data, { contentType: clip.contentType });
   if (up.error) return fail(TRY_AGAIN, `upload ${up.error.message}`);

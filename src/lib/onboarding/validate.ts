@@ -42,6 +42,8 @@ export function validatePrompts(
   items: { promptId: number; answer: string }[],
 ): Result<{ position: number; prompt_id: number; answer: string }[]> {
   if (items.length !== 3) return { ok: false, errors: { prompts: "Answer 3 prompts." } };
+  if (items.some((i) => !Number.isInteger(i.promptId) || i.promptId < 1))
+    return { ok: false, errors: { prompts: "Choose a prompt for each answer." } };
   if (new Set(items.map((i) => i.promptId)).size !== 3)
     return { ok: false, errors: { prompts: "Choose 3 different prompts." } };
   const out = items.map((t, i) => ({

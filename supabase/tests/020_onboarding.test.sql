@@ -44,9 +44,11 @@ select throws_ok(
   'onboarding cannot finish without 3 prompt answers');
 insert into public.prompt_answers (user_id, position, prompt_id, answer)
 select auth.uid(), n, n, 'Answer ' || n from generate_series(1, 3) n;
--- (2 photos are needed too; see 030_photos.)
+-- (2 photos are needed too, one in frame 1; see 030_photos. Files are uploaded by the server.)
+reset role;
 insert into storage.objects (bucket_id, name)
-select 'photos', auth.uid()::text || '/' || n || '.webp' from generate_series(1, 2) n;
+select 'photos', '00000000-0000-0000-0000-0000000000a1/' || n || '.webp' from generate_series(1, 2) n;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
 insert into public.photos (user_id, position, storage_path)
 select auth.uid(), n, auth.uid()::text || '/' || n || '.webp' from generate_series(1, 2) n;
 select lives_ok(

@@ -30,6 +30,8 @@ const LOOK: Record<number, { tilt: string; tape: string }> = {
   5: { tilt: "-rotate-[1.5deg]", tape: "bg-highlight/85" },
   6: { tilt: "rotate-1", tape: "bg-accent/55" },
 };
+/** Same limit as the server (src/lib/photos/process.ts), so big files get a clear message here. */
+const MAX_BYTES = 15 * 1024 * 1024;
 const isImage = (f: File) => f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name);
 
 type Pending = { src: string; width: number; height: number; crop: Crop };
@@ -115,9 +117,11 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
 
   /** The first photo goes in the chosen frame; any extra ones fill the next empty frames. */
   function place(files: File[], frame: number) {
-    const images = files.filter(isImage);
-    if (!images.length) return setError(P.pickError);
-    setError(undefined);
+    const picked = files.filter(isImage);
+    if (!picked.length) return setError(P.pickError);
+    const images = picked.filter((f) => f.size <= MAX_BYTES);
+    setError(images.length < picked.length ? P.tooBig : undefined);
+    if (!images.length) return;
     const taken = new Set([...byFrame.keys(), ...Object.keys(pending).map(Number)]);
     const free = (f: number) => f !== frame && !taken.has(f);
     const order = [

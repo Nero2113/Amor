@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { StepFrame } from "@/components/onboarding/StepFrame";
 import { VoiceRecorder } from "@/components/voice/VoiceRecorder";
 import app from "@/content/app.json";
-import { continueFrom } from "@/lib/onboarding/actions";
+import { continueFromVoice } from "@/lib/onboarding/actions";
 import { guard, loadOnboarding } from "@/lib/onboarding/data";
 import { loadVoice } from "@/lib/voice/data";
 
@@ -17,7 +17,7 @@ async function Body() {
     <VoiceRecorder
       initial={await loadVoice(supabase, uid)}
       name={profile?.first_name ?? ""}
-      next={continueFrom.bind(null, "voice")}
+      next={continueFromVoice}
     />
   );
 }

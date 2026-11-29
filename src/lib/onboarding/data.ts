@@ -40,8 +40,15 @@ export async function loadOnboarding() {
   return { supabase, uid, profile: p, position };
 }
 
+/**
+ * Where finished members go. Via the refresh route, not straight to /discover: if their login
+ * token is older than their finished profile (finished on another device, or the refresh
+ * failed), the proxy would send them back here, round and round.
+ */
+export const FINISHED = "/auth/refresh?next=%2Fdiscover";
+
 /** Sends people to the right step if they open one they can't use yet. */
 export function guard(position: Position, step: Step) {
-  if (position === "done") redirect("/discover");
+  if (position === "done") redirect(FINISHED);
   if (!canOpen(step, position)) redirect(`/onboarding/${position}`);
 }

@@ -10,6 +10,14 @@ import { PENDING_COOKIE, PENDING_MAX_AGE, readPending } from "./pending";
 export type FormState = { error?: string; notice?: string; email?: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The pending-sign-in cookie: the email and where to go next, for 10 minutes, never in the URL. */
+const PENDING_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: PENDING_MAX_AGE,
+};
 
 async function requestCode(email: string): Promise<FormState | null> {
   const supabase = await createServerClient();
@@ -47,21 +55,20 @@ export async function sendCode(_prev: FormState, form: FormData): Promise<FormSt
     nextRaw = null;
   }
   const next = safeNextPath(nextRaw);
-  (await cookies()).set(PENDING_COOKIE, JSON.stringify({ email, next }), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: PENDING_MAX_AGE,
-  });
+  (await cookies()).set(PENDING_COOKIE, JSON.stringify({ email, next }), PENDING_OPTIONS);
   redirect("/sign-in/code");
 }
 
 /** "Send a new code" on the code screen. */
 export async function resendCode(): Promise<FormState> {
-  const pending = readPending((await cookies()).get(PENDING_COOKIE)?.value);
+  const jar = await cookies();
+  const pending = readPending(jar.get(PENDING_COOKIE)?.value);
   if (!pending) redirect("/sign-in");
-  return (await requestCode(pending.email)) ?? { notice: app.code.resent };
+  const failed = await requestCode(pending.email);
+  if (failed) return failed;
+  // A new code is valid for 10 minutes from now, so the sign-in window restarts too.
+  jar.set(PENDING_COOKIE, JSON.stringify(pending), PENDING_OPTIONS);
+  return { notice: app.code.resent };
 }
 
 /** Step 2: check the code. On success Supabase sets the session cookies. */

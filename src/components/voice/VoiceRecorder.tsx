@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { SubmitButton } from "@/components/onboarding/SubmitButton";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { FormError, SubmitButton } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
+import type { StepState } from "@/lib/onboarding/actions";
 import { removeVoice, saveVoice } from "@/lib/voice/actions";
 import type { VoiceIntro } from "@/lib/voice/data";
 import { Cassette, clock } from "./Cassette";
@@ -31,7 +32,7 @@ export function VoiceRecorder({
   initial: VoiceIntro | null;
   name: string;
   /** The step's "carry on" action (server action), if this sits in onboarding. */
-  next?: () => Promise<void>;
+  next?: (prev: StepState) => Promise<StepState>;
 }) {
   const [saved, setSaved] = useState(initial);
   const [take, setTake] = useState<Take | null>(null);
@@ -42,6 +43,7 @@ export function VoiceRecorder({
   const [error, setError] = useState<string>();
   const [status, setStatus] = useState("");
   const [busy, startTransition] = useTransition();
+  const [carried, carryOn] = useActionState(next ?? (async (p: StepState) => p), {});
   const recorder = useRef<MediaRecorder | null>(null);
   const started = useRef(0);
   const frame = useRef(0);
@@ -238,7 +240,8 @@ export function VoiceRecorder({
         </p>
       )}
       {next && (
-        <form action={next} className="mt-auto flex flex-col items-center gap-3 pt-4">
+        <form action={carryOn} className="mt-auto flex flex-col items-center gap-3 pt-4">
+          <FormError message={carried.error} />
           {phase === "saved" ? (
             <SubmitButton>{app.onboarding.next}</SubmitButton>
           ) : (

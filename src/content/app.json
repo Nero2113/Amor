@@ -144,7 +144,8 @@
         "dropHere": "Drop here",
         "frame": "Frame {n}",
         "tapToEdit": "Tap to edit",
-        "editLabel": "Edit photo {n}"
+        "editLabel": "Edit photo {n}",
+        "tooBig": "That photo is too big. Try one under 15 MB."
       },
       "prompts": {
         "title": "Give them something to talk about",

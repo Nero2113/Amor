@@ -87,3 +87,18 @@ test.describe("other members' profiles (verification switch off, as now)", () =>
     await expect(page).toHaveURL(/\/sign-in\?next=%2Fpeople%2F/);
   });
 });
+
+test("finishing onboarding on another device doesn't trap you in a redirect loop", async ({
+  page,
+}) => {
+  // Their login token was issued while they were still onboarding…
+  const email = newEmail("loop");
+  await signIn(page, email, `${APP}/sign-in`, { onboarded: false });
+  await expect(page).toHaveURL(/\/onboarding/);
+  // …then their profile was finished elsewhere (here: made active directly).
+  await activateProfile(email, { firstName: "Temi" });
+  await page.goto(`${APP}/discover`);
+  await expect(page).toHaveURL(`${APP}/discover`); // picked up a fresh token on the way
+  await page.goto(`${APP}/onboarding`);
+  await expect(page).toHaveURL(`${APP}/discover`);
+});
