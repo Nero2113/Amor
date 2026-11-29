@@ -48,6 +48,9 @@ select is((select count(*) from storage.objects where name like '00000000-0000-0
   'nobody sees photos of someone still onboarding');
 select is((select count(*) from storage.objects where bucket_id = 'photos' and name not like '%/%'), 0::bigint,
   'no stray files outside folders');
+-- Real Supabase blocks plain SQL deletes on storage tables (the app uses the Storage API, which
+-- applies these same row rules); this setting lifts that guard for this test transaction only.
+select set_config('storage.allow_delete_query', 'true', true);
 delete from storage.objects where name = '00000000-0000-0000-0000-0000000000c1/a.webp';
 reset role;
 select is((select count(*) from storage.objects where name = '00000000-0000-0000-0000-0000000000c1/a.webp'), 1::bigint,
