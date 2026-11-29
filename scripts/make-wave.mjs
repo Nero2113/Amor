@@ -35,17 +35,18 @@ const PICK = [
 let seed = 2026;
 const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
 
-// 8 rows down the screen × 3 columns inside the wash; the crest follows a sine curve.
+// Plain line doodles (no circles) riding inside the wash: 8 rows × 4 columns, small, with the
+// crest following a sine curve. Cream, gold and blush so they read on the coral-to-wine wash.
 const items = PICK.map((name, i) => {
   const row = i % 8,
     col = Math.floor(i / 8);
-  const y = 3 + row * 12.5 + (rand() - 0.5) * 5; // % of screen height
-  const crest = Math.sin((y / 100) * Math.PI * 2) * 6; // vw, wave shape
-  const x = 6 + col * 17 + (rand() - 0.5) * 6 - crest; // vw behind the leading edge
-  const size = Math.round(54 + rand() * 30); // px
+  const y = 4 + row * 12 + (rand() - 0.5) * 6; // % of screen height
+  const crest = Math.sin((y / 100) * Math.PI * 2) * 4; // vw, wave shape
+  const x = 14 + col * 11 + (rand() - 0.5) * 6 - crest; // vw behind the leading edge (inside the wash)
+  const size = Math.round(26 + rand() * 16); // px
   const tumble = "abcd"[Math.floor(rand() * 4)];
-  const delay = Math.round(col * 35 + rand() * 50);
-  const tone = ["cream", "cream", "gold", "coral"][Math.floor(rand() * 4)];
+  const delay = Math.round(rand() * 60);
+  const tone = ["cream", "cream", "gold", "blush"][Math.floor(rand() * 4)];
   return {
     name,
     svg: DOODLES[name],

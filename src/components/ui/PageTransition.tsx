@@ -19,14 +19,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
   );
 }
 
-const TONES = {
-  cream: "bg-[#FFF8F3] text-ink-brand ring-accent",
-  gold: "bg-highlight text-ink-brand ring-[#FFF8F3]",
-  coral: "bg-accent text-ink ring-[#FFF8F3]",
-} as const;
+const TONES = { cream: "text-[#FFEDE4]", gold: "text-highlight", blush: "text-[#FFD9CC]" } as const;
 
 /**
- * The wave: a wavy coral-to-wine wash carrying 24 doodle stickers. It waits off-screen; on a
+ * The wave: a wavy coral-to-wine wash carrying 32 plain line doodles. It waits off-screen; on a
  * page change each part sweeps across on its own path (view-transition layers, see wave.css).
  */
 export function DoodleWave() {
@@ -36,7 +32,7 @@ export function DoodleWave() {
         <span
           key={d.name}
           data-wave-doodle
-          className={`doodle-wave-item ring-[3px] ${TONES[d.tone]}`}
+          className={`doodle-wave-item ${TONES[d.tone]}`}
           style={{
             top: `${d.y}%`,
             left: `calc(-${d.x}vw - ${d.size}px)`,
@@ -49,7 +45,7 @@ export function DoodleWave() {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth={1.7}
+            strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
             dangerouslySetInnerHTML={{ __html: d.svg }}

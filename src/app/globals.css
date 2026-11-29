@@ -414,11 +414,11 @@
 
 /* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
 /* Page changes: a wave of Amor doodles washes over the screen (owner's request). A wavy
-   coral-to-wine wash and 24 doodle stickers wait just off the left edge; on a page change they
+   coral-to-wine wash carrying 32 plain line doodles waits just off the left edge; on a page change they
    sweep across, each doodle tumbling on its own path (wave.css), while the new page is revealed
    behind the wash. See src/components/ui/PageTransition.tsx and scripts/make-wave.mjs. */
 :root {
-  --wave-time: 1100ms;
+  --wave-time: 1600ms;
   --wave-ease: cubic-bezier(0.35, 0, 0.25, 1);
 }
 .doodle-wave {
@@ -439,14 +439,11 @@
 }
 .doodle-wave-item {
   position: fixed;
-  display: grid;
-  place-items: center;
-  border-radius: 9999px;
   pointer-events: none;
-  box-shadow: 0 4px 12px rgb(46 10 20 / 0.3);
+  filter: drop-shadow(0 2px 3px rgb(46 10 20 / 0.35));
   & svg {
-    width: 62%;
-    height: 62%;
+    width: 100%;
+    height: 100%;
   }
 }
 ::view-transition-old(root),
