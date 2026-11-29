@@ -125,7 +125,7 @@ export function VoiceRecorder({
         setTake(null);
         setPhase("saved");
         setPosition(0);
-        setStatus(V.saved);
+        setStatus("");
       }
     });
   }
@@ -224,7 +224,11 @@ export function VoiceRecorder({
           {V.save}
         </Button>
       )}
-      {phase === "saved" && <p className="text-center text-label-s text-ink-brand">{V.saved}</p>}
+      {phase === "saved" && (
+        <p role="status" className="text-center text-label-s text-ink-brand">
+          {V.saved}
+        </p>
+      )}
       {error && (
         <p
           role="alert"

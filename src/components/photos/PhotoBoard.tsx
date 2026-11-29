@@ -327,6 +327,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
               height: prepared.height,
               crop,
             });
+            setEditing(null); // close straight away, so a second tap can't tape it in twice
             void openNext(rest, queue.total);
           } else {
             const { photo } = editing;

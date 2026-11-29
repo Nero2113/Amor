@@ -413,15 +413,19 @@ test.describe("onboarding: photos", () => {
     test.skip(isMobile, "drag and drop is for computers");
     await toPhotos(page, "drop");
     const bytes = (await sceneryJpeg()).toString("base64");
-    await page.locator('[data-frame="3"]').evaluate((board, b64) => {
-      const file = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], "sunset.jpg", {
-        type: "image/jpeg",
-      });
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      board.dispatchEvent(new DragEvent("dragover", { bubbles: true, dataTransfer: dt }));
-      board.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: dt }));
-    }, bytes);
+    // Until the page's scripts have taken over, nothing listens for the drop; keep trying.
+    await expect(async () => {
+      await page.locator('[data-frame="3"]').evaluate((board, b64) => {
+        const file = new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], "sunset.jpg", {
+          type: "image/jpeg",
+        });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        board.dispatchEvent(new DragEvent("dragover", { bubbles: true, dataTransfer: dt }));
+        board.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: dt }));
+      }, bytes);
+      await expect(darkroom(page)).toBeVisible({ timeout: 2000 });
+    }).toPass();
     await tapeIn(page);
     await photoCount(page, 1);
     await expect(page.getByRole("img", { name: P.photoAlt.replace("{n}", "3") })).toBeVisible();

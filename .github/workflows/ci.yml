@@ -87,6 +87,10 @@ jobs:
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
+    # On pull requests the scanner lists the PR's commits through the GitHub API.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
