@@ -125,7 +125,7 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
 | Command | What it checks | Count (now) |
 |---|---|---|
 | `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 142 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 93 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 109 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
@@ -152,6 +152,7 @@ To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.
 - **Tab icons:** Discover, Likes, Chats and Profile are our own "Lagos sunset" doodles (a sunrise over the lagoon, a heart with Cupid's arrow, chat bubbles with a heart, a face in a gele). The current tab fills its accent shape with coral. Code and design file share the same drawings (`TAB_ICONS` in `src/components/ui/icons.tsx`); a unit test fails if they drift apart.
 - **Your profile = a scrapbook** (`src/components/profile/ProfileScrapbook.tsx`): taped polaroids for photos (with your crop), prompt answers on sticky notes, the voice intro as a playable cassette, and "My type" as dashed stickers. Anything not filled in yet shows as an empty slot inviting you to add it. The Profile tab shows your own; **Preview my profile** opens it the way other members see it.
 - **Other members' profiles** (`/people/{id}`, `src/app/app/people/[id]/page.tsx`): open full screen with a back arrow, read as you, so the database decides who you can see. Paused members, people still onboarding, made-up links and (with the verification switch on) anyone unverified all show the same "This profile isn't available" page, so nothing about a hidden person leaks. You need a finished profile to open one.
+- **What other members can read:** only what the app shows. The database lets members read other people's name, gender, interests, city, area, status and verification, never the exact birthday or bookkeeping such as deletion dates; age comes from `person_age()` (age only, only for people you may see), and your own private fields from `my_profile()`. Members can only make the status changes the app offers (finish onboarding, pause, resume, delete, undo).
 - **Verification badge** (`src/components/profile/VerificationBadge.tsx`): verified members get an ink "✓ Verified" rubber stamp; everyone else gets a gold "Not verified yet" sticker. While the switch is off (testing), unverified members are visible but always carry the sticker; once it's on (launch), they can't be seen at all, and they can't see anyone either.
 - **Settings** (`/settings`, from the Profile tab; `src/app/app/(tabs)/settings/page.tsx`):
   - **Pause:** hidden from everyone straight away; resume any time.

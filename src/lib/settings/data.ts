@@ -21,7 +21,7 @@ export type Settings = {
 /** The signed-in member's settings, read as them. */
 export async function loadSettings(supabase: Client, uid: string): Promise<Settings> {
   const [profile, prefs] = await Promise.all([
-    supabase.from("profiles").select("status, deletion_requested_at").eq("id", uid).maybeSingle(),
+    supabase.rpc("my_profile").select("status, deletion_requested_at").maybeSingle(),
     supabase
       .from("notification_prefs")
       .select(NOTIFICATION_KEYS.join(", "))

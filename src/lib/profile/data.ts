@@ -1,25 +1,28 @@
 import "server-only";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
-import { ageOn } from "@/lib/onboarding/validate";
 import { loadPhotos } from "@/lib/photos/data";
 import { loadVoice } from "@/lib/voice/data";
 import type { createServerClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
 
-/** A member's own scrapbook (name, age, area, photos, prompts), read as them. Null if no profile yet. */
+/**
+ * A member's scrapbook (name, age, area, photos, prompts), read as the viewer: row security
+ * decides who is visible, and only the age (never the birthday) is shared. Null if not visible.
+ */
 export async function loadScrapbook(
   supabase: Client,
   uid: string,
 ): Promise<ScrapbookProfile | null> {
   const { data: p, error } = await supabase
     .from("profiles")
-    .select("first_name, dob, city_id, verification_status, areas(name)")
+    .select("first_name, city_id, verification_status, areas(name)")
     .eq("id", uid)
     .maybeSingle();
   if (error) throw new Error(`profile: could not read (${error.code})`);
   if (!p) return null;
-  const [{ data: answers }, photos, voice] = await Promise.all([
+  const [{ data: age }, { data: answers }, photos, voice] = await Promise.all([
+    supabase.rpc("person_age", { pid: uid }),
     supabase
       .from("prompt_answers")
       .select("position, answer, prompts(text)")
@@ -31,7 +34,7 @@ export async function loadScrapbook(
   const area = (p.areas as unknown as { name: string } | null)?.name;
   return {
     name: p.first_name,
-    age: ageOn(new Date(`${p.dob}T00:00:00Z`), new Date()),
+    age: typeof age === "number" ? age : undefined,
     area: area ? `${area}, Lagos` : undefined,
     verified: p.verification_status === "verified",
     photos: photos.map((ph) => ({

@@ -38,7 +38,7 @@ async function advance(
   from: Step,
 ) {
   const to = nextStep(from);
-  const { data } = await supabase.from("profiles").select("onboarding_step").eq("id", uid).single();
+  const { data } = await supabase.rpc("my_profile").select("onboarding_step").maybeSingle();
   const saved = STEPS.indexOf((data?.onboarding_step ?? "area") as Step);
   if (to !== "done" && STEPS.indexOf(to) > saved)
     await supabase.from("profiles").update({ onboarding_step: to }).eq("id", uid);

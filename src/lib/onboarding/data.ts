@@ -25,12 +25,12 @@ export async function loadOnboarding() {
   if (!uid) redirect("/sign-in?next=%2Fonboarding");
   const [consent, profile] = await Promise.all([
     supabase.from("consents").select("user_id").eq("user_id", uid).maybeSingle(),
+    // Own private fields (birthday, onboarding step) come only through my_profile().
     supabase
-      .from("profiles")
+      .rpc("my_profile")
       .select(
         "id, first_name, dob, gender, interested_in, city_id, area_id, onboarding_step, status",
       )
-      .eq("id", uid)
       .maybeSingle(),
   ]);
   if (consent.error) throw new Error(`onboarding: could not read consent (${consent.error.code})`);

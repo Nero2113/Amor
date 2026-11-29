@@ -39,11 +39,7 @@ export const requestDeletion = async (_prev: SettingsState): Promise<SettingsSta
 /** Undo: back to how the account was (visible or paused). */
 export async function keepAccount(_prev: SettingsState): Promise<SettingsState> {
   const { supabase, uid } = await member();
-  const { data } = await supabase
-    .from("profiles")
-    .select("status_before_deletion")
-    .eq("id", uid)
-    .maybeSingle();
+  const { data } = await supabase.rpc("my_profile").select("status_before_deletion").maybeSingle();
   return setStatus(data?.status_before_deletion ?? "active");
 }
 
