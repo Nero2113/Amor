@@ -31,6 +31,14 @@ const PICK = [
   "gift",
   "lagos-skyline",
   "coffee-date",
+  "zobo",
+  "keke",
+  "hand-fan",
+  "love-lock",
+  "cake",
+  "vinyl",
+  "dodo",
+  "headphones",
 ];
 let seed = 2026;
 const rand = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;

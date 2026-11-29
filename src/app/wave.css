@@ -263,3 +263,91 @@
 ::view-transition-new(amor-wave-23) {
   animation: wave-tumble-b var(--wave-time) linear 45ms both;
 }
+::view-transition-group(amor-wave-24) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-24) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-24) {
+  animation: wave-tumble-c var(--wave-time) linear 20ms both;
+}
+::view-transition-group(amor-wave-25) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-25) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-25) {
+  animation: wave-tumble-b var(--wave-time) linear 39ms both;
+}
+::view-transition-group(amor-wave-26) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-26) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-26) {
+  animation: wave-tumble-a var(--wave-time) linear 6ms both;
+}
+::view-transition-group(amor-wave-27) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-27) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-27) {
+  animation: wave-tumble-a var(--wave-time) linear 47ms both;
+}
+::view-transition-group(amor-wave-28) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-28) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-28) {
+  animation: wave-tumble-d var(--wave-time) linear 30ms both;
+}
+::view-transition-group(amor-wave-29) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-29) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-29) {
+  animation: wave-tumble-d var(--wave-time) linear 30ms both;
+}
+::view-transition-group(amor-wave-30) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-30) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-30) {
+  animation: wave-tumble-a var(--wave-time) linear 27ms both;
+}
+::view-transition-group(amor-wave-31) {
+  z-index: 30;
+  animation: wave-ride var(--wave-time) var(--wave-ease) both;
+}
+::view-transition-old(amor-wave-31) {
+  display: none;
+}
+/* Spin and swell the doodle itself (around its own centre), not its layer. */
+::view-transition-new(amor-wave-31) {
+  animation: wave-tumble-d var(--wave-time) linear 18ms both;
+}
