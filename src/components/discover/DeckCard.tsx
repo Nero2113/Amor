@@ -84,8 +84,10 @@ export function DeckCard({
       return;
     }
     const dir = swipeDecision({ dx: moved, vx, width });
-    if (dir === "back") setDx(0);
-    else onDecide?.(dir);
+    // Always let go of the drag: a decision flies the card off (`leaving`); one that can't go
+    // through (daily limit, still saving, an error) springs it back instead of leaving it halfway.
+    setDx(0);
+    if (dir !== "back") onDecide?.(dir);
   };
 
   const flying = leaving === "like" ? 1 : leaving === "pass" ? -1 : 0;

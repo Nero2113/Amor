@@ -19,6 +19,21 @@ import { SwipeControls } from "./SwipeControls";
 const D = app.discover.deck;
 const REFILL_AT = 5;
 
+/** What the deck saves through. The real app uses the server; design previews pass on-screen
+ *  stand-ins so they never like, pass or rewind anyone real. */
+export type DeckActions = {
+  like: typeof likeAction;
+  pass: typeof passAction;
+  rewind: typeof rewindAction;
+  more: typeof moreCardsAction;
+};
+const SERVER: DeckActions = {
+  like: likeAction,
+  pass: passAction,
+  rewind: rewindAction,
+  more: moreCardsAction,
+};
+
 /**
  * Design: Discover deck (scrapbook). The pile of polaroids: drag the top one (touch or mouse),
  * use the buttons, or ← / → on a keyboard. While a decision is being saved the card is locked,
@@ -27,8 +42,10 @@ const REFILL_AT = 5;
 export function Deck({
   initial,
   onMatch,
+  actions = SERVER,
 }: {
   initial: Card[];
+  actions?: DeckActions;
   /** It's a match (the moment is shown by the parent). */
   onMatch?: (matchId: string, card: Card) => void;
 }) {
@@ -58,7 +75,7 @@ export function Deck({
       if (!note) setLeaving(dir);
       let r: SwipeResult;
       try {
-        r = dir === "like" ? await likeAction(top.id, note) : await passAction(top.id);
+        r = dir === "like" ? await actions.like(top.id, note) : await actions.pass(top.id);
       } catch {
         r = { error: "That didn't go through. Check your connection and try again." };
       }
@@ -79,7 +96,7 @@ export function Deck({
       }
       setBusy(false);
     },
-    [top, busy, limit, onMatch],
+    [top, busy, limit, onMatch, actions],
   );
 
   async function rewind() {
@@ -87,7 +104,7 @@ export function Deck({
     setBusy(true);
     setMessage(undefined);
     try {
-      const r = await rewindAction();
+      const r = await actions.rewind();
       if (r.card) setCards((c) => [r.card!, ...c.filter((x) => x.id !== r.card!.id)]);
       else setMessage(r.error);
     } catch {
@@ -100,18 +117,20 @@ export function Deck({
   useEffect(() => {
     if (cards.length > REFILL_AT || loading.current || exhausted.current) return;
     loading.current = true;
-    moreCardsAction(cards.map((c) => c.id))
+    actions
+      .more(cards.map((c) => c.id))
       .then((more) => {
         if (!more.length) exhausted.current = true;
         else setCards((c) => [...c, ...more.filter((m) => !c.some((x) => x.id === m.id))]);
       })
       .catch(() => {})
       .finally(() => (loading.current = false));
-  }, [cards]);
+  }, [cards, actions]);
 
   // ← pass, → like (not while typing or while a dialog is open).
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.repeat) return; // holding the key decides once, not for everyone after
       const t = e.target as HTMLElement | null;
       if (t?.closest("input, textarea, select, [contenteditable], dialog[open]")) return;
       if (document.querySelector("dialog[open]")) return;

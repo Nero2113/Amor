@@ -100,6 +100,17 @@ test("after 50 likes today the like waits until midnight, passing still works", 
   await page.getByRole("button", { name: D.likeName.replace("{name}", first) }).click();
   await expect(page.getByRole("status").filter({ hasText: D.limit })).toBeVisible();
   expect(await topName(page)).toBe(first); // the card stays
+  // Dragging it right now springs it back into place (not left halfway, stamp showing).
+  const card = page.locator("[data-testid=deck-card][data-top]");
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 1.2, box.y + 100, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(() => card.evaluate((el) => (el as HTMLElement).style.transform))
+    .toBe("translateX(0px) rotate(0deg)");
+  expect(await topName(page)).toBe(first);
   await page.getByRole("button", { name: D.passName.replace("{name}", first) }).click();
   await expect.poll(() => topName(page)).not.toBe(first);
 });

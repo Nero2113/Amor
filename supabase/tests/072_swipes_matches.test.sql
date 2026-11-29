@@ -1,6 +1,6 @@
 -- Likes, passes, rewinds and matches (Phase 3, task 4 ⭐).
 begin;
-select plan(27);
+select plan(28);
 
 update public.app_settings set require_verification = false;
 -- Ada (woman, likes men) is the main member. Everyone else is made up.
@@ -94,6 +94,15 @@ select is((select count(*) from public.swipes where to_id = auth.uid()), 0::bigi
   'Chidi can''t see that Ada liked him (that''s Amor Plus)');
 select throws_ok($$insert into public.swipes (from_id, to_id, kind) values (auth.uid(), '00000000-0000-0000-0000-0000000000a1', 'like')$$,
   '42501', null, 'likes go only through like_user (limits and rules apply)');
+reset role;
+
+-- ---------- A retried like never matches someone who has since gone ----------
+-- (Chidi's like back arrived but no match was made, then he paused; Ada's app retries.)
+insert into public.swipes (from_id, to_id, kind) values ('00000000-0000-0000-0000-0000000000c3', '00000000-0000-0000-0000-0000000000a1', 'like');
+update public.profiles set status = 'paused' where id = '00000000-0000-0000-0000-0000000000c3';
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
+select is(public.like_user('00000000-0000-0000-0000-0000000000c3') ->> 'matched', 'false',
+  'a retried like doesn''t match someone who has paused');
 reset role;
 
 select * from finish();

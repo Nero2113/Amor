@@ -136,7 +136,7 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
 | Command | What it checks | Count (now) |
 |---|---|---|
 | `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), trip labels, nearest area, swipe decisions, age range, colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 162 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 194 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 204 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 

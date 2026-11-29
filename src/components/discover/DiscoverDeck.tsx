@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { DeckCard } from "@/lib/discover/deck";
 import { markMatchSeenAction } from "@/lib/matches/actions";
 import type { MatchPhoto } from "@/lib/matches/data";
-import { Deck } from "./Deck";
+import { Deck, type DeckActions } from "./Deck";
 import { MatchMoment } from "./MatchMoment";
 
 type Moment = { matchId: string; person: { id: string; name: string; photo?: MatchPhoto | null } };
@@ -15,12 +15,17 @@ export function DiscoverDeck({
   initial,
   me,
   waiting = [],
+  actions,
+  onSeen = markMatchSeenAction,
 }: {
   initial: DeckCard[];
   /** Your main photo, for the match moment. */
   me?: MatchPhoto | null;
   /** Matches you haven't seen the moment for yet. */
   waiting?: Moment[];
+  /** Design previews: on-screen stand-ins for saving (see Deck). */
+  actions?: DeckActions;
+  onSeen?: (matchId: string) => unknown;
 }) {
   const [queue, setQueue] = useState<Moment[]>(waiting);
   const current = queue[0] ?? null;
@@ -28,6 +33,7 @@ export function DiscoverDeck({
     <>
       <Deck
         initial={initial}
+        actions={actions}
         onMatch={(matchId, card) =>
           setQueue((q) => [
             ...q,
@@ -39,7 +45,7 @@ export function DiscoverDeck({
         match={current}
         me={me}
         onClose={() => {
-          if (current) void markMatchSeenAction(current.matchId);
+          if (current) void onSeen(current.matchId);
           setQueue((q) => q.slice(1));
         }}
       />
