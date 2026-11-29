@@ -48,8 +48,11 @@ jobs:
       - name: Database tests (plain Postgres, incl. the race test)
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q postgresql-16 postgresql-16-pgtap libtap-parser-sourcehandler-pgtap-perl
-          PGBIN=/usr/lib/postgresql/16/bin bash scripts/db-test.sh
+          sudo apt-get install -y -q postgresql libtap-parser-sourcehandler-pgtap-perl
+          V=$(ls /usr/lib/postgresql | sort -V | tail -1)
+          sudo apt-get install -y -q "postgresql-$V-pgtap"
+          sudo systemctl stop postgresql || true
+          PGBIN=/usr/lib/postgresql/$V/bin bash scripts/db-test.sh
 
   e2e:
     name: Browser tests (360, 390, 1440)
