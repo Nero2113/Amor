@@ -244,6 +244,30 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(page).toHaveURL(`${APP}/onboarding/area`);
   });
 
+  test("'Use my location' suggests the nearest area without sending the location anywhere", async ({
+    page,
+    context,
+  }) => {
+    // A made-up spot near Yaba (no real person's location).
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 6.5123, longitude: 3.3811 });
+    const sent: string[] = [];
+    page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+    await startNew(page, "locate");
+    await agree(page);
+    await aboutMe(page);
+    await expect(page).toHaveURL(`${APP}/onboarding/area`);
+    sent.length = 0;
+    await page.getByRole("button", { name: S.area.useLocation }).click();
+    await expect(page.getByText(`${S.area.yourArea}: Yaba`)).toBeVisible();
+    expect(
+      sent.filter((x) => x.includes("6.512") || x.includes("3.381")),
+      "the phone's location never leaves the device",
+    ).toEqual([]);
+    await page.getByRole("button", { name: app.onboarding.next }).click();
+    await expect(page).toHaveURL(`${APP}/onboarding/verify`);
+  });
+
   test("people outside Lagos join the waitlist and carry on", async ({ page }) => {
     await startNew(page, "ibadan");
     await agree(page);

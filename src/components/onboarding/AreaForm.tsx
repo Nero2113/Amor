@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import app from "@/content/app.json";
+import { nearestArea } from "@/lib/location/nearest";
 import { joinWaitlist, saveArea } from "@/lib/onboarding/actions";
 import { FormError, SubmitButton } from "./SubmitButton";
 
@@ -23,7 +24,7 @@ export function AreaForm({
   areas,
   initialAreaId,
 }: {
-  areas: { id: number; name: string }[];
+  areas: { id: number; name: string; lat?: number | null; lng?: number | null }[];
   initialAreaId: number | null;
 }) {
   const [state, action] = useActionState(saveArea, {});
@@ -31,6 +32,34 @@ export function AreaForm({
   const [chosen, setChosen] = useState<number | null>(initialAreaId);
   const [elsewhere, setElsewhere] = useState(false);
   const chosenName = areas.find((a) => a.id === chosen)?.name;
+  const [locating, setLocating] = useState(false);
+  const [locationNote, setLocationNote] = useState<string>();
+
+  /** One reading of the phone's location, matched to the nearest area on the phone itself.
+   *  Nothing is sent anywhere: only the chosen area id is saved, as if picked from the list. */
+  function locateMe() {
+    setLocationNote(undefined);
+    if (!("geolocation" in navigator)) return setLocationNote(R.locationDenied);
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setLocating(false);
+        const placed = areas.flatMap((a) =>
+          a.lat != null && a.lng != null
+            ? [{ id: a.id, lat: Number(a.lat), lng: Number(a.lng) }]
+            : [],
+        );
+        const id = nearestArea({ lat: p.coords.latitude, lng: p.coords.longitude }, placed);
+        if (id === null) return setLocationNote(R.locationDenied);
+        setChosen(id);
+      },
+      () => {
+        setLocating(false);
+        setLocationNote(R.locationDenied);
+      },
+      { enableHighAccuracy: false, maximumAge: 600_000, timeout: 15_000 },
+    );
+  }
 
   if (elsewhere)
     return (
@@ -120,6 +149,14 @@ export function AreaForm({
       <p className="text-center text-body-s text-ink-muted" aria-live="polite">
         {R.yourArea}: <b className="text-ink-brand">{chosenName ?? "…"}</b>
       </p>
+      <div className="flex flex-col items-center gap-1">
+        <Button type="button" variant="ghost" onClick={locateMe} disabled={locating}>
+          {locating ? R.locating : R.useLocation}
+        </Button>
+        <p className="text-center text-body-s text-ink-muted" role="status">
+          {locationNote ?? R.locationPrivacy}
+        </p>
+      </div>
 
       <fieldset>
         <legend className="mb-2 text-label-s text-ink-muted">{R.allAreas}</legend>

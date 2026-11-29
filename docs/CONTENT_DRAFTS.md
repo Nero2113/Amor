@@ -96,3 +96,10 @@ Safety tip text: *"Heads up: Amor members never need to send money to someone th
 - "Okay, your answer to *{prompt}* has me curious…"
 - (if voice intro) "Loved your voice intro! What's the story behind it?"
 - (if same area) "Another {area} person! Favourite spot around there?"
+
+## Lagos neighbourhoods (Phase 3, behind the scenes; for a quick look)
+
+Used to show people close to you more often and to say "Yaba · ~25 min away" on cards. Centre points are approximate; nobody's real location is stored.
+
+- **Island (18):** Lagos Island, Obalende, Ikoyi, Victoria Island, Eko Atlantic, Oniru, Lekki Phase 1, Ikate, Agungi, Osapa London, Lekki (Chevron–Ajah), VGC, Ajah, Badore, Sangotedo, Awoyaya, Ibeju-Lekki, Island (other).
+- **Mainland (39):** Yaba, Akoka, Ebute Metta, Surulere, Mushin, Bariga, Shomolu, Palmgrove, Gbagada, Anthony Village, Ilupeju, Maryland, Ogudu, Ojota, Ketu, Mile 12, Magodo, Ikeja, Ikeja GRA, Ojodu-Berger, Omole, Ogba, Agege, Iju-Ishaga, Oshodi, Isolo, Ejigbo, Ikotun, Egbeda, Idimu, Ipaja, Festac, Amuwo-Odofin, Satellite Town, Ojo, Apapa, Ajegunle, Ikorodu, Mainland (other).

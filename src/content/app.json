@@ -112,7 +112,11 @@
         "cityLabel": "Which city are you in?",
         "join": "Join the waitlist",
         "backToLagos": "I'm in Lagos after all",
-        "error": "Choose your area to continue."
+        "error": "Choose your area to continue.",
+        "useLocation": "Use my location",
+        "locating": "Finding your area…",
+        "locationPrivacy": "Used once, on your phone, to suggest your area. Your location is never saved or sent.",
+        "locationDenied": "We couldn't get your location. Pick your area from the list."
       },
       "waitlist": {
         "title": "You're on the list",

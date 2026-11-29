@@ -13,7 +13,7 @@ async function Body() {
   guard(position, "area");
   const { data: areas, error } = await supabase
     .from("areas")
-    .select("id, name")
+    .select("id, name, lat, lng")
     .eq("city_id", "lagos")
     .order("name");
   if (error) throw new Error(`onboarding: could not read areas (${error.code})`);
