@@ -66,8 +66,12 @@ export function ProfileScrapbook({
   profile,
   actions,
   headingLevel = 2,
+  viewer = "self",
 }: {
   profile: ScrapbookProfile;
+  /** "self": your own scrapbook, with empty slots inviting you to fill them in.
+   *  "other": how other members see it, with nothing shown for what isn't there. */
+  viewer?: "self" | "other";
   /** Buttons under the scrapbook (Edit profile, Sign out). */
   actions?: ReactNode;
   headingLevel?: 1 | 2;
@@ -92,6 +96,7 @@ export function ProfileScrapbook({
       <div className="grid gap-6 @3xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] @3xl:items-start @3xl:gap-12">
         <div className="relative mx-auto h-[13.5rem] w-full max-w-[22rem] @3xl:h-[18rem] @3xl:max-w-none">
           <ScrapbookPhotos
+            invite={viewer === "self"}
             photos={photos}
             labels={[1, 2, 3].map((n) => `${name ?? who}, photo ${n}`)}
           />
@@ -111,7 +116,7 @@ export function ProfileScrapbook({
             </div>
           )}
 
-          {prompts.length > 0 ? (
+          {prompts.length === 0 && viewer === "other" ? null : prompts.length > 0 ? (
             prompts.map((p, i) => (
               <StickyNote key={p.question} index={i}>
                 <span className="text-label-s text-ink-muted">{p.question}</span>
@@ -124,16 +129,18 @@ export function ProfileScrapbook({
             </StickyNote>
           )}
 
-          <CassetteStrip
-            src={voiceUrl}
-            durationS={voiceIntroSeconds}
-            name={name ?? ""}
-            reel={<Reel />}
-          >
-            {voiceIntroSeconds
-              ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
-              : app.profile.addVoice}
-          </CassetteStrip>
+          {(viewer === "self" || voiceUrl) && (
+            <CassetteStrip
+              src={voiceUrl}
+              durationS={voiceIntroSeconds}
+              name={name ?? ""}
+              reel={<Reel />}
+            >
+              {voiceIntroSeconds
+                ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
+                : app.profile.addVoice}
+            </CassetteStrip>
+          )}
 
           {myType.length > 0 && (
             <div className="flex flex-col gap-2">

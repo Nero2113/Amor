@@ -133,3 +133,62 @@ test("the deck has no serious accessibility problems and never scrolls sideways"
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("tapping a card opens their whole scrapbook; you can like from inside", async ({ page }) => {
+  const { me } = await deckWith(page, 2);
+  const first = await topName(page);
+  await page.locator("[data-testid=deck-card][data-top] article").click();
+  const sheet = page.getByRole("dialog", { name: D.openProfile.replace("{name}", first) });
+  await expect(sheet).toBeVisible();
+  await expect(
+    sheet.getByRole("heading", { name: new RegExp(`^${first}, \\d\\d$`) }),
+  ).toBeVisible();
+  await expect(sheet.getByText(`${first}'s answer 1.`)).toBeVisible();
+  // Someone else's scrapbook never says "add your…".
+  await expect(sheet.getByText(app.profile.addVoice)).toHaveCount(0);
+  await expect(sheet.getByText(app.profile.addPhotos)).toHaveCount(0);
+  await page.keyboard.press("Escape"); // back to the same card
+  await expect(sheet).toBeHidden();
+  expect(await topName(page)).toBe(first);
+  await page.locator("[data-testid=deck-card][data-top] article").click();
+  await sheet.getByRole("button", { name: D.like, exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect.poll(() => topName(page)).not.toBe(first);
+  expect((await swipesFrom(me)).map((s) => s.kind)).toEqual(["like"]);
+});
+
+test("a like with a note: they see your card first, with the note pinned on", async ({
+  browser,
+}) => {
+  // B: the person who'll receive the note.
+  const bPage = await (await browser.newContext()).newPage();
+  const bEmail = newEmail("noted");
+  await signIn(bPage, bEmail);
+  const bName = `Bee${tag()}`;
+  await activateProfile(bEmail, { ...same, firstName: bName, area: "Yaba" });
+  // A finds B in her deck (other test runs' members may be there too) and sends a note.
+  const aPage = await (await browser.newContext()).newPage();
+  const aEmail = newEmail("noter");
+  await signIn(aPage, aEmail);
+  const aName = `Ay${tag()}`;
+  await activateProfile(aEmail, { ...same, firstName: aName, area: "Yaba" });
+  await aPage.goto(`${APP}/discover`);
+  for (let i = 0; i < 40 && (await topName(aPage)) !== bName; i++)
+    await aPage
+      .getByRole("button", { name: D.passName.replace("{name}", await topName(aPage)) })
+      .click();
+  expect(await topName(aPage)).toBe(bName);
+  await aPage.locator("[data-testid=deck-card][data-top] article").click();
+  await aPage.getByRole("button", { name: D.likeNote }).click();
+  const note = "Your jollof answer is correct. Suya on Saturday?";
+  await aPage.getByLabel(D.noteLabel.replace("{name}", bName)).fill(note);
+  await expect(aPage.getByText(D.noteCount.replace("{n}", String(note.length)))).toBeVisible();
+  await aPage.getByRole("button", { name: D.sendLike }).click();
+  await expect(aPage.getByRole("dialog")).toHaveCount(0);
+  // B opens Discover: A is first, with the note.
+  await bPage.goto(`${APP}/discover`);
+  await expect.poll(() => topName(bPage)).toBe(aName);
+  await expect(
+    bPage.locator("[data-testid=deck-card][data-top]").getByTestId("deck-note"),
+  ).toContainText(note);
+});

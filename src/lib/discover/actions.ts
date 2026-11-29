@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
+import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
+import { loadScrapbook } from "@/lib/profile/data";
 import { loadDeck, type DeckCard } from "./deck";
 import { parseAgeRange } from "./prefs";
 
@@ -95,4 +97,16 @@ export async function moreCardsAction(onScreen: string[]): Promise<DeckCard[]> {
   const { supabase } = await member();
   const shown = new Set(onScreen);
   return (await loadDeck(supabase, 20 + shown.size)).filter((c) => !shown.has(c.id)).slice(0, 20);
+}
+
+/** Someone's full scrapbook for the profile sheet (row security decides if they're visible). */
+export async function profileAction(id: string): Promise<ScrapbookProfile | null> {
+  if (!UUID.test(id)) return null;
+  const { supabase } = await member();
+  try {
+    return await loadScrapbook(supabase, id);
+  } catch (e) {
+    console.error(e);
+    return null;
+  }
 }

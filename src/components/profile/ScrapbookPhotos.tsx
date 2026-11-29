@@ -26,8 +26,11 @@ const fill = (s: string, vars: Record<string, string>) =>
 export function ScrapbookPhotos({
   photos,
   labels,
+  invite = true,
 }: {
   photos: ScrapbookPhoto[];
+  /** Your own scrapbook invites you to add photos; someone else's just shows blank frames. */
+  invite?: boolean;
   /** Accessible names for the 3 polaroids. */
   labels: string[];
 }) {
@@ -86,7 +89,7 @@ export function ScrapbookPhotos({
               </div>
             ) : (
               <div className="flex size-full items-center justify-center rounded-[2px] border-2 border-dashed border-line text-label-s text-ink-muted">
-                {i === 0 ? app.profile.addPhotos : "+"}
+                {invite ? (i === 0 ? app.profile.addPhotos : "+") : null}
               </div>
             )}
           </div>

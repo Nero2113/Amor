@@ -42,7 +42,7 @@ async function Person({ params }: { params: Promise<{ id: string }> }) {
           </Button>
         </div>
       )}
-      <ProfileScrapbook profile={profile} headingLevel={1} />
+      <ProfileScrapbook profile={profile} headingLevel={1} viewer="other" />
     </>
   );
 }
