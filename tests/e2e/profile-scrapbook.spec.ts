@@ -103,7 +103,11 @@ test.describe("Your profile: scrapbook", () => {
     await expect(book.getByText(app.profile.addPrompt)).toBeVisible();
     await expect(book.getByText(app.profile.addVoice)).toBeVisible();
     await expect(page.getByText(app.profile.emptyNote)).toBeVisible();
-    await expect(page.getByRole("button", { name: app.settings.signOut })).toBeVisible();
+    // Sign out lives in Settings now; the Profile tab links there.
+    await expect(page.getByRole("link", { name: app.settings.open })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
     const r = await new AxeBuilder({ page }).analyze();
     expect(
       r.violations
