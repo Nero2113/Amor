@@ -16,28 +16,37 @@ export const metadata: Metadata = { title: app.profile.title };
 async function MyScrapbook() {
   await connection(); // per-request: never part of the prerendered shell
   let profile: ScrapbookProfile | null = null;
+  let me: string | undefined;
   try {
     const supabase = await createServerClient();
     const { data } = await supabase.auth.getClaims();
-    if (data?.claims?.sub) profile = await loadScrapbook(supabase, data.claims.sub);
+    me = data?.claims?.sub;
+    if (me) profile = await loadScrapbook(supabase, me);
   } catch (e) {
     unstable_rethrow(e); // let Next.js handle its own signals (e.g. request-time rendering)
     console.error(e); // a data error: show the unfinished scrapbook rather than an error page
   }
-  return <Book profile={profile ?? {}} />;
+  return <Book profile={profile ?? {}} me={me} />;
 }
 
-function Book({ profile }: { profile: ScrapbookProfile }) {
+function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
   return (
     <>
       <ProfileScrapbook
         profile={profile}
         actions={
-          <form action={signOut}>
-            <Button type="submit" variant="secondary">
-              {app.settings.signOut}
-            </Button>
-          </form>
+          <>
+            {me && profile.name && (
+              <Button href={`/people/${me}`} variant="secondary">
+                {app.people.previewButton}
+              </Button>
+            )}
+            <form action={signOut}>
+              <Button type="submit" variant="ghost">
+                {app.settings.signOut}
+              </Button>
+            </form>
+          </>
         }
       />
       {!profile.name && <p className="text-body-s text-ink-muted">{app.profile.emptyNote}</p>}

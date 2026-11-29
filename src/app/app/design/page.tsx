@@ -1,3 +1,4 @@
+import { VerificationBadge } from "@/components/profile/VerificationBadge";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/Badge";
@@ -74,6 +75,11 @@ export default function DesignSystemPage() {
           <Badge tone="compat">82% compatible</Badge>
           <Badge tone="type">Your type</Badge>
           <Badge tone="neutral">Yaba</Badge>
+        </div>
+        {/* The profile's verification mark: an ink stamp, or a gold "not verified yet" sticker. */}
+        <div className="flex flex-wrap items-center gap-6 rounded-lg bg-surface p-6">
+          <VerificationBadge verified />
+          <VerificationBadge verified={false} />
         </div>
       </section>
 

@@ -52,3 +52,79 @@ export async function hasDataApi() {
     return false;
   }
 }
+
+async function rest(path: string, init: RequestInit & { prefer?: string } = {}) {
+  const res = await fetch(`${SUPABASE}/rest/v1/${path}`, {
+    ...init,
+    headers: { ...headers(), prefer: init.prefer ?? "return=minimal", ...(init.headers ?? {}) },
+  });
+  if (!res.ok) throw new Error(`rest ${path}: ${res.status} ${await res.text()}`);
+  return res;
+}
+
+/**
+ * Gives a signed-up test member a finished, active profile (what onboarding produces), so they
+ * can see other people. Test-only: made with the admin key, never by the app.
+ */
+export async function activateProfile(
+  email: string,
+  { firstName = "Temi", verified = false }: { firstName?: string; verified?: boolean } = {},
+) {
+  const id = await userIdFor(email);
+  await rest("profiles", {
+    method: "POST",
+    body: JSON.stringify({
+      id,
+      first_name: firstName,
+      dob: "1998-04-12",
+      gender: "woman",
+      interested_in: ["men"],
+      city_id: "lagos",
+      status: "active",
+      onboarding_step: "review",
+      verification_status: verified ? "verified" : "unverified",
+    }),
+  });
+  await rest("prompt_answers", {
+    method: "POST",
+    body: JSON.stringify(
+      [1, 2, 3].map((n) => ({
+        user_id: id,
+        position: n,
+        prompt_id: n,
+        answer: `${firstName}'s answer ${n}.`,
+      })),
+    ),
+  });
+  return id;
+}
+
+/** Another member who exists only in the database (they never open the app in the test). */
+export async function createMember(opts: {
+  firstName: string;
+  verified?: boolean;
+  status?: "active" | "onboarding" | "paused";
+}) {
+  const email = `${opts.firstName.toLowerCase()}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.test`;
+  const res = await fetch(`${SUPABASE}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ email, email_confirm: true }),
+  });
+  if (!res.ok) throw new Error(`admin create user: ${res.status} ${await res.text()}`);
+  const id = await activateProfile(email, opts);
+  if (opts.status && opts.status !== "active")
+    await rest(`profiles?id=eq.${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: opts.status }),
+    });
+  return id;
+}
+
+/** The verification switch (app_settings.require_verification). */
+export async function setRequireVerification(on: boolean) {
+  await rest("app_settings?id=eq.true", {
+    method: "PATCH",
+    body: JSON.stringify({ require_verification: on }),
+  });
+}

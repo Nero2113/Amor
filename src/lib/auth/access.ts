@@ -1,7 +1,8 @@
 import { safeNextPath } from "./next-path";
 
 /** App pages only members can open (public app paths, e.g. /discover, not /app/discover). */
-const TABS = ["/discover", "/likes", "/chats", "/profile", "/settings"];
+/** Includes other members' profiles (/people/…), which need a finished profile to view. */
+const TABS = ["/discover", "/likes", "/chats", "/profile", "/settings", "/people"];
 const MEMBERS_ONLY = [...TABS, "/onboarding"];
 /** Screens that only make sense when signed out. */
 const SIGNED_OUT_ONLY = ["/", "/sign-in"];

@@ -79,4 +79,21 @@ describe("appAccess (who can open which app page)", () => {
       ).toEqual({ redirect: "/discover" });
     });
   });
+
+  describe("other members' profiles (/people/…)", () => {
+    const id = "/people/3f0c1d2e-0000-4000-8000-000000000001";
+    it("signed-out visitors are sent to sign in, then back to the profile", () => {
+      expect(appAccess({ signedIn: false, path: id, search: "" })).toEqual({
+        redirect: `/sign-in?next=${encodeURIComponent(id)}`,
+      });
+    });
+    it("members still onboarding finish that first", () => {
+      expect(appAccess({ signedIn: true, onboarded: false, path: id, search: "" })).toEqual({
+        redirect: "/onboarding",
+      });
+    });
+    it("members who have finished onboarding can open it", () => {
+      expect(appAccess({ signedIn: true, onboarded: true, path: id, search: "" })).toBe("allow");
+    });
+  });
 });

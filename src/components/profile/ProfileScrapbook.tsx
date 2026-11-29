@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { CassetteStrip } from "@/components/voice/CassetteStrip";
+import { VerificationBadge } from "./VerificationBadge";
 import { ScrapbookPhotos, type ScrapbookPhoto } from "./ScrapbookPhotos";
 
 /**
@@ -105,14 +106,7 @@ export function ProfileScrapbook({
               </Title>
               <div className="flex flex-wrap items-center gap-2 text-body-m text-ink-muted">
                 {area && <span>{area}</span>}
-                <span
-                  className={cn(
-                    "rounded-full px-3 py-1 text-label-s",
-                    verified ? "bg-brand text-on-brand" : "bg-highlight text-on-accent",
-                  )}
-                >
-                  {verified ? app.profile.verified : app.profile.notVerified}
-                </span>
+                <VerificationBadge verified={!!verified} />
               </div>
             </div>
           )}

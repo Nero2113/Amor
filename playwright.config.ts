@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const SITE_URL = "http://localhost:3000";
 const MEMBER_STATE = "tests/.auth/member.json";
+/** Tests that flip the verification switch for the whole database run last, on their own. */
+const GATE = /people-gate\.spec\.ts/;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -16,6 +18,7 @@ export default defineConfig({
     {
       name: "mobile-360",
       dependencies: ["setup"],
+      testIgnore: GATE,
       use: {
         storageState: MEMBER_STATE,
         ...devices["Pixel 5"],
@@ -27,6 +30,7 @@ export default defineConfig({
     {
       name: "mobile-390",
       dependencies: ["setup"],
+      testIgnore: GATE,
       use: {
         storageState: MEMBER_STATE,
         ...devices["iPhone 13"],
@@ -37,7 +41,14 @@ export default defineConfig({
     {
       name: "desktop-1440",
       dependencies: ["setup"],
+      testIgnore: GATE,
       use: { storageState: MEMBER_STATE, viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: "gate",
+      testMatch: GATE,
+      dependencies: ["mobile-360", "mobile-390", "desktop-1440"],
+      use: { viewport: { width: 390, height: 844 } },
     },
   ],
   webServer: {

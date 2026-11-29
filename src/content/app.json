@@ -269,5 +269,15 @@
       "next": "Next photo",
       "close": "Close"
     }
+  },
+  "people": {
+    "title": "Profile",
+    "preview": "This is how other members see you.",
+    "backToProfile": "Back to your profile",
+    "previewButton": "Preview my profile",
+    "notFoundTitle": "This profile isn't available",
+    "notFoundBody": "They may have paused or deleted their account, or they haven't been verified yet.",
+    "backToDiscover": "Back to Discover",
+    "back": "Back"
   }
 }
