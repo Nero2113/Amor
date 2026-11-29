@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
@@ -15,10 +15,17 @@ export function CodeForm() {
   const [state, verify, verifying] = useActionState(verifyCode, {});
   const [resent, resend, resending] = useActionState(resendCode, {});
   const [code, setCode] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const clean = (v: string) => v.replace(/\D/g, "").slice(0, 6);
+  // The input is uncontrolled so digits typed before the scripts load are kept;
+  // once React takes over, show them in the boxes.
+  useEffect(() => {
+    if (input.current) setCode(clean(input.current.value));
+  }, []);
   const [focused, setFocused] = useState(false);
   const error = state.error ?? resent.error;
   return (
-    <form action={verify} className="flex flex-col gap-6">
+    <form action={verify} onReset={() => setCode("")} className="flex flex-col gap-6">
       <div className="relative">
         <label htmlFor="code" className="sr-only">
           {app.code.codeLabel}
@@ -30,8 +37,13 @@ export function CodeForm() {
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           maxLength={6}
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          ref={input}
+          defaultValue=""
+          onInput={(e) => {
+            const v = clean(e.currentTarget.value);
+            if (e.currentTarget.value !== v) e.currentTarget.value = v;
+            setCode(v);
+          }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           aria-invalid={error ? true : undefined}

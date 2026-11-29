@@ -5,14 +5,21 @@ const out = {};
 const rnd = async (n, name) => radius(n, name);
 
 // ---------- Button: Variant × Size ----------
+// "Taped label" (owner's pick): a label held on with a strip of tape. Screens tilt each
+// instance by 1.2° (see button() in _screen.js). Ghost = quiet link with a dashed coral underline.
 const BTN = {
-  Primary: ["color/bg/accent", "color/text/on-accent"],
-  Secondary: ["color/bg/surface", "color/text/brand", "color/border/strong"],
-  Ghost: [null, "color/text/brand"],
-  Gold: ["color/bg/highlight", "color/text/on-accent"],
+  Primary: [{ token: "color/bg/accent" }, "color/text/on-accent", { hex: "#FFB547", a: 0.8 }],
+  Secondary: [{ hex: "#FFE7B8" }, "color/text/primary", { hex: "#FF6B4A", a: 0.55 }],
+  Ghost: [null, "color/text/brand", null],
+  Gold: [{ token: "color/bg/highlight" }, "color/text/on-accent", { hex: "#FF6B4A", a: 0.55 }],
 };
+const rgb = (h) => ({
+  r: parseInt(h.slice(1, 3), 16) / 255,
+  g: parseInt(h.slice(3, 5), 16) / 255,
+  b: parseInt(h.slice(5, 7), 16) / 255,
+});
 const btns = [];
-for (const [variant, [bg, fg, stroke]] of Object.entries(BTN))
+for (const [variant, [bg, fg, tape]] of Object.entries(BTN))
   for (const size of ["Medium", "Large"]) {
     const c = figma.createComponent();
     c.name = `Variant=${variant}, Size=${size}`;
@@ -22,15 +29,47 @@ for (const [variant, [bg, fg, stroke]] of Object.entries(BTN))
     c.resize(160, size === "Medium" ? 44 : 52);
     c.primaryAxisSizingMode = "AUTO";
     c.counterAxisSizingMode = "FIXED";
+    c.clipsContent = false;
     await pad(c, size === "Medium" ? "spacing/5" : "spacing/6", "spacing/2");
     await gap(c, "spacing/2");
-    await rnd(c, "radius/md");
-    c.fills = bg ? [await paint(bg)] : [];
-    if (stroke) {
-      c.strokes = [await paint(stroke)];
-      c.strokeWeight = 2;
+    c.cornerRadius = 6;
+    c.fills = !bg
+      ? []
+      : bg.token
+        ? [await paint(bg.token)]
+        : [{ type: "SOLID", color: rgb(bg.hex) }];
+    if (bg)
+      c.effects = [
+        {
+          type: "DROP_SHADOW",
+          color: { r: 0.18, g: 0.04, b: 0.08, a: 0.2 },
+          offset: { x: 0, y: 3 },
+          radius: 8,
+          spread: 0,
+          visible: true,
+          blendMode: "NORMAL",
+        },
+      ];
+    if (!bg) {
+      c.paddingLeft = c.paddingRight = 4;
+      c.cornerRadius = 0;
+      c.strokes = [await paint("color/bg/accent")];
+      c.strokeTopWeight = c.strokeLeftWeight = c.strokeRightWeight = 0;
+      c.strokeBottomWeight = 2;
+      c.dashPattern = [5, 3];
     }
     await text(c, "Join Amor free", "Label/M", fg, { name: "Label" });
+    if (tape) {
+      const t = figma.createRectangle();
+      t.name = "Tape";
+      c.appendChild(t);
+      t.layoutPositioning = "ABSOLUTE";
+      t.resize(34, 14);
+      t.x = 14;
+      t.y = -8;
+      t.rotation = 6;
+      t.fills = [{ type: "SOLID", color: rgb(tape.hex), opacity: tape.a }];
+    }
     btns.push(c);
   }
 const btnSet = figma.combineAsVariants(btns, page);
@@ -39,7 +78,7 @@ const bk = btnSet.addComponentProperty("Label", "TEXT", "Join Amor free");
 for (const c of btnSet.children)
   c.findOne((n) => n.type === "TEXT").componentPropertyReferences = { characters: bk };
 btnSet.description =
-  'Code: src/components/ui/Button.tsx — <Button variant="primary|secondary|ghost|gold" size="md|lg" href?>. Primary = sunset coral with deep-wine text. Min height 44px.';
+  'Code: src/components/ui/Button.tsx — <Button variant="primary|secondary|ghost|gold" size="md|lg" href?>. Taped label: tilted 1.2°, gold tape, straightens on hover/tap. Primary = sunset coral with deep-wine text. Min height 44px.';
 btnSet.children.forEach((c, i) => {
   c.x = 24 + (i % 2) * 200;
   c.y = 24 + Math.floor(i / 2) * 72;

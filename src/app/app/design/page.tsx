@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ChatBubble } from "@/components/ui/ChatBubble";
 import { Input } from "@/components/ui/Input";
+import { PenIcon } from "@/components/ui/icons";
 import { ProfileCard } from "@/components/ui/ProfileCard";
 import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
 
@@ -114,7 +115,7 @@ export default function DesignSystemPage() {
               age: 27,
               area: "Yaba, Lagos",
               verified: false,
-              photos: [{}, {}, {}],
+              photos: [{ src: "/samples/lagoon-wide.jpg" }, { src: "/samples/palm-tall.jpg" }, {}],
               prompts: [
                 {
                   question: "My perfect Lagos Saturday looks like…",
@@ -125,7 +126,12 @@ export default function DesignSystemPage() {
               voiceIntroSeconds: 24,
               myType: ["Ambitious", "Funny", "Loves an owambe"],
             }}
-            actions={<Button variant="primary">Edit profile</Button>}
+            actions={
+              <Button variant="primary">
+                <PenIcon />
+                Edit profile
+              </Button>
+            }
           />
         </div>
       </section>

@@ -25,7 +25,72 @@ test.describe("Your profile: scrapbook", () => {
       .evaluate((el) => getComputedStyle(el).rotate);
     expect(tilt).not.toBe("none");
     await page.evaluate(() => document.fonts.ready);
+    await book.scrollIntoViewIfNeeded();
+    // Let the drop-in / stick-on animations finish (the reels spin forever, so skip those).
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+    );
     await book.screenshot({ path: `screenshots/scrapbook-${testInfo.project.name}.png` });
+  });
+
+  test("any uploaded photo fills its polaroid without stretching, wide or tall", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/design`);
+    const book = page.getByTestId("scrapbook").first();
+    const imgs = book.locator("img");
+    await expect(imgs).toHaveCount(2);
+    for (const img of await imgs.all()) {
+      await expect(img).toHaveJSProperty("complete", true);
+      const m = await img.evaluate((el: HTMLImageElement) => {
+        const frame = el.parentElement!.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return {
+          fit: s.objectFit,
+          natural: el.naturalWidth / el.naturalHeight,
+          w: el.offsetWidth,
+          h: el.offsetHeight,
+          frameW: el.parentElement!.clientWidth,
+          frameH: el.parentElement!.clientHeight,
+          loaded: el.naturalWidth > 0 && frame.width > 0,
+        };
+      });
+      expect(m.loaded).toBe(true);
+      expect(m.fit, "cropped to fill, never squashed").toBe("cover");
+      // The photo's own shape differs from the frame's, yet it fills the frame edge to edge.
+      expect(Math.abs(m.natural - m.w / m.h)).toBeGreaterThan(0.2);
+      expect(m.frameW - m.w).toBeLessThanOrEqual(14); // only the white polaroid border
+      expect(m.frameH - m.h).toBeLessThanOrEqual(26);
+    }
+  });
+
+  test("the scrapbook comes alive: polaroids drop in, notes stick on, cassette reels turn", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/design`);
+    const book = page.getByTestId("scrapbook").first();
+    const anim = (sel: string) =>
+      book.getByTestId(sel).evaluateAll((els) => els.map((e) => getComputedStyle(e).animationName));
+    expect(await anim("polaroid")).toEqual(["drop-in", "drop-in", "drop-in"]);
+    expect(await anim("sticky-note")).toEqual(["stick-on", "stick-on"]);
+    const reel = await book
+      .getByTestId("cassette")
+      .locator("[data-reel]")
+      .first()
+      .evaluate((e) => getComputedStyle(e).animationName);
+    expect(reel).toBe("reel-spin");
+    // Staggered: each polaroid lands a moment after the last.
+    const delays = await book
+      .getByTestId("polaroid")
+      .evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).animationDelay)));
+    const [d0 = 0, d1 = 0, d2 = 0] = delays;
+    expect(d1).toBeGreaterThan(d0);
+    expect(d2).toBeGreaterThan(d1);
   });
 
   test("my own Profile tab shows an unfinished scrapbook that invites me to fill it in", async ({

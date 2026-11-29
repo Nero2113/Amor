@@ -30,6 +30,28 @@ test.describe("design system gallery", () => {
     expect(await bg("chat-backdrop")).toContain("doodles-light");
   });
 
+  test("buttons are taped labels: tilted, held on with gold tape; quiet buttons get a dashed underline", async ({
+    page,
+  }) => {
+    await page.goto(GALLERY);
+    const main = page.getByRole("button", { name: "Primary", exact: true }).first();
+    const look = await main.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const tape = getComputedStyle(el, "::before");
+      return {
+        rotate: s.rotate,
+        transform: s.transform,
+        tape: tape.content,
+        tapeBg: tape.backgroundColor,
+      };
+    });
+    expect(look.rotate !== "none" || look.transform !== "none", "tilted").toBe(true);
+    expect(look.tape).not.toBe("none");
+    expect(look.tapeBg, "the tape is painted").not.toBe("rgba(0, 0, 0, 0)");
+    const quiet = page.getByRole("button", { name: "Ghost", exact: true }).first();
+    expect(await quiet.evaluate((el) => getComputedStyle(el).borderBottomStyle)).toBe("dashed");
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await page.goto(GALLERY);
     await expect(page.getByRole("heading", { level: 1, name: "Design system" })).toBeVisible();

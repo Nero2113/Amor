@@ -57,6 +57,11 @@ export const DiscoverIcon = tabIcon("sunrise");
 export const LikesIcon = tabIcon("cupid-heart");
 export const ChatsIcon = tabIcon("love-chat");
 export const ProfileIcon = tabIcon("gele");
+export const PenIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} strokeWidth={2} {...p}>
+    <path d="M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4" />
+  </svg>
+);
 export const MenuIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} strokeWidth={2} {...p}>
     <path d="M4 6h16M4 12h16M4 18h16" />

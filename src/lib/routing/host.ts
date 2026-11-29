@@ -29,6 +29,7 @@ const SHARED_PREFIXES = [
   "/fonts/",
   "/offline.html",
   "/patterns/",
+  "/samples/",
 ];
 
 const APP_SEGMENT = "/app";

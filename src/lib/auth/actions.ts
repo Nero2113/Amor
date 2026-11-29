@@ -1,13 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
 import { safeNextPath } from "./next-path";
 import { PENDING_COOKIE, PENDING_MAX_AGE, readPending } from "./pending";
 
-export type FormState = { error?: string; notice?: string };
+export type FormState = { error?: string; notice?: string; email?: string };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,10 +33,20 @@ export async function sendCode(_prev: FormState, form: FormData): Promise<FormSt
   const email = String(form.get("email") ?? "")
     .trim()
     .toLowerCase();
-  if (email.length > 254 || !EMAIL.test(email)) return { error: app.signIn.errors.invalidEmail };
+  if (email.length > 254 || !EMAIL.test(email))
+    return { error: app.signIn.errors.invalidEmail, email };
   const failed = await requestCode(email);
-  if (failed) return failed;
-  const next = safeNextPath(String(form.get("next") ?? ""));
+  if (failed) return { ...failed, email };
+  // Where the person was going: the sign-in page's own ?next= (sent as the Referer by the
+  // browser for same-site form posts). Always re-checked by safeNextPath.
+  const referer = (await headers()).get("referer");
+  let nextRaw: string | null = null;
+  try {
+    nextRaw = referer ? new URL(referer).searchParams.get("next") : null;
+  } catch {
+    nextRaw = null;
+  }
+  const next = safeNextPath(nextRaw);
   (await cookies()).set(PENDING_COOKIE, JSON.stringify({ email, next }), {
     httpOnly: true,
     sameSite: "lax",

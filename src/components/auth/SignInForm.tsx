@@ -1,21 +1,24 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import app from "@/content/app.json";
 import { sendCode } from "@/lib/auth/actions";
 
-/** Email step. `next` (where the person was going) rides along in a hidden field. */
+/**
+ * Email step. Rendered on the server and left uncontrolled, so anything typed before the
+ * page's scripts arrive (slow connections) is kept. Where the person was going (`?next=`)
+ * is read by the server action from the page address (see sendCode).
+ */
 export function SignInForm() {
   const [state, action, pending] = useActionState(sendCode, {});
-  const [email, setEmail] = useState("");
-  const next = useSearchParams().get("next") ?? "";
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
-      <input type="hidden" name="next" value={next} />
       <Input
+        // After a failed attempt React resets the form; this puts the email back.
+        key={state.email ?? ""}
+        defaultValue={state.email ?? ""}
         label={app.signIn.emailLabel}
         name="email"
         type="email"
@@ -25,8 +28,6 @@ export function SignInForm() {
         spellCheck={false}
         required
         placeholder="temi@example.com"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
         hint={app.signIn.emailHint}
         error={state.error}
       />

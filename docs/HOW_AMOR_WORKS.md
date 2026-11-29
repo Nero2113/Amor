@@ -97,9 +97,9 @@ The code email is `supabase/templates/code.html`, used locally, in CI and in the
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page | 92 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page, colour contrast, offline page | 93 |
 | `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 20 |
-| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 185 (+2 phone-only skips on desktop) |
+| `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 
 **CI (GitHub Actions)** runs all of it on every push, plus a secret scan (gitleaks), and runs the database and browser tests on the **real** Supabase stack (local, with Mailpit catching the code emails): https://github.com/Nero2113/Amor/actions
@@ -124,4 +124,7 @@ To change the design: edit `design/scripts/*.js` (or the copy in `src/content/*.
 - **Doodle background:** the WhatsApp-style wallpaper is made of 58 doodles we drew ourselves (`design/doodles.mjs`: jollof, danfo, gele, Third Mainland Bridge, a dinner for two and more). `pnpm pattern` arranges them into one 480px square that repeats with no visible seam and writes `public/patterns/doodles-light.svg` (wine on peach, for app screens and page headers) and `doodles-dark.svg` (cream on wine, for the hero and closing bands). The website and the app both serve `/patterns/`.
 - **Tab icons:** Discover, Likes, Chats and Profile are our own "Lagos sunset" doodles (a sunrise over the lagoon, a heart with Cupid's arrow, chat bubbles with a heart, a face in a gele). The current tab fills its accent shape with coral. Code and design file share the same drawings (`TAB_ICONS` in `src/components/ui/icons.tsx`); a unit test fails if they drift apart.
 - **Your profile = a scrapbook** (`src/components/profile/ProfileScrapbook.tsx`): taped polaroids for photos, prompt answers on sticky notes, the voice intro as a cassette, and "My type" as dashed stickers. Anything not filled in yet shows as an empty slot inviting you to add it. It shows real profile data from task 8; until then every member sees the unfinished scrapbook.
+- **Buttons are "taped labels"** (owner's pick): each is a slightly tilted label held on with a strip of gold tape, straightening on hover and pressing in on tap. Quiet links have a dashed coral underline. One place to change it: `src/components/ui/Button.tsx` (the offline page copies the look in plain CSS).
+- **Website scrapbook touches:** cards are taped notes with a gentle tilt (the same angle every visit, from the title), the steps are sticky notes with hand-drawn numbers, page titles get a coral doodle underline that draws itself in, and the home hero is a taped polaroid collage. Same on PC and phone.
+- **Photos in polaroids** are cropped to fill the frame whatever their shape (never stretched), keeping the part just above the middle where faces usually are.
 - **Motion:** headlines rise, the hero card floats with drifting hearts, cards slide up as you scroll to them (`Reveal`), the empty-screen sun rises, the chosen tab bounces and the main button has a shine. Anyone whose phone is set to "reduce motion" gets a still page with the decorations hidden; a browser test checks this.

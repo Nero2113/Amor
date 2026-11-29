@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { SignInForm } from "@/components/auth/SignInForm";
 import app from "@/content/app.json";
 import { siteUrl } from "@/lib/site/urls";
@@ -21,9 +20,7 @@ export default function SignInPage() {
           <h1 className="text-heading-l text-ink">{app.signIn.title}</h1>
           <p className="text-body-m text-ink-muted">{app.signIn.body}</p>
         </div>
-        <Suspense>
-          <SignInForm />
-        </Suspense>
+        <SignInForm />
         <p className="text-body-s text-ink-muted">
           {before}
           <a className="underline underline-offset-2" href={siteUrl("/terms")}>

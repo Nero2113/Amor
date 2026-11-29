@@ -179,3 +179,11 @@ Pages: Home, How it works (5 steps), Verification & safety, Real dates (booking,
 ## 15. Non-goals (for now)
 
 Native iOS/Android apps · AI-generated openers or AI moderation · real venue reservations · Yoruba/Igbo/Hausa/Pidgin safety patterns · live location of any kind · automatic friend alerts.
+
+### Visual direction for later screens (owner's request, Nov 2026)
+Every screen should be as creative as the scrapbook profile. When these are built:
+- **Onboarding (Phase 2, task 5):** photos as polaroids you tape in, prompts on sticky notes, the voice intro recorded onto a cassette.
+- **Discover (Phase 3):** profile cards as taped polaroids with sticky-note prompts; Top Picks as a pinned board.
+- **Chats (Phase 4):** voice notes as mini cassettes, love-letter touches, taped photo messages.
+- Buttons everywhere are taped labels; quiet actions are dashed-underline links.
+

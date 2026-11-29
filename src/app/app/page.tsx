@@ -19,12 +19,7 @@ export default function WelcomePage() {
         <Button href="/sign-in" size="lg" className="shine">
           {app.welcome.start}
         </Button>
-        <Button
-          href={siteUrl()}
-          variant="ghost"
-          size="lg"
-          className="text-on-brand hover:bg-white/10"
-        >
+        <Button href={siteUrl()} variant="ghost" size="lg" className="self-center text-on-brand">
           {app.welcome.back}
         </Button>
       </div>

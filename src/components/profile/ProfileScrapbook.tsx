@@ -45,15 +45,22 @@ function Polaroid({
     <div
       data-testid="polaroid"
       className={cn(
-        "absolute rounded-sm bg-surface p-1.5 pb-5 shadow-[0_3px_10px_rgba(46,10,20,0.18)]",
+        "absolute animate-drop-in rounded-sm bg-surface p-1.5 pb-5 shadow-[0_3px_10px_rgba(46,10,20,0.18)]",
         "before:absolute before:-top-2 before:left-1/2 before:h-3.5 before:w-10 before:-translate-x-1/2 before:rotate-[-4deg] before:bg-highlight/75",
         POLAROIDS[index],
       )}
+      style={{ animationDelay: `${index * 140}ms` }}
     >
       {photo ? (
         photo.src ? (
           // eslint-disable-next-line @next/next/no-img-element -- member photos come from Storage (task 6)
-          <img src={photo.src} alt={label} className="size-full rounded-[2px] object-cover" />
+          <img
+            src={photo.src}
+            alt={label}
+            // Any photo shape fills the frame: cropped to cover, never stretched, kept
+            // a little above centre where faces usually are.
+            className="size-full rounded-[2px] object-cover object-[50%_35%]"
+          />
         ) : (
           <div
             role="img"
@@ -75,9 +82,10 @@ function StickyNote({ index, children }: { index: number; children: ReactNode })
     <div
       data-testid="sticky-note"
       className={cn(
-        "flex flex-col gap-1 rounded-[3px] px-4 py-3 shadow-[0_2px_6px_rgba(46,10,20,0.12)]",
+        "flex animate-stick-on flex-col gap-1 rounded-[3px] px-4 py-3 shadow-[0_2px_6px_rgba(46,10,20,0.12)]",
         NOTES[index % NOTES.length],
       )}
+      style={{ animationDelay: `${450 + index * 120}ms` }}
     >
       {children}
     </div>
@@ -85,7 +93,23 @@ function StickyNote({ index, children }: { index: number; children: ReactNode })
 }
 
 function Reel() {
-  return <span aria-hidden="true" className="size-5 rounded-full border-[3px] border-highlight" />;
+  // A cassette reel: a gold ring with a hub and three spokes, turning slowly.
+  return (
+    <svg
+      aria-hidden="true"
+      data-reel
+      viewBox="0 0 24 24"
+      className="size-6 animate-reel-spin text-highlight"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+      <path d="M12 9.8V5.6M13.9 13.1l3.6 2.1M10.1 13.1l-3.6 2.1" />
+    </svg>
+  );
 }
 
 export function ProfileScrapbook({

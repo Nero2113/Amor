@@ -59,16 +59,37 @@
         align-items: center;
         gap: 16px;
       }
+      /* Taped label button (same look as src/components/ui/Button.tsx). */
       button {
+        position: relative;
         min-height: 52px;
         padding: 0 24px;
         border: 0;
-        border-radius: 12px;
+        border-radius: 6px;
         background: #ff6b4a;
         color: #2e0a14;
         font: 700 1rem/1.25rem inherit;
         font-family: inherit;
         cursor: pointer;
+        transform: rotate(-1.2deg);
+        box-shadow: 0 3px 8px rgb(46 10 20 / 0.2);
+        transition: transform 0.15s;
+      }
+      button::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: 14px;
+        width: 34px;
+        height: 14px;
+        background: rgb(255 181 71 / 0.8);
+        transform: rotate(-6deg);
+      }
+      button:hover {
+        transform: rotate(0) scale(1.02);
+      }
+      button:active {
+        transform: rotate(0) scale(0.97);
       }
       button:focus-visible {
         outline: 3px solid #e0482b;
@@ -88,6 +109,9 @@
       @media (prefers-reduced-motion: reduce) {
         .sun {
           animation: none;
+        }
+        button {
+          transition: none;
         }
       }
       @media (min-width: 64rem) {

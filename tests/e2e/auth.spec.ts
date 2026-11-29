@@ -67,6 +67,43 @@ test.describe("email-code sign-in", () => {
     await expect(page.getByLabel(app.code.codeLabel)).toHaveAttribute("aria-invalid", "true");
   });
 
+  test("typing before the page has finished loading isn't lost (slow phone connections)", async ({
+    page,
+  }) => {
+    // Hold the app's scripts back so we type into the page before React takes over.
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    const email = newEmail("slow");
+    await page.goto(`${APP}/sign-in`, { waitUntil: "commit" });
+    await page.getByLabel(app.signIn.emailLabel).fill(email);
+    release();
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(500); // React has now taken over the page
+    const since = Date.now();
+    await page.getByRole("button", { name: app.signIn.submit }).click();
+    await expect(page).toHaveURL(/\/sign-in\/code$/);
+
+    const code = await codeFor(email, since);
+    let release2!: () => void;
+    const gate2 = new Promise<void>((r) => (release2 = r));
+    await page.unroute("**/_next/static/chunks/**");
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      await gate2;
+      await route.continue();
+    });
+    await page.reload({ waitUntil: "commit" });
+    await page.getByLabel(app.code.codeLabel).fill(code);
+    release2();
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(500);
+    await page.getByRole("button", { name: app.code.submit }).click();
+    await expect(page).toHaveURL(`${APP}/discover`);
+  });
+
   test("an email that isn't an email address is caught with a helpful message", async ({
     page,
   }) => {

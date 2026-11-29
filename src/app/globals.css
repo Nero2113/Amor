@@ -53,6 +53,45 @@
   --animate-tab-bounce: tab-bounce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-heart-up: heart-up 5s ease-in infinite;
   --animate-menu-in: menu-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Scrapbook: polaroids drop in and settle, notes stick on, cassette reels turn. Uses the
+     translate/scale properties so each item keeps its own tilt (the rotate property). */
+  --animate-drop-in: drop-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  --animate-stick-on: stick-on 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-reel-spin: reel-spin 3s linear infinite;
+  /* A doodle line drawing itself (needs pathLength="1" and stroke-dasharray: 1). */
+  --animate-draw: draw 0.9s 0.35s cubic-bezier(0.6, 0, 0.3, 1) both;
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      translate: 0 -36px;
+      scale: 1.12;
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+  @keyframes stick-on {
+    from {
+      opacity: 0;
+      translate: 16px 0;
+      scale: 0.92;
+    }
+  }
+  @keyframes reel-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
 
   @keyframes rise {
     from {
@@ -129,10 +168,10 @@
   @keyframes shine {
     0%,
     70% {
-      transform: translateX(-120%);
+      background-position: 150% 0;
     }
     100% {
-      transform: translateX(120%);
+      background-position: -50% 0;
     }
   }
 }
@@ -146,21 +185,22 @@
   background-image: url("/patterns/doodles-dark.svg");
   background-size: 480px;
 }
-/* A soft light sweeping across a button every few seconds. */
+/* A soft light sweeping across a button every few seconds. It moves a gradient inside the
+   button (no overflow clipping), so the taped-label tape can stick out over the edge. */
 @utility shine {
-  position: relative;
-  overflow: hidden;
   &::after {
     content: "";
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     background: linear-gradient(
-      110deg,
-      transparent 35%,
-      rgb(255 255 255 / 0.55) 50%,
-      transparent 65%
-    );
-    transform: translateX(-120%);
+        110deg,
+        transparent 35%,
+        rgb(255 255 255 / 0.55) 50%,
+        transparent 65%
+      )
+      0 0 / 300% 100% no-repeat;
+    background-position: 150% 0;
     animation: shine 4.5s 1.5s ease-in-out infinite;
     pointer-events: none;
   }

@@ -1,9 +1,25 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import { Reveal } from "@/components/ui/Reveal";
 import site from "@/content/site.json";
 import { appUrl } from "@/lib/site/urls";
+
+/**
+ * Scrapbook touches (owner asked for the website to be as creative as the profile):
+ * cards are taped notes with a slight tilt that straighten on hover. The tilt comes from
+ * the title, so it is the same on every visit and on every device.
+ */
+const TILTS = [-1, 0.6, -0.5, 1, -0.8, 0.4];
+export function tiltFor(seed: string) {
+  let h = 0;
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return TILTS[Math.abs(h) % TILTS.length];
+}
+export const TAPE =
+  "before:pointer-events-none before:absolute before:-top-2.5 before:left-1/2 before:h-4 before:w-14 before:-translate-x-1/2 before:-rotate-3 before:bg-highlight/75 before:content-['']";
+const NOTE =
+  "relative rotate-(--tilt) shadow-[0_3px_10px_rgba(46,10,20,0.12)] transition-[rotate,translate] duration-200 lg:hover:-translate-y-1 lg:hover:rotate-0";
 
 /** Design: a full-width band with page padding. */
 export function Band({
@@ -50,6 +66,28 @@ export function Band({
   );
 }
 
+/** A coral hand-drawn line that draws itself under a page title. */
+export function DoodleUnderline() {
+  return (
+    <svg
+      data-testid="doodle-underline"
+      aria-hidden="true"
+      viewBox="0 0 240 16"
+      className="h-4 w-44 text-accent lg:w-60"
+      fill="none"
+    >
+      <path
+        d="M4 10c34-7 70-8 104-3s64 6 96 0c10-2 20-3 32-2"
+        pathLength={1}
+        stroke="currentColor"
+        strokeWidth={4.5}
+        strokeLinecap="round"
+        className="animate-draw [stroke-dasharray:1]"
+      />
+    </svg>
+  );
+}
+
 /** Design: "Page hero" (peach band, H1 + intro). */
 export function PageHero({
   title,
@@ -67,7 +105,10 @@ export function PageHero({
           {draft}
         </p>
       )}
-      <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{title}</h1>
+      <div className="flex flex-col">
+        <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{title}</h1>
+        <DoodleUnderline />
+      </div>
       <p className="max-w-[45rem] text-body-m text-ink-muted lg:text-body-l">{intro}</p>
     </Band>
   );
@@ -104,8 +145,12 @@ export function Card({
   const muted = tone === "surface" || tone === "app";
   const card = (
     <div
+      data-testid="note-card"
+      style={{ "--tilt": `${tiltFor(title)}deg` } as CSSProperties}
       className={cn(
-        "flex flex-col gap-2 rounded-lg p-4 lg:px-8 lg:py-6",
+        "flex flex-col gap-2 rounded-md p-4 pt-5 lg:px-8 lg:py-6",
+        NOTE,
+        TAPE,
         CARD_TONES[tone],
         outlined && "ring-[1.5px] ring-line-subtle ring-inset",
       )}
@@ -136,12 +181,12 @@ export function CtaBand({ title, body }: { title: string; body?: string }) {
   );
 }
 
-/** Design: numbered step dot. */
+/** Design: numbered step, a hand-drawn-looking gold badge with a dashed ring. */
 export function StepNumber({ n }: { n: number }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-label-m text-on-brand"
+      className="grid size-9 shrink-0 -rotate-6 place-items-center rounded-full bg-highlight text-label-m text-on-accent outline-2 outline-offset-2 outline-brand outline-dashed"
     >
       {n}
     </span>
@@ -160,8 +205,12 @@ export function PlanCard({
 }) {
   return (
     <div
+      data-testid="note-card"
+      style={{ "--tilt": `${dark ? 0.8 : -0.6}deg` } as CSSProperties}
       className={cn(
-        "flex flex-1 flex-col gap-4 rounded-lg p-6 lg:p-8",
+        "flex flex-1 flex-col gap-4 rounded-md p-6 lg:p-8",
+        NOTE,
+        TAPE,
         dark ? "bg-brand text-on-brand" : large ? "bg-app text-ink" : "bg-surface text-ink",
       )}
     >
