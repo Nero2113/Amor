@@ -7,7 +7,7 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
     <div className="flex min-h-dvh bg-app">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between bg-surface px-4 py-3 lg:hidden">
+        <header className="relative z-10 flex items-center justify-between bg-surface px-4 py-3 [view-transition-class:chrome] [view-transition-name:amor-app-header] lg:hidden">
           <span className="text-heading-l text-ink-brand">amor</span>
         </header>
         <PageTransition>

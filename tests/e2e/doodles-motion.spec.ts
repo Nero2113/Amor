@@ -105,19 +105,30 @@ test.describe("smooth page changes", () => {
       .click();
     await expect(page).toHaveURL(`${APP}/likes`);
     expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBeGreaterThan(0);
-    // The transition is Amor's scrapbook page turn (owner's pick).
-    const turn = await page.evaluate(() =>
+    // The transition is Amor's doodle curtain (owner's pick): a band of doodle wallpaper that
+    // waits off-screen and sweeps across during page changes, revealing the new page.
+    const curtain = page.locator("[data-doodle-curtain]");
+    await expect(curtain).toHaveCount(1);
+    const c = await curtain.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { name: s.viewTransitionName, bg: s.backgroundImage, offscreen: r.right <= 0 };
+    });
+    expect(c.name).toBe("amor-curtain");
+    expect(c.bg).toContain("doodles-dark");
+    expect(c.offscreen, "hidden off-screen between page changes").toBe(true);
+    const sweep = await page.evaluate(() =>
       [...document.styleSheets].some((sheet) => {
         try {
           return [...sheet.cssRules].some(
-            (r) => r instanceof CSSKeyframesRule && r.name === "page-turn",
+            (r) => r instanceof CSSKeyframesRule && r.name === "curtain-sweep",
           );
         } catch {
           return false;
         }
       }),
     );
-    expect(turn, "page-turn animation is defined").toBe(true);
+    expect(sweep, "curtain-sweep animation is defined").toBe(true);
   });
 
   test("website pages change with a view transition too", async ({ page }, testInfo) => {

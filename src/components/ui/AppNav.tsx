@@ -12,7 +12,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
+      className="[view-transition-name:amor-bottom-nav] [view-transition-class:chrome] fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
     >
       {NAV_ITEMS.map(({ href, label, Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -41,7 +41,7 @@ export function Sidebar() {
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 border-r border-line-subtle bg-surface px-4 pt-6 lg:flex"
+      className="[view-transition-name:amor-sidebar] [view-transition-class:chrome] sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 border-r border-line-subtle bg-surface px-4 pt-6 lg:flex"
     >
       <Link
         href="/discover"

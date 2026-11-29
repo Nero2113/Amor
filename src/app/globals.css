@@ -412,38 +412,69 @@
 }
 
 /* People who turn on "reduce motion" get no transitions or animations, and no decorative movers. */
-/* Page changes: Amor's scrapbook page turn (owner's pick). The old page turns away from its
-   left edge with a soft shadow, uncovering the new page, which brightens as it's revealed.
-   See src/components/ui/PageTransition.tsx. Headers and tab bars sit outside and stay put. */
+/* Page changes: Amor's doodle curtain (owner's pick). A band of the doodle wallpaper waits
+   just off the left edge; on a page change it sweeps across the screen while the new page is
+   revealed behind it. See src/components/ui/PageTransition.tsx. */
+.doodle-curtain {
+  position: fixed;
+  top: 0;
+  left: -46vw;
+  width: 46vw;
+  height: 100lvh;
+  z-index: 1000;
+  pointer-events: none;
+  view-transition-name: amor-curtain;
+  background: var(--color-bg-brand) url("/patterns/doodles-dark.svg") 0 0 / 360px;
+  box-shadow: 0 0 40px rgb(46 10 20 / 0.45);
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
-::view-transition-old(.page) {
-  z-index: 2;
-  transform-origin: left center;
-  animation: page-turn 640ms cubic-bezier(0.45, 0.05, 0.3, 1) both;
+/* Headers, tab bars and the sidebar are their own layers so the page never covers them. */
+::view-transition-group(.chrome),
+::view-transition-old(.chrome),
+::view-transition-new(.chrome) {
+  animation: none;
 }
-::view-transition-new(.page) {
-  z-index: 1;
-  animation: page-under 640ms ease-out both;
+/* Layer order during a page change: page < headers and tab bars < curtain. */
+::view-transition-group(.chrome) {
+  z-index: 10;
 }
-@keyframes page-turn {
-  0% {
-    transform: perspective(1600px) rotateY(0deg);
-    filter: drop-shadow(0 0 0 rgb(46 10 20 / 0));
-  }
-  60% {
-    filter: drop-shadow(18px 0 28px rgb(46 10 20 / 0.35));
-  }
-  100% {
-    transform: perspective(1600px) rotateY(-100deg);
-    filter: drop-shadow(30px 0 40px rgb(46 10 20 / 0));
-  }
+::view-transition-group(amor-curtain) {
+  z-index: 20;
 }
-@keyframes page-under {
+::view-transition-old(.chrome) {
+  display: none;
+}
+::view-transition-group(amor-curtain) {
+  animation: curtain-sweep 720ms cubic-bezier(0.6, 0, 0.25, 1) both;
+}
+::view-transition-old(amor-curtain),
+::view-transition-new(amor-curtain) {
+  animation: none;
+}
+::view-transition-old(.page-out) {
+  animation: none;
+}
+::view-transition-new(.page-in) {
+  animation: curtain-reveal 720ms cubic-bezier(0.6, 0, 0.25, 1) both;
+}
+@keyframes curtain-sweep {
   from {
-    filter: brightness(0.82);
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(146vw);
+  }
+}
+/* The revealed edge always stays under the band, so you never see the cut. */
+@keyframes curtain-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
