@@ -110,7 +110,7 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
 - How a photo is handled:
   1. The device shrinks it (longest side 2000px) so it uploads quickly on mobile data (`src/lib/photos/shrink.ts`).
   2. The server re-encodes it whatever was sent: turned upright, at most 1600px, saved as WebP, with **all location and camera data removed**. Files that aren't photos, are under 300px, or are over 15 MB are refused with a clear message (`src/lib/photos/process.ts`).
-  3. It is stored in a **private** bucket, in a folder only you can write to. Other members can read it only while you're active and visible to them, and only through links that expire after an hour (`supabase/migrations/20261129000002_photos.sql`, `src/lib/photos/`).
+  3. The server stores it (members can't upload files themselves, so nothing skips the cleaning) in a **private** bucket, in the member's own folder. Other members can read it only while you're active and visible to them, and only through links that expire after an hour (`supabase/migrations/20261129000002_photos.sql`, `src/lib/photos/`).
   4. The database refuses to finish onboarding with fewer than 2 photos. "Make main" is a single database step, so two photos never share a frame.
 - **Voice intro (step 7, optional):** recorded onto a cassette (`src/components/voice/VoiceRecorder.tsx`). Tap Record (the phone asks for the microphone), talk for up to 30 seconds while the tape winds and a countdown runs; it stops by itself at 30 s. Listen back, Record again, then **Tape it in**. "Skip for now" carries on without one.
   - Recorded on the device as Opus (WebM/Ogg, ~32 kbps, about 120 KB for 30 s), or AAC (MP4) on iPhones that can't record Opus.
