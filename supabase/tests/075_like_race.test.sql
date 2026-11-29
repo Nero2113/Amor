@@ -5,10 +5,15 @@ create extension if not exists dblink;
 select plan(6);
 
 create or replace function pg_temp.conn() returns text language sql as $$
-  -- password=postgres is the local Supabase stack's standard dev password (CI's throwaway
-  -- `supabase start`); the local test cluster trusts the socket and ignores it.
-  select format('dbname=%s user=postgres password=postgres host=%s port=%s', current_database(),
-    split_part(current_setting('unix_socket_directories'), ',', 1), current_setting('port'))
+  -- Locally (a throwaway cluster, superuser) over the socket. On the Supabase stack `postgres`
+  -- isn't a superuser, so dblink must really log in: TCP with the local stack's standard dev
+  -- password (CI's throwaway `supabase start`, not a secret).
+  select case when (select rolsuper from pg_roles where rolname = current_user)
+    then format('dbname=%s user=postgres host=%s port=%s', current_database(),
+      split_part(current_setting('unix_socket_directories'), ',', 1), current_setting('port'))
+    else format('dbname=%s user=postgres password=postgres host=127.0.0.1 port=%s',
+      current_database(), current_setting('port'))
+  end
 $$;
 create or replace function pg_temp.as_user_sql(uid text) returns text language sql as $$
   select format($f$begin; set local role authenticated;
