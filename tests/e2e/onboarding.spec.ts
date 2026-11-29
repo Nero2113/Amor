@@ -16,7 +16,8 @@ const startNew = async (page: Page, tag: string) => {
   await expect(page).toHaveURL(`${APP}/onboarding/consent`);
 };
 const agree = async (page: Page) => {
-  for (const item of S.consent.items) await page.getByLabel(item).check({ force: true });
+  // Tap the words, as a person would (the real checkbox is visually hidden behind the drawn box).
+  for (const item of S.consent.items) await page.getByText(item, { exact: true }).click();
   await page.getByRole("button", { name: S.consent.cta }).click();
   await expect(page).toHaveURL(`${APP}/onboarding/about`);
 };
@@ -125,7 +126,7 @@ test.describe("onboarding: build your scrapbook", () => {
 
   test("all three promises must be ticked", async ({ page }) => {
     await startNew(page, "consent");
-    await page.getByLabel(S.consent.items[0]!).check({ force: true });
+    await page.getByText(S.consent.items[0]!, { exact: true }).click();
     await page.getByRole("button", { name: S.consent.cta }).click();
     await expect(page.getByRole("alert").filter({ hasText: S.consent.error })).toBeVisible();
     await expect(page).toHaveURL(`${APP}/onboarding/consent`);

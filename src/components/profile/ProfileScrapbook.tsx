@@ -135,80 +135,86 @@ export function ProfileScrapbook({
   const Title = headingLevel === 1 ? "h1" : "h2";
   const who = name ?? "Your";
   return (
-    <div
-      data-testid="scrapbook"
-      className="grid w-full max-w-[60rem] gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-12"
-    >
-      <div className="relative mx-auto h-[13.5rem] w-full max-w-[22rem] lg:h-[18rem] lg:max-w-none">
-        {[0, 1, 2].map((i) => (
-          <Polaroid key={i} index={i} photo={photos[i]} label={`${name ?? who}, photo ${i + 1}`} />
-        ))}
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-4">
-        {name && (
-          <div className="flex flex-col gap-2">
-            <Title className="text-display-l text-ink">
-              {name}
-              {age ? `, ${age}` : ""}
-            </Title>
-            <div className="flex flex-wrap items-center gap-2 text-body-m text-ink-muted">
-              {area && <span>{area}</span>}
-              <span
-                className={cn(
-                  "rounded-full px-3 py-1 text-label-s",
-                  verified ? "bg-brand text-on-brand" : "bg-highlight text-on-accent",
-                )}
-              >
-                {verified ? app.profile.verified : app.profile.notVerified}
-              </span>
-            </div>
-          </div>
-        )}
-
-        {prompts.length > 0 ? (
-          prompts.map((p, i) => (
-            <StickyNote key={p.question} index={i}>
-              <span className="text-label-s text-ink-muted">{p.question}</span>
-              <span className="text-label-m text-ink">{p.answer}</span>
-            </StickyNote>
-          ))
-        ) : (
-          <StickyNote index={0}>
-            <span className="text-label-m text-ink-muted">{app.profile.addPrompt}</span>
-          </StickyNote>
-        )}
-
-        <div
-          data-testid="cassette"
-          className="flex items-center gap-3 rounded-md bg-brand-strong px-4 py-3 text-label-s text-on-brand"
-        >
-          <Reel />
-          <span className="flex-1 text-center">
-            {voiceIntroSeconds
-              ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
-              : app.profile.addVoice}
-          </span>
-          <Reel />
+    <div data-testid="scrapbook" className="@container w-full max-w-[60rem]">
+      {/* Two columns only when the scrapbook itself is wide (not the screen): it also sits
+          in the narrow onboarding column on PC. */}
+      <div className="grid gap-6 @3xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] @3xl:items-start @3xl:gap-12">
+        <div className="relative mx-auto h-[13.5rem] w-full max-w-[22rem] @3xl:h-[18rem] @3xl:max-w-none">
+          {[0, 1, 2].map((i) => (
+            <Polaroid
+              key={i}
+              index={i}
+              photo={photos[i]}
+              label={`${name ?? who}, photo ${i + 1}`}
+            />
+          ))}
         </div>
 
-        {myType.length > 0 && (
-          <div className="flex flex-col gap-2">
-            <span className="text-label-s text-ink-muted">{app.profile.myType}</span>
-            <div className="flex flex-wrap gap-2">
-              {myType.map((t) => (
+        <div className="flex min-w-0 flex-col gap-4">
+          {name && (
+            <div className="flex flex-col gap-2">
+              <Title className="text-display-l text-ink">
+                {name}
+                {age ? `, ${age}` : ""}
+              </Title>
+              <div className="flex flex-wrap items-center gap-2 text-body-m text-ink-muted">
+                {area && <span>{area}</span>}
                 <span
-                  key={t}
-                  className="rotate-[-1deg] rounded-full border-2 border-dashed border-line-strong bg-surface px-3 py-1 text-label-s text-ink-brand"
+                  className={cn(
+                    "rounded-full px-3 py-1 text-label-s",
+                    verified ? "bg-brand text-on-brand" : "bg-highlight text-on-accent",
+                  )}
                 >
-                  {t}
+                  {verified ? app.profile.verified : app.profile.notVerified}
                 </span>
-              ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {actions && <div className="flex flex-wrap items-center gap-3 pt-1">{actions}</div>}
+          {prompts.length > 0 ? (
+            prompts.map((p, i) => (
+              <StickyNote key={p.question} index={i}>
+                <span className="text-label-s text-ink-muted">{p.question}</span>
+                <span className="text-label-m text-ink">{p.answer}</span>
+              </StickyNote>
+            ))
+          ) : (
+            <StickyNote index={0}>
+              <span className="text-label-m text-ink-muted">{app.profile.addPrompt}</span>
+            </StickyNote>
+          )}
+
+          <div
+            data-testid="cassette"
+            className="flex items-center gap-3 rounded-md bg-brand-strong px-4 py-3 text-label-s text-on-brand"
+          >
+            <Reel />
+            <span className="flex-1 text-center">
+              {voiceIntroSeconds
+                ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
+                : app.profile.addVoice}
+            </span>
+            <Reel />
+          </div>
+
+          {myType.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <span className="text-label-s text-ink-muted">{app.profile.myType}</span>
+              <div className="flex flex-wrap gap-2">
+                {myType.map((t) => (
+                  <span
+                    key={t}
+                    className="rotate-[-1deg] rounded-full border-2 border-dashed border-line-strong bg-surface px-3 py-1 text-label-s text-ink-brand"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {actions && <div className="flex flex-wrap items-center gap-3 pt-1">{actions}</div>}
+        </div>
       </div>
     </div>
   );

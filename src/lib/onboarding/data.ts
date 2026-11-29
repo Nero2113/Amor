@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { canOpen, currentStep, type Position, type Step } from "./steps";
 
@@ -17,6 +18,7 @@ export type OnboardingProfile = {
 
 /** The signed-in member's onboarding state, read as them (row-level security applies). */
 export async function loadOnboarding() {
+  await connection(); // per-request data: never part of a prerendered shell
   const supabase = await createServerClient();
   const { data: auth } = await supabase.auth.getClaims();
   const uid = auth?.claims?.sub;
