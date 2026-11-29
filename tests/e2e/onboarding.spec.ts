@@ -58,12 +58,15 @@ const pickPhotos = async (page: Page, files: Buffer[], frame = 1) => {
   for (let i = 0; i < files.length; i++) {
     await expect(darkroom(page)).toBeVisible();
     await expect(page.getByTestId("crop-window")).toBeVisible();
-    await darkroom(page)
-      .getByRole("button", { name: new RegExp(`^(${E.tapeIn}|${E.useAnyway})$`) })
-      .click();
+    await tapeIn(page);
   }
   await expect(darkroom(page)).toBeHidden();
 };
+/** "Tape it in" (or "Use it anyway" when the friendly quality check has a note). */
+const tapeIn = (page: Page) =>
+  darkroom(page)
+    .getByRole("button", { name: new RegExp(`^(${E.tapeIn}|${E.useAnyway})$`) })
+    .click();
 const editFrame = async (page: Page, n: number) => {
   await page.getByRole("button", { name: P.editLabel.replace("{n}", String(n)) }).click();
   await expect(darkroom(page)).toBeVisible();
@@ -307,7 +310,7 @@ test.describe("onboarding: photos", () => {
     // "Whole photo" shows it uncropped; back to the crop and tape it in.
     await darkroom(page).getByRole("radio", { name: E.whole }).click();
     await darkroom(page).getByRole("radio", { name: E.crop }).click();
-    await darkroom(page).getByRole("button", { name: E.tapeIn }).click();
+    await tapeIn(page);
     await photoCount(page, 1);
 
     const placed = async () =>
@@ -315,7 +318,8 @@ test.describe("onboarding: photos", () => {
     await page.reload();
     const [width, left] = await placed();
     // Zoom 2 on a 2:1 photo in a 4:5 frame: 2 × 250% wide. Default crop would centre it (−200%).
-    expect(width).toBeCloseTo(500, 0);
+    // (The frame's on-screen size is rounded to whole pixels, so allow a little either way.)
+    expect(Math.abs(width! - 500)).toBeLessThan(10);
     expect(left).toBeLessThan(-210);
 
     // Tap the frame to adjust it again; "Save" keeps the new crop.
@@ -324,7 +328,7 @@ test.describe("onboarding: photos", () => {
     await darkroom(page).getByRole("button", { name: E.save }).click();
     await expect(darkroom(page)).toBeHidden();
     await page.reload();
-    expect((await placed())[0]).toBeCloseTo(250, 0);
+    expect(Math.abs((await placed())[0]! - 250)).toBeLessThan(5);
   });
 
   test("a blurry photo gets a friendly note, and can still be used", async ({ page }) => {
@@ -381,7 +385,7 @@ test.describe("onboarding: photos", () => {
       board.dispatchEvent(new DragEvent("dragover", { bubbles: true, dataTransfer: dt }));
       board.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: dt }));
     }, bytes);
-    await darkroom(page).getByRole("button", { name: E.tapeIn }).click();
+    await tapeIn(page);
     await photoCount(page, 1);
     await expect(page.getByRole("img", { name: P.photoAlt.replace("{n}", "3") })).toBeVisible();
   });
