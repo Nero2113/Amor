@@ -66,4 +66,3 @@ describe("onboarding steps", () => {
     ).toBe("done");
   });
 });
-
