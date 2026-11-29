@@ -1,7 +1,8 @@
 import { safeNextPath } from "./next-path";
 
 /** App pages only members can open (public app paths, e.g. /discover, not /app/discover). */
-const MEMBERS_ONLY = ["/discover", "/likes", "/chats", "/profile", "/settings", "/onboarding"];
+const TABS = ["/discover", "/likes", "/chats", "/profile", "/settings"];
+const MEMBERS_ONLY = [...TABS, "/onboarding"];
 /** Screens that only make sense when signed out. */
 const SIGNED_OUT_ONLY = ["/", "/sign-in"];
 
@@ -17,16 +18,25 @@ export function appAccess({
   search,
   signedIn,
   codeSent = false,
+  onboarded = true,
 }: {
   path: string;
   search: string;
   signedIn: boolean;
   /** True when the sign-in cookie from the email step is present. */
   codeSent?: boolean;
+  /** From the login token (app_metadata.onboarded, set by the database). */
+  onboarded?: boolean;
 }): "allow" | { redirect: string } {
   if (!signedIn && MEMBERS_ONLY.some((p) => under(path, p))) {
     return { redirect: `/sign-in?next=${encodeURIComponent(path + search)}` };
   }
+  if (signedIn && !onboarded) {
+    if (TABS.some((p) => under(path, p)) || SIGNED_OUT_ONLY.some((p) => under(path, p)))
+      return { redirect: "/onboarding" };
+    return "allow";
+  }
+  if (signedIn && under(path, "/onboarding")) return { redirect: "/discover" };
   if (signedIn && SIGNED_OUT_ONLY.some((p) => under(path, p))) {
     return { redirect: safeNextPath(new URLSearchParams(search).get("next")) };
   }

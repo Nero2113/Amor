@@ -29,6 +29,7 @@ export async function proxy(request: NextRequest) {
         search: request.nextUrl.search,
         signedIn: session.signedIn,
         codeSent: request.cookies.has(PENDING_COOKIE),
+        onboarded: session.onboarded,
       });
       if (access !== "allow") {
         return session.finish(NextResponse.redirect(new URL(access.redirect, request.url), 307));

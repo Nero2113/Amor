@@ -72,10 +72,17 @@ export async function verifyCode(_prev: FormState, form: FormData): Promise<Form
   const token = String(form.get("code") ?? "").replace(/\s/g, "");
   if (!/^\d{6}$/.test(token)) return { error: app.code.errors.format };
   const supabase = await createServerClient();
-  const { error } = await supabase.auth.verifyOtp({ email: pending.email, token, type: "email" });
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: pending.email,
+    token,
+    type: "email",
+  });
   if (error) return { error: app.code.errors.invalid };
   jar.delete(PENDING_COOKIE);
-  redirect(safeNextPath(pending.next));
+  // Next.js renders the redirect target in this same response (the proxy doesn't see it),
+  // so choose here: members who haven't finished onboarding go there first.
+  const onboarded = data.user?.app_metadata?.onboarded === true;
+  redirect(onboarded ? safeNextPath(pending.next) : "/onboarding");
 }
 
 export async function signOut() {

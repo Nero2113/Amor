@@ -35,11 +35,14 @@ export async function readSession(request: NextRequest) {
   // getClaims() checks the token's signature; never trust an unverified cookie.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
+  // Set by the database when a profile finishes onboarding (members can't edit app_metadata).
+  const onboarded =
+    (data?.claims?.app_metadata as { onboarded?: unknown } | undefined)?.onboarded === true;
 
   const finish = (response: NextResponse) => {
     for (const { name, value, options } of pending) response.cookies.set(name, value, options);
     for (const [k, v] of Object.entries(extraHeaders)) response.headers.set(k, v);
     return response;
   };
-  return { signedIn, finish };
+  return { signedIn, onboarded, finish };
 }

@@ -43,8 +43,7 @@ test.describe("email-code sign-in", () => {
 
     await page.getByLabel(app.code.codeLabel).fill(await codeFor(email, since));
     await page.getByRole("button", { name: app.code.submit }).click();
-    await expect(page).toHaveURL(`${APP}/discover`);
-    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+    await expect(page).toHaveURL(/\/onboarding/); // brand-new members start onboarding
   });
 
   test("a wrong code shows a clear error and keeps the person on the code screen", async ({
@@ -101,7 +100,7 @@ test.describe("email-code sign-in", () => {
     await page.waitForLoadState("load");
     await page.waitForTimeout(500);
     await page.getByRole("button", { name: app.code.submit }).click();
-    await expect(page).toHaveURL(`${APP}/discover`);
+    await expect(page).toHaveURL(/\/onboarding/); // brand-new members start onboarding
   });
 
   test("an email that isn't an email address is caught with a helpful message", async ({
@@ -126,7 +125,7 @@ test.describe("email-code sign-in", () => {
     await expect(page.getByRole("status")).toHaveText(app.code.resent);
     await page.getByLabel(app.code.codeLabel).fill(await codeFor(email, since));
     await page.getByRole("button", { name: app.code.submit }).click();
-    await expect(page).toHaveURL(`${APP}/discover`);
+    await expect(page).toHaveURL(/\/onboarding/); // brand-new members start onboarding
   });
 
   test("'Use a different email' goes back to the email step", async ({ page }) => {

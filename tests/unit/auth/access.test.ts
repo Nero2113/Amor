@@ -54,4 +54,29 @@ describe("appAccess (who can open which app page)", () => {
     });
     expect(appAccess({ ...out, path: "/sign-in/code", search: "", codeSent: true })).toBe("allow");
   });
+
+  describe("onboarding", () => {
+    const newbie = { signedIn: true, onboarded: false };
+    it.each(["/discover", "/likes", "/chats", "/profile", "/settings"])(
+      "sends members who haven't finished onboarding from %s to onboarding",
+      (path) => {
+        expect(appAccess({ ...newbie, path, search: "" })).toEqual({ redirect: "/onboarding" });
+      },
+    );
+    it("lets them into the onboarding steps", () => {
+      expect(appAccess({ ...newbie, path: "/onboarding/about", search: "" })).toBe("allow");
+      expect(appAccess({ ...newbie, path: "/onboarding", search: "" })).toBe("allow");
+    });
+    it("sends them from the welcome and sign-in screens straight to onboarding", () => {
+      expect(appAccess({ ...newbie, path: "/", search: "" })).toEqual({ redirect: "/onboarding" });
+      expect(appAccess({ ...newbie, path: "/sign-in", search: "?next=%2Flikes" })).toEqual({
+        redirect: "/onboarding",
+      });
+    });
+    it("sends members who have finished onboarding away from it", () => {
+      expect(
+        appAccess({ signedIn: true, onboarded: true, path: "/onboarding/review", search: "" }),
+      ).toEqual({ redirect: "/discover" });
+    });
+  });
 });

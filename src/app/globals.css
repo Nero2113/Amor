@@ -114,6 +114,35 @@
   /* A doodle line drawing itself (needs pathLength="1" and stroke-dasharray: 1). */
   --animate-draw: draw 0.9s 0.35s cubic-bezier(0.6, 0, 0.3, 1) both;
 
+  --animate-pin-drop: pin-drop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  @keyframes pin-drop {
+    from {
+      translate: 0 -24px;
+    }
+    60% {
+      translate: 0 3px;
+    }
+  }
+  --animate-heart-fall: heart-fall 3.8s linear infinite;
+  @keyframes heart-fall {
+    to {
+      translate: 0 110dvh;
+      rotate: 200deg;
+    }
+  }
+  --animate-thump: thump 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  @keyframes thump {
+    from {
+      opacity: 0;
+      scale: 1.8;
+    }
+  }
+  --animate-tape-in: tape-in 0.5s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes tape-in {
+    from {
+      scale: 0 1;
+    }
+  }
   @keyframes draw {
     from {
       stroke-dashoffset: 1;

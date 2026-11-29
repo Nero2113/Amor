@@ -14,6 +14,7 @@ create table if not exists auth.users (
   id uuid primary key,
   email text unique,
   phone text unique,
+  raw_app_meta_data jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
 

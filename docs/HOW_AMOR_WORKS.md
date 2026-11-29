@@ -93,6 +93,16 @@ docs/                         spec, architecture, threat model, plans, this guid
 
 The code email is `supabase/templates/code.html`, used locally, in CI and in the cloud (`pnpm cloud:auth`). Verification (NIN + selfie) is still switched off (`REQUIRE_VERIFICATION`), so the "✓ Verified" badge was removed from the app header until profiles show the real status.
 
+## 5c. Onboarding ("build your scrapbook")
+
+Eight steps, each adding a piece to your scrapbook: consent (an index card of promises), about you (a "HELLO, my name is" tag, a ticket-stub birthday, stickers), area (a doodle map of Lagos, or the waitlist if you're elsewhere), verification (a postcard; switched off for now), photos, prompts (sticky notes), voice intro (a cassette), and review (your finished scrapbook).
+
+- **Saved as you go:** every step writes to the database as you, so closing the app and coming back resumes at the right step (`src/lib/onboarding/steps.ts`). You can go back to earlier steps but not skip ahead.
+- **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent and 3 prompt answers (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
+- **Routing without a database lookup:** when you finish, the database marks your login token "onboarded" (app_metadata, which members can't edit). The proxy uses that to send unfinished members to onboarding and finished ones past it.
+- **Not yet:** photo uploads (task 6) and voice recording (task 7); those steps say so for now.
+- **Testing:** the full journey runs in CI on real Supabase. This build machine has no Supabase data API, so those browser tests report as skipped here rather than pretending to pass.
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |

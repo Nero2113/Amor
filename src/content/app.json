@@ -74,7 +74,9 @@
           "I agree to the Terms of use",
           "I've read the Privacy policy and how Amor uses my data"
         ],
-        "cta": "I agree"
+        "cta": "I agree",
+        "card": "The Amor promise",
+        "error": "Tick all three to continue."
       },
       "about": {
         "title": "About you",
@@ -93,14 +95,24 @@
           "women": "Women",
           "men": "Men",
           "everyone": "Everyone"
-        }
+        },
+        "hello": "HELLO",
+        "myNameIs": "my name is",
+        "admitOne": "ADMIT ONE",
+        "ageShown": "Only your age is shown: {age}"
       },
       "area": {
         "title": "Where are you?",
         "body": "Amor is starting in Lagos. Choose your area so we can show people nearby. We never use your exact location.",
         "city": "City",
         "area": "Area",
-        "other": "I'm not in Lagos"
+        "other": "I'm not in Lagos",
+        "yourArea": "Your area",
+        "allAreas": "All areas",
+        "cityLabel": "Which city are you in?",
+        "join": "Join the waitlist",
+        "backToLagos": "I'm in Lagos after all",
+        "error": "Choose your area to continue."
       },
       "waitlist": {
         "title": "You're on the list",
@@ -110,7 +122,9 @@
       "verify": {
         "title": "Verification is coming soon",
         "body": "Soon every member will verify with their NIN and a live selfie. For now, your profile will show \"Not verified yet\".",
-        "cta": "Continue"
+        "cta": "Continue",
+        "stamp": "NIN + SELFIE",
+        "postmark": "NOT VERIFIED YET · LAGOS"
       },
       "photos": {
         "title": "Add your photos",
@@ -118,14 +132,16 @@
         "add": "Add photo",
         "main": "Main",
         "minError": "Add at least 2 photos to continue.",
-        "privacy": "We remove location data from every photo."
+        "privacy": "We remove location data from every photo.",
+        "soon": "Photo uploads arrive in the next update. You'll add them from here and from your profile."
       },
       "prompts": {
         "title": "Give them something to talk about",
         "body": "Answer 3 prompts so your matches have an easy way to start the chat.",
         "choose": "Choose a prompt",
         "answer": "Your answer",
-        "limit": "Up to 300 characters"
+        "limit": "Up to 300 characters",
+        "numbered": "Prompt {n}"
       },
       "voice": {
         "title": "Add a voice intro",
@@ -134,7 +150,8 @@
         "stop": "Stop",
         "again": "Record again",
         "play": "Play",
-        "noMic": "We couldn't use your microphone. You can add a voice intro later."
+        "noMic": "We couldn't use your microphone. You can add a voice intro later.",
+        "soon": "Recording arrives in the next update. You can add your voice intro later."
       },
       "review": {
         "title": "Looking good",
