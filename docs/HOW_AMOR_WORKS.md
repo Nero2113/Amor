@@ -120,12 +120,23 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
   - On the profile, the cassette strip is a play button; the reels speed up while it plays.
 - **Testing:** the full journey runs in CI on real Supabase. This build machine has no Supabase data API, so those browser tests report as skipped here rather than pretending to pass.
 
+## 5d. Discover, likes and matches (Phase 3)
+
+- **The deck** (`src/components/discover/Deck.tsx`): taped polaroid cards with the main photo (your crop), name and age, the verification mark, "Yaba · ~25 min away" and the first prompt on a sticky note. Swipe right to like, left to pass: drag with a finger or mouse ("LIKE" / "NOPE" stamps fade in; short drags spring back), use the Pass / Rewind / Like buttons, or press ← / → on a keyboard. Each decision is saved before the next, so a double tap or a fast fling counts once. More cards load when 5 are left; with nobody left, a friendly note suggests a wider age range.
+- **Who you see** (`is_deck_candidate`, one rule for the deck and for liking): visible members in your city, whose gender and interests match yours both ways, inside your age range (Filters, 18–99 by default), whom you haven't liked, passed (unless rewound) or matched. Waitlisted, paused, deleting, banned and (with the switch on) unverified people never appear.
+- **Order** (`discover_deck`): people who liked you **with a note** first, with the note pinned on their card; then everyone else, with **people close to you coming up more often**: travel time between neighbourhoods plus a small daily shuffle, so nearby people mostly come first and some from further away are mixed in. Plain likes aren't marked and don't change the order: seeing who liked you is Amor Plus (Phase 7).
+- **Closeness, behind the scenes** (`supabase/migrations/20261130000001_areas_travel.sql`): 57 Lagos neighbourhoods with approximate centre points and Island/Mainland side; travel times estimated from the distance between centres (×1.4 for roads, 22 km/h, +15 min across the bridge). Cards show trip times rounded to 5 minutes (10 over an hour), never exact. Onboarding has an optional "Use my location": the phone picks the nearest neighbourhood itself, and the location is never saved or sent. No GPS is stored anywhere.
+- **Limits** (per day, starting midnight in Lagos): 50 likes (then a note says more come at midnight; passing still works) and 3 rewinds. Rewind brings back today's most recent pass. Otherwise a passed person never reappears.
+- **Tap a card** to open their whole scrapbook (all photos full screen, prompts, voice intro), and like, pass or **like with a note** (1–140 characters) from there.
+- **Matches:** a like back makes exactly one match. Whoever completes it sees **"It's a match!"** straight away (both polaroids taped together, falling hearts); the other person sees it once, the next time they open Discover. The **Likes tab** lists your matches, newest first. Chats arrive in Phase 4.
+- Members never write likes, passes or matches directly: only `like_user`, `pass_user` and `rewind_pass` can, so the rules and limits can't be skipped.
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 142 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 109 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), trip labels, nearest area, swipe decisions, age range, colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 162 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 194 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 

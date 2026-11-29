@@ -131,15 +131,15 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `prompts` / `prompt_answers` | 3 answers per profile |
 | `values_questions` / `values_answers` | P5. `answer`, `is_dealbreaker` |
 | `traits` / `profile_traits` / `type_preferences` | P5 My Type (about-me traits and wanted traits) |
-| `discovery_prefs` | `age_min`, `age_max`, `area_ids[]`, `kids[]`, `goals[]` |
+| `discovery_prefs` | `age_min`, `age_max` (P3); kids / goals filters in P5. No area filter: closeness shapes the order (owner, 2026-11-30) |
 | `notification_prefs`, `push_subscriptions` | |
 
 ### Discover & matching (P3, P5)
 | Table | Notes |
 |---|---|
-| `swipes` | `from_id`, `to_id`, `kind` (`like`/`pass`/`super`), `note`, `created_at`, `rewound_at`. Unique (`from_id`,`to_id`). |
-| `daily_usage` | `user_id`, `day` (WAT), `likes`, `supers`, `rewinds` |
-| `matches` | `id`, `user_a` < `user_b` (unique pair → exactly one match), `created_at`, `expires_at` (= +72h), `first_message_at`, `status` |
+| `swipes` | `from_id`, `to_id`, `kind` (`like`/`pass`; `super` in P5), `note` (1–140), `created_at`, `rewound_at`, `seq`. Primary key (`from_id`,`to_id`). Members read only their own outgoing swipes; writes only via `like_user` / `pass_user` / `rewind_pass`. |
+| `daily_usage` | `user_id`, `day` (Lagos date), `likes` (≤50), `rewinds` (≤3); `supers` in P5 |
+| `matches` | `id`, `user_a` < `user_b` (unique pair → exactly one match), `created_at`, `seen_by_a`, `seen_by_b` (P3); `expires_at`, `first_message_at`, `status` arrive with chat (P4) |
 | `top_picks` | `user_id`, `day`, `pick_id`, `rank` |
 | `blocks` | `blocker_id`, `blocked_id` |
 
@@ -173,6 +173,8 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | Delete: hidden now, undo for 14 days, then erased (banned NIN hash kept) | `check_profile_settings` (server clock), `accounts_due_for_erasure()` + `erase_account()` (service role only), daily erase-accounts job (files via the Storage API first) |
 | One NIN = one account; banned NINs rejected | Unique index on `identity_verifications.id_hash` (passed rows) + `banned_identities` check inside the verification function |
 | Mutual like → exactly one match | `like_user()` function + unique (`user_a`,`user_b`) |
+| Who can appear in the deck, and who can be liked | One shared rule, `is_deck_candidate(viewer, target)`; `discover_deck()` orders note-likes first, then trip minutes + a daily shuffle |
+| Nobody sees who liked them (free) | RLS on `swipes` (own outgoing only); only note-likes surface, as the note on a deck card |
 | Chat only between matched, unblocked users | RLS on `messages` + realtime authorisation |
 | 72h expiry | pg_cron every minute: `status='expired'` where `expires_at < now()` and `first_message_at is null` |
 | Daily limits | Counters inside `like_user()`, in the same transaction |
