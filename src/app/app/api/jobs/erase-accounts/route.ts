@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /**
  * Daily job: erase accounts whose 14-day undo window has passed (NDPA right to erasure).
  * Called by the scheduler with `Authorization: Bearer <CRON_SECRET>`. For each account it
- * deletes the member's photo and voice files through the Storage API, then erases the
+ * deletes the member's photo, voice-intro and chat voice-note files through the Storage API, then erases the
  * account in the database (which keeps only a banned person's NIN hash).
  */
 const BUCKETS = ["photos", "voice"] as const;
@@ -35,6 +35,18 @@ export async function POST(request: Request) {
             .remove(files.map((f) => `${id}/${f.name}`));
           if (rmError) throw new Error(`remove ${bucket}: ${rmError.message}`);
         }
+      }
+      // Voice notes they sent in chats live under each chat's folder, not theirs.
+      const { data: notes, error: notesError } = await admin
+        .from("messages")
+        .select("voice_path")
+        .eq("sender", id)
+        .not("voice_path", "is", null);
+      if (notesError) throw new Error(`list voice notes: ${notesError.code}`);
+      const paths = (notes ?? []).map((n) => n.voice_path as string);
+      if (paths.length) {
+        const { error: rmNotes } = await admin.storage.from("chat-voice").remove(paths);
+        if (rmNotes) throw new Error(`remove voice notes: ${rmNotes.message}`);
       }
       const { error: eraseError } = await admin.rpc("erase_account", { uid: id });
       if (eraseError) throw new Error(`erase: ${eraseError.code}`);
