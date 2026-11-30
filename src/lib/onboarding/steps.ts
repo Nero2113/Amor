@@ -1,4 +1,4 @@
-/** The 8 onboarding steps, in order (design: "build your scrapbook"). */
+/** The 9 onboarding steps, in order (design: "build your scrapbook"). */
 export const STEPS = [
   "consent",
   "about",
@@ -6,6 +6,7 @@ export const STEPS = [
   "verify",
   "photos",
   "prompts",
+  "tastes",
   "voice",
   "review",
 ] as const;

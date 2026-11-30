@@ -128,7 +128,7 @@ export async function savePrompts(_prev: StepState, form: FormData): Promise<Ste
   if (error) return { ...fail("prompts", error.code), values: valuesOf(form) };
   if (!(await advance(supabase, uid, "prompts")))
     return { ...fail("prompts progress"), values: valuesOf(form) };
-  redirect("/onboarding/voice");
+  redirect("/onboarding/tastes");
 }
 
 export async function finishOnboarding(): Promise<StepState> {

@@ -159,6 +159,17 @@
         "limit": "Up to 300 characters",
         "numbered": "Prompt {n}"
       },
+      "tastes": {
+        "title": "What you love (and can't stand)",
+        "body": "Tap 3 to 5 things you love, and up to 5 you can't stand. They go on your profile as stickers.",
+        "loves": "Things I love",
+        "lovesHint": "Pick 3 to 5",
+        "hates": "Things I can't stand",
+        "hatesHint": "Up to 5, if you like",
+        "count": "{n} of 5",
+        "error": "Pick 3 to 5 things you love, and up to 5 you can't stand.",
+        "save": "Save"
+      },
       "voice": {
         "title": "Add a voice intro",
         "body": "Say hello in up to 30 seconds. It's optional, but people love hearing a real voice.",
