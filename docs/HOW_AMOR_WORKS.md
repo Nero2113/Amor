@@ -95,10 +95,10 @@ The code email is `supabase/templates/code.html`, used locally, in CI and in the
 
 ## 5c. Onboarding ("build your scrapbook")
 
-Eight steps, each adding a piece to your scrapbook: consent (an index card of promises), about you (a "HELLO, my name is" tag, a ticket-stub birthday, stickers), area (a doodle map of Lagos, or the waitlist if you're elsewhere), verification (a postcard; switched off for now), photos, prompts (sticky notes), voice intro (a cassette), and review (your finished scrapbook).
+Nine steps, each adding a piece to your scrapbook: consent (an index card of promises), about you (a "HELLO, my name is" tag, a ticket-stub birthday, stickers), area (a doodle map of Lagos, or the waitlist if you're elsewhere), verification (a postcard; switched off for now), photos, prompts (sticky notes), loves and can't stand (stickers), voice intro (a cassette), and review (your finished scrapbook).
 
 - **Saved as you go:** every step writes to the database as you, so closing the app and coming back resumes at the right step (`src/lib/onboarding/steps.ts`). You can go back to earlier steps but not skip ahead.
-- **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent, 3 prompt answers and 2 photos (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
+- **Rules the app can't skip** live in the database: 18+ only, an area must belong to the chosen city, and onboarding can't finish without consent, 3 prompt answers, 2 photos (one in frame 1) and 3 loves (`supabase/migrations/20261129000001_onboarding.sql`). Consent records what you agreed to and when (NDPA).
 - **Routing without a database lookup:** when you finish, the database marks your login token "onboarded" (app_metadata, which members can't edit). The proxy uses that to send unfinished members to onboarding and finished ones past it.
 - **Photos (step 5):** six numbered polaroids in reading order (1 2 3 / 4 5 6); frame 1 is your main photo. Tap an empty frame (or, on a computer, drag a photo onto it) and the photo opens full screen in the **darkroom** (`src/components/photos/PhotoEditor.tsx`):
   - **Crop:** the whole photo sits under a white 4:5 polaroid window; drag, pinch, scroll or use the slider to choose what shows. Arrow keys and + / − work too. The crop (a focus point and a zoom) is saved with the photo, and every frame, whatever its shape, shows that part (`src/lib/photos/crop.ts`).
@@ -120,12 +120,24 @@ Eight steps, each adding a piece to your scrapbook: consent (an index card of pr
   - On the profile, the cassette strip is a play button; the reels speed up while it plays.
 - **Testing:** the full journey runs in CI on real Supabase. This build machine has no Supabase data API, so those browser tests report as skipped here rather than pretending to pass.
 
+## 5d. Discover, likes and matches (Phase 3)
+
+- **The deck** (`src/components/discover/Deck.tsx`): taped polaroid cards with the main photo (your crop), name and age, the verification mark, "Yaba · ~25 min away" and the first prompt on a sticky note. Swipe right to like, left to pass: drag with a finger or mouse ("LIKE" / "NOPE" stamps fade in; short drags spring back), use the Pass / Rewind / Like buttons, or press ← / → on a keyboard. Each decision is saved before the next, so a double tap or a fast fling counts once. More cards load when 5 are left; with nobody left, a friendly note suggests a wider age range.
+- **Who you see** (`is_deck_candidate`, one rule for the deck and for liking): visible members in your city, whose gender and interests match yours both ways, inside your age range (Filters, 18–99 by default), whom you haven't liked, passed (unless rewound) or matched. Waitlisted, paused, deleting, banned and (with the switch on) unverified people never appear.
+- **Order** (`discover_deck`): people who liked you **with a note** first, with the note pinned on their card; then everyone else, with **people close to you coming up more often**: travel time between neighbourhoods plus a small daily shuffle, so nearby people mostly come first and some from further away are mixed in. Plain likes aren't marked and don't change the order: seeing who liked you is Amor Plus (Phase 7).
+- **Closeness, behind the scenes** (`supabase/migrations/20261130000001_areas_travel.sql`): 57 Lagos neighbourhoods with approximate centre points and Island/Mainland side; travel times estimated from the distance between centres (×1.4 for roads, 22 km/h, +15 min across the bridge). Cards show trip times rounded to 5 minutes (10 over an hour), never exact. Onboarding has an optional "Use my location": the phone picks the nearest neighbourhood itself, and the location is never saved or sent. No GPS is stored anywhere.
+- **Limits** (per day, starting midnight in Lagos): 50 likes (then a note says more come at midnight; passing still works) and 3 rewinds. Rewind brings back today's most recent pass. Otherwise a passed person never reappears.
+- **The full profile** (owner request 2026-11-30; `src/components/profile/FullProfile.tsx`): tap a card's photo or **"See {name}'s profile"** to see everything before deciding: every photo big, one at a time (‹ › buttons, swipe, ← / →, "Photo 2 of 4"; tap a photo for edge to edge with zoom), name, age, area and trip time, the verified mark, **Loves** and **Can't stand** stickers, all 3 prompts and the voice intro. Full screen on phones, a large panel on laptops (photos left, details right). Pass / **Like with a note** (1–140 characters) / Like stay pinned at the bottom; closing returns to the same card. Matches opened from Likes use the same view, without Pass / Like.
+- **Loves and can't stand** (`supabase/migrations/20261201000001_tastes.sql`): one fixed, Lagos-flavoured list of 40 (jollof, owambe, Afrobeats… traffic, NEPA taking light), in `docs/CONTENT_DRAFTS.md`. Members tap 3–5 loves and up to 5 can't-stands (never both) in a new onboarding step after the prompts (onboarding now has 9 steps), and can change them from Profile ("Edit loves"). Saved only through `save_tastes`; others see them under the same rules as photos and prompts. Finishing onboarding needs 3 loves; un-pausing never does, so members from before this change aren't blocked.
+- **Matches:** a like back makes exactly one match. Whoever completes it sees **"It's a match!"** straight away (both polaroids taped together, falling hearts); the other person sees it once, the next time they open Discover. The **Likes tab** lists your matches, newest first. Chats arrive in Phase 4.
+- Members never write likes, passes or matches directly: only `like_user`, `pass_user` and `rewind_pass` can, so the rules and limits can't be skipped.
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 142 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 109 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), trip labels, nearest area, swipe decisions, age range, loves / can't-stand picking, colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 166 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 226 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 

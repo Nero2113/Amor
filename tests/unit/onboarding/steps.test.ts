@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STEPS, currentStep, nextStep, canOpen } from "@/lib/onboarding/steps";
 
 describe("onboarding steps", () => {
-  it("has the 8 approved steps in order", () => {
+  it("has the 9 approved steps in order", () => {
     expect(STEPS).toEqual([
       "consent",
       "about",
@@ -10,6 +10,7 @@ describe("onboarding steps", () => {
       "verify",
       "photos",
       "prompts",
+      "tastes",
       "voice",
       "review",
     ]);
@@ -47,6 +48,8 @@ describe("onboarding steps", () => {
   it("moves forward one step at a time", () => {
     expect(nextStep("consent")).toBe("about");
     expect(nextStep("voice")).toBe("review");
+    expect(nextStep("prompts")).toBe("tastes");
+    expect(nextStep("tastes")).toBe("voice");
     expect(nextStep("review")).toBe("done");
   });
 
@@ -64,5 +67,21 @@ describe("onboarding steps", () => {
     expect(
       currentStep({ consented: false, profile: { onboarding_step: "area", status: "paused" } }),
     ).toBe("done");
+  });
+});
+
+describe("when finishing is refused", () => {
+  it("sends people to the step that fixes it", async () => {
+    const { stepToFix } = await import("@/lib/onboarding/steps");
+    expect(stepToFix("pick at least 3 things you love before finishing onboarding")).toBe("tastes");
+    expect(stepToFix("answer 3 prompts before finishing onboarding")).toBe("prompts");
+    expect(stepToFix("add at least 2 photos before finishing onboarding")).toBe("photos");
+    expect(stepToFix("put a photo in frame 1 (your main photo) before finishing onboarding")).toBe(
+      "photos",
+    );
+    expect(stepToFix("agree to the Terms and Privacy policy before finishing onboarding")).toBe(
+      "consent",
+    );
+    expect(stepToFix("something else")).toBeNull();
   });
 });

@@ -83,6 +83,16 @@ const photoCount = (page: Page, n: number) =>
     timeout: 20_000,
   });
 const VO = S.voice;
+const TA = S.tastes;
+/** Tap stickers in "Things I love" and "Things I can't stand". */
+async function pickTastes(page: Page, loves: string[], hates: string[]) {
+  for (const [kind, names] of [
+    ["tastes-love", loves],
+    ["tastes-hate", hates],
+  ] as const)
+    for (const name of names)
+      await page.getByTestId(kind).getByRole("button", { name, exact: true }).click();
+}
 /** Record on the cassette for about `ms` milliseconds (the fake microphone plays a tone). */
 const recordVoice = async (page: Page, ms: number) => {
   await page.getByRole("button", { name: VO.record }).click();
@@ -101,6 +111,9 @@ const toVoice = async (page: Page, tag: string) => {
     await page.getByLabel(S.prompts.numbered.replace("{n}", String(i))).selectOption({ index: i });
     await page.getByLabel(`${S.prompts.answer} ${i}`).fill(`Answer number ${i}.`);
   }
+  await page.getByRole("button", { name: app.onboarding.next }).click();
+  await expect(page).toHaveURL(`${APP}/onboarding/tastes`);
+  await pickTastes(page, ["Jollof", "Suya", "Beach days"], []);
   await page.getByRole("button", { name: app.onboarding.next }).click();
   await expect(page).toHaveURL(`${APP}/onboarding/voice`);
 };
@@ -122,7 +135,7 @@ const noSerious = async (page: Page) => {
 };
 
 test.describe("onboarding: build your scrapbook", () => {
-  test("a new member goes through all 8 steps and lands in the app", async ({ page }, testInfo) => {
+  test("a new member goes through all 9 steps and lands in the app", async ({ page }, testInfo) => {
     const shot = (name: string) =>
       page.screenshot({ path: `screenshots/onboarding-${name}-${testInfo.project.name}.png` });
     await startNew(page, "onboard");
@@ -167,10 +180,32 @@ test.describe("onboarding: build your scrapbook", () => {
     await shot("6-prompts");
     await page.getByRole("button", { name: app.onboarding.next }).click();
 
+    // Loves and can't stand: 3 to 5 loves (Continue waits for 3), up to 5 can't-stands.
+    await expect(page).toHaveURL(`${APP}/onboarding/tastes`);
+    const next = page.getByRole("button", { name: app.onboarding.next });
+    await pickTastes(page, ["Jollof", "Owambe"], []);
+    await expect(next).toBeDisabled();
+    await pickTastes(page, ["Beach days", "Afrobeats", "Live music"], ["Traffic"]);
+    const loves = page.getByTestId("tastes-love");
+    await expect(loves.getByRole("button", { name: "Gym", exact: true })).toBeDisabled(); // a 6th
+    await expect(page.getByText(`${TA.lovesHint} · ${TA.count.replace("{n}", "5")}`)).toBeVisible();
+    await expect(next).toBeEnabled();
+    await noSerious(page);
+    await shot("7-tastes");
+    await next.click();
+
+    await expect(page).toHaveURL(`${APP}/onboarding/voice`);
+    // Going back shows the picks still there.
+    await page.goBack();
+    await expect(loves.getByRole("button", { name: "Jollof", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.goForward();
     await expect(page).toHaveURL(`${APP}/onboarding/voice`);
     await expect(page.getByTestId("cassette")).toBeVisible();
     await noSerious(page);
-    await shot("7-voice");
+    await shot("8-voice");
     await recordVoice(page, 2500);
     await page.getByRole("button", { name: VO.save }).click();
     await expect(page.getByText(VO.saved)).toBeVisible();
@@ -183,7 +218,7 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(book.getByText("Party jollof. No contest.")).toBeVisible();
     await expect(book.locator("img")).toHaveCount(2); // their 2 photos are in the polaroids
     await noSerious(page);
-    await shot("8-review");
+    await shot("9-review");
     await page.getByRole("button", { name: S.review.cta }).click();
 
     await expect(page).toHaveURL(`${APP}/discover`);
@@ -242,6 +277,30 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(page).toHaveURL(/\/onboarding/);
     await page.goto(`${APP}/onboarding`);
     await expect(page).toHaveURL(`${APP}/onboarding/area`);
+  });
+
+  test("'Use my location' suggests the nearest area without sending the location anywhere", async ({
+    page,
+    context,
+  }) => {
+    // A made-up spot near Yaba (no real person's location).
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 6.5123, longitude: 3.3811 });
+    const sent: string[] = [];
+    page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+    await startNew(page, "locate");
+    await agree(page);
+    await aboutMe(page);
+    await expect(page).toHaveURL(`${APP}/onboarding/area`);
+    sent.length = 0;
+    await page.getByRole("button", { name: S.area.useLocation }).click();
+    await expect(page.getByText(`${S.area.yourArea}: Yaba`)).toBeVisible();
+    expect(
+      sent.filter((x) => x.includes("6.512") || x.includes("3.381")),
+      "the phone's location never leaves the device",
+    ).toEqual([]);
+    await page.getByRole("button", { name: app.onboarding.next }).click();
+    await expect(page).toHaveURL(`${APP}/onboarding/verify`);
   });
 
   test("people outside Lagos join the waitlist and carry on", async ({ page }) => {

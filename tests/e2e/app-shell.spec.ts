@@ -34,11 +34,14 @@ test.describe("app shell", () => {
       await nav.getByRole("link", { name: tab.label }).click();
       await expect(page).toHaveURL(`${APP}${tab.href}`);
       if (tab.href === "/discover") {
-        // Discover shows a scrapbook preview of the swipe deck until Phase 3.
+        // Discover is the swipe deck.
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(tab.label);
-        await expect(page.getByText(app.discover.note)).toBeVisible();
+        await expect(page.getByRole("region", { name: app.discover.deck.label })).toBeVisible();
+      } else if (tab.href === "/likes") {
+        // Likes shows your matches (owner, 2026-11-30).
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.likes.title);
       } else if (tab.href === "/profile") {
-        // Profile is built (the scrapbook); the other tabs are still placeholders.
+        // Profile is built (the scrapbook); Chats is still a placeholder.
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(app.profile.title);
         await expect(page.getByTestId("scrapbook")).toBeVisible();
       } else {

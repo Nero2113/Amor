@@ -1,3 +1,4 @@
+import { sampleTastes } from "@/lib/tastes/sample";
 import type { ScrapbookProfile } from "./ProfileScrapbook";
 
 /** Example member for previews (scenery photos, never a real person). */
@@ -16,4 +17,6 @@ export const SAMPLE_PROFILE: ScrapbookProfile = {
   ],
   voiceIntroSeconds: 24,
   myType: ["Ambitious", "Funny", "Loves an owambe"],
+  loves: sampleTastes("jollof", "owambe", "beach-days"),
+  hates: sampleTastes("traffic"),
 };

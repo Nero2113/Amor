@@ -92,6 +92,7 @@ select is(pg_temp.frames('00000000-0000-0000-0000-0000000000d2'), '1=1.webp', 'n
 
 -- ---------- Finishing onboarding needs 2 photos ----------
 insert into public.consents (user_id, terms_version, privacy_version) values ('00000000-0000-0000-0000-0000000000e3', 'v', 'v');
+insert into public.profile_tastes (user_id, taste_id, kind) values ('00000000-0000-0000-0000-0000000000e3', 'jollof', 'love'), ('00000000-0000-0000-0000-0000000000e3', 'suya', 'love'), ('00000000-0000-0000-0000-0000000000e3', 'owambe', 'love'); -- 3 loves (finishing needs them)
 insert into public.prompt_answers (user_id, position, prompt_id, answer)
 select '00000000-0000-0000-0000-0000000000e3', n, n, 'Answer ' || n from generate_series(1, 3) n;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000e3');

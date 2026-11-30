@@ -2,12 +2,13 @@ import "server-only";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { loadPhotos } from "@/lib/photos/data";
 import { loadVoice } from "@/lib/voice/data";
+import type { Taste } from "@/lib/tastes/data";
 import type { createServerClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
 
 /**
- * A member's scrapbook (name, age, area, photos, prompts), read as the viewer: row security
+ * A member's scrapbook (name, age, area, every photo, prompts, loves and can't-stands), read as the viewer: row security
  * decides who is visible, and only the age (never the birthday) is shared. Null if not visible.
  */
 export async function loadScrapbook(
@@ -21,7 +22,7 @@ export async function loadScrapbook(
     .maybeSingle();
   if (error) throw new Error(`profile: could not read (${error.code})`);
   if (!p) return null;
-  const [{ data: age }, { data: answers }, photos, voice] = await Promise.all([
+  const [{ data: age }, { data: answers }, photos, voice, { data: picks }] = await Promise.all([
     supabase.rpc("person_age", { pid: uid }),
     supabase
       .from("prompt_answers")
@@ -30,7 +31,19 @@ export async function loadScrapbook(
       .order("position"),
     loadPhotos(supabase, uid),
     loadVoice(supabase, uid),
+    supabase
+      .from("profile_tastes")
+      .select("kind, tastes(id, label, emoji, position)")
+      .eq("user_id", uid),
   ]);
+  type Pick = { kind: string; tastes: (Taste & { position: number }) | null };
+  const sorted = ((picks ?? []) as unknown as Pick[])
+    .filter((x) => x.tastes)
+    .sort((a, b) => a.tastes!.position - b.tastes!.position);
+  const of = (kind: string): Taste[] =>
+    sorted
+      .filter((x) => x.kind === kind)
+      .map(({ tastes: t }) => ({ id: t!.id, label: t!.label, emoji: t!.emoji }));
   const area = (p.areas as unknown as { name: string } | null)?.name;
   return {
     name: p.first_name,
@@ -45,6 +58,8 @@ export async function loadScrapbook(
     })),
     voiceIntroSeconds: voice?.durationS,
     voiceUrl: voice?.url,
+    loves: of("love"),
+    hates: of("hate"),
     prompts: (answers ?? []).map((a) => ({
       question: (a.prompts as unknown as { text: string } | null)?.text ?? "",
       answer: a.answer as string,

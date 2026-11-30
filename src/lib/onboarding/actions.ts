@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
 import { advance } from "./progress";
+import { stepToFix } from "./steps";
 import { validateAbout, validateCity, validatePrompts } from "./validate";
 
 export type StepState = {
@@ -128,13 +129,19 @@ export async function savePrompts(_prev: StepState, form: FormData): Promise<Ste
   if (error) return { ...fail("prompts", error.code), values: valuesOf(form) };
   if (!(await advance(supabase, uid, "prompts")))
     return { ...fail("prompts progress"), values: valuesOf(form) };
-  redirect("/onboarding/voice");
+  redirect("/onboarding/tastes");
 }
 
 export async function finishOnboarding(): Promise<StepState> {
   const { supabase, uid } = await member();
   const { error } = await supabase.from("profiles").update({ status: "active" }).eq("id", uid);
-  if (error) return fail("finish", error.code);
+  if (error) {
+    // Something is still missing (e.g. loves, for people who were part-way through when that
+    // step was added): go to the step that fixes it rather than a dead-end "try again".
+    const fix = error.code === "23514" ? stepToFix(error.message) : null;
+    if (fix) redirect(`/onboarding/${fix}`);
+    return fail("finish", error.code);
+  }
   // The database marked the login token as onboarded; fetch a fresh token that carries it.
   // If that fails, the refresh route tries again (or asks them to sign in once more).
   const refreshed = await supabase.auth.refreshSession();

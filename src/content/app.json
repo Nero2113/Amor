@@ -112,7 +112,11 @@
         "cityLabel": "Which city are you in?",
         "join": "Join the waitlist",
         "backToLagos": "I'm in Lagos after all",
-        "error": "Choose your area to continue."
+        "error": "Choose your area to continue.",
+        "useLocation": "Use my location",
+        "locating": "Finding your area…",
+        "locationPrivacy": "Used once, on your phone, to suggest your area. Your location is never saved or sent.",
+        "locationDenied": "We couldn't get your location. Pick your area from the list."
       },
       "waitlist": {
         "title": "You're on the list",
@@ -155,6 +159,17 @@
         "limit": "Up to 300 characters",
         "numbered": "Prompt {n}"
       },
+      "tastes": {
+        "title": "What you love (and can't stand)",
+        "body": "Tap 3 to 5 things you love, and up to 5 you can't stand. They go on your profile as stickers.",
+        "loves": "Things I love",
+        "lovesHint": "Pick 3 to 5",
+        "hates": "Things I can't stand",
+        "hatesHint": "Up to 5, if you like",
+        "count": "{n} of 5",
+        "error": "Pick 3 to 5 things you love, and up to 5 you can't stand.",
+        "save": "Save"
+      },
       "voice": {
         "title": "Add a voice intro",
         "body": "Say hello in up to 30 seconds. It's optional, but people love hearing a real voice.",
@@ -195,7 +210,11 @@
     "myType": "My type",
     "emptyNote": "Your scrapbook fills in as you set up your profile.",
     "playVoice": "Play {name}'s voice intro",
-    "pauseVoice": "Pause voice intro"
+    "pauseVoice": "Pause voice intro",
+    "loves": "Loves",
+    "hates": "Can't stand",
+    "addTastes": "Add what you love",
+    "editTastes": "Edit loves"
   },
   "settings": {
     "title": "Settings",
@@ -242,7 +261,53 @@
     "pass": "Swipe left to pass",
     "deckLabel": "Preview of the swipe deck: a stack of taped polaroids, the top one swiping right with a like.",
     "topPick": "Top pick",
-    "stamp": "LIKE"
+    "stamp": "LIKE",
+    "filters": {
+      "open": "Filters",
+      "age": "Ages",
+      "from": "From",
+      "to": "To",
+      "closeness": "People close to you come up more often. Everyone in Lagos can still appear.",
+      "save": "Save",
+      "saved": "Saved. Your deck will follow these."
+    },
+    "deck": {
+      "label": "People to discover",
+      "like": "Like",
+      "pass": "Pass",
+      "rewind": "Rewind",
+      "likeName": "Like {name}",
+      "passName": "Pass on {name}",
+      "stampLike": "LIKE",
+      "stampPass": "NOPE",
+      "likedYou": "{name} liked you",
+      "keysHint": "Tip: use ← and → on your keyboard.",
+      "limit": "You've used today's 50 likes. More at midnight. You can still pass.",
+      "rewindLimit": "You've used today's 3 rewinds. More at midnight.",
+      "rewindNone": "Nothing to bring back today.",
+      "emptyTitle": "You've seen everyone for now",
+      "emptyBody": "New people join every day. Check back soon, or widen your age range.",
+      "loadError": "We couldn't load your deck just now. Pull down or come back in a moment.",
+      "openProfile": "{name}'s profile",
+      "close": "Close",
+      "likeNote": "Like with a note",
+      "noteTitle": "Add a note to your like",
+      "noteLabel": "Your note to {name}",
+      "noteHint": "Say something about their profile. Up to 140 characters.",
+      "sendLike": "Send like",
+      "noteCount": "{n} of 140",
+      "profileLoading": "Opening the scrapbook…",
+      "profileGone": "This profile isn't available any more.",
+      "seeProfile": "See {name}'s profile",
+      "noteShort": "Note"
+    },
+    "match": {
+      "title": "It's a match!",
+      "body": "You and {name} like each other.",
+      "keepSwiping": "Keep swiping",
+      "seeProfile": "See {name}'s profile",
+      "chatSoon": "Chats open in the next update, so say hello soon."
+    }
   },
   "photos": {
     "editor": {
@@ -281,7 +346,8 @@
       "hint": "Double-tap or pinch to zoom · drag to look around",
       "prev": "Previous photo",
       "next": "Next photo",
-      "close": "Close"
+      "close": "Close",
+      "photos": "{name}'s photos"
     }
   },
   "people": {
@@ -293,5 +359,13 @@
     "notFoundBody": "They may have paused or deleted their account, or they haven't been verified yet.",
     "backToDiscover": "Back to Discover",
     "back": "Back"
+  },
+  "likes": {
+    "title": "Your matches",
+    "body": "People you've matched with. Chats arrive in the next update.",
+    "emptyTitle": "No matches yet",
+    "emptyBody": "When someone you like likes you back, they'll be taped in here.",
+    "matched": "Matched {when}",
+    "open": "Open {name}'s profile"
   }
 }

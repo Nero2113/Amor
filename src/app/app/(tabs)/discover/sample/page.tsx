@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SampleDeck } from "@/components/discover/SampleDeck";
+import type { DeckCard } from "@/lib/discover/deck";
+
+export const metadata: Metadata = { title: "Discover preview", robots: { index: false } };
+
+/** The deck with made-up cards and scenery photos (no real people), for design reviews.
+ *  Swiping works on screen; nothing is saved and nobody real is liked (no server calls). Hidden in production unless SHOW_DESIGN=1. */
+const SAMPLE_CARDS: DeckCard[] = [
+  {
+    id: "00000000-0000-4000-8000-0000000000c1",
+    name: "Chioma",
+    age: 27,
+    place: "Yaba · your area",
+    verified: true,
+    note: "Party jollof or nothing. Suya at Yaba this weekend?",
+    photo: {
+      url: "/samples/palm-tall.jpg",
+      width: 800,
+      height: 1400,
+      crop: { x: 0.5, y: 0.4, zoom: 1 },
+    },
+    prompt: {
+      question: "My perfect Lagos Saturday looks like…",
+      answer: "Beach in the morning, owambe at night.",
+    },
+  },
+  {
+    id: "00000000-0000-4000-8000-0000000000c2",
+    name: "Tolu",
+    age: 29,
+    place: "Surulere · ~10 min away",
+    verified: false,
+    note: null,
+    photo: {
+      url: "/samples/lagoon-wide.jpg",
+      width: 1600,
+      height: 900,
+      crop: { x: 0.4, y: 0.5, zoom: 1 },
+    },
+    prompt: { question: "Jollof, fried rice or ofada?", answer: "Ofada with ayamase. Fight me." },
+  },
+  {
+    id: "00000000-0000-4000-8000-0000000000c3",
+    name: "Ngozi",
+    age: 31,
+    place: "Lekki Phase 1 · ~1 hr 10 min away",
+    verified: true,
+    note: null,
+    photo: null,
+    prompt: null,
+  },
+];
+
+export default function DiscoverPreviewPage() {
+  if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
+  return (
+    <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
+      <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+      <SampleDeck
+        cards={SAMPLE_CARDS}
+        me={{
+          url: "/samples/lagoon-wide.jpg",
+          width: 1600,
+          height: 900,
+          crop: { x: 0.5, y: 0.5, zoom: 1 },
+        }}
+      />
+    </div>
+  );
+}

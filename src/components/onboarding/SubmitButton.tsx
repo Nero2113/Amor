@@ -4,10 +4,10 @@ import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/Button";
 
 /** The step's main taped-label button; disabled while saving. */
-export function SubmitButton({ children }: { children: string }) {
+export function SubmitButton({ children, disabled }: { children: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="lg" disabled={pending} className="w-full">
+    <Button type="submit" size="lg" disabled={pending || disabled} className="w-full">
       {children}
     </Button>
   );
