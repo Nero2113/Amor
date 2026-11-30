@@ -1,9 +1,11 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
 import { safetyFlags } from "@/lib/safety/patterns";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CHAT_VOICE_LIMITS, checkVoice, VoiceError } from "@/lib/voice/check";
 import { createServerClient } from "@/lib/supabase/server";
 import { MESSAGE_COLUMNS, signVoice, toMessage, type MessageRow } from "./data";
 import { MAX_MESSAGE, type ChatMessage } from "./types";
@@ -67,4 +69,53 @@ export async function newerThan(matchId: string, after: string): Promise<ChatMes
   const rows = (data ?? []) as MessageRow[];
   const voice = await signVoice(supabase, rows);
   return rows.map((r) => toMessage(r, uid, r.voice_path ? voice.get(r.voice_path) : undefined));
+}
+
+/** Send a voice note (up to 60 seconds): checked, then uploaded by the server, then sent. */
+export async function sendVoice(
+  form: FormData,
+): Promise<{ message?: ChatMessage; error?: string }> {
+  const matchId = String(form.get("match") ?? "");
+  const file = form.get("voice");
+  if (!UUID.test(matchId)) return { error: C.gone };
+  if (!(file instanceof File)) return { error: C.voiceFailed };
+  const { supabase, uid } = await member();
+  const data = Buffer.from(await file.arrayBuffer());
+  let clip;
+  try {
+    clip = checkVoice(data, Number(form.get("seconds")), CHAT_VOICE_LIMITS);
+  } catch (e) {
+    if (e instanceof VoiceError) return { error: e.message };
+    throw e;
+  }
+  const admin = createAdminClient();
+  if (!admin) {
+    console.error("chats: SUPABASE_SERVICE_ROLE_KEY is not set");
+    return { error: C.voiceFailed };
+  }
+  const path = `${matchId}/${randomUUID()}.${clip.extension}`;
+  const up = await admin.storage
+    .from("chat-voice")
+    .upload(path, data, { contentType: clip.contentType });
+  if (up.error) {
+    console.error(`chats: voice upload failed (${up.error.message})`);
+    return { error: C.voiceFailed };
+  }
+  const { data: row, error } = await admin.rpc("send_message", {
+    p_sender: uid,
+    p_match: matchId,
+    p_kind: "voice",
+    p_body: null,
+    p_voice_path: path,
+    p_voice_seconds: Math.max(1, Math.round(clip.durationS)),
+    p_flags: [],
+  });
+  if (error) {
+    await admin.storage.from("chat-voice").remove([path]); // not sent: don't keep the file
+    if (error.code === "P0002") return { error: C.gone };
+    console.error(`chats: voice note not sent (${error.code})`);
+    return { error: C.voiceFailed };
+  }
+  const links = await signVoice(supabase, [row as MessageRow]);
+  return { message: toMessage(row as MessageRow, uid, links.get(path)) };
 }

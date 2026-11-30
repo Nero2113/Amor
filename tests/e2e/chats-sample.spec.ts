@@ -39,6 +39,7 @@ test("a chat: bubbles, a safety tip on a money request, sending", async ({ page 
   const log = page.getByRole("log");
   await expect(log.getByText("Send me 5k for fuel abeg")).toBeVisible();
   await expect(log.getByText(app.safety.moneyTip)).toBeVisible();
+  await expect(log.getByTestId("voice-note")).toContainText("0:24");
   const box = page.getByLabel(C.messageLabel.replace("{name}", "Tolu"));
   const send = page.getByRole("button", { name: C.send });
   await expect(send).toBeDisabled(); // empty

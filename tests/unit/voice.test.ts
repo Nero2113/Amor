@@ -44,3 +44,21 @@ describe("checkVoice: only short, real audio recordings are kept", () => {
     expect(() => checkVoice(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), 3)).toThrow(VoiceError);
   });
 });
+
+describe("chat voice notes (60 seconds, 1.2 MB)", () => {
+  const CHAT = { seconds: 60, bytes: 1.2 * 1024 * 1024 };
+  const webmOf = (bytes: number) =>
+    Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(bytes - 4, 1)]);
+  it("takes a 45-second, 900 KB note", () => {
+    expect(checkVoice(webmOf(900 * 1024), 45, CHAT).durationS).toBe(45);
+  });
+  it("refuses 61 seconds", () => {
+    expect(() => checkVoice(webmOf(5000), 61, CHAT)).toThrow(VoiceError);
+  });
+  it("refuses 1.3 MB", () => {
+    expect(() => checkVoice(webmOf(1.3 * 1024 * 1024), 30, CHAT)).toThrow(VoiceError);
+  });
+  it("voice intros keep their 30-second limit", () => {
+    expect(() => checkVoice(webmOf(5000), 45)).toThrow(VoiceError);
+  });
+});

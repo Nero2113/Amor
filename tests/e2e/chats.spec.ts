@@ -5,7 +5,12 @@ import { newEmail } from "./support/mailbox";
 import { APP, signIn } from "./support/sign-in";
 
 const C = app.chats;
-test.use({ storageState: { cookies: [], origins: [] } });
+test.use({
+  storageState: { cookies: [], origins: [] },
+  // Chromium's fake microphone (a test tone), so voice notes can really be recorded.
+  launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
+  permissions: ["microphone"],
+});
 test.beforeEach(async () => {
   test.skip(!(await hasDataApi()), "needs the Supabase data API (runs in CI on real Supabase)");
 });
@@ -77,4 +82,32 @@ test("a match nobody wrote to for 72 hours is gone", async ({ browser }) => {
   await expect(a.page.getByRole("link", { name: new RegExp(b.name) })).toHaveCount(0);
   await a.page.goto(`${APP}/chats/${match}`);
   await expect(a.page.getByTestId("chat-not-found")).toBeVisible();
+});
+
+test("a voice note is recorded, sent and played", async ({ browser }) => {
+  const tag = Math.random().toString(36).slice(2, 6);
+  const a = await member(browser, `Voc${tag}`);
+  const b = await member(browser, `Ear${tag}`);
+  const match = await makeMatch(a.id, b.id);
+  await b.page.goto(`${APP}/chats/${match}`);
+  await a.page.goto(`${APP}/chats/${match}`);
+  await a.page.getByRole("button", { name: C.record }).click();
+  await expect(a.page.getByRole("status").filter({ hasText: /Recording/ })).toBeVisible();
+  await a.page.waitForTimeout(2200);
+  await a.page.getByRole("button", { name: C.stopRecording }).click();
+  await a.page.getByRole("button", { name: /Send voice note \(0:0\d\)/ }).click();
+  await expect(a.page.getByRole("log").getByTestId("voice-note")).toBeVisible();
+  // B gets it live and can play it.
+  const note = b.page.getByRole("log").getByTestId("voice-note");
+  await expect(note).toBeVisible({ timeout: 7000 });
+  await expect(note).toContainText(/0:0\d/);
+  await expect
+    .poll(
+      () =>
+        note.getByTestId("voice-note-audio").evaluate((el) => (el as HTMLAudioElement).duration),
+      { timeout: 7000 },
+    )
+    .toBeGreaterThan(0);
+  await note.getByRole("button", { name: /Play voice note/ }).click();
+  await expect(note.getByRole("button", { name: C.pauseNote })).toBeVisible();
 });

@@ -28,6 +28,8 @@ export type ChatPerson = { id: string | null; name: string; photo?: MatchPhoto; 
 export type ChatActions = {
   sendText: (matchId: string, body: string) => Promise<{ message?: ChatMessage; error?: string }>;
   newerThan: (matchId: string, after: string) => Promise<ChatMessage[]>;
+  /** Voice notes (form: match, voice file, seconds). Left out in previews without a mic. */
+  sendVoice?: (form: FormData) => Promise<{ message?: ChatMessage; error?: string }>;
 };
 
 export const MAX_MESSAGE = 1000;

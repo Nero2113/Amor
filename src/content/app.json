@@ -393,6 +393,15 @@
     "log": "Messages with {name}",
     "loadFailed": "We couldn't load your chats just now. Pull down or come back in a moment.",
     "notFound": "This chat isn't available.",
-    "notFoundBody": "It may have ended, or the other person isn't around any more."
+    "notFoundBody": "It may have ended, or the other person isn't around any more.",
+    "record": "Record a voice note",
+    "stopRecording": "Stop recording",
+    "recording": "Recording… {time}",
+    "sendVoice": "Send voice note ({time})",
+    "discardVoice": "Discard voice note",
+    "playNote": "Play voice note, {time}",
+    "pauseNote": "Pause voice note",
+    "noMic": "We couldn't use your microphone. Check it's allowed for Amor in your browser settings.",
+    "voiceFailed": "That voice note didn't send. Try again."
   }
 }

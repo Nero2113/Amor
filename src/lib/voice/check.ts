@@ -30,19 +30,31 @@ const FORMATS = [
   },
 ] as const;
 
-export function checkVoice(data: Buffer, durationS: number) {
-  if (data.byteLength > MAX_VOICE_BYTES)
+/** Limits: voice intros by default; chat voice notes pass { seconds: 60, bytes: 1.2 MB }. */
+export type VoiceLimits = { seconds: number; bytes: number };
+export const CHAT_VOICE_LIMITS: VoiceLimits = { seconds: 60, bytes: Math.round(1.2 * 1024 * 1024) };
+
+export function checkVoice(
+  data: Buffer,
+  durationS: number,
+  limits: VoiceLimits = { seconds: MAX_VOICE_SECONDS, bytes: MAX_VOICE_BYTES },
+) {
+  if (data.byteLength > limits.bytes)
     throw new VoiceError("That recording is too big. Try recording it again.");
   if (data.byteLength < MIN_BYTES) throw new VoiceError("That recording is empty. Try again.");
   const format = FORMATS.find((f) => f.test(data));
   if (!format) throw new VoiceError("That isn't a recording we can use. Try recording it again.");
   if (!Number.isFinite(durationS) || durationS < 0.5)
     throw new VoiceError("That recording is too short. Say a little more.");
-  if (durationS > MAX_VOICE_SECONDS + 0.5)
-    throw new VoiceError("Voice intros can be up to 30 seconds.");
+  if (durationS > limits.seconds + 0.5)
+    throw new VoiceError(
+      limits.seconds === MAX_VOICE_SECONDS
+        ? "Voice intros can be up to 30 seconds."
+        : `Voice notes can be up to ${limits.seconds} seconds.`,
+    );
   return {
     contentType: format.contentType,
     extension: format.extension,
-    durationS: Math.min(MAX_VOICE_SECONDS, Math.round(durationS * 10) / 10),
+    durationS: Math.min(limits.seconds, Math.round(durationS * 10) / 10),
   };
 }

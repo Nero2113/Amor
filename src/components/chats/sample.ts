@@ -87,6 +87,7 @@ export function sampleThread(now: Date): ChatMessage[] {
       flags: [],
       at: ago(80),
     },
+    { id: "s3b", mine: true, kind: "voice", seconds: 24, flags: [], at: ago(60) },
     {
       id: "s4",
       mine: false,

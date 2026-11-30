@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import app from "@/content/app.json";
-import { newerThan, sendText } from "@/lib/chats/actions";
+import { newerThan, sendText, sendVoice } from "@/lib/chats/actions";
 import type { ChatActions, ChatMessage, ChatPerson } from "@/lib/chats/types";
 import { Avatar } from "./Avatar";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { useLiveMessages } from "./useLiveMessages";
+import { VoiceNote } from "./VoiceNote";
+import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 
 const C = app.chats;
-const SERVER: ChatActions = { sendText, newerThan };
+const SERVER: ChatActions = { sendText, newerThan, sendVoice };
 
 /**
  * Design: a chat (scrapbook). The other person's polaroid and name on top, the messages as
@@ -102,7 +104,15 @@ export function ChatThread({
       >
         <ol className="flex flex-col gap-2.5">
           {messages.map((m) => (
-            <MessageBubble key={m.id} message={m} voice={renderVoice?.(m)} />
+            <MessageBubble
+              key={m.id}
+              message={m}
+              voice={
+                renderVoice?.(m) ?? (
+                  <VoiceNote src={m.voiceUrl} seconds={m.seconds ?? 0} mine={m.mine} />
+                )
+              }
+            />
           ))}
           <li ref={end} aria-hidden="true" />
         </ol>
@@ -122,7 +132,20 @@ export function ChatThread({
           value={draft}
           onChange={setDraft}
           onSend={send}
-          extra={extra?.((m) => add([m]))}
+          extra={
+            extra?.((m) => add([m])) ??
+            (actions.sendVoice && (
+              <VoiceNoteRecorder
+                matchId={matchId}
+                send={actions.sendVoice}
+                onSent={(m) => {
+                  setError(undefined);
+                  add([m]);
+                }}
+                onError={setError}
+              />
+            ))
+          }
         />
       )}
     </div>
