@@ -371,5 +371,28 @@
   "safety": {
     "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
     "offAppTip": "Safety tip: keep chatting on Amor until you've met. Moving to another app early is a common scam move."
+  },
+  "chats": {
+    "title": "Chats",
+    "empty": "No chats yet",
+    "emptyBody": "When you match with someone, your chat starts here. Say hi within 72 hours or the match ends.",
+    "sayHi": "Say hi",
+    "voiceNote": "Voice note",
+    "you": "You: ",
+    "deleted": "Deleted member",
+    "deletedNote": "This member has left Amor. You can still read your chat.",
+    "messageLabel": "Message to {name}",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "tooLong": "Messages can be up to 1,000 characters.",
+    "count": "{n} / 1000",
+    "sendFailed": "That didn't send. Check your connection and try again.",
+    "gone": "This chat isn't available any more.",
+    "back": "Back to chats",
+    "openProfile": "See {name}'s profile",
+    "log": "Messages with {name}",
+    "loadFailed": "We couldn't load your chats just now. Pull down or come back in a moment.",
+    "notFound": "This chat isn't available.",
+    "notFoundBody": "It may have ended, or the other person isn't around any more."
   }
 }

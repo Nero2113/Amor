@@ -223,3 +223,21 @@ export async function swipesFrom(
   });
   return res.json();
 }
+
+/** A match between two members (as if both liked each other), made `hoursAgo` hours ago. */
+export async function makeMatch(a: string, b: string, hoursAgo = 0) {
+  const [userA, userB] = a < b ? [a, b] : [b, a];
+  const res = await rest("matches", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      user_a: userA,
+      user_b: userB,
+      created_at: new Date(Date.now() - hoursAgo * 3600_000).toISOString(),
+      seen_by_a: true,
+      seen_by_b: true,
+    }),
+  });
+  const [row] = (await res.json()) as { id: string }[];
+  return row!.id;
+}

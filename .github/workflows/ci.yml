@@ -70,7 +70,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.1.0 # pinned: "latest" asks GitHub's API and can hit its rate limit
-      - run: supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Use the local Supabase key
         run: |
           eval "$(supabase status -o env)"
