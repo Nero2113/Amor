@@ -30,9 +30,9 @@ async function member(browser: Browser, tag: string, firstName: string) {
 const sees = async (page: Page, id: string) => {
   await page.goto(`${APP}/people/${id}`);
   await expect(
-    page.getByTestId("person-not-found").or(page.getByTestId("scrapbook")),
+    page.getByTestId("person-not-found").or(page.getByTestId("full-profile")),
   ).toBeVisible();
-  return (await page.getByTestId("scrapbook").count()) > 0;
+  return (await page.getByTestId("full-profile").count()) > 0;
 };
 
 test("pausing hides you from everyone straight away; resuming brings you back", async ({
