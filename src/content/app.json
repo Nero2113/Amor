@@ -323,7 +323,18 @@
       "profileLoading": "Opening the scrapbook…",
       "profileGone": "This profile isn't available any more.",
       "seeProfile": "See {name}'s profile",
-      "noteShort": "Note"
+      "noteShort": "Note",
+      "compat": "{n}% compatible",
+      "yourType": "Your type",
+      "superLiked": "⭐ Super Liked you",
+      "why": "You agree on {list}",
+      "and": " and ",
+      "whyNames": {
+        "kids": "kids",
+        "relocation": "moving",
+        "career": "work and family",
+        "family": "family"
+      }
     },
     "match": {
       "title": "It's a match!",

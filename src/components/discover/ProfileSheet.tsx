@@ -61,7 +61,11 @@ export function ProfileSheet({
           </p>
         ) : (
           <>
-            <FullProfile profile={profile} place={card?.place} />
+            <FullProfile
+              profile={profile}
+              place={card?.place}
+              compat={card ? { percent: card.compat ?? null, why: card.why ?? [] } : undefined}
+            />
             {card && (
               <div className="pt-6 text-center">
                 <SafetyButton person={{ id: card.id, name: card.name }} onBlocked={onBlocked} />

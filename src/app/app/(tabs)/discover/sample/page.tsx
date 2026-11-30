@@ -26,6 +26,9 @@ const SAMPLE_CARDS: DeckCard[] = [
       question: "My perfect Lagos Saturday looks like…",
       answer: "Beach in the morning, owambe at night.",
     },
+    compat: 82,
+    why: ["kids", "family"],
+    yourType: true,
   },
   {
     id: "00000000-0000-4000-8000-0000000000c2",
@@ -35,6 +38,9 @@ const SAMPLE_CARDS: DeckCard[] = [
     verified: false,
     note: "Send me 5k for transport and I'll come and see you 😉",
     noteFlags: ["money"],
+    superLike: true,
+    compat: 64,
+    why: [],
     photo: {
       url: "/samples/lagoon-wide.jpg",
       width: 1600,

@@ -20,6 +20,14 @@ export type DeckCard = {
   noteFlags?: SafetyFlag[];
   photo: { url: string; width: number; height: number; crop: Crop } | null;
   prompt: { question: string; answer: string } | null;
+  /** Compatibility % (null: no values answers in common). */
+  compat?: number | null;
+  /** Up to two areas you agree on (kids, relocation, career, family). */
+  why?: string[];
+  /** Fits your My Type. */
+  yourType?: boolean;
+  /** They Super Liked you. */
+  superLike?: boolean;
 };
 
 type Row = {
@@ -38,6 +46,10 @@ type Row = {
   crop_zoom: number | null;
   prompt_question: string | null;
   prompt_answer: string | null;
+  compat: number | null;
+  why: string[] | null;
+  your_type: boolean | null;
+  super_liked: boolean | null;
 };
 
 /** The next cards for the signed-in member, with private photo links that work for an hour. */
@@ -67,6 +79,10 @@ export async function loadDeck(supabase: Client, limit = 20, only?: string): Pro
       verified: r.verified,
       note: r.note,
       noteFlags: r.note ? safetyFlags(r.note) : [],
+      compat: r.compat,
+      why: r.why ?? [],
+      yourType: !!r.your_type,
+      superLike: !!r.super_liked,
       photo: url
         ? {
             url,

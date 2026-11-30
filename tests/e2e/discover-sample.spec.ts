@@ -176,3 +176,29 @@ test("a note asking for money comes with a safety tip", async ({ page }) => {
   await expect(top.getByTestId("deck-note")).toContainText("5k");
   await expect(top.getByText(app.safety.moneyTip)).toBeVisible();
 });
+
+test("cards show compatibility, Your type and Super Likes (and nothing when unknown)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top]");
+  await expect(top.locator("h2")).toContainText("Chioma");
+  await expect(top.getByText(D.compat.replace("{n}", "82"))).toBeVisible();
+  await expect(top.getByText(D.yourType, { exact: true })).toBeVisible();
+  // Her full profile says what you agree on.
+  await expect(async () => {
+    await page.getByRole("button", { name: D.seeProfile.replace("{name}", "Chioma") }).click();
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(
+    page.getByRole("dialog").getByText(D.why.replace("{list}", "kids and family")),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: D.passName.replace("{name}", "Chioma") }).click();
+  await expect(top.locator("h2")).toContainText("Tolu");
+  await expect(top.getByText(D.superLiked)).toBeVisible();
+  await page.getByRole("button", { name: D.passName.replace("{name}", "Tolu") }).click();
+  await expect(top.locator("h2")).toContainText("Ngozi");
+  await expect(top.getByText(/% compatible/)).toHaveCount(0);
+  await expect(top.getByText(D.yourType, { exact: true })).toHaveCount(0);
+});
