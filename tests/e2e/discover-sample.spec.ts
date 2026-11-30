@@ -163,3 +163,16 @@ test("photo arrows keep keyboard focus; a mouse swipe flips without opening the 
   await page.waitForTimeout(300);
   await expect(page.getByRole("dialog", { name: /Chioma, photo/ })).toHaveCount(0);
 });
+
+test("a note asking for money comes with a safety tip", async ({ page }) => {
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top]");
+  await expect(top.locator("h2")).toContainText("Chioma");
+  await expect(top.getByText(app.safety.moneyTip)).toHaveCount(0); // an ordinary note: no tip
+  await expect(async () => {
+    await page.getByRole("button", { name: D.passName.replace("{name}", "Chioma") }).click();
+    await expect(top.locator("h2")).toContainText("Tolu", { timeout: 1000 });
+  }).toPass();
+  await expect(top.getByTestId("deck-note")).toContainText("5k");
+  await expect(top.getByText(app.safety.moneyTip)).toBeVisible();
+});

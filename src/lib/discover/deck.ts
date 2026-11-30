@@ -1,4 +1,5 @@
 import "server-only";
+import { safetyFlags, type SafetyFlag } from "@/lib/safety/patterns";
 import { tripLabel } from "@/lib/location/trip";
 import type { Crop } from "@/lib/photos/crop";
 import type { createServerClient } from "@/lib/supabase/server";
@@ -15,6 +16,8 @@ export type DeckCard = {
   verified: boolean;
   /** Set when this person liked you with a note: shown pinned on the card. */
   note: string | null;
+  /** Safety tips for that note (money / off-app), worked out when shown so they can't be skipped. */
+  noteFlags?: SafetyFlag[];
   photo: { url: string; width: number; height: number; crop: Crop } | null;
   prompt: { question: string; answer: string } | null;
 };
@@ -63,6 +66,7 @@ export async function loadDeck(supabase: Client, limit = 20, only?: string): Pro
       place: r.area_name ? tripLabel(r.area_name, r.minutes) : "Lagos",
       verified: r.verified,
       note: r.note,
+      noteFlags: r.note ? safetyFlags(r.note) : [],
       photo: url
         ? {
             url,

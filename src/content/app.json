@@ -367,5 +367,9 @@
     "emptyBody": "When someone you like likes you back, they'll be taped in here.",
     "matched": "Matched {when}",
     "open": "Open {name}'s profile"
+  },
+  "safety": {
+    "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
+    "offAppTip": "Safety tip: keep chatting on Amor until you've met. Moving to another app early is a common scam move."
   }
 }

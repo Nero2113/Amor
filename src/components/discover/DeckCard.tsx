@@ -192,6 +192,15 @@ export function DeckCard({
           >
             <p className="text-label-s text-ink-brand">{fill(D.likedYou, card.name)}</p>
             <p className="text-body-s text-ink">“{card.note}”</p>
+            {card.noteFlags?.map((f) => (
+              <p
+                key={f}
+                role="note"
+                className="mt-1.5 border-t border-dashed border-ink/25 pt-1.5 text-label-s text-ink"
+              >
+                {f === "money" ? app.safety.moneyTip : app.safety.offAppTip}
+              </p>
+            ))}
           </div>
         )}
       </article>
