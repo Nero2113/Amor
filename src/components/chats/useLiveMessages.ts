@@ -47,17 +47,35 @@ export function useLiveMessages({
       }
     };
     const supabase = createBrowserClient();
-    const channel = supabase
-      .channel(`chat:${matchId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` },
-        () => void pull(),
-      )
-      .subscribe((status) => {
-        live = status === "SUBSCRIBED";
-        if (live) void pull(); // catch anything sent while connecting
-      });
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    const report = (status: string) => {
+      document.querySelector<HTMLElement>("[data-live]")?.setAttribute("data-live", status);
+    };
+    // The live connection must carry the member's login, or row security shows it nothing;
+    // the session loads in the background, so hand it over before joining.
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (stopped) return;
+      if (data.session) await supabase.realtime.setAuth(data.session.access_token);
+      if (stopped) return;
+      channel = supabase
+        .channel(`chat:${matchId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: `match_id=eq.${matchId}`,
+          },
+          () => void pull(),
+        )
+        .subscribe((status) => {
+          live = status === "SUBSCRIBED";
+          report(status);
+          if (live) void pull(); // catch anything sent while connecting
+        });
+    })();
     const tick = setInterval(() => {
       if (!live) void pull();
     }, 5000);
@@ -69,7 +87,7 @@ export function useLiveMessages({
       stopped = true;
       clearInterval(tick);
       document.removeEventListener("visibilitychange", onVisible);
-      void supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [matchId, enabled]);
 }

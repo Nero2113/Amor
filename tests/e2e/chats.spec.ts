@@ -50,6 +50,11 @@ test("two matches chat live; nobody else can open their chat", async ({ browser 
   await a.page.getByLabel(C.messageLabel.replace("{name}", b.name)).fill("Hi from A");
   await a.page.getByRole("button", { name: C.send }).click();
   await expect(a.page.getByRole("log").getByText("Hi from A")).toBeVisible();
+  await expect(b.page.getByRole("log"), "B's live connection").toHaveAttribute(
+    "data-live",
+    "SUBSCRIBED",
+    { timeout: 10000 },
+  );
   await expect(b.page.getByRole("log").getByText("Hi from A")).toBeVisible({ timeout: 7000 });
 
   // B replies with a money request: A sees it live, with a safety tip.

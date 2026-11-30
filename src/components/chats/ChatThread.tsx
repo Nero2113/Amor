@@ -131,6 +131,7 @@ export function ChatThread({
       </div>
       <div
         role="log"
+        data-live="connecting"
         aria-label={C.log.replace("{name}", name)}
         aria-live="polite"
         className="flex min-h-[40vh] flex-1 flex-col overflow-y-auto px-1 py-3"
