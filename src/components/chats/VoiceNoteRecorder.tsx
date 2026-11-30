@@ -18,13 +18,17 @@ export function VoiceNoteRecorder({
   send,
   onSent,
   onError,
+  onBusy,
 }: {
   matchId: string;
   send: (form: FormData) => Promise<{ message?: ChatMessage; error?: string }>;
   onSent: (m: ChatMessage) => void;
   onError: (message: string) => void;
+  /** Recording or holding a take: the message box steps aside. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const [phase, setPhase] = useState<"idle" | "recording" | "ready" | "sending">("idle");
+  useEffect(() => onBusy?.(phase !== "idle"), [phase, onBusy]);
   const [elapsed, setElapsed] = useState(0);
   const take = useRef<{ blob: Blob; seconds: number } | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
@@ -110,7 +114,7 @@ export function VoiceNoteRecorder({
         >
           <span aria-hidden="true">■</span>
         </button>
-        <span role="status" className="self-center text-label-m text-ink-brand">
+        <span role="status" className="flex-1 self-center text-label-m text-ink-brand tabular-nums">
           {C.recording.replace("{time}", time)}
         </span>
       </>

@@ -13,6 +13,7 @@ test("loves and can't stand: 3 to 5 loves, up to 5 can't-stands, never both", as
 }, testInfo) => {
   await signIn(page, newEmail("tastes"), undefined, { onboarded: false });
   await page.goto(`${APP}/onboarding/tastes/sample`);
+  await expect(page.getByRole("heading", { level: 1, name: T.title })).toBeVisible({ timeout: 15000 });
   const loves = page.getByTestId("tastes-love");
   const hates = page.getByTestId("tastes-hate");
   const next = page.getByRole("button", { name: app.onboarding.next });

@@ -54,6 +54,7 @@ export function ChatThread({
   const [messages, setMessages] = useState(initial);
   const [error, setError] = useState<string>();
   const [draft, setDraft] = useState(initialDraft);
+  const [recording, setRecording] = useState(false);
   const end = useRef<HTMLLIElement>(null);
   const name = person.deleted ? C.deleted : person.name;
 
@@ -167,6 +168,7 @@ export function ChatThread({
           value={draft}
           onChange={setDraft}
           onSend={send}
+          textHidden={recording}
           extra={
             extra?.((m) => add([m])) ??
             (actions.sendVoice && (
@@ -178,6 +180,7 @@ export function ChatThread({
                   add([m]);
                 }}
                 onError={setError}
+                onBusy={setRecording}
               />
             ))
           }
