@@ -178,7 +178,8 @@
         "dealbreakerHint": "You'll never see people whose answer clashes with yours.",
         "error": "Answer all five questions.",
         "save": "Save",
-        "answered": "{n} of 5 answered"
+        "answered": "{n} of 5 answered",
+        "tooOften": "You can change these 3 times a day. Try again tomorrow."
       },
       "voice": {
         "title": "Add a voice intro",
@@ -640,6 +641,7 @@
     "nudgeValuesCta": "Answer now",
     "nudgeType": "Tell us your type, and people who fit it come up sooner.",
     "nudgeTypeCta": "Set my type",
-    "dismiss": "Not now"
+    "dismiss": "Not now",
+    "tooOften": "You can change My Type 3 times a day. Try again tomorrow."
   }
 }

@@ -138,7 +138,7 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `banned_emails` | Emails that can't sign up again (survive erasure); the NIN hash goes on `banned_identities` once verification is on (P4) |
 | `push_subscriptions` / `push_log` / `chat_presence` | A member's devices for web push, what was sent, and which chat they have open (so it doesn't also buzz) (P4) |
 | `expiry_warnings_sent` | Who already got the "12 hours left" push for a match (P4) |
-| `values_questions` / `values_options` / `values_fit` / `values_answers` | P5 (built). Five questions with weights, their answers, the fit table (0–1 for each pair of answers) and each member's `answer` + `is_dealbreaker`. Written only by `save_values`; members read only their own answers. `compatibility()`, `compat_why()` and `dealbreaker_clash()` work it out inside the database |
+| `values_questions` / `values_options` / `values_fit` / `values_answers` | P5 (built). Five questions with weights, their answers, the fit table (0–1 for each pair of answers) and each member's `answer` + `dealbreaker`. Written only by `save_values`; members read only their own answers. `compatibility()`, `compat_why()` and `dealbreaker_clash()` work it out inside the database |
 | `profile_traits` / `my_type` | P5 (built). About me (height band, build, style, ≤3 personality) and My Type (any number per list, plus loves). Owner-only reads; others see height, style and personality through `public_traits()` under the profile visibility rules; build and My Type never leave the database. Written by `save_traits` / `save_my_type`; `fits_type()` is internal |
 | `discovery_prefs` | `age_min`, `age_max` (P3); kids / goals filters in P5. No area filter: closeness shapes the order (owner, 2026-11-30) |
 | `notification_prefs`, `push_subscriptions` | |
@@ -150,7 +150,6 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `daily_usage` | `user_id`, `day` (Lagos date), `likes` (≤50), `rewinds` (≤3), `super_likes` (≤1, P5; written only by `super_like_user`) |
 | `top_picks` | P5. `viewer`, `day`, `target`, `position`: today's picks, chosen by `my_top_picks()` on the first Discover visit of the Lagos day (5, or 10 on Fridays). No member access; `discover_deck` leaves today's picks out. Both read cards through the internal `deck_rows()` |
 | `matches` | `id`, `user_a` < `user_b` (unique pair → exactly one match; set to null when that member is erased, so the other sees "Deleted member"), `created_at`, `seen_by_a`, `seen_by_b` (P3); `first_message_at` (stops the 72-hour clock), `expired_at` (P4) |
-| `top_picks` | `user_id`, `day`, `pick_id`, `rank` |
 | `blocks` | `blocker_id`, `blocked_id` |
 
 ### Chat & safety (P4)

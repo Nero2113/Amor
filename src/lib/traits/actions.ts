@@ -31,6 +31,7 @@ export async function saveTraits(_prev: TraitsState, form: FormData): Promise<Tr
     }),
   ]);
   const error = a.error ?? b.error;
+  if (b.error?.code === "P0001") return { error: T.tooOften };
   if (error) {
     if (error.code !== "23514") console.error(`traits: not saved (${error.code})`);
     return { error: T.failed };

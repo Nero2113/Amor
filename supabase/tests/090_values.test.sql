@@ -73,8 +73,8 @@ select pg_temp.as_user(pg_temp.u('d4'));
 select is((select count(*) from public.values_answers where user_id <> auth.uid()), 0::bigint, 'nobody reads anyone else''s answers or dealbreakers');
 select throws_ok($$select public.compatibility('00000000-0000-0000-0000-0000000090a1', '00000000-0000-0000-0000-0000000090b2')$$,
   '42501', null, 'members can''t compare any two people');
-select is((public.my_compat(pg_temp.u('e5')) ->> 'percent')::int, 88, 'but get their own % with someone visible (faith B–C: 87.5 → 88)');
 reset role;
+select is(public.compatibility(pg_temp.u('d4'), pg_temp.u('e5')), 88, 'their % (faith B–C: 87.5 → 88), shown only on their cards');
 
 -- ---------- Finishing onboarding needs the values ----------
 update public.profiles set status = 'paused' where id = pg_temp.u('a1');

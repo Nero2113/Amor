@@ -22,6 +22,7 @@ export async function saveValues(_prev: ValuesState, form: FormData): Promise<Va
   if (answers.some((a) => !a.answer)) return { error: V.error };
   const { error } = await supabase.rpc("save_values", { answers });
   if (error) {
+    if (error.code === "P0001") return { error: V.tooOften };
     if (error.code !== "23514") console.error(`values: not saved (${error.code})`);
     return {
       error: error.code === "23514" ? V.error : "We couldn't save that just now. Try again.",
