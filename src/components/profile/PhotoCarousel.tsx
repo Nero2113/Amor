@@ -26,6 +26,8 @@ export function PhotoCarousel({
   const [i, setI] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; id: number } | null>(null);
+  /** The last press was a swipe, not a tap: don't open the photo. */
+  const swiped = useRef(false);
   const many = photos.length > 1;
   const go = (n: number) => setI(Math.max(0, Math.min(photos.length - 1, n)));
 
@@ -52,6 +54,7 @@ export function PhotoCarousel({
     start.current = null;
     if (!s || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x;
+    swiped.current = Math.abs(dx) > 10;
     if (Math.abs(dx) > 40 && many) go(i + (dx < 0 ? 1 : -1));
   };
 
@@ -76,7 +79,10 @@ export function PhotoCarousel({
         {photo && (
           <button
             type="button"
-            onClick={() => onOpen(i)}
+            onClick={() => {
+              if (swiped.current) swiped.current = false;
+              else onOpen(i);
+            }}
             aria-label={fill(V.open, { name: photo.alt })}
             className="absolute inset-0 cursor-zoom-in focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-focus"
           >
@@ -103,18 +109,18 @@ export function PhotoCarousel({
             <button
               type="button"
               aria-label={V.prev}
-              disabled={i === 0}
+              aria-disabled={i === 0}
               onClick={() => go(i - 1)}
-              className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-heading-s text-ink shadow-[0_2px_6px_rgba(46,10,20,0.25)] disabled:opacity-0"
+              className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-heading-s text-ink shadow-[0_2px_6px_rgba(46,10,20,0.25)] aria-disabled:cursor-default aria-disabled:opacity-40"
             >
               ‹
             </button>
             <button
               type="button"
               aria-label={V.next}
-              disabled={i === photos.length - 1}
+              aria-disabled={i === photos.length - 1}
               onClick={() => go(i + 1)}
-              className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-heading-s text-ink shadow-[0_2px_6px_rgba(46,10,20,0.25)] disabled:opacity-0"
+              className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-heading-s text-ink shadow-[0_2px_6px_rgba(46,10,20,0.25)] aria-disabled:cursor-default aria-disabled:opacity-40"
             >
               ›
             </button>

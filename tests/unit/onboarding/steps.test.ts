@@ -69,3 +69,19 @@ describe("onboarding steps", () => {
     ).toBe("done");
   });
 });
+
+describe("when finishing is refused", () => {
+  it("sends people to the step that fixes it", async () => {
+    const { stepToFix } = await import("@/lib/onboarding/steps");
+    expect(stepToFix("pick at least 3 things you love before finishing onboarding")).toBe("tastes");
+    expect(stepToFix("answer 3 prompts before finishing onboarding")).toBe("prompts");
+    expect(stepToFix("add at least 2 photos before finishing onboarding")).toBe("photos");
+    expect(stepToFix("put a photo in frame 1 (your main photo) before finishing onboarding")).toBe(
+      "photos",
+    );
+    expect(stepToFix("agree to the Terms and Privacy policy before finishing onboarding")).toBe(
+      "consent",
+    );
+    expect(stepToFix("something else")).toBeNull();
+  });
+});

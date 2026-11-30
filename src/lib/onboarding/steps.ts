@@ -43,3 +43,12 @@ export function canOpen(requested: Step, current: Position): boolean {
 }
 
 export const stepNumber = (step: Step) => STEPS.indexOf(step) + 1;
+
+/** The database refused to finish onboarding: which step fixes it (null if none does). */
+export function stepToFix(message: string): Step | null {
+  if (/things you love/.test(message)) return "tastes";
+  if (/prompts/.test(message)) return "prompts";
+  if (/photo/.test(message)) return "photos";
+  if (/Terms and Privacy/.test(message)) return "consent";
+  return null;
+}

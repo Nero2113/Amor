@@ -1,6 +1,6 @@
 -- Loves and can't stand (full profile view, Task 1 ⭐).
 begin;
-select plan(22);
+select plan(24);
 
 update public.app_settings set require_verification = false;
 insert into auth.users (id, email) values
@@ -46,6 +46,14 @@ select throws_ok($$select public.save_tastes('{jollof,suya,nope}', '{}')$$, '235
 select is((select count(*) from public.profile_tastes where user_id = auth.uid()), 4::bigint, 'a refused save changes nothing');
 select throws_ok($$insert into public.profile_tastes (user_id, taste_id, kind) values (auth.uid(), 'gym', 'love')$$,
   '42501', null, 'picks go only through save_tastes');
+reset role;
+
+-- ---------- Retiring something from the list takes it out of everyone's picks ----------
+update public.tastes set active = false where id = 'beach-days';
+select is((select array_agg(taste_id order by taste_id) from public.profile_tastes where user_id = '00000000-0000-0000-0000-0000000077a1'),
+  array['football', 'jollof', 'suya'], 'a retired item leaves Ada''s picks');
+select pg_temp.as_user('00000000-0000-0000-0000-0000000077a1');
+select lives_ok($$select public.save_tastes('{jollof,suya,football}', '{}')$$, 'and she can still save');
 reset role;
 
 -- ---------- Who sees them ----------

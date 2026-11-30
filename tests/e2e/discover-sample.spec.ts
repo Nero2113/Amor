@@ -120,3 +120,46 @@ test("someone with one photo and nothing else: no arrows, no empty sections", as
   await expect(full.getByTestId("sticky-note")).toHaveCount(0);
   await expect(full.getByText(app.profile.addVoice)).toHaveCount(0);
 });
+
+test("photo arrows keep keyboard focus; a mouse swipe flips without opening the photo", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "mouse and keyboard");
+  await page.goto(`${APP}/discover/sample`);
+  const sheet = page.getByRole("dialog", { name: D.openProfile.replace("{name}", "Chioma") });
+  await expect(async () => {
+    await page.getByRole("button", { name: D.seeProfile.replace("{name}", "Chioma") }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const full = sheet.getByTestId("full-profile");
+  const count = (n: number) => V.label.replace("{n}", String(n)).replace("{total}", "2");
+  // Keyboard: Next to the last photo; focus stays on a carousel button, not lost.
+  await full.getByRole("button", { name: V.next }).focus();
+  await page.keyboard.press("Enter");
+  await expect(full.getByText(count(2))).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BUTTON");
+  expect(
+    await page.evaluate(
+      () => document.activeElement?.closest("[aria-roledescription=carousel]") !== null,
+    ),
+  ).toBe(true);
+  // Mouse swipe right → back to photo 1, and the edge-to-edge viewer stays closed.
+  const photo = full.getByRole("button", { name: V.open.replace("{name}", "Chioma, photo 2") });
+  const box = (await photo.boundingBox())!;
+  // Swiping past the last photo: nothing to flip to, and the photo doesn't open either.
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("dialog", { name: /Chioma, photo/ })).toHaveCount(0);
+  await expect(full.getByText(count(2))).toBeVisible();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(full.getByText(count(1))).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("dialog", { name: /Chioma, photo/ })).toHaveCount(0);
+});
