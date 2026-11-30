@@ -129,6 +129,7 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `photos` | `user_id`, `position` 1–6 (frame; 1 = main), `storage_path` (must be in the owner's folder), `width`, `height`, `crop_x`, `crop_y`, `crop_zoom`. Files: private `photos` bucket, WebP only, re-encoded by the server with metadata stripped |
 | `voice_intros` | `user_id`, `storage_path` (owner's folder), `duration_s` ≤30. Files: private `voice` bucket, WebM/Ogg/MP4 audio only, checked by signature on the server |
 | `prompts` / `prompt_answers` | 3 answers per profile |
+| `tastes` / `profile_tastes` | The loves / can't-stand list (stable slug ids) and each member's picks: 3–5 loves, 0–5 can't-stands, written only by `save_tastes`; readable under the profile visibility rules |
 | `values_questions` / `values_answers` | P5. `answer`, `is_dealbreaker` |
 | `traits` / `profile_traits` / `type_preferences` | P5 My Type (about-me traits and wanted traits) |
 | `discovery_prefs` | `age_min`, `age_max` (P3); kids / goals filters in P5. No area filter: closeness shapes the order (owner, 2026-11-30) |
