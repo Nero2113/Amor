@@ -1,6 +1,6 @@
 import { expect, test, type Browser } from "@playwright/test";
 import app from "../../src/content/app.json";
-import { activateProfile, hasDataApi, makeMatch } from "./support/admin";
+import { activateProfile, hasDataApi, makeMatch, pushLogFor } from "./support/admin";
 import { newEmail } from "./support/mailbox";
 import { APP, signIn } from "./support/sign-in";
 
@@ -110,4 +110,27 @@ test("a voice note is recorded, sent and played", async ({ browser }) => {
     .toBeGreaterThan(0);
   await note.getByRole("button", { name: /Play voice note/ }).click();
   await expect(note.getByRole("button", { name: C.pauseNote })).toBeVisible();
+});
+
+test("a message buzzes the other person, unless they have the chat open", async ({ browser }) => {
+  const tag = Math.random().toString(36).slice(2, 6);
+  const a = await member(browser, `Buz${tag}`);
+  const b = await member(browser, `Zed${tag}`);
+  const match = await makeMatch(a.id, b.id);
+  await b.page.goto(`${APP}/chats`); // B is around, but not in this chat
+  await a.page.goto(`${APP}/chats/${match}`);
+  const box = a.page.getByLabel(C.messageLabel.replace("{name}", b.name));
+  await box.fill("First!");
+  await a.page.getByRole("button", { name: C.send }).click();
+  await expect
+    .poll(async () => (await pushLogFor(b.id)).filter((p) => p.kind === "message").length)
+    .toBe(1);
+
+  await b.page.goto(`${APP}/chats/${match}`); // now B is looking at it
+  await expect(b.page.getByRole("log").getByText("First!")).toBeVisible();
+  await b.page.waitForTimeout(1500);
+  await box.fill("Second!");
+  await a.page.getByRole("button", { name: C.send }).click();
+  await expect(b.page.getByRole("log").getByText("Second!")).toBeVisible({ timeout: 7000 });
+  expect((await pushLogFor(b.id)).filter((p) => p.kind === "message")).toHaveLength(1);
 });

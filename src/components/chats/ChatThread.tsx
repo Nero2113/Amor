@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import app from "@/content/app.json";
 import { newerThan, sendText, sendVoice } from "@/lib/chats/actions";
+import { viewingChat } from "@/lib/push/actions";
 import type { ChatActions, ChatMessage, ChatPerson } from "@/lib/chats/types";
 import { Avatar } from "./Avatar";
 import { Composer } from "./Composer";
@@ -62,6 +63,21 @@ export function ChatThread({
     newest.current = messages.at(-1)?.at ?? newest.current;
     end.current?.scrollIntoView({ block: "end" });
   }, [messages]);
+
+  // "I have this chat open", so new messages here don't also buzz this member's phone.
+  useEffect(() => {
+    if (!live) return;
+    const say = () =>
+      document.visibilityState === "visible" && void viewingChat(matchId).catch(() => {});
+    say();
+    const t = setInterval(say, 30_000);
+    document.addEventListener("visibilitychange", say);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", say);
+      void viewingChat(null).catch(() => {});
+    };
+  }, [matchId, live]);
 
   useLiveMessages({
     matchId,

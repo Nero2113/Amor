@@ -252,7 +252,19 @@
     "signOut": "Sign out",
     "open": "Settings",
     "account": "Your account",
-    "finishFirst": "Finish setting up your profile first."
+    "finishFirst": "Finish setting up your profile first.",
+    "push": {
+      "title": "Notifications on this device",
+      "body": "Get a nudge when you match, when someone messages you, and before a match runs out of time.",
+      "turnOn": "Turn on notifications",
+      "turnOff": "Turn off on this device",
+      "on": "Notifications are on for this device.",
+      "blocked": "Notifications are blocked for Amor in this browser. You can allow them in your browser's site settings.",
+      "unsupported": "This browser can't show notifications.",
+      "iphone": "On iPhone: add Amor to your Home Screen first (Share → Add to Home Screen), then turn notifications on from there. Needs iOS 16.4 or later.",
+      "notReady": "Notifications aren't set up yet. They'll be ready before launch.",
+      "failed": "That didn't work. Try again in a moment."
+    }
   },
   "discover": {
     "note": "Your Top Picks land here soon",

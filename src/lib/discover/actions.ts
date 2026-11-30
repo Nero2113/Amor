@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import { notify } from "@/lib/push/notify";
 import { createServerClient } from "@/lib/supabase/server";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { loadScrapbook } from "@/lib/profile/data";
@@ -50,7 +51,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Like someone, optionally with a note (1-140 characters). The database applies every rule. */
 export async function likeAction(id: string, note?: string): Promise<SwipeResult> {
   if (!UUID.test(id)) return { gone: true };
-  const { supabase } = await member();
+  const { supabase, uid } = await member();
   const { data, error } = await supabase.rpc("like_user", {
     target: id,
     ...(note?.trim() ? { note: note.trim() } : {}),
@@ -63,7 +64,21 @@ export async function likeAction(id: string, note?: string): Promise<SwipeResult
     return { error: TRY_AGAIN };
   }
   const r = data as { matched: boolean; match_id: string | null };
-  return r.matched && r.match_id ? { matched: { matchId: r.match_id } } : {};
+  if (r.matched && r.match_id) {
+    // The liker sees the moment now; the other person gets a push (if they allow it).
+    const { data: me } = await supabase
+      .from("profiles")
+      .select("first_name")
+      .eq("id", uid)
+      .maybeSingle();
+    await notify(id, "match", {
+      title: app.push.match.title,
+      body: app.push.match.body.replace("{name}", me?.first_name ?? "Someone"),
+      url: "/discover",
+    });
+    return { matched: { matchId: r.match_id } };
+  }
+  return {};
 }
 
 export async function passAction(id: string): Promise<SwipeResult> {

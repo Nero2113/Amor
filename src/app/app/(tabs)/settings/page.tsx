@@ -8,6 +8,7 @@ import {
   NotificationsCard,
   PauseCard,
 } from "@/components/settings/SettingsCards";
+import { PushCard } from "@/components/settings/PushCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { signOut } from "@/lib/auth/actions";
@@ -32,6 +33,7 @@ async function Body() {
       ) : (
         <>
           <PauseCard paused={settings.status === "paused"} index={0} />
+          <PushCard />
           <NotificationsCard values={settings.notifications} index={1} />
           <DeleteCard erasesOn={null} index={2} />
         </>

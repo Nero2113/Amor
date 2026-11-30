@@ -241,3 +241,11 @@ export async function makeMatch(a: string, b: string, hoursAgo = 0) {
   const [row] = (await res.json()) as { id: string }[];
   return row!.id;
 }
+
+/** What the app sent (or would have sent) a member by push, newest first. */
+export async function pushLogFor(id: string): Promise<{ kind: string }[]> {
+  const res = await rest(`push_log?user_id=eq.${id}&select=kind&order=sent_at.desc`, {
+    prefer: "return=representation",
+  });
+  return (await res.json()) as { kind: string }[];
+}

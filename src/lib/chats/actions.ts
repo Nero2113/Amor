@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import { notify } from "@/lib/push/notify";
 import { safetyFlags } from "@/lib/safety/patterns";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CHAT_VOICE_LIMITS, checkVoice, VoiceError } from "@/lib/voice/check";
@@ -19,6 +20,35 @@ async function member() {
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fchats");
   return { supabase, uid };
+}
+
+/** Buzz the other person about a new message, unless they're looking at this chat. */
+async function tellOther(
+  admin: NonNullable<ReturnType<typeof createAdminClient>>,
+  me: string,
+  matchId: string,
+  preview: string,
+) {
+  try {
+    const [{ data: m }, { data: p }] = await Promise.all([
+      admin.from("matches").select("user_a, user_b").eq("id", matchId).maybeSingle(),
+      admin.from("profiles").select("first_name").eq("id", me).maybeSingle(),
+    ]);
+    const other = m ? (m.user_a === me ? m.user_b : m.user_a) : null;
+    if (!other) return;
+    const { data: viewing } = await admin.rpc("is_viewing_chat", {
+      p_user: other,
+      p_match: matchId,
+    });
+    if (viewing) return;
+    await notify(other, "message", {
+      title: app.push.message.title.replace("{name}", p?.first_name ?? "Amor"),
+      body: preview,
+      url: `/chats/${matchId}`,
+    });
+  } catch (e) {
+    console.error(`chats: push not sent (${(e as Error).message})`);
+  }
 }
 
 /** Send a text message. The safety rules run here; the database checks the match is live. */
@@ -51,6 +81,7 @@ export async function sendText(
     console.error(`chats: message not sent (${error.code})`);
     return { error: C.sendFailed };
   }
+  await tellOther(admin, uid, matchId, text.length > 80 ? `${text.slice(0, 79)}…` : text);
   return { message: toMessage(data as MessageRow, uid) };
 }
 
@@ -116,6 +147,7 @@ export async function sendVoice(
     console.error(`chats: voice note not sent (${error.code})`);
     return { error: C.voiceFailed };
   }
+  await tellOther(admin, uid, matchId, app.push.message.voice);
   const links = await signVoice(supabase, [row as MessageRow]);
   return { message: toMessage(row as MessageRow, uid, links.get(path)) };
 }
