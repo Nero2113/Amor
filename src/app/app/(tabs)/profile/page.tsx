@@ -41,6 +41,11 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
               </Button>
             )}
             {me && profile.name && (
+              <Button href="/profile/traits" variant="ghost">
+                {app.profile.editTraits}
+              </Button>
+            )}
+            {me && profile.name && (
               <Button href="/profile/values" variant="ghost">
                 {app.profile.editValues}
               </Button>

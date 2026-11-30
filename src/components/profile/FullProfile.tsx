@@ -6,6 +6,7 @@ import { CassetteStrip } from "@/components/voice/CassetteStrip";
 import app from "@/content/app.json";
 import { PhotoCarousel } from "./PhotoCarousel";
 import { Reel, StickyNote, type ScrapbookProfile } from "./ProfileScrapbook";
+import { AboutMeStickers } from "./AboutMeStickers";
 import { TasteStickers } from "./TasteStickers";
 import { VerificationBadge } from "./VerificationBadge";
 
@@ -50,6 +51,7 @@ export function FullProfile({
               <VerificationBadge verified={!!verified} />
             </div>
           </div>
+          <AboutMeStickers about={profile.aboutMe} />
           <TasteStickers label={app.profile.loves} tastes={profile.loves ?? []} kind="love" />
           <TasteStickers label={app.profile.hates} tastes={profile.hates ?? []} kind="hate" />
           {prompts.map((p, i) => (

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { FiltersSheet } from "@/components/discover/FiltersSheet";
+import { Nudge } from "@/components/discover/Nudge";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { loadPrefs } from "@/lib/discover/data";
@@ -30,6 +31,23 @@ async function Filters() {
     return null;
   }
   return <FiltersSheet prefs={prefs} />;
+}
+
+/** Values not answered, or no type yet: a gentle note above the deck. */
+async function MatchingNudge() {
+  await connection();
+  const supabase = await createServerClient();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
+  if (!uid) return null;
+  const [{ count }, { data: type }] = await Promise.all([
+    supabase
+      .from("values_answers")
+      .select("question_id", { count: "exact", head: true })
+      .eq("user_id", uid),
+    supabase.from("my_type").select("user_id").eq("user_id", uid).maybeSingle(),
+  ]);
+  return <Nudge values={(count ?? 0) < 5} type={!type} />;
 }
 
 async function Cards() {
@@ -79,6 +97,9 @@ export default function Page() {
           <Filters />
         </Suspense>
       </div>
+      <Suspense>
+        <MatchingNudge />
+      </Suspense>
       <Suspense>
         <Cards />
       </Suspense>

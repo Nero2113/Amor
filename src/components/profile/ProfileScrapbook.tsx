@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { Taste } from "@/lib/tastes/data";
+import { AboutMeStickers } from "./AboutMeStickers";
 import { TasteStickers } from "./TasteStickers";
 import { CassetteStrip } from "@/components/voice/CassetteStrip";
 import { VerificationBadge } from "./VerificationBadge";
@@ -27,6 +28,8 @@ export type ScrapbookProfile = {
   /** What they love and can't stand (stickers). */
   loves?: Taste[];
   hates?: Taste[];
+  /** Height, style, personality (never build). */
+  aboutMe?: { height?: string; style?: string; personality: string[] };
 };
 
 const NOTES = ["bg-[#FFE7B8] rotate-[-1.5deg]", "bg-[#FFD9CC] rotate-[1.2deg]"];
@@ -149,6 +152,7 @@ export function ProfileScrapbook({
             </CassetteStrip>
           )}
 
+          <AboutMeStickers about={profile.aboutMe} />
           <TasteStickers label={app.profile.loves} tastes={loves} kind="love" />
           <TasteStickers label={app.profile.hates} tastes={hates} kind="hate" />
           {viewer === "self" && name && loves.length === 0 && (

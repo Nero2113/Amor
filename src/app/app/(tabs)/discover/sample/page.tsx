@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Nudge } from "@/components/discover/Nudge";
 import { SampleDeck } from "@/components/discover/SampleDeck";
 import type { DeckCard } from "@/lib/discover/deck";
 
@@ -59,6 +60,7 @@ export default function DiscoverPreviewPage() {
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+      <Nudge values type />
       <SampleDeck
         cards={SAMPLE_CARDS}
         me={{
