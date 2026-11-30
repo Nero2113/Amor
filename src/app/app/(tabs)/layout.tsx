@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { StandingGate } from "@/components/standing/StandingGate";
 import { BottomNav, Sidebar } from "@/components/ui/AppNav";
 import { PageTransition } from "@/components/ui/PageTransition";
 
@@ -16,6 +18,9 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
           </main>
         </PageTransition>
       </div>
+      <Suspense>
+        <StandingGate />
+      </Suspense>
       <BottomNav />
     </div>
   );

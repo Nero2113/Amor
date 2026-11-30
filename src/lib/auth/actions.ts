@@ -3,7 +3,9 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
+import { normalizeEmail } from "./email";
 import { safeNextPath } from "./next-path";
 import { PENDING_COOKIE, PENDING_MAX_AGE, readPending } from "./pending";
 
@@ -38,11 +40,16 @@ async function requestCode(email: string): Promise<FormState | null> {
 
 /** Step 1: email → send a 6-digit code, remember the email, go to the code screen. */
 export async function sendCode(_prev: FormState, form: FormData): Promise<FormState> {
-  const email = String(form.get("email") ?? "")
-    .trim()
-    .toLowerCase();
+  const email = normalizeEmail(String(form.get("email") ?? ""));
   if (email.length > 254 || !EMAIL.test(email))
     return { error: app.signIn.errors.invalidEmail, email };
+  // A banned email can't come back as a new account (their own banned account can still sign
+  // in, to see the ban and appeal). No code is sent.
+  const admin = createAdminClient();
+  if (admin) {
+    const { data: refused } = await admin.rpc("email_refused", { p_email: email });
+    if (refused) return { error: app.signIn.errors.refused, email };
+  }
   const failed = await requestCode(email);
   if (failed) return { ...failed, email };
   // Where the person was going: the sign-in page's own ?next= (sent as the Referer by the

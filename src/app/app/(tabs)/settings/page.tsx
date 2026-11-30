@@ -25,9 +25,10 @@ async function Body() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fsettings");
-  const [settings, { data: blocks }] = await Promise.all([
+  const [settings, { data: blocks }, { data: staff }] = await Promise.all([
     loadSettings(supabase, uid),
     supabase.rpc("my_blocks"),
+    supabase.rpc("is_staff", { uid }),
   ]);
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
     id: b.person_id,
@@ -46,6 +47,13 @@ async function Body() {
           <BlockedCard people={blocked} index={2} />
           <DeleteCard erasesOn={null} index={3} />
         </>
+      )}
+      {staff === true && (
+        <Card title={app.moderation.title} index={4}>
+          <Button href="/moderation" variant="secondary">
+            {app.moderation.queue}
+          </Button>
+        </Card>
       )}
       <Card title={S.account} index={3}>
         <form action={signOut}>

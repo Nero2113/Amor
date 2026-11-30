@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { StandingGate } from "@/components/standing/StandingGate";
 import { BackButton } from "@/components/ui/BackButton";
 import app from "@/content/app.json";
 
@@ -12,6 +14,9 @@ export default function ChatLayout({ children }: LayoutProps<"/app/chats">) {
         </BackButton>
         <span className="text-heading-l text-ink-brand">amor</span>
       </header>
+      <Suspense>
+        <StandingGate />
+      </Suspense>
       <main className="bg-doodle-light flex min-h-0 flex-1 flex-col bg-app px-3 pt-4 lg:px-16">
         {children}
       </main>

@@ -249,3 +249,18 @@ export async function pushLogFor(id: string): Promise<{ kind: string }[]> {
   });
   return (await res.json()) as { kind: string }[];
 }
+
+/** Make a signed-up account a moderator (what scripts/add-staff.mjs does). */
+export async function makeStaff(email: string, role: "moderator" | "admin" = "moderator") {
+  const id = await userIdFor(email);
+  await rest("staff", { method: "POST", body: JSON.stringify({ user_id: id, role }) });
+  return id;
+}
+
+/** Put an email on the banned list (as a ban of an erased account leaves it). */
+export async function banEmail(email: string) {
+  await rest("banned_emails", {
+    method: "POST",
+    body: JSON.stringify({ email: email.toLowerCase(), reason: "test" }),
+  });
+}

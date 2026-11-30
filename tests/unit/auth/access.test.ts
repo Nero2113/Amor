@@ -117,3 +117,19 @@ describe("appAccess (who can open which app page)", () => {
     });
   });
 });
+
+describe("moderation and account standing pages", () => {
+  it.each(["/moderation", "/moderation/reports/x", "/banned", "/suspended"])(
+    "need signing in: %s",
+    (path) => {
+      expect(appAccess({ path, search: "", signedIn: false })).toEqual({
+        redirect: `/sign-in?next=${encodeURIComponent(path)}`,
+      });
+    },
+  );
+  it("staff without a dating profile can still open moderation", () => {
+    expect(appAccess({ path: "/moderation", search: "", signedIn: true, onboarded: false })).toBe(
+      "allow",
+    );
+  });
+});
