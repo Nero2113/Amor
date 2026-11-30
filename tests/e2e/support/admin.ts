@@ -133,6 +133,13 @@ export async function activateProfile(
       ["C", "B", "B", "C", "B"].map((answer, i) => ({ user_id: id, question_id: i + 1, answer })),
     ),
   });
+  // Test-only: today's Top Picks are already chosen and empty (a row pointing at themselves,
+  // which never shows), so deck tests see everyone in the deck rather than on the board.
+  await rest("top_picks", {
+    method: "POST",
+    prefer: "resolution=ignore-duplicates",
+    body: JSON.stringify({ viewer: id, day: lagosToday(), target: id, position: 0 }),
+  });
   return id;
 }
 

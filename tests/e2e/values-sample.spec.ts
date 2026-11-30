@@ -14,7 +14,10 @@ test("values: five questions, a dealbreaker switch each, Continue waits for all 
 }, testInfo) => {
   await signIn(page, newEmail("values"), undefined, { onboarded: false });
   await page.waitForURL(/\/onboarding/);
-  await page.goto(`${APP}/onboarding/values/sample`);
+  // The sign-in redirect can still be settling and abort the first visit: retry it.
+  await expect(async () => {
+    await page.goto(`${APP}/onboarding/values/sample`);
+  }).toPass();
   await expect(page.getByRole("heading", { level: 1, name: V.title })).toBeVisible({
     timeout: 15000,
   });

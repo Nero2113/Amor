@@ -87,9 +87,12 @@ const TA = S.tastes;
 /** The values step: first answer to each question, then Continue. */
 async function answerValues(page: Page) {
   await expect(page).toHaveURL(`${APP}/onboarding/values`);
-  for (const group of await page.getByRole("group").all())
-    await group.getByRole("radio").first().check();
-  await page.getByRole("button", { name: app.onboarding.next }).click();
+  const groups = page.getByRole("group");
+  await expect(groups).toHaveCount(5); // the page has rendered all five questions
+  for (const group of await groups.all()) await group.getByRole("radio").first().check();
+  const next = page.getByRole("button", { name: app.onboarding.next });
+  await expect(next).toBeEnabled();
+  await next.click();
 }
 /** Tap stickers in "Things I love" and "Things I can't stand". */
 async function pickTastes(page: Page, loves: string[], hates: string[]) {
