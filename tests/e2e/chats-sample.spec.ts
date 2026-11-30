@@ -105,7 +105,9 @@ test("report or block from a chat: 7 reasons, a note, also block", async ({ page
   await expect(sheet.getByRole("alert")).toHaveText(S.needReason);
   // A refused submit keeps what was typed and chosen.
   await expect(sheet.getByLabel(S.noteLabel)).toHaveValue("Kept after the error");
-  await expect(sheet.getByRole("checkbox", { name: S.alsoBlock.replace("{name}", "Tolu") })).not.toBeChecked();
+  await expect(
+    sheet.getByRole("checkbox", { name: S.alsoBlock.replace("{name}", "Tolu") }),
+  ).not.toBeChecked();
   await sheet.getByRole("radio", { name: S.reasons.danger }).check();
   await sheet.getByLabel(S.noteLabel).fill("He keeps asking where I live.");
   await expect(sheet.getByText(S.noteCount.replace("{n}", "29"))).toBeVisible();
