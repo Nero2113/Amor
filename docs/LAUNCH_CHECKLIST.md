@@ -1,0 +1,39 @@
+# Lagos first version: launch checklist
+
+Phases 1–4 make Amor's first version for Lagos. Each item says who does it. Nothing on this list
+changes the live project without the owner's go-ahead.
+
+## Live database (owner approves, Claude applies)
+
+- [x] Phase 1–2 migrations (`20261125000000` – `20261129000007`) are on the live project.
+- [ ] Phase 3 and the full profile view: `20261130000001` – `20261130000007`, `20261201000001` – `20261201000002`.
+- [ ] Phase 4: `20261202000001` – `20261202000008` (chats, voice notes, the 72-hour job, push, block and report, moderation, banned emails).
+- [ ] Check Realtime is on for `messages` (the Phase 4 migration adds it to the `supabase_realtime` publication).
+
+## Hosting and settings (owner, with Claude's help)
+
+- [ ] Pick the host (Vercel Pro for a commercial app) and connect the repository.
+- [ ] Set the server env (never in git): `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (32+ characters), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (generate the keys with `npx web-push generate-vapid-keys`), plus the public values in `.env.example`.
+- [ ] Schedules, calling with `Authorization: Bearer <CRON_SECRET>`:
+  - `POST /api/jobs/erase-accounts`, daily.
+  - `POST /api/jobs/expire-matches`, every 15 minutes.
+- [ ] Domains: the website and `app.` host.
+- [ ] A real email sender for login codes (e.g. Resend) on the Supabase project.
+- [ ] Supabase Pro (backups, no pausing).
+
+## People (owner)
+
+- [ ] Choose the first moderators. Each signs in to Amor once, then is added with `node scripts/add-staff.mjs their@email moderator`.
+- [ ] Agree who covers urgent reports (the target is 1 hour) and how they get pushes (notifications on in Settings).
+
+## Product and legal (owner)
+
+- [ ] Approve the copy in `docs/CONTENT_DRAFTS.md`: openers, safety tips, report reasons, and the loves list.
+- [ ] Legal review of the Privacy policy and Terms; a DPIA (NDPA).
+- [ ] Verification: today it's switched off for testing. Before real members: a NIN provider account (Dojah) with live keys, then `REQUIRE_VERIFICATION` on, so bans also cover the NIN hash.
+
+## Checked by Claude before launch
+
+- [ ] CI green on the launch commit (unit, database on real Supabase and plain Postgres, browser at 360 / 390 / 1440, secret scan).
+- [ ] Security review of chat and moderation (Phase 4 🛑) done and fixes merged.
+- [ ] Smoke test on the live host: sign in, onboarding, deck, match, chat (text and voice), push on a phone, report, block, moderation queue.

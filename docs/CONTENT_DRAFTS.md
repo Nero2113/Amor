@@ -90,7 +90,7 @@ Triggers a safety tip for the **recipient**:
 
 Safety tip text: *"Heads up: Amor members never need to send money to someone they haven't met. If anyone asks for money, bank details or gift cards, please report them."*
 
-## 7. Suggested opener templates (Phase 4)
+## 7. Suggested opener templates (Phase 4, in use; wording in `src/content/app.json` → `chats.openers`)
 - "You said '{prompt_answer_short}' for *{prompt}*. Tell me more!"
 - "{prompt}: I'd have said ___. How did you pick yours?"
 - "Okay, your answer to *{prompt}* has me curious…"
@@ -152,3 +152,10 @@ labels can be reworded any time; retiring an item removes it from members' picks
 | 📶 | Bad network | `bad-network` |
 | 💡 | NEPA taking light | `nepa` |
 | 🌶️ | Spicy food | `spicy-food` |
+
+
+## Safety tips and report reasons (Phase 4, in use; `src/content/app.json` → `safety`)
+
+- Money tip: "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match."
+- Off-app tip: "Safety tip: keep chatting on Amor until you've met. Moving to another app early is a common scam move."
+- Report reasons: asking for money or a scam · harassment or bullying · sexual or explicit content · fake profile · might be under 18 (urgent) · threats, or I feel unsafe meeting them (urgent) · something else.

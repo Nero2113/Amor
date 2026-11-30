@@ -132,12 +132,32 @@ Nine steps, each adding a piece to your scrapbook: consent (an index card of pro
 - **Matches:** a like back makes exactly one match. Whoever completes it sees **"It's a match!"** straight away (both polaroids taped together, falling hearts); the other person sees it once, the next time they open Discover. The **Likes tab** lists your matches, newest first. Chats arrive in Phase 4.
 - Members never write likes, passes or matches directly: only `like_user`, `pass_user` and `rewind_pass` can, so the rules and limits can't be skipped.
 
+## 5e. Chats and safety (Phase 4)
+
+- **Chats tab** (`src/app/app/(tabs)/chats`): your live chats, newest first, with the last message. A new match with no message yet shows how long is left to say hi (the **72-hour rule**). Opening one gives the chat full screen: bubbles (yours in wine on the right), voice notes as mini cassettes, and the message box (Enter sends; up to 1,000 characters).
+- **Who can chat:** only the two people in a match, and only while it's live: not expired, not blocked, the other person not banned or suspended. Paused or deleting members keep their chats; an erased member shows as **"Deleted member"**, and their messages and voice notes are erased with them. All of this is one database rule (`chat_visible`).
+- **Sending:** only the server writes messages (`send_message`, service role), after running the safety rules and, for voice notes, checking the file (Opus/AAC, up to 60 s and 1.2 MB, uploaded by the server to the private `chat-voice` bucket). Members read through row security.
+- **Live delivery:** Supabase Realtime rings when a message lands in a chat you're viewing; the page then fetches what's new through the server. While the live connection is down it checks every 5 seconds. The connection carries the member's login, so row security applies to it too.
+- **Openers:** an empty chat suggests up to 3 first messages built from the other person's prompt answers, voice intro and area (templates in `docs/CONTENT_DRAFTS.md` §7). Tapping one fills the message box; nothing is sent until you press Send. No AI, nothing shared.
+- **The 72-hour rule:** a match with no message from either person by 72 hours disappears for both, and they never meet in the deck again. The first message stops the clock. Reads hide it on time; the job (`POST /api/jobs/expire-matches` with `CRON_SECRET`, every 15 minutes in production) marks it expired and sends one "12 hours left" push to each person. Countdowns show on the Chats tab, the Likes tab and the match moment ("Say hi" opens the chat).
+- **Money and off-app safety tips** (`src/lib/safety/patterns.ts`): English rules spot money requests (₦ amounts, "send me 20k", account numbers, bank names, gift cards, crypto) and moves off the app (WhatsApp, Telegram, Nigerian phone numbers). The **person receiving** sees a tip under the message (or the like note). Nobody is punished automatically; the flag goes into any report.
+- **Report or block** (one tap from a chat, a full profile or `/people`): a **block** makes both people vanish from each other everywhere at once (deck, profiles, photos, voice, picks, chats), ends the match, and tells nobody; Settings → Blocked people can undo it (the match doesn't come back). A **report** asks what's wrong (7 reasons; "threats / unsafe" and "might be under 18" are urgent), takes an optional note, blocks by default, and keeps its own copy of the last 30 messages (and copies of any voice notes) for moderators.
+- **Notifications (web push):** Settings → "Turn on notifications" saves this device. Pushes go out for a new match, a new message (not while you're looking at that chat) and the 12-hours-left warning, each following the notification switches. iPhones need iOS 16.4+ and Amor added to the Home Screen. Needs `VAPID_*` keys in env (see `.env.example`); without them, pushes are only logged (`push_log`).
+
+## 5f. Moderation (Phase 4)
+
+- **Staff** are listed in the `staff` table (moderator or admin; the same powers for now). The owner adds someone, after they've signed in to Amor once, with `node scripts/add-staff.mjs someone@example.com` (needs the project URL and service-role key in the environment; `remove` takes them off). Staff don't need a dating profile; they reach **/moderation** from a card in Settings.
+- **Queue:** open reports, urgent first, then oldest, each with its target (1 hour urgent, 24 hours otherwise) and "Overdue" in red once past. Urgent reports also push every staff member.
+- **A report:** the reason and note, the copied chat with money / off-app flags marked, and earlier actions about that person. Actions: **warn** (they see it once next time they open the app), **suspend** 1 / 3 / 7 / 30 days (hidden and shown a "paused by our moderators until…" screen), **ban** (permanent: hidden everywhere, matches ended, their email, and their NIN hash once verification is on, can't sign up again), or **dismiss**. Every action needs a reason and is logged.
+- **Rules the database enforces:** only staff see reports; nobody handles a report they filed, about themselves, or about one of their matches; a ban's **one appeal** (written from the ban screen) can only be decided by a **different** staff member; lifting a ban restores the account and unbans the email.
+- **Erasure keeps evidence:** erasing a reported member keeps the report and its copied chat (until resolved, forever if banned); the banned-email list survives erasure.
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
 |---|---|---|
-| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), trip labels, nearest area, swipe decisions, age range, loves / can't-stand picking, colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 166 |
-| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 226 |
+| `pnpm test` | Logic: host routing, safe sign-in redirects, who can open which page (including other members' profiles), trip labels, nearest area, swipe decisions, age range, loves / can't-stand picking, money / off-app safety rules, openers, push delivery, colour contrast, offline page, photo cleaning, crop, quality check, voice file check | 207 |
+| `pnpm db:test` | Database (pgTAP) against a throwaway Postgres + Supabase stand-in | 323 |
 | `pnpm test:e2e` | Real browser at 360×800, 390×844, 1440×900: every page, nav, mobile menu by keyboard, 44px tap targets, accessibility (axe), reduced motion, install + offline, and the full email-code sign-in (codes read from the test mailbox) | 210 (+4 skips: phone-only or desktop-only checks) |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Code quality | — |
 

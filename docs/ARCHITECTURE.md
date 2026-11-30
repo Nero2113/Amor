@@ -132,6 +132,12 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `tastes` / `profile_tastes` | The loves / can't-stand list (stable slug ids) and each member's picks: 3–5 loves, 0–5 can't-stands, written only by `save_tastes`; readable under the profile visibility rules |
 | `messages` | Chat messages (text ≤ 1000 chars, or a voice note ≤ 60 s) with safety flags. Written only by the server through `send_message`; readable by the two people while `chat_visible` (not expired, partner around or erased). Live through Supabase Realtime |
 | `blocks` | Who blocked whom; both people vanish from each other everywhere (P4) |
+| `reports` / `report_context` | A member's report (reason, note; urgent for threats and under-18) and its frozen copy of up to 30 messages (voice notes copied to the private `reports` bucket). Kept after erasure until resolved, forever if banned. Staff-only reads (P4) |
+| `staff` | Moderators and admins (added with `scripts/add-staff.mjs`) (P4) |
+| `moderation_actions` / `appeals` | Every warn / suspend / ban / dismiss / lift with its reason and who did it; one appeal per ban, decided by a different staff member (P4) |
+| `banned_emails` | Emails that can't sign up again (survive erasure); the NIN hash goes on `banned_identities` once verification is on (P4) |
+| `push_subscriptions` / `push_log` / `chat_presence` | A member's devices for web push, what was sent, and which chat they have open (so it doesn't also buzz) (P4) |
+| `expiry_warnings_sent` | Who already got the "12 hours left" push for a match (P4) |
 | `values_questions` / `values_answers` | P5. `answer`, `is_dealbreaker` |
 | `traits` / `profile_traits` / `type_preferences` | P5 My Type (about-me traits and wanted traits) |
 | `discovery_prefs` | `age_min`, `age_max` (P3); kids / goals filters in P5. No area filter: closeness shapes the order (owner, 2026-11-30) |
