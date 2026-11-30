@@ -266,3 +266,36 @@ test("Super Like from the full profile, with a note", async ({ page }, testInfo)
   await expect(note).toBeHidden();
   await expect(top).toContainText("Tolu");
 });
+
+test("Top Picks: a board above the deck; decide on a pick from its profile", async ({
+  page,
+}, testInfo) => {
+  const T = app.discover.topPicks;
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) calls.push(r.url());
+  });
+  await page.goto(`${APP}/discover/sample`);
+  const board = page.getByRole("region", { name: T.title });
+  await expect(board.getByRole("listitem")).toHaveCount(5);
+  await expect(board.getByText("91%")).toBeVisible();
+  await board.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `screenshots/top-picks-${testInfo.project.name}.png` });
+  const sheet = page.getByRole("dialog", { name: D.openProfile.replace("{name}", "Bisi") });
+  await expect(async () => {
+    await board.getByRole("button", { name: T.open.replace("{name}", "Bisi") }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await sheet.getByRole("button", { name: D.like, exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect(board.getByRole("listitem")).toHaveCount(4);
+  await expect(board.getByText("Bisi")).toHaveCount(0);
+  // The deck is untouched.
+  await expect(page.locator("[data-testid=deck-card][data-top] h2")).toContainText("Chioma");
+  await new AxeBuilder({ page })
+    .include("main")
+    .analyze()
+    .then((r) => expect(r.violations).toEqual([]));
+  await page.waitForTimeout(300);
+  expect(calls).toEqual([]);
+});

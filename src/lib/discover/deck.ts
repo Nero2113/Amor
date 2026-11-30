@@ -59,7 +59,17 @@ export async function loadDeck(supabase: Client, limit = 20, only?: string): Pro
     ...(only ? { p_only: only } : {}),
   });
   if (error) throw new Error(`discover: could not load the deck (${error.code})`);
-  const rows = (data ?? []) as Row[];
+  return toCards(supabase, (data ?? []) as Row[]);
+}
+
+/** Today's Top Picks (chosen on the first call of the Lagos day, kept until midnight). */
+export async function loadTopPicks(supabase: Client): Promise<DeckCard[]> {
+  const { data, error } = await supabase.rpc("my_top_picks");
+  if (error) throw new Error(`discover: could not load top picks (${error.code})`);
+  return toCards(supabase, (data ?? []) as Row[]);
+}
+
+async function toCards(supabase: Client, rows: Row[]): Promise<DeckCard[]> {
   const paths = rows.flatMap((r) => (r.main_photo_path ? [r.main_photo_path] : []));
   const links = new Map<string, string>();
   if (paths.length) {

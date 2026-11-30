@@ -61,6 +61,31 @@ const SAMPLE_CARDS: DeckCard[] = [
   },
 ];
 
+/** Today's Top Picks for the preview (made-up people, scenery photos). */
+const SAMPLE_PICKS: DeckCard[] = [
+  ["Bisi", 26, 91, "palm-tall"],
+  ["Kemi", 28, 88, "lagoon-wide"],
+  ["Femi", 30, 84, "palm-tall"],
+  ["Zainab", 25, 79, "lagoon-wide"],
+  ["Uche", 32, null, "palm-tall"],
+].map(([name, age, compat, photo], i) => ({
+  id: `00000000-0000-4000-8000-0000000000d${i + 1}`,
+  name: name as string,
+  age: age as number,
+  place: "Lagos",
+  verified: i % 2 === 0,
+  note: null,
+  photo: {
+    url: `/samples/${photo}.jpg`,
+    width: photo === "palm-tall" ? 800 : 1600,
+    height: photo === "palm-tall" ? 1400 : 900,
+    crop: { x: 0.5, y: 0.45, zoom: 1 },
+  },
+  prompt: null,
+  compat: compat as number | null,
+  why: compat ? ["family"] : [],
+}));
+
 export default function DiscoverPreviewPage() {
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   return (
@@ -69,6 +94,7 @@ export default function DiscoverPreviewPage() {
       <Nudge values type />
       <SampleDeck
         cards={SAMPLE_CARDS}
+        picks={SAMPLE_PICKS}
         me={{
           url: "/samples/lagoon-wide.jpg",
           width: 1600,

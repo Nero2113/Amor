@@ -40,7 +40,15 @@ const SAMPLE_PROFILES: Record<string, ScrapbookProfile> = {
 
 /** The deck for design previews: swiping and rewinding work on screen, nothing is saved and
  *  nobody real is liked or passed (no server calls at all). */
-export function SampleDeck({ cards, me }: { cards: DeckCard[]; me?: MatchPhoto | null }) {
+export function SampleDeck({
+  cards,
+  picks = [],
+  me,
+}: {
+  cards: DeckCard[];
+  picks?: DeckCard[];
+  me?: MatchPhoto | null;
+}) {
   const passed = useRef<DeckCard[]>([]);
   const superUsed = useRef(false);
   const actions = useMemo<DeckActions>(
@@ -62,9 +70,20 @@ export function SampleDeck({ cards, me }: { cards: DeckCard[]; me?: MatchPhoto |
         return card ? { card } : { error: "Nothing to rewind in the preview." };
       },
       more: async () => [],
-      profile: async (id) => SAMPLE_PROFILES[cards.find((c) => c.id === id)?.name ?? ""] ?? null,
+      profile: async (id) => {
+        const card = [...cards, ...picks].find((c) => c.id === id);
+        if (!card) return null;
+        return (
+          SAMPLE_PROFILES[card.name] ?? {
+            name: card.name,
+            age: card.age,
+            verified: card.verified,
+            photos: card.photo ? [{ src: card.photo.url }] : [],
+          }
+        );
+      },
     }),
-    [cards],
+    [cards, picks],
   );
-  return <DiscoverDeck initial={cards} me={me} actions={actions} onSeen={() => {}} />;
+  return <DiscoverDeck initial={cards} picks={picks} me={me} actions={actions} onSeen={() => {}} />;
 }

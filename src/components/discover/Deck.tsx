@@ -17,6 +17,7 @@ import { DeckEmpty } from "./DeckEmpty";
 import { NoteSheet } from "./NoteSheet";
 import { ProfileSheet } from "./ProfileSheet";
 import { SwipeControls } from "./SwipeControls";
+import { TopPicks } from "./TopPicks";
 
 const D = app.discover.deck;
 const REFILL_AT = 5;
@@ -48,10 +49,13 @@ const SERVER: DeckActions = {
  */
 export function Deck({
   initial,
+  picks: initialPicks = [],
   onMatch,
   actions = SERVER,
 }: {
   initial: Card[];
+  /** Today's Top Picks, on a board above the deck. */
+  picks?: Card[];
   actions?: DeckActions;
   /** It's a match (the moment is shown by the parent). */
   onMatch?: (matchId: string, card: Card) => void;
@@ -67,11 +71,16 @@ export function Deck({
   const [noteError, setNoteError] = useState<string>();
   const loading = useRef(false);
   const exhausted = useRef(false);
+  const [picks, setPicks] = useState(initialPicks);
+  const [pickId, setPickId] = useState<string>();
   const top = cards[0];
+  // Who the sheets and decisions are about: a Top Pick that was tapped, else the top card.
+  const pick = picks.find((p) => p.id === pickId);
+  const subject = pick ?? top;
 
   const decide = useCallback(
     async (dir: Decision, note?: string) => {
-      if (!top || busy) return;
+      if (!subject || busy) return;
       const used =
         dir === "like" ? limit && D.limit : dir === "super" && superLimit && D.superLimit;
       if (used) {
@@ -83,15 +92,15 @@ export function Deck({
       setMessage(undefined);
       setNoteError(undefined);
       // A Super Like can be refused (one a day), so the card only flies once it's saved.
-      if (!note && dir !== "super") setLeaving(dir);
+      if (!note && dir !== "super" && !pick) setLeaving(dir);
       let r: SwipeResult;
       try {
         r =
           dir === "like"
-            ? await actions.like(top.id, note)
+            ? await actions.like(subject.id, note)
             : dir === "super"
-              ? await actions.superLike(top.id, note)
-              : await actions.pass(top.id);
+              ? await actions.superLike(subject.id, note)
+              : await actions.pass(subject.id);
       } catch {
         r = { error: "That didn't go through. Check your connection and try again." };
       }
@@ -109,12 +118,14 @@ export function Deck({
         // Saved (or they're no longer available): the card goes, and any sheet closes.
         setProfileOpen(false);
         setNoting(false);
-        setCards((c) => c.filter((x) => x.id !== top.id));
-        if (r.matched) onMatch?.(r.matched.matchId, top);
+        setCards((c) => c.filter((x) => x.id !== subject.id));
+        setPicks((c) => c.filter((x) => x.id !== subject.id));
+        setPickId(undefined);
+        if (r.matched) onMatch?.(r.matched.matchId, subject);
       }
       setBusy(false);
     },
-    [top, busy, limit, superLimit, onMatch, actions],
+    [subject, pick, busy, limit, superLimit, onMatch, actions],
   );
 
   async function rewind() {
@@ -165,6 +176,13 @@ export function Deck({
 
   return (
     <section aria-label={D.label} className="flex w-full flex-col items-center gap-6">
+      <TopPicks
+        picks={picks}
+        onOpen={(id) => {
+          setPickId(id);
+          setProfileOpen(true);
+        }}
+      />
       {top ? (
         // Sized from the screen height so the buttons stay above the tab bar on any phone.
         <div className="relative w-full max-w-[max(15rem,min(22rem,calc((100dvh-31rem)*0.8)))]">
@@ -198,20 +216,27 @@ export function Deck({
       </p>
       <p className="hidden text-body-s text-ink-muted pointer-fine:block">{D.keysHint}</p>
       <ProfileSheet
-        card={profileOpen && !noting ? (top ?? null) : null}
+        card={profileOpen && !noting ? (subject ?? null) : null}
         busy={busy}
-        onClose={() => setProfileOpen(false)}
+        onClose={() => {
+          setProfileOpen(false);
+          setPickId(undefined);
+        }}
         onDecide={(dir) => void decide(dir)}
         onNote={() => setNoting(true)}
         load={actions.profile}
         onBlocked={() => {
           setProfileOpen(false);
-          if (top) setCards((c) => c.filter((x) => x.id !== top.id));
+          setPickId(undefined);
+          if (subject) {
+            setCards((c) => c.filter((x) => x.id !== subject.id));
+            setPicks((c) => c.filter((x) => x.id !== subject.id));
+          }
         }}
       />
       <NoteSheet
-        key={top?.id}
-        card={noting ? (top ?? null) : null}
+        key={subject?.id}
+        card={noting ? (subject ?? null) : null}
         busy={busy}
         error={noteError}
         onClose={() => {

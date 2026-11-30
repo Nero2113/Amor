@@ -347,6 +347,11 @@
       "seeProfile": "See {name}'s profile",
       "chatSoon": "You have 72 hours to say hi, or the match ends.",
       "sayHi": "Say hi"
+    },
+    "topPicks": {
+      "title": "Top Picks for you",
+      "hint": "Today's most compatible people. New picks at midnight.",
+      "open": "See {name}'s profile, Top Pick"
     }
   },
   "photos": {

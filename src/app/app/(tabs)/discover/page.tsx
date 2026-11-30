@@ -8,7 +8,7 @@ import { Nudge } from "@/components/discover/Nudge";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { loadPrefs } from "@/lib/discover/data";
-import { loadDeck, type DeckCard } from "@/lib/discover/deck";
+import { loadDeck, loadTopPicks, type DeckCard } from "@/lib/discover/deck";
 import { loadMatches, loadUnseenMatchIds, type Match, type MatchPhoto } from "@/lib/matches/data";
 import { loadPhotos } from "@/lib/photos/data";
 import { createServerClient } from "@/lib/supabase/server";
@@ -56,8 +56,16 @@ async function Cards() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   let cards: DeckCard[] | null = null;
+  let picks: DeckCard[] = [];
   let me: MatchPhoto | null = null;
   let waiting: Match[] = [];
+  try {
+    // Picks first: choosing today's picks takes them out of the deck.
+    picks = await loadTopPicks(supabase);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // the deck still works without the board
+  }
   try {
     cards = await loadDeck(supabase);
   } catch (e) {
@@ -84,7 +92,7 @@ async function Cards() {
         {app.discover.deck.loadError}
       </p>
     );
-  return <DiscoverDeck initial={cards} me={me} waiting={waiting} />;
+  return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
 /** Design: Discover (scrapbook deck). People close to you come up more often. */
