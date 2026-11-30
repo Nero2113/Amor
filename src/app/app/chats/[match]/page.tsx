@@ -37,7 +37,13 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
     }
   }
   return (
-    <ChatThread matchId={match} person={thread.person} initial={thread.messages} ideas={ideas} />
+    <ChatThread
+      matchId={match}
+      person={thread.person}
+      initial={thread.messages}
+      ideas={ideas}
+      now={new Date().toISOString()}
+    />
   );
 }
 

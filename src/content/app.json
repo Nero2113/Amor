@@ -488,6 +488,27 @@
       "voice": "Loved your voice intro! What's the story behind it?",
       "area": "Another {area} person! Favourite spot around there?",
       "hello": "Hi {name}! How's your week going?"
+    },
+    "games": {
+      "title": "Quiet in here… try one of these",
+      "send": "Send it",
+      "another": "Another one",
+      "prompts": [
+        "Nigerian or Ghanaian jollof, and what's the secret ingredient?",
+        "Party jollof vs home jollof?",
+        "Which do you need most: words, time, gifts, help, or touch?",
+        "How did you know your love language?",
+        "Would you rather live on the Island with traffic or the Mainland with peace?",
+        "Would you rather: suya date or fine dining?",
+        "Would you rather: owambe every weekend or never again?",
+        "Would you rather: Detty December in Lagos or a quiet trip abroad?",
+        "Quick-fire: best Nigerian snack?",
+        "Quick-fire: most played song this month?",
+        "Quick-fire: early bird or night crawler?",
+        "What does a good relationship look like to you?",
+        "What's something your parents got right about love?",
+        "Two truths and a lie: take turns."
+      ]
     }
   },
   "push": {

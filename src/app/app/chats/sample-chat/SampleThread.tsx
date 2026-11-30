@@ -8,7 +8,7 @@ import app from "@/content/app.json";
 import { safetyFlags } from "@/lib/safety/patterns";
 
 /** A chat for design previews: sending works on screen, nothing is saved, no server calls. */
-export function SampleThread({ now }: { now: string }) {
+export function SampleThread({ now, quiet = false }: { now: string; quiet?: boolean }) {
   const actions = useMemo<ChatActions>(
     () => ({
       sendText: async (_m, body) => ({
@@ -29,7 +29,9 @@ export function SampleThread({ now }: { now: string }) {
     <ChatThread
       matchId="sample"
       person={{ ...SAMPLE_PERSON, id: "00000000-0000-4000-8000-0000000000c2" }}
-      initial={sampleThread(new Date(now))}
+      // A quiet chat: the same messages, two days ago.
+      initial={sampleThread(new Date(Date.parse(now) - (quiet ? 2 * 24 * 60 * 60 * 1000 : 0)))}
+      now={now}
       actions={actions}
       live={false}
       safety={{
