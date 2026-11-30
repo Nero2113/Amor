@@ -75,14 +75,18 @@ export async function reportAction(_prev: ReportState, form: FormData): Promise<
     also_block: alsoBlock,
   });
   if (error) {
+    if (error.code === "P0001") return { error: S.tooMany };
     console.error(`safety: report not saved (${error.code})`);
     return { error: S.failed };
   }
   const urgent = reason === "underage" || reason === "danger";
-  await keepVoiceCopies(id as string).catch((e) =>
-    console.error(`safety: voice copy (${(e as Error).message})`),
-  );
-  if (urgent) await alertStaff(id as string).catch(() => {});
+  // A repeat report about the same person adds nothing (id null): no copies, no new alert.
+  if (id) {
+    await keepVoiceCopies(id as string).catch((e) =>
+      console.error(`safety: voice copy (${(e as Error).message})`),
+    );
+    if (urgent) await alertStaff(id as string).catch(() => {});
+  }
   return { sent: urgent ? "urgent" : "normal", blocked: alsoBlock };
 }
 

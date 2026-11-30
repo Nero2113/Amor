@@ -124,6 +124,9 @@ export async function sendVoice(
     console.error("chats: SUPABASE_SERVICE_ROLE_KEY is not set");
     return { error: C.voiceFailed };
   }
+  // Only upload into a chat this member can actually use.
+  const { data: allowed } = await admin.rpc("chat_visible", { p_match: matchId, viewer: uid });
+  if (!allowed) return { error: C.gone };
   const path = `${matchId}/${randomUUID()}.${clip.extension}`;
   const up = await admin.storage
     .from("chat-voice")

@@ -1,4 +1,5 @@
 import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { createServerClient } from "@/lib/supabase/server";
 import type { AppealItem, ContextLine, QueueItem, ReportDetail } from "./types";
 
@@ -9,7 +10,7 @@ export async function isStaff(supabase: Client): Promise<boolean> {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) return false;
-  const { data: yes } = await supabase.rpc("is_staff", { uid });
+  const { data: yes } = await supabase.rpc("i_am_staff");
   return yes === true;
 }
 
@@ -48,9 +49,11 @@ export async function loadReport(
   const paths = d.context.flatMap((c) => (c.voice_copy_path ? [c.voice_copy_path as string] : []));
   const links = new Map<string, string>();
   if (paths.length) {
-    const { data: signed } = await supabase.storage
-      .from("reports")
-      .createSignedUrls(paths, 60 * 60);
+    // Reported voice copies are signed by the server, after mod_report allowed this moderator.
+    const admin = createAdminClient();
+    const { data: signed } = admin
+      ? await admin.storage.from("reports").createSignedUrls(paths, 60 * 60)
+      : { data: [] };
     for (const s of signed ?? []) if (s.path && s.signedUrl) links.set(s.path, s.signedUrl);
   }
   const context: ContextLine[] = d.context.map((c) => ({

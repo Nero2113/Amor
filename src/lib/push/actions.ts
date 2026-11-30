@@ -1,6 +1,7 @@
 "use server";
 
 import { createServerClient } from "@/lib/supabase/server";
+import { isPushEndpoint } from "./endpoint";
 
 type Json = { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
 
@@ -10,7 +11,7 @@ export async function savePushSubscription(sub: Json): Promise<{ ok: boolean }> 
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   const { endpoint, keys } = sub ?? {};
-  if (!uid || !endpoint?.startsWith("https://") || !keys?.p256dh || !keys.auth)
+  if (!uid || !endpoint || !isPushEndpoint(endpoint) || !keys?.p256dh || !keys.auth)
     return { ok: false };
   await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
   const { error } = await supabase

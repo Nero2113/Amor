@@ -36,8 +36,11 @@ select set_config('amor.now', '2026-12-10 13:00:00+00', true);
 select pg_temp.as_user(pg_temp.u('a1'));
 select public.report_user(pg_temp.u('b2'), 'danger', 'Threat in chat', null, false);
 reset role;
+-- Report ids, noted down now (staff read reports only through the moderation functions).
+create temp table rids as select reported, id from public.reports;
+grant select on rids to authenticated;
 create or replace function pg_temp.report_about(n text) returns uuid language sql as $$
-  select id from public.reports where reported = pg_temp.u(n) order by created_at limit 1
+  select id from rids where reported = pg_temp.u(n) limit 1
 $$;
 
 -- ---------- Only staff ----------
@@ -55,7 +58,7 @@ select is((select array_agg(reported_name) from public.mod_queue()), array['Bayo
 select is((select due_at from public.mod_queue() where reported_name = 'Bayo'), '2026-12-10 14:00:00+00'::timestamptz, 'urgent: due in 1 hour');
 select is((select due_at from public.mod_queue() where reported_name = 'Chidi'), '2026-12-11 12:00:00+00'::timestamptz, 'normal: due in 24 hours');
 select ok((select overdue from public.mod_queue() where reported_name = 'Bayo'), 'and marked overdue once past');
-select is((select count(*) from public.reports), 2::bigint, 'staff can read reports');
+select is((select count(*) from public.mod_queue()), 2::bigint, 'staff see open reports in the queue');
 select ok((public.mod_report(pg_temp.report_about('b2')) -> 'context') is not null, 'with the copied chat');
 reset role;
 

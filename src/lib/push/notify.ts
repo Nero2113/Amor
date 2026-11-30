@@ -1,6 +1,7 @@
 import "server-only";
 import webpush from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isPushEndpoint } from "./endpoint";
 import { createNotifier, type NotifyKind, type NotifyPayload, type Subscription } from "./core";
 
 export type { NotifyKind, NotifyPayload } from "./core";
@@ -53,7 +54,7 @@ export async function notify(userId: string, kind: NotifyKind, payload: NotifyPa
     log: async (id, k, p) => {
       await admin.from("push_log").insert({ user_id: id, kind: k, payload: p });
     },
-    send,
+    send: (sub, p) => (isPushEndpoint(sub.endpoint) ? send(sub, p) : Promise.resolve(0)),
     remove: async (endpoint) => {
       await admin.from("push_subscriptions").delete().eq("endpoint", endpoint);
     },

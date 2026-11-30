@@ -28,7 +28,7 @@ async function Body() {
   const [settings, { data: blocks }, { data: staff }] = await Promise.all([
     loadSettings(supabase, uid),
     supabase.rpc("my_blocks"),
-    supabase.rpc("is_staff", { uid }),
+    supabase.rpc("i_am_staff"),
   ]);
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
     id: b.person_id,

@@ -416,7 +416,8 @@
     "blockedBody": "People you've blocked can't see you, and you don't see them. Unblocking doesn't bring back a match or chat.",
     "noneBlocked": "You haven't blocked anyone.",
     "unblock": "Unblock {name}",
-    "dangerNow": "If you're in danger right now, call 112."
+    "dangerNow": "If you're in danger right now, call 112.",
+    "tooMany": "You've sent a lot of reports today. Try again tomorrow, or call 112 if you're in danger."
   },
   "chats": {
     "title": "Chats",
