@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/components/ui/useKeptForm";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { decideAppeal } from "@/lib/moderation/actions";
@@ -15,7 +15,7 @@ function Appeal({
   a: AppealItem;
   decide: (p: ModState, f: FormData) => Promise<ModState>;
 }) {
-  const [state, action, pending] = useActionState(decide, {});
+  const [state, onSubmit, pending] = useKeptForm(decide, {} as ModState);
   return (
     <li className="flex flex-col gap-3 rounded-[4px] bg-surface p-4 shadow-[0_2px_6px_rgba(46,10,20,0.1)]">
       <h2 className="text-heading-s text-ink">{M.appealBy.replace("{name}", a.memberName)}</h2>
@@ -30,7 +30,7 @@ function Appeal({
           {M.decided}
         </p>
       ) : (
-        <form action={action} className="flex flex-col gap-3">
+        <form onSubmit={onSubmit} className="flex flex-col gap-3">
           <input type="hidden" name="appeal" value={a.appealId} />
           <label className="flex flex-col gap-1.5">
             <span className="text-label-m text-ink">{M.whyLabel}</span>

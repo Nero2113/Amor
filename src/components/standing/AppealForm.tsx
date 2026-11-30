@@ -1,15 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useKeptForm } from "@/components/ui/useKeptForm";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { appealBan } from "@/lib/moderation/actions";
+import type { ModState } from "@/lib/moderation/types";
 
 const S = app.standing;
 
 /** The one written appeal a banned member can send. */
 export function AppealForm() {
-  const [state, action, pending] = useActionState(appealBan, {});
+  const [state, onSubmit, pending] = useKeptForm(appealBan, {} as ModState);
   if (state.done)
     return (
       <p role="status" className="text-body-m text-ink">
@@ -17,7 +18,7 @@ export function AppealForm() {
       </p>
     );
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5">
         <span className="text-label-m text-ink">{S.appealLabel}</span>
         <textarea

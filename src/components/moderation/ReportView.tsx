@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useKeptForm } from "@/components/ui/useKeptForm";
+import { useState } from "react";
 import { VoiceNote } from "@/components/chats/VoiceNote";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -27,7 +28,7 @@ export function ReportView({
   report: ReportDetail;
   act?: (prev: ModState, form: FormData) => Promise<ModState>;
 }) {
-  const [state, action, pending] = useActionState(act, {});
+  const [state, onSubmit, pending] = useKeptForm(act, {} as ModState);
   const [choice, setChoice] = useState("warn");
   const name = report.reported?.name ?? app.chats.deleted;
   return (
@@ -126,7 +127,7 @@ export function ReportView({
             {M.done}
           </p>
         ) : (
-          <form action={action} className="flex flex-col gap-4">
+          <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <input type="hidden" name="report" value={report.id} />
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 text-label-m text-ink">{M.actionLabel}</legend>

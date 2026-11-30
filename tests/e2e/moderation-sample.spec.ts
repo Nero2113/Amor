@@ -46,6 +46,9 @@ test("a report: the copied chat with flags; a decision needs a reason", async ({
   ]);
   await page.getByRole("button", { name: M.submit }).click();
   await expect(page.getByRole("alert").filter({ hasText: M.needWhy })).toBeVisible();
+  // A refused submit keeps what the moderator chose (never silently back to "Warn").
+  await expect(page.getByRole("radio", { name: M.actions.suspend })).toBeChecked();
+  await expect(page.getByLabel(M.days)).toBeVisible();
   await clean(page);
   await page.screenshot({
     path: `screenshots/moderation-report-${testInfo.project.name}.png`,

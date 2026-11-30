@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useKeptForm } from "@/components/ui/useKeptForm";
+import { useState } from "react";
 import { Sheet } from "@/components/discover/Sheet";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -36,7 +37,7 @@ export function SafetyButton({
   const [mode, setMode] = useState<"menu" | "report" | "block" | "blocked">("menu");
   const [note, setNote] = useState("");
   const [blockError, setBlockError] = useState<string>();
-  const [state, action, pending] = useActionState(actions.report, {});
+  const [state, onSubmit, pending] = useKeptForm(actions.report, {} as ReportState);
   const close = () => {
     setOpen(false);
     if (mode === "blocked" || state.blocked) onBlocked?.();
@@ -70,7 +71,7 @@ export function SafetyButton({
             </>
           )}
           {mode === "report" && !done && (
-            <form action={action} className="flex flex-col gap-4">
+            <form onSubmit={onSubmit} className="flex flex-col gap-4">
               <input type="hidden" name="target" value={person.id} />
               <h2 className="text-heading-m text-ink">{fill(S.reportTitle, person.name)}</h2>
               <p className="text-body-s text-ink-muted">{fill(S.reportLead, person.name)}</p>
