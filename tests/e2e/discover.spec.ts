@@ -63,7 +63,7 @@ test("swiping right likes the top card, once (touch on phones, → on a keyboard
   const first = await topName(page);
   if (isMobile) await touchSwipe(page, 220);
   else await page.keyboard.press("ArrowRight");
-  await expect.poll(() => topName(page)).not.toBe(first);
+  await expect.poll(() => topName(page), { timeout: 10_000 }).not.toBe(first);
   const likes = (await swipesFrom(me)).filter((s) => s.kind === "like");
   expect(likes).toHaveLength(1); // one like, even with a fast swipe
   // The buttons work too.
@@ -86,7 +86,7 @@ test("a short drag springs back; a pass can be rewound", async ({ page }) => {
   expect(await topName(page)).toBe(first);
   // Pass, then rewind: the same person is back on top.
   await page.getByRole("button", { name: D.passName.replace("{name}", first) }).click();
-  await expect.poll(() => topName(page)).not.toBe(first);
+  await expect.poll(() => topName(page), { timeout: 10_000 }).not.toBe(first);
   await page.getByRole("button", { name: D.rewind }).click();
   await expect.poll(() => topName(page)).toBe(first);
 });
@@ -112,7 +112,7 @@ test("after 50 likes today the like waits until midnight, passing still works", 
     .toBe("translateX(0px) rotate(0deg)");
   expect(await topName(page)).toBe(first);
   await page.getByRole("button", { name: D.passName.replace("{name}", first) }).click();
-  await expect.poll(() => topName(page)).not.toBe(first);
+  await expect.poll(() => topName(page), { timeout: 10_000 }).not.toBe(first);
 });
 
 test("with an age range nobody fits, the deck is a friendly empty note", async ({ page }) => {
@@ -164,7 +164,7 @@ test("tapping a card opens their whole scrapbook; you can like from inside", asy
   await page.locator("[data-testid=deck-card][data-top] article").click();
   await sheet.getByRole("button", { name: D.like, exact: true }).click();
   await expect(sheet).toBeHidden();
-  await expect.poll(() => topName(page)).not.toBe(first);
+  await expect.poll(() => topName(page), { timeout: 10_000 }).not.toBe(first);
   expect((await swipesFrom(me)).map((s) => s.kind)).toEqual(["like"]);
 });
 

@@ -32,7 +32,8 @@ const SAMPLE_CARDS: DeckCard[] = [
     age: 29,
     place: "Surulere · ~10 min away",
     verified: false,
-    note: null,
+    note: "Send me 5k for transport and I'll come and see you 😉",
+    noteFlags: ["money"],
     photo: {
       url: "/samples/lagoon-wide.jpg",
       width: 1600,

@@ -130,6 +130,14 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `voice_intros` | `user_id`, `storage_path` (owner's folder), `duration_s` ≤30. Files: private `voice` bucket, WebM/Ogg/MP4 audio only, checked by signature on the server |
 | `prompts` / `prompt_answers` | 3 answers per profile |
 | `tastes` / `profile_tastes` | The loves / can't-stand list (stable slug ids) and each member's picks: 3–5 loves, 0–5 can't-stands, written only by `save_tastes`; readable under the profile visibility rules |
+| `messages` | Chat messages (text ≤ 1000 chars, or a voice note ≤ 60 s) with safety flags. Written only by the server through `send_message`; readable by the two people while `chat_visible` (not expired, partner around or erased). Live through Supabase Realtime |
+| `blocks` | Who blocked whom; both people vanish from each other everywhere (P4) |
+| `reports` / `report_context` | A member's report (reason, note; urgent for threats and under-18) and its frozen copy of up to 30 messages (voice notes copied to the private `reports` bucket). Kept after erasure until resolved, forever if banned. Staff-only reads (P4) |
+| `staff` | Moderators and admins (added with `scripts/add-staff.mjs`) (P4) |
+| `moderation_actions` / `appeals` | Every warn / suspend / ban / dismiss / lift with its reason and who did it; one appeal per ban, decided by a different staff member (P4) |
+| `banned_emails` | Emails that can't sign up again (survive erasure); the NIN hash goes on `banned_identities` once verification is on (P4) |
+| `push_subscriptions` / `push_log` / `chat_presence` | A member's devices for web push, what was sent, and which chat they have open (so it doesn't also buzz) (P4) |
+| `expiry_warnings_sent` | Who already got the "12 hours left" push for a match (P4) |
 | `values_questions` / `values_answers` | P5. `answer`, `is_dealbreaker` |
 | `traits` / `profile_traits` / `type_preferences` | P5 My Type (about-me traits and wanted traits) |
 | `discovery_prefs` | `age_min`, `age_max` (P3); kids / goals filters in P5. No area filter: closeness shapes the order (owner, 2026-11-30) |
@@ -140,7 +148,7 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 |---|---|
 | `swipes` | `from_id`, `to_id`, `kind` (`like`/`pass`; `super` in P5), `note` (1–140), `created_at`, `rewound_at`, `seq`. Primary key (`from_id`,`to_id`). Members read only their own outgoing swipes; writes only via `like_user` / `pass_user` / `rewind_pass`. |
 | `daily_usage` | `user_id`, `day` (Lagos date), `likes` (≤50), `rewinds` (≤3); `supers` in P5 |
-| `matches` | `id`, `user_a` < `user_b` (unique pair → exactly one match), `created_at`, `seen_by_a`, `seen_by_b` (P3); `expires_at`, `first_message_at`, `status` arrive with chat (P4) |
+| `matches` | `id`, `user_a` < `user_b` (unique pair → exactly one match; set to null when that member is erased, so the other sees "Deleted member"), `created_at`, `seen_by_a`, `seen_by_b` (P3); `first_message_at` (stops the 72-hour clock), `expired_at` (P4) |
 | `top_picks` | `user_id`, `day`, `pick_id`, `rank` |
 | `blocks` | `blocker_id`, `blocked_id` |
 

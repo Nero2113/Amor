@@ -8,6 +8,8 @@ import {
   NotificationsCard,
   PauseCard,
 } from "@/components/settings/SettingsCards";
+import { BlockedCard } from "@/components/settings/BlockedCard";
+import { PushCard } from "@/components/settings/PushCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { signOut } from "@/lib/auth/actions";
@@ -23,7 +25,15 @@ async function Body() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fsettings");
-  const settings = await loadSettings(supabase, uid);
+  const [settings, { data: blocks }, { data: staff }] = await Promise.all([
+    loadSettings(supabase, uid),
+    supabase.rpc("my_blocks"),
+    supabase.rpc("i_am_staff"),
+  ]);
+  const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
+    id: b.person_id,
+    name: b.first_name,
+  }));
   const pending = settings.status === "pending_deletion";
   return (
     <div className="flex flex-col gap-7">
@@ -32,9 +42,18 @@ async function Body() {
       ) : (
         <>
           <PauseCard paused={settings.status === "paused"} index={0} />
+          <PushCard />
           <NotificationsCard values={settings.notifications} index={1} />
-          <DeleteCard erasesOn={null} index={2} />
+          <BlockedCard people={blocked} index={2} />
+          <DeleteCard erasesOn={null} index={3} />
         </>
+      )}
+      {staff === true && (
+        <Card title={app.moderation.title} index={4}>
+          <Button href="/moderation" variant="secondary">
+            {app.moderation.queue}
+          </Button>
+        </Card>
       )}
       <Card title={S.account} index={3}>
         <form action={signOut}>

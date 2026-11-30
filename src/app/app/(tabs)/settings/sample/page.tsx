@@ -6,6 +6,7 @@ import {
   NotificationsCard,
   PauseCard,
 } from "@/components/settings/SettingsCards";
+import { PushCard } from "@/components/settings/PushCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 
@@ -21,6 +22,7 @@ export default function SettingsPreviewPage() {
       <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{S.title}</h1>
       <div className="flex flex-col gap-7">
         <PauseCard paused={false} index={0} />
+        <PushCard />
         <NotificationsCard
           values={{
             matches: true,

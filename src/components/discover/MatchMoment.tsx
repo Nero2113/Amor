@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { FallingHearts } from "@/components/onboarding/FallingHearts";
 import { CroppedPhoto } from "@/components/photos/CroppedPhoto";
 import { Button } from "@/components/ui/Button";
@@ -59,6 +60,7 @@ export function MatchMoment({
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -101,7 +103,17 @@ export function MatchMoment({
             {M.chatSoon}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button href={`/people/${match.person.id}`} variant="gold">
+            <Button
+              type="button"
+              variant="gold"
+              onClick={() => {
+                onClose(); // seen
+                router.push(`/chats/${match.matchId}`);
+              }}
+            >
+              {M.sayHi}
+            </Button>
+            <Button href={`/people/${match.person.id}`} variant="secondary">
               {fill(M.seeProfile, match.person.name)}
             </Button>
             <Button type="button" variant="primary" onClick={onClose}>

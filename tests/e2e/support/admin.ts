@@ -223,3 +223,44 @@ export async function swipesFrom(
   });
   return res.json();
 }
+
+/** A match between two members (as if both liked each other), made `hoursAgo` hours ago. */
+export async function makeMatch(a: string, b: string, hoursAgo = 0) {
+  const [userA, userB] = a < b ? [a, b] : [b, a];
+  const res = await rest("matches", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      user_a: userA,
+      user_b: userB,
+      created_at: new Date(Date.now() - hoursAgo * 3600_000).toISOString(),
+      seen_by_a: true,
+      seen_by_b: true,
+    }),
+  });
+  const [row] = (await res.json()) as { id: string }[];
+  return row!.id;
+}
+
+/** What the app sent (or would have sent) a member by push, newest first. */
+export async function pushLogFor(id: string): Promise<{ kind: string }[]> {
+  const res = await rest(`push_log?user_id=eq.${id}&select=kind&order=sent_at.desc`, {
+    prefer: "return=representation",
+  });
+  return (await res.json()) as { kind: string }[];
+}
+
+/** Make a signed-up account a moderator (what scripts/add-staff.mjs does). */
+export async function makeStaff(email: string, role: "moderator" | "admin" = "moderator") {
+  const id = await userIdFor(email);
+  await rest("staff", { method: "POST", body: JSON.stringify({ user_id: id, role }) });
+  return id;
+}
+
+/** Put an email on the banned list (as a ban of an erased account leaves it). */
+export async function banEmail(email: string) {
+  await rest("banned_emails", {
+    method: "POST",
+    body: JSON.stringify({ email: email.toLowerCase(), reason: "test" }),
+  });
+}

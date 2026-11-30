@@ -58,7 +58,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 
 🛑 Approval
 
-## Phase 4 — Chats, 72-hour rule, safety (= Lagos first version)
+## Phase 4 — Chats, 72-hour rule, safety (= Lagos first version) — built 2026-11-30 (see `docs/superpowers/plans/2026-11-30-phase-4-chats-safety.md`)
 1. Realtime chat (matched + unblocked only)
 2. Voice notes (record, Opus compress, send, play)
 3. Template openers
@@ -72,7 +72,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 - ⭐ No-message match expires at 72h; with a message it doesn't
 - ⭐ Money warnings trigger on "send me ₦20k" / "what's your account number"
 - ⭐ Block removes chat + profile both ways
-- ⭐ NIN ban prevents re-sign-up
+- ⭐ NIN ban prevents re-sign-up (with verification switched off for now: the banned email can't sign up again; the NIN hash is added once verification is on)
 
 🛑 Security review on chat + moderation, **launch-readiness checklist** for Lagos v1 → approval
 

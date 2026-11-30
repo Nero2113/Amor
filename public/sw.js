@@ -31,3 +31,33 @@ self.addEventListener("fetch", (event) => {
     fetch(event.request).catch(() => caches.match("/offline.html", { cacheName: VERSION })),
   );
 });
+
+// Web push: show the notification; tapping it opens (or focuses) the right page.
+self.addEventListener("push", (event) => {
+  let data = { title: "Amor", body: "", url: "/" };
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch {
+    // not JSON: show the default
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "/icons/192.png",
+      badge: "/icons/192.png",
+      data: { url: data.url },
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  // Only ever open our own pages.
+  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  const url = target.origin === self.location.origin ? target.href : self.location.origin + "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => w.url === url);
+      return open ? open.focus() : self.clients.openWindow(url);
+    }),
+  );
+});

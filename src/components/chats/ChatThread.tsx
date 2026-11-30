@@ -1,0 +1,191 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { SafetyButton, type SafetyActions } from "@/components/safety/SafetyButton";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import app from "@/content/app.json";
+import { newerThan, sendText, sendVoice } from "@/lib/chats/actions";
+import { viewingChat } from "@/lib/push/actions";
+import type { ChatActions, ChatMessage, ChatPerson } from "@/lib/chats/types";
+import { Avatar } from "./Avatar";
+import { Composer } from "./Composer";
+import { MessageBubble } from "./MessageBubble";
+import { Openers } from "./Openers";
+import { useLiveMessages } from "./useLiveMessages";
+import { VoiceNote } from "./VoiceNote";
+import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
+
+const C = app.chats;
+const SERVER: ChatActions = { sendText, newerThan, sendVoice };
+
+/**
+ * Design: a chat (scrapbook). The other person's polaroid and name on top, the messages as
+ * bubbles, the message box at the bottom. New messages arrive live; what you send shows at once.
+ */
+export function ChatThread({
+  matchId,
+  person,
+  initial,
+  actions = SERVER,
+  live = true,
+  renderVoice,
+  extra,
+  draft: initialDraft = "",
+  ideas = [],
+  safety,
+}: {
+  matchId: string;
+  person: ChatPerson;
+  initial: ChatMessage[];
+  actions?: ChatActions;
+  /** Off in design previews (no live connection, no checking). */
+  live?: boolean;
+  renderVoice?: (m: ChatMessage) => ReactNode;
+  /** Shown in the message row before the text box (voice recorder). */
+  extra?: (add: (m: ChatMessage) => void) => ReactNode;
+  draft?: string;
+  /** Suggested openers, shown while the chat is empty. */
+  ideas?: string[];
+  /** Report / block (previews pass stand-ins). */
+  safety?: SafetyActions;
+}) {
+  const router = useRouter();
+  const [messages, setMessages] = useState(initial);
+  const [error, setError] = useState<string>();
+  const [draft, setDraft] = useState(initialDraft);
+  const [recording, setRecording] = useState(false);
+  const end = useRef<HTMLLIElement>(null);
+  const name = person.deleted ? C.deleted : person.name;
+
+  const add = useCallback((more: ChatMessage[]) => {
+    setMessages((list) => {
+      const seen = new Set(list.map((m) => m.id));
+      const fresh = more.filter((m) => !seen.has(m.id));
+      return fresh.length ? [...list, ...fresh].sort((a, b) => a.at.localeCompare(b.at)) : list;
+    });
+  }, []);
+  const newest = useRef(initial.at(-1)?.at ?? new Date(0).toISOString());
+  useEffect(() => {
+    newest.current = messages.at(-1)?.at ?? newest.current;
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages]);
+
+  // "I have this chat open", so new messages here don't also buzz this member's phone.
+  useEffect(() => {
+    if (!live) return;
+    const say = () =>
+      document.visibilityState === "visible" && void viewingChat(matchId).catch(() => {});
+    say();
+    const t = setInterval(say, 30_000);
+    document.addEventListener("visibilitychange", say);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", say);
+      void viewingChat(null).catch(() => {});
+    };
+  }, [matchId, live]);
+
+  useLiveMessages({
+    matchId,
+    enabled: live,
+    after: () => newest.current,
+    fetchNewer: actions.newerThan,
+    onNew: add,
+  });
+
+  const send = async (text: string) => {
+    setError(undefined);
+    try {
+      const r = await actions.sendText(matchId, text);
+      if (r.message) add([r.message]);
+      else setError(r.error ?? C.sendFailed);
+      return !!r.message;
+    } catch {
+      setError(C.sendFailed);
+      return false;
+    }
+  };
+
+  return (
+    <div className="flex min-h-0 w-full max-w-[44rem] flex-1 flex-col self-center">
+      <div className="flex items-center gap-3 px-1 pb-3">
+        <Avatar photo={person.photo} />
+        <div className="flex min-w-0 flex-col">
+          <h1 className="truncate text-heading-m text-ink">{name}</h1>
+          {person.id && !person.deleted && (
+            <SafetyButton
+              person={{ id: person.id, name: person.name }}
+              actions={safety}
+              onBlocked={() => router.push("/chats")}
+            />
+          )}
+          {person.id && !person.deleted && (
+            <Link
+              href={`/people/${person.id}`}
+              className="text-label-s text-ink-brand underline decoration-dashed underline-offset-4"
+            >
+              {C.openProfile.replace("{name}", person.name)}
+            </Link>
+          )}
+        </div>
+      </div>
+      <div
+        role="log"
+        data-live="connecting"
+        aria-label={C.log.replace("{name}", name)}
+        aria-live="polite"
+        className="flex min-h-[40vh] flex-1 flex-col overflow-y-auto px-1 py-3"
+      >
+        <ol className="flex flex-col gap-2.5">
+          {messages.map((m) => (
+            <MessageBubble
+              key={m.id}
+              message={m}
+              voice={
+                renderVoice?.(m) ?? (
+                  <VoiceNote src={m.voiceUrl} seconds={m.seconds ?? 0} mine={m.mine} />
+                )
+              }
+            />
+          ))}
+          <li ref={end} aria-hidden="true" />
+        </ol>
+      </div>
+      {messages.length === 0 && !person.deleted && <Openers ideas={ideas} onPick={setDraft} />}
+      {error && (
+        <p role="alert" className="px-2 pb-2 text-body-s text-danger">
+          {error}
+        </p>
+      )}
+      {person.deleted ? (
+        <p className="border-t border-dashed border-line px-4 py-4 text-center text-body-s text-ink-muted">
+          {C.deletedNote}
+        </p>
+      ) : (
+        <Composer
+          name={person.name}
+          value={draft}
+          onChange={setDraft}
+          onSend={send}
+          textHidden={recording}
+          extra={
+            extra?.((m) => add([m])) ??
+            (actions.sendVoice && (
+              <VoiceNoteRecorder
+                matchId={matchId}
+                send={actions.sendVoice}
+                onSent={(m) => {
+                  setError(undefined);
+                  add([m]);
+                }}
+                onError={setError}
+                onBusy={setRecording}
+              />
+            ))
+          }
+        />
+      )}
+    </div>
+  );
+}

@@ -42,7 +42,8 @@
     "errors": {
       "invalidEmail": "Enter an email address like name@example.com.",
       "rateLimited": "Too many codes requested. Wait a minute, then try again.",
-      "generic": "We couldn't send your code just now. Try again in a moment."
+      "generic": "We couldn't send your code just now. Try again in a moment.",
+      "refused": "We couldn't sign you in with that email."
     }
   },
   "code": {
@@ -252,7 +253,19 @@
     "signOut": "Sign out",
     "open": "Settings",
     "account": "Your account",
-    "finishFirst": "Finish setting up your profile first."
+    "finishFirst": "Finish setting up your profile first.",
+    "push": {
+      "title": "Notifications on this device",
+      "body": "Get a nudge when you match, when someone messages you, and before a match runs out of time.",
+      "turnOn": "Turn on notifications",
+      "turnOff": "Turn off on this device",
+      "on": "Notifications are on for this device.",
+      "blocked": "Notifications are blocked for Amor in this browser. You can allow them in your browser's site settings.",
+      "unsupported": "This browser can't show notifications.",
+      "iphone": "On iPhone: add Amor to your Home Screen first (Share → Add to Home Screen), then turn notifications on from there. Needs iOS 16.4 or later.",
+      "notReady": "Notifications aren't set up yet. They'll be ready before launch.",
+      "failed": "That didn't work. Try again in a moment."
+    }
   },
   "discover": {
     "note": "Your Top Picks land here soon",
@@ -306,7 +319,8 @@
       "body": "You and {name} like each other.",
       "keepSwiping": "Keep swiping",
       "seeProfile": "See {name}'s profile",
-      "chatSoon": "Chats open in the next update, so say hello soon."
+      "chatSoon": "You have 72 hours to say hi, or the match ends.",
+      "sayHi": "Say hi"
     }
   },
   "photos": {
@@ -366,6 +380,165 @@
     "emptyTitle": "No matches yet",
     "emptyBody": "When someone you like likes you back, they'll be taped in here.",
     "matched": "Matched {when}",
-    "open": "Open {name}'s profile"
+    "open": "Open {name}'s profile",
+    "left": "{time} to say hi"
+  },
+  "safety": {
+    "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
+    "offAppTip": "Safety tip: keep chatting on Amor until you've met. Moving to another app early is a common scam move.",
+    "menu": "Report or block",
+    "reportTitle": "Report {name}",
+    "reportLead": "Tell us what happened. {name} won't know who reported them.",
+    "reasonLabel": "What's wrong?",
+    "reasons": {
+      "scam": "Asking for money, or a scam",
+      "harassment": "Harassment or bullying",
+      "explicit": "Sexual or explicit content",
+      "fake": "Fake profile or pretending to be someone",
+      "underage": "Might be under 18",
+      "danger": "Threats, or I feel unsafe meeting them",
+      "other": "Something else"
+    },
+    "noteLabel": "Anything else we should know? (optional)",
+    "noteCount": "{n} / 500",
+    "alsoBlock": "Also block {name}",
+    "send": "Send report",
+    "sentUrgent": "Thank you. This is urgent, so a moderator will look at it within the hour.",
+    "sent": "Thank you. A moderator will look at it within 24 hours.",
+    "needReason": "Choose what's wrong first.",
+    "block": "Block {name}",
+    "blockConfirm": "Block {name}? You won't see each other anywhere on Amor any more, and your chat ends. They won't be told.",
+    "blockYes": "Yes, block",
+    "cancel": "Cancel",
+    "blocked": "{name} is blocked.",
+    "failed": "That didn't go through. Try again in a moment.",
+    "blockedTitle": "Blocked people",
+    "blockedBody": "People you've blocked can't see you, and you don't see them. Unblocking doesn't bring back a match or chat.",
+    "noneBlocked": "You haven't blocked anyone.",
+    "unblock": "Unblock {name}",
+    "dangerNow": "If you're in danger right now, call 112.",
+    "tooMany": "You've sent a lot of reports today. Try again tomorrow, or call 112 if you're in danger."
+  },
+  "chats": {
+    "title": "Chats",
+    "empty": "No chats yet",
+    "emptyBody": "When you match with someone, your chat starts here. Say hi within 72 hours or the match ends.",
+    "sayHi": "Say hi",
+    "voiceNote": "Voice note",
+    "you": "You: ",
+    "deleted": "Deleted member",
+    "deletedNote": "This member has left Amor. You can still read your chat.",
+    "messageLabel": "Message to {name}",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "tooLong": "Messages can be up to 1,000 characters.",
+    "count": "{n} / 1000",
+    "sendFailed": "That didn't send. Check your connection and try again.",
+    "gone": "This chat isn't available any more.",
+    "back": "Back to chats",
+    "openProfile": "See {name}'s profile",
+    "log": "Messages with {name}",
+    "loadFailed": "We couldn't load your chats just now. Pull down or come back in a moment.",
+    "notFound": "This chat isn't available.",
+    "notFoundBody": "It may have ended, or the other person isn't around any more.",
+    "record": "Record a voice note",
+    "stopRecording": "Stop recording",
+    "recording": "Recording… {time}",
+    "sendVoice": "Send voice note ({time})",
+    "discardVoice": "Discard voice note",
+    "playNote": "Play voice note, {time}",
+    "pauseNote": "Pause voice note",
+    "noMic": "We couldn't use your microphone. Check it's allowed for Amor in your browser settings.",
+    "voiceFailed": "That voice note didn't send. Try again.",
+    "openers": {
+      "title": "Not sure what to say? Try one of these:",
+      "answer": "You said \"{answer}\" for \"{prompt}\" Tell me more!",
+      "curious": "Okay, your answer to \"{prompt}\" has me curious…",
+      "voice": "Loved your voice intro! What's the story behind it?",
+      "area": "Another {area} person! Favourite spot around there?",
+      "hello": "Hi {name}! How's your week going?"
+    }
+  },
+  "push": {
+    "expiry": {
+      "title": "12 hours left to say hi",
+      "body": "Your match with {name} ends soon. Send a message to keep it."
+    },
+    "match": {
+      "title": "It's a match!",
+      "body": "You and {name} like each other. Say hi within 72 hours."
+    },
+    "message": {
+      "title": "{name}",
+      "voice": "🎙 Voice note"
+    },
+    "urgent": {
+      "title": "Urgent report",
+      "body": "A report needs a moderator within the hour."
+    }
+  },
+  "moderation": {
+    "title": "Moderation",
+    "queue": "Reports",
+    "appeals": "Appeals",
+    "empty": "No open reports. Nice.",
+    "noAppeals": "No appeals waiting.",
+    "urgent": "Urgent",
+    "due": "Due {time}",
+    "overdue": "Overdue by {time}",
+    "earlier": "{n} earlier reports",
+    "open": "Open report about {name}",
+    "reason": "Reason",
+    "note": "Reporter's note",
+    "chat": "Their chat (copied when reported)",
+    "noChat": "No chat was attached (they hadn't messaged).",
+    "reporter": "Reporter",
+    "reported": "Reported",
+    "flagMoney": "Money request",
+    "flagOffApp": "Off-app",
+    "voice": "Voice note ({time})",
+    "history": "Earlier actions",
+    "noHistory": "None",
+    "act": "Decide",
+    "actionLabel": "Action",
+    "actions": {
+      "warn": "Warn",
+      "suspend": "Suspend",
+      "ban": "Ban (permanent)",
+      "dismiss": "Dismiss"
+    },
+    "days": "For how long?",
+    "daysOption": "{n} days",
+    "dayOption": "1 day",
+    "whyLabel": "Reason (kept in the log; a warning's reason is shown to the member)",
+    "submit": "Confirm",
+    "needWhy": "Write a short reason first.",
+    "done": "Done. The report is closed.",
+    "conflict": "Someone else needs to handle this one (you filed it, it's about you, or you're matched with them).",
+    "failed": "That didn't go through. Try again.",
+    "back": "Back to reports",
+    "appealBy": "Appeal from {name}",
+    "bannedFor": "Banned for: {reason}",
+    "yourBan": "You made this ban, so another moderator must decide.",
+    "uphold": "Keep the ban",
+    "lift": "Lift the ban",
+    "decided": "Decided.",
+    "notStaff": "This page is for Amor's moderators."
+  },
+  "standing": {
+    "bannedTitle": "Your account is banned",
+    "bannedBody": "Amor's moderators banned this account for breaking our community rules. You can't use Amor any more.",
+    "appealTitle": "Appeal",
+    "appealBody": "You can send one written appeal. A different moderator will read it.",
+    "appealLabel": "Your appeal (at least 20 characters)",
+    "appealSend": "Send appeal",
+    "appealSent": "Your appeal has been sent. A different moderator will look at it.",
+    "appealUsed": "You've already sent your appeal.",
+    "appealShort": "Please write at least 20 characters.",
+    "suspendedTitle": "Your account is paused by our moderators",
+    "suspendedBody": "You broke our community rules, so your account is hidden and you can't use Amor until {date}.",
+    "warningTitle": "A note from Amor's moderators",
+    "warningOk": "I understand",
+    "signOut": "Sign out"
   }
 }

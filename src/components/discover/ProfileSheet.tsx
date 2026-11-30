@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FullProfile } from "@/components/profile/FullProfile";
+import { SafetyButton } from "@/components/safety/SafetyButton";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -21,6 +22,7 @@ export function ProfileSheet({
   onDecide,
   onNote,
   load = profileAction,
+  onBlocked,
 }: {
   card: DeckCard | null;
   busy: boolean;
@@ -29,6 +31,8 @@ export function ProfileSheet({
   onNote: () => void;
   /** Where the profile comes from (design previews pass sample people). */
   load?: (id: string) => Promise<ScrapbookProfile | null>;
+  /** Blocked from inside the sheet: the card should go. */
+  onBlocked?: () => void;
 }) {
   const [profile, setProfile] = useState<ScrapbookProfile | null | undefined>(undefined);
   const id = card?.id;
@@ -56,7 +60,14 @@ export function ProfileSheet({
             {D.profileGone}
           </p>
         ) : (
-          <FullProfile profile={profile} place={card?.place} />
+          <>
+            <FullProfile profile={profile} place={card?.place} />
+            {card && (
+              <div className="pt-6 text-center">
+                <SafetyButton person={{ id: card.id, name: card.name }} onBlocked={onBlocked} />
+              </div>
+            )}
+          </>
         )}
       </div>
       {card && (

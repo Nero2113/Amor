@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { StandingGate } from "@/components/standing/StandingGate";
 import { BackButton } from "@/components/ui/BackButton";
 import app from "@/content/app.json";
 
@@ -16,6 +18,9 @@ export default function PeopleLayout({ children }: LayoutProps<"/app/people">) {
         </BackButton>
         <span className="text-heading-l text-ink-brand">amor</span>
       </header>
+      <Suspense>
+        <StandingGate />
+      </Suspense>
       <main className="bg-doodle-light flex flex-1 flex-col items-center bg-app px-4 pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
         {children}
       </main>

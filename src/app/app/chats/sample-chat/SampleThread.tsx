@@ -1,0 +1,48 @@
+"use client";
+
+import { useMemo } from "react";
+import { ChatThread } from "@/components/chats/ChatThread";
+import { SAMPLE_PERSON, sampleThread } from "@/components/chats/sample";
+import type { ChatActions } from "@/lib/chats/types";
+import app from "@/content/app.json";
+import { safetyFlags } from "@/lib/safety/patterns";
+
+/** A chat for design previews: sending works on screen, nothing is saved, no server calls. */
+export function SampleThread({ now }: { now: string }) {
+  const actions = useMemo<ChatActions>(
+    () => ({
+      sendText: async (_m, body) => ({
+        message: {
+          id: crypto.randomUUID(),
+          mine: true,
+          kind: "text",
+          body,
+          flags: safetyFlags(body),
+          at: new Date().toISOString(),
+        },
+      }),
+      newerThan: async () => [],
+    }),
+    [],
+  );
+  return (
+    <ChatThread
+      matchId="sample"
+      person={{ ...SAMPLE_PERSON, id: "00000000-0000-4000-8000-0000000000c2" }}
+      initial={sampleThread(new Date(now))}
+      actions={actions}
+      live={false}
+      safety={{
+        report: async (_p, form) => {
+          const reason = String(form.get("reason") ?? "");
+          if (!reason) return { error: app.safety.needReason };
+          return {
+            sent: reason === "danger" || reason === "underage" ? "urgent" : "normal",
+            blocked: form.get("alsoBlock") === "on",
+          };
+        },
+        block: async () => ({ ok: true }),
+      }}
+    />
+  );
+}
