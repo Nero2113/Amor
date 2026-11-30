@@ -59,3 +59,26 @@ test("a chat: bubbles, a safety tip on a money request, sending", async ({ page 
   await page.screenshot({ path: `screenshots/chat-thread-${testInfo.project.name}.png` });
   expect(calls).toEqual([]);
 });
+
+test("a brand-new chat suggests openers; tapping one fills the box (it doesn't send)", async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) calls.push(r.url());
+  });
+  await page.goto(`${APP}/chats/sample-new`);
+  await expect(page.getByRole("heading", { level: 1, name: "Chioma" })).toBeVisible();
+  const ideas = page.getByRole("list", { name: C.openers.title });
+  await expect(ideas.getByRole("button")).toHaveCount(3);
+  const box = page.getByLabel(C.messageLabel.replace("{name}", "Chioma"));
+  await expect(async () => {
+    await ideas.getByRole("button", { name: /voice intro/ }).click();
+    await expect(box).toHaveValue(C.openers.voice, { timeout: 1000 });
+  }).toPass();
+  await expect(
+    page.getByRole("log").getByRole("listitem").filter({ hasText: C.openers.voice }),
+  ).toHaveCount(0);
+  await clean(page);
+  expect(calls).toEqual([]);
+});

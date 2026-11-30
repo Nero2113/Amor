@@ -402,6 +402,14 @@
     "playNote": "Play voice note, {time}",
     "pauseNote": "Pause voice note",
     "noMic": "We couldn't use your microphone. Check it's allowed for Amor in your browser settings.",
-    "voiceFailed": "That voice note didn't send. Try again."
+    "voiceFailed": "That voice note didn't send. Try again.",
+    "openers": {
+      "title": "Not sure what to say? Try one of these:",
+      "answer": "You said \"{answer}\" for \"{prompt}\" Tell me more!",
+      "curious": "Okay, your answer to \"{prompt}\" has me curious…",
+      "voice": "Loved your voice intro! What's the story behind it?",
+      "area": "Another {area} person! Favourite spot around there?",
+      "hello": "Hi {name}! How's your week going?"
+    }
   }
 }

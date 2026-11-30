@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChatThread } from "@/components/chats/ChatThread";
 import app from "@/content/app.json";
-import { loadThread } from "@/lib/chats/data";
+import { loadIdeas, loadThread } from "@/lib/chats/data";
 import { createServerClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -27,7 +27,18 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
     console.error(e);
   }
   if (!thread) notFound();
-  return <ChatThread matchId={match} person={thread.person} initial={thread.messages} />;
+  let ideas: string[] = [];
+  if (!thread.messages.length && thread.person.id) {
+    try {
+      ideas = await loadIdeas(supabase, me, thread.person.id);
+    } catch (e) {
+      unstable_rethrow(e);
+      console.error(e); // no suggestions is fine
+    }
+  }
+  return (
+    <ChatThread matchId={match} person={thread.person} initial={thread.messages} ideas={ideas} />
+  );
 }
 
 export default function Page({ params }: PageProps<"/app/chats/[match]">) {

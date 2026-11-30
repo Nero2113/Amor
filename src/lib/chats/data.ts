@@ -2,6 +2,7 @@ import "server-only";
 import type { MatchPhoto } from "@/lib/matches/data";
 import type { SafetyFlag } from "@/lib/safety/patterns";
 import type { createServerClient } from "@/lib/supabase/server";
+import { openers } from "./openers";
 import type { ChatMessage, ChatPerson, ChatSummary } from "./types";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
@@ -148,4 +149,25 @@ export async function loadThread(
     expiresAt: chat.expires_at,
     messages: list.map((r) => toMessage(r, me, r.voice_path ? voice.get(r.voice_path) : undefined)),
   };
+}
+
+/** Suggested openers for an empty chat, from what the other person shared. */
+export async function loadIdeas(supabase: Client, me: string, personId: string): Promise<string[]> {
+  const { loadScrapbook } = await import("@/lib/profile/data");
+  const [them, { data: areas }] = await Promise.all([
+    loadScrapbook(supabase, personId),
+    supabase.from("profiles").select("id, area_id, areas(name)").in("id", [me, personId]),
+  ]);
+  if (!them?.name) return [];
+  type Row = { id: string; area_id: number | null; areas: { name: string } | null };
+  const rows = (areas ?? []) as unknown as Row[];
+  const mine = rows.find((r) => r.id === me);
+  const theirs = rows.find((r) => r.id === personId);
+  return openers({
+    name: them.name,
+    area: theirs?.areas?.name,
+    sameArea: !!mine?.area_id && mine.area_id === theirs?.area_id,
+    hasVoice: !!them.voiceUrl,
+    prompts: them.prompts ?? [],
+  });
 }

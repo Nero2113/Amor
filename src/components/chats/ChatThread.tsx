@@ -8,6 +8,7 @@ import type { ChatActions, ChatMessage, ChatPerson } from "@/lib/chats/types";
 import { Avatar } from "./Avatar";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
+import { Openers } from "./Openers";
 import { useLiveMessages } from "./useLiveMessages";
 import { VoiceNote } from "./VoiceNote";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
@@ -28,6 +29,7 @@ export function ChatThread({
   renderVoice,
   extra,
   draft: initialDraft = "",
+  ideas = [],
 }: {
   matchId: string;
   person: ChatPerson;
@@ -39,6 +41,8 @@ export function ChatThread({
   /** Shown in the message row before the text box (voice recorder). */
   extra?: (add: (m: ChatMessage) => void) => ReactNode;
   draft?: string;
+  /** Suggested openers, shown while the chat is empty. */
+  ideas?: string[];
 }) {
   const [messages, setMessages] = useState(initial);
   const [error, setError] = useState<string>();
@@ -117,6 +121,7 @@ export function ChatThread({
           <li ref={end} aria-hidden="true" />
         </ol>
       </div>
+      {messages.length === 0 && !person.deleted && <Openers ideas={ideas} onPick={setDraft} />}
       {error && (
         <p role="alert" className="px-2 pb-2 text-body-s text-danger">
           {error}
