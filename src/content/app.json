@@ -305,7 +305,7 @@
       "stampLike": "LIKE",
       "stampPass": "NOPE",
       "likedYou": "{name} liked you",
-      "keysHint": "Tip: use ← and → on your keyboard.",
+      "keysHint": "Tip: use ← and → on your keyboard, and ↑ to Super Like.",
       "limit": "You've used today's 50 likes. More at midnight. You can still pass.",
       "rewindLimit": "You've used today's 3 rewinds. More at midnight.",
       "rewindNone": "Nothing to bring back today.",
@@ -334,7 +334,11 @@
         "relocation": "moving",
         "career": "work and family",
         "family": "family"
-      }
+      },
+      "superLike": "Super Like",
+      "superLikeName": "⭐ Super Like {name}",
+      "superLimit": "Your free Super Like comes back at midnight.",
+      "sendSuper": "⭐ Send as a Super Like"
     },
     "match": {
       "title": "It's a match!",

@@ -20,7 +20,9 @@ test("the Discover preview never likes or passes anyone real (no server calls)",
   await expect(top).toContainText("Tolu");
   await page.getByRole("button", { name: D.rewind }).click();
   await expect(top).toContainText("Chioma");
-  await page.getByRole("button", { name: D.likeName.replace("{name}", "Chioma") }).click();
+  await page
+    .getByRole("button", { name: D.likeName.replace("{name}", "Chioma"), exact: true })
+    .click();
   await expect(top).toContainText("Tolu");
   await page.waitForTimeout(500);
   expect(calls).toEqual([]);
@@ -201,4 +203,66 @@ test("cards show compatibility, Your type and Super Likes (and nothing when unkn
   await expect(top.locator("h2")).toContainText("Ngozi");
   await expect(top.getByText(/% compatible/)).toHaveCount(0);
   await expect(top.getByText(D.yourType, { exact: true })).toHaveCount(0);
+});
+
+test("⭐ Super Like: a button and ↑, one a day, nothing saved in the preview", async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) calls.push(r.url());
+  });
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top] h2");
+  await expect(top).toContainText("Chioma");
+  await page.screenshot({ path: `screenshots/super-like-${testInfo.project.name}.png` });
+  await expect(async () => {
+    await page.getByRole("button", { name: D.superLikeName.replace("{name}", "Chioma") }).click();
+    await expect(top).toContainText("Tolu", { timeout: 1000 });
+  }).toPass();
+  // The second one that day is refused, and the card stays.
+  if (isMobile) {
+    await page.getByRole("button", { name: D.superLikeName.replace("{name}", "Tolu") }).click();
+  } else {
+    await page.keyboard.press("ArrowUp");
+  }
+  await expect(page.getByRole("status").filter({ hasText: D.superLimit })).toBeVisible();
+  await expect(top).toContainText("Tolu");
+  // Plain likes still work.
+  await page
+    .getByRole("button", { name: D.likeName.replace("{name}", "Tolu"), exact: true })
+    .click();
+  await expect(top).toContainText("Ngozi");
+  await page.waitForTimeout(500);
+  expect(calls).toEqual([]);
+});
+
+test("↑ Super Likes the top card", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard");
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top] h2");
+  await expect(top).toContainText("Chioma");
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp");
+    await expect(top).toContainText("Tolu", { timeout: 500 });
+  }).toPass();
+});
+
+test("Super Like from the full profile, with a note", async ({ page }, testInfo) => {
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top] h2");
+  const sheet = page.getByRole("dialog", { name: D.openProfile.replace("{name}", "Chioma") });
+  await expect(async () => {
+    await page.getByRole("button", { name: D.seeProfile.replace("{name}", "Chioma") }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(sheet.getByRole("button", { name: D.superLike, exact: true })).toBeVisible();
+  await page.screenshot({ path: `screenshots/super-like-sheet-${testInfo.project.name}.png` });
+  await sheet.getByRole("button", { name: D.likeNote }).click();
+  const note = page.getByRole("dialog", { name: D.noteTitle });
+  await note.getByRole("textbox").fill("Party jollof, agreed.");
+  await note.getByRole("button", { name: D.sendSuper }).click();
+  await expect(note).toBeHidden();
+  await expect(top).toContainText("Tolu");
 });

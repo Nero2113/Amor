@@ -42,9 +42,16 @@ const SAMPLE_PROFILES: Record<string, ScrapbookProfile> = {
  *  nobody real is liked or passed (no server calls at all). */
 export function SampleDeck({ cards, me }: { cards: DeckCard[]; me?: MatchPhoto | null }) {
   const passed = useRef<DeckCard[]>([]);
+  const superUsed = useRef(false);
   const actions = useMemo<DeckActions>(
     () => ({
       like: async () => ({}),
+      // One a day, as in the app.
+      superLike: async () => {
+        if (superUsed.current) return { superLimit: true };
+        superUsed.current = true;
+        return {};
+      },
       pass: async (id) => {
         const card = cards.find((c) => c.id === id);
         if (card) passed.current.push(card);

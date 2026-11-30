@@ -22,7 +22,8 @@ export function NoteSheet({
   busy: boolean;
   error?: string;
   onClose: () => void;
-  onSend: (note: string) => void;
+  /** Send the note with a like, or (asSuper) with today's Super Like. */
+  onSend: (note: string, asSuper?: boolean) => void;
 }) {
   const [note, setNote] = useState("");
   const id = useId();
@@ -63,9 +64,19 @@ export function NoteSheet({
           </span>
         </p>
         <FormError message={error} />
-        <Button type="submit" disabled={busy || length < 1} className="self-end">
-          <span aria-hidden="true">♥</span> {D.sendLike}
-        </Button>
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button
+            type="button"
+            variant="gold"
+            disabled={busy || length < 1}
+            onClick={() => length <= MAX && onSend(note.trim(), true)}
+          >
+            {D.sendSuper}
+          </Button>
+          <Button type="submit" disabled={busy || length < 1}>
+            <span aria-hidden="true">♥</span> {D.sendLike}
+          </Button>
+        </div>
       </form>
     </Sheet>
   );
