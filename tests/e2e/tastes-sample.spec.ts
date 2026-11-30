@@ -12,6 +12,7 @@ test("loves and can't stand: 3 to 5 loves, up to 5 can't-stands, never both", as
   page,
 }, testInfo) => {
   await signIn(page, newEmail("tastes"), undefined, { onboarded: false });
+  await page.waitForURL(/\/onboarding/); // sign-in has finished redirecting
   await page.goto(`${APP}/onboarding/tastes/sample`);
   await expect(page.getByRole("heading", { level: 1, name: T.title })).toBeVisible({
     timeout: 15000,

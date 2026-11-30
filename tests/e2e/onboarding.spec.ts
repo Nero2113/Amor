@@ -136,6 +136,7 @@ const noSerious = async (page: Page) => {
 
 test.describe("onboarding: build your scrapbook", () => {
   test("a new member goes through all 9 steps and lands in the app", async ({ page }, testInfo) => {
+    test.setTimeout(90_000); // nine steps, photos and a real recording
     const shot = (name: string) =>
       page.screenshot({ path: `screenshots/onboarding-${name}-${testInfo.project.name}.png` });
     await startNew(page, "onboard");
