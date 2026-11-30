@@ -76,7 +76,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 
 🛑 Security review on chat + moderation, **launch-readiness checklist** for Lagos v1 → approval
 
-## Phase 5 — Better matching
+## Phase 5 — Better matching — built 2026-12-01 (see `docs/superpowers/plans/2026-12-01-phase-5-better-matching.md`)
 1. Values questions in onboarding + editable
 2. Compatibility % (pure function + SQL), dealbreakers
 3. My Type: trait lists, deck boost, "Your type" badge

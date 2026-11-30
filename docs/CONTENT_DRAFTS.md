@@ -28,6 +28,7 @@ Ajah · Apapa · Festac · Gbagada · Ikeja · Ikeja GRA · Ikorodu · Ikoyi · 
 20. Two truths and a lie…
 
 ## 3. Values questions → compatibility % (Phase 5)
+**In use (Phase 5):** as written below, in onboarding and Profile. Still needs the owner's approval of the wording and weights; rewording is a copy change.
 
 Each question has a **weight** (total 100). The **fit table** says how well two answers go together (1 = perfect, 0.5 = workable, 0 = clash). Any question can be marked **dealbreaker**: then a fit of 0 hides the pair from each other.
 
@@ -64,6 +65,7 @@ Ada: Faith C, Kids A, Relocation B, Career A, Family B. Tunde: Faith A, Kids A, 
 - Total 62.5 / 100 → **63% compatible**. No zeros, so no dealbreaker applies.
 
 ## 4. My Type traits (Phase 5)
+**In use (Phase 5):** the lists below, except "interests", which uses the Loves list. Build is private.
 - **Height:** under 160cm · 160–170 · 170–180 · 180–190 · 190+
 - **Build:** slim · athletic · average · curvy · big & beautiful
 - **Style:** corporate · casual · Afro/native wear lover · streetwear · church/mosque fine
@@ -71,6 +73,7 @@ Ada: Faith C, Kids A, Relocation B, Career A, Family B. Tunde: Faith A, Kids A, 
 - **Interests (pick up to 5):** football · Afrobeats & concerts · cooking · tech · fitness · travel · reading · Nollywood & movies · fashion · church/mosque activities · business/hustle · gaming · art
 
 ## 5. Chat question cards & games (Phase 5)
+**In use (Phase 5):** the 14 prompts below (not the Friday themes, which come with date night in Phase 6), worded as standalone questions in `src/content/app.json` → `chats.games`.
 **Jollof debate:** Nigerian or Ghanaian jollof, and what's the secret ingredient? · Party jollof vs home jollof?
 **Love language:** Which do you need most: words, time, gifts, help, or touch? · How did you know your love language?
 **Would you rather:** Live on the Island with traffic or the Mainland with peace? · Suya date or fine dining? · Owambe every weekend or never again? · Detty December in Lagos or a quiet trip abroad?
