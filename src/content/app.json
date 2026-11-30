@@ -210,7 +210,11 @@
     "myType": "My type",
     "emptyNote": "Your scrapbook fills in as you set up your profile.",
     "playVoice": "Play {name}'s voice intro",
-    "pauseVoice": "Pause voice intro"
+    "pauseVoice": "Pause voice intro",
+    "loves": "Loves",
+    "hates": "Can't stand",
+    "addTastes": "Add what you love",
+    "editTastes": "Edit loves"
   },
   "settings": {
     "title": "Settings",

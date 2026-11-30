@@ -44,3 +44,7 @@ export const SAMPLE_TASTES: Taste[] = [
   { id: "nepa", label: "NEPA taking light", emoji: "💡" },
   { id: "spicy-food", label: "Spicy food", emoji: "🌶️" },
 ];
+
+/** Sample picks by id, for previews. */
+export const sampleTastes = (...ids: string[]): Taste[] =>
+  ids.map((id) => SAMPLE_TASTES.find((t) => t.id === id)!).filter(Boolean);

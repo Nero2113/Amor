@@ -130,6 +130,16 @@ test.describe("Your profile: scrapbook", () => {
     const book = page.getByTestId("scrapbook");
     await expect(book.getByRole("heading", { name: "Temi, 27" })).toBeVisible();
     await expect(book.locator("img")).toHaveCount(2);
+    // What she loves and can't stand, as stickers.
+    const loves = book.getByRole("list", { name: app.profile.loves });
+    await expect(loves.getByRole("listitem")).toHaveText([
+      "🍛 Jollof",
+      "🎉 Owambe",
+      "🏖️ Beach days",
+    ]);
+    await expect(
+      book.getByRole("list", { name: app.profile.hates }).getByRole("listitem"),
+    ).toHaveText(["🚦 Traffic"]);
     const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
     await expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute(
       "aria-current",

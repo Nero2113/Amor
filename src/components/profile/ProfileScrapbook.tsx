@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
+import type { Taste } from "@/lib/tastes/data";
+import { TasteStickers } from "./TasteStickers";
 import { CassetteStrip } from "@/components/voice/CassetteStrip";
 import { VerificationBadge } from "./VerificationBadge";
 import { ScrapbookPhotos, type ScrapbookPhoto } from "./ScrapbookPhotos";
@@ -22,6 +24,9 @@ export type ScrapbookProfile = {
   /** A private link to the voice intro; with it, the cassette plays. */
   voiceUrl?: string;
   myType?: string[];
+  /** What they love and can't stand (stickers). */
+  loves?: Taste[];
+  hates?: Taste[];
 };
 
 const NOTES = ["bg-[#FFE7B8] rotate-[-1.5deg]", "bg-[#FFD9CC] rotate-[1.2deg]"];
@@ -86,6 +91,8 @@ export function ProfileScrapbook({
     voiceIntroSeconds,
     voiceUrl,
     myType = [],
+    loves = [],
+    hates = [],
   } = profile;
   const Title = headingLevel === 1 ? "h1" : "h2";
   const who = name ?? "Your";
@@ -140,6 +147,17 @@ export function ProfileScrapbook({
                 ? `${app.profile.voice} · ${clock(voiceIntroSeconds)}`
                 : app.profile.addVoice}
             </CassetteStrip>
+          )}
+
+          <TasteStickers label={app.profile.loves} tastes={loves} kind="love" />
+          <TasteStickers label={app.profile.hates} tastes={hates} kind="hate" />
+          {viewer === "self" && name && loves.length === 0 && (
+            <a
+              href="/profile/tastes"
+              className="self-start rounded-full border-2 border-dashed border-line-strong px-3 py-1.5 text-label-m text-ink-brand focus-visible:outline-3 focus-visible:outline-focus"
+            >
+              + {app.profile.addTastes}
+            </a>
           )}
 
           {myType.length > 0 && (
