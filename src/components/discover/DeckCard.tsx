@@ -174,6 +174,16 @@ export function DeckCard({
               <p className="text-label-m text-ink">{card.prompt.answer}</p>
             </div>
           )}
+          {top && onOpen && (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={onOpen}
+              className="mt-1 self-start rounded-full border-2 border-dashed border-line-strong px-3 py-1.5 text-label-m text-ink-brand transition-transform hover:-rotate-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              {fill(D.seeProfile, card.name)}
+            </button>
+          )}
         </div>
         {card.note && (
           <div

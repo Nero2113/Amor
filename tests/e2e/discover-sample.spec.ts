@@ -1,8 +1,10 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import app from "../../src/content/app.json";
 
 const APP = "http://app.localhost:3000";
 const D = app.discover.deck;
+const V = app.photos.viewer;
 
 test("the Discover preview never likes or passes anyone real (no server calls)", async ({
   page,
@@ -41,4 +43,80 @@ test("holding → likes one person, not everyone after them", async ({ page, isM
   }
   await page.keyboard.up("ArrowRight");
   await expect(top).toContainText("Tolu");
+});
+
+test("the full profile: every photo big, loves, prompts; decide from inside", async ({
+  page,
+}, testInfo) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) calls.push(r.url());
+  });
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top] h2");
+  await expect(top).toContainText("Chioma");
+  const sheet = page.getByRole("dialog", { name: D.openProfile.replace("{name}", "Chioma") });
+  await expect(async () => {
+    await page.getByRole("button", { name: D.seeProfile.replace("{name}", "Chioma") }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const full = sheet.getByTestId("full-profile");
+  await expect(full.getByRole("heading", { name: "Chioma, 27" })).toBeVisible();
+  await expect(full.getByText(V.label.replace("{n}", "1").replace("{total}", "2"))).toBeVisible();
+  await expect(
+    full.getByRole("list", { name: app.profile.loves }).getByRole("listitem"),
+  ).toHaveCount(3);
+  await expect(full.getByTestId("sticky-note")).toHaveCount(3);
+  // Flip through the photos: buttons, and ← / → (which don't swipe the deck behind).
+  await full.getByRole("button", { name: V.next }).click();
+  await expect(full.getByText(V.label.replace("{n}", "2").replace("{total}", "2"))).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(full.getByText(V.label.replace("{n}", "1").replace("{total}", "2"))).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(full.getByText(V.label.replace("{n}", "2").replace("{total}", "2"))).toBeVisible();
+  await expect(sheet).toBeVisible();
+  // A photo opens edge to edge; Escape closes just that.
+  await full.getByRole("button", { name: V.open.replace("{name}", "Chioma, photo 2") }).click();
+  const viewer = page.getByRole("dialog", { name: "Chioma, photo 2" });
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(sheet).toBeVisible();
+  // Looks right and fits.
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `screenshots/full-profile-${testInfo.project.name}.png` });
+  const r = await new AxeBuilder({ page }).include("dialog[open]").analyze();
+  expect(
+    r.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id),
+  ).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+  // Like from inside: the sheet closes and the next person is on top.
+  await sheet.getByRole("button", { name: D.like, exact: true }).click();
+  await expect(sheet).toBeHidden();
+  await expect(top).toContainText("Tolu");
+  expect(calls).toEqual([]);
+});
+
+test("someone with one photo and nothing else: no arrows, no empty sections", async ({ page }) => {
+  await page.goto(`${APP}/discover/sample`);
+  const top = page.locator("[data-testid=deck-card][data-top] h2");
+  for (const name of ["Chioma", "Tolu"]) {
+    await expect(top).toContainText(name);
+    await expect(async () => {
+      await page.getByRole("button", { name: D.passName.replace("{name}", name) }).click();
+      await expect(top).not.toContainText(name, { timeout: 1000 });
+    }).toPass();
+  }
+  await expect(top).toContainText("Ngozi");
+  await page.getByRole("button", { name: D.seeProfile.replace("{name}", "Ngozi") }).click();
+  const full = page.getByRole("dialog").getByTestId("full-profile");
+  await expect(full.getByRole("heading", { name: "Ngozi, 31" })).toBeVisible();
+  await expect(full.getByRole("button", { name: V.next })).toHaveCount(0);
+  await expect(full.getByText(/Photo \d of/)).toHaveCount(0);
+  await expect(full.getByRole("list", { name: app.profile.hates })).toHaveCount(0);
+  await expect(full.getByTestId("sticky-note")).toHaveCount(0);
+  await expect(full.getByText(app.profile.addVoice)).toHaveCount(0);
 });

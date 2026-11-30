@@ -288,7 +288,7 @@
       "emptyTitle": "You've seen everyone for now",
       "emptyBody": "New people join every day. Check back soon, or widen your age range.",
       "loadError": "We couldn't load your deck just now. Pull down or come back in a moment.",
-      "openProfile": "See {name}'s profile",
+      "openProfile": "{name}'s profile",
       "close": "Close",
       "likeNote": "Like with a note",
       "noteTitle": "Add a note to your like",
@@ -297,7 +297,9 @@
       "sendLike": "Send like",
       "noteCount": "{n} of 140",
       "profileLoading": "Opening the scrapbook…",
-      "profileGone": "This profile isn't available any more."
+      "profileGone": "This profile isn't available any more.",
+      "seeProfile": "See {name}'s profile",
+      "noteShort": "Note"
     },
     "match": {
       "title": "It's a match!",
@@ -344,7 +346,8 @@
       "hint": "Double-tap or pinch to zoom · drag to look around",
       "prev": "Previous photo",
       "next": "Next photo",
-      "close": "Close"
+      "close": "Close",
+      "photos": "{name}'s photos"
     }
   },
   "people": {

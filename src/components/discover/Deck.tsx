@@ -6,6 +6,7 @@ import {
   likeAction,
   moreCardsAction,
   passAction,
+  profileAction,
   rewindAction,
   type SwipeResult,
 } from "@/lib/discover/actions";
@@ -26,12 +27,14 @@ export type DeckActions = {
   pass: typeof passAction;
   rewind: typeof rewindAction;
   more: typeof moreCardsAction;
+  profile: typeof profileAction;
 };
 const SERVER: DeckActions = {
   like: likeAction,
   pass: passAction,
   rewind: rewindAction,
   more: moreCardsAction,
+  profile: profileAction,
 };
 
 /**
@@ -180,6 +183,7 @@ export function Deck({
         onClose={() => setProfileOpen(false)}
         onDecide={(dir) => void decide(dir)}
         onNote={() => setNoting(true)}
+        load={actions.profile}
       />
       <NoteSheet
         key={top?.id}

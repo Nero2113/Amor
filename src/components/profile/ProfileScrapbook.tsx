@@ -32,7 +32,7 @@ export type ScrapbookProfile = {
 const NOTES = ["bg-[#FFE7B8] rotate-[-1.5deg]", "bg-[#FFD9CC] rotate-[1.2deg]"];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-function StickyNote({ index, children }: { index: number; children: ReactNode }) {
+export function StickyNote({ index, children }: { index: number; children: ReactNode }) {
   return (
     <div
       data-testid="sticky-note"
@@ -47,7 +47,7 @@ function StickyNote({ index, children }: { index: number; children: ReactNode })
   );
 }
 
-function Reel() {
+export function Reel() {
   // A cassette reel: a gold ring with a hub and three spokes, turning slowly.
   return (
     <svg

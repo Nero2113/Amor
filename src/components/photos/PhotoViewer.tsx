@@ -143,7 +143,8 @@ export function Darkroom({
       aria-label={label}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        // React passes a nested dialog's Escape up to this one too: only close for our own.
+        if (e.target === e.currentTarget) onClose();
       }}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-[#120408] p-0 text-[#FFEDE4] backdrop:bg-[#120408]/80 open:flex open:flex-col"
     >

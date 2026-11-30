@@ -25,11 +25,18 @@ test.describe("other members' profiles (verification switch off, as now)", () =>
     await viewer(page, "viewer");
     const ada = await createMember({ firstName: "Ada" });
     await page.goto(`${APP}/people/${ada}`);
-    const book = page.getByTestId("scrapbook");
+    const book = page.getByTestId("full-profile");
     await expect(book.getByRole("heading", { level: 1, name: /^Ada, \d\d$/ })).toBeVisible();
     await expect(book.getByText("Ada's answer 2.")).toBeVisible();
     await expect(book.getByTestId("not-verified")).toHaveText(app.profile.notVerified);
     await expect(book.getByTestId("verified-stamp")).toHaveCount(0);
+    // The full view: their loves as stickers, and no Pass / Like (that's for Discover).
+    await expect(
+      book.getByRole("list", { name: app.profile.loves }).getByRole("listitem"),
+    ).toHaveCount(3);
+    await expect(
+      page.getByRole("button", { name: app.discover.deck.like, exact: true }),
+    ).toHaveCount(0);
 
     await page.evaluate(() =>
       Promise.all(
@@ -63,7 +70,7 @@ test.describe("other members' profiles (verification switch off, as now)", () =>
     for (const id of [paused, newbie, "00000000-0000-4000-8000-000000000000", "not-an-id"]) {
       await page.goto(`${APP}/people/${id}`);
       await notFound(page);
-      await expect(page.getByTestId("scrapbook")).toHaveCount(0);
+      await expect(page.getByTestId("full-profile")).toHaveCount(0);
     }
   });
 

@@ -2,9 +2,41 @@
 
 import { useMemo, useRef } from "react";
 import type { DeckCard } from "@/lib/discover/deck";
+import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import type { MatchPhoto } from "@/lib/matches/data";
+import { sampleTastes } from "@/lib/tastes/sample";
 import type { DeckActions } from "./Deck";
 import { DiscoverDeck } from "./DiscoverDeck";
+
+/** Full profiles for the preview's made-up people (scenery photos, never real people). */
+const SAMPLE_PROFILES: Record<string, ScrapbookProfile> = {
+  Chioma: {
+    name: "Chioma",
+    age: 27,
+    verified: true,
+    photos: [{ src: "/samples/palm-tall.jpg" }, { src: "/samples/lagoon-wide.jpg" }],
+    loves: sampleTastes("jollof", "owambe", "beach-days"),
+    hates: sampleTastes("traffic", "lateness"),
+    prompts: [
+      {
+        question: "My perfect Lagos Saturday looks like…",
+        answer: "Beach in the morning, owambe at night.",
+      },
+      { question: "Jollof, fried rice or ofada?", answer: "Party jollof. No contest." },
+      { question: "The way to my heart is…", answer: "Suya and a good playlist." },
+    ],
+  },
+  Tolu: {
+    name: "Tolu",
+    age: 29,
+    photos: [{ src: "/samples/lagoon-wide.jpg" }],
+    loves: sampleTastes("football", "afrobeats", "cooking"),
+    prompts: [
+      { question: "Jollof, fried rice or ofada?", answer: "Ofada with ayamase. Fight me." },
+    ],
+  },
+  Ngozi: { name: "Ngozi", age: 31, verified: true },
+};
 
 /** The deck for design previews: swiping and rewinding work on screen, nothing is saved and
  *  nobody real is liked or passed (no server calls at all). */
@@ -23,6 +55,7 @@ export function SampleDeck({ cards, me }: { cards: DeckCard[]; me?: MatchPhoto |
         return card ? { card } : { error: "Nothing to rewind in the preview." };
       },
       more: async () => [],
+      profile: async (id) => SAMPLE_PROFILES[cards.find((c) => c.id === id)?.name ?? ""] ?? null,
     }),
     [cards],
   );

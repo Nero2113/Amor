@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
+import { FullProfile } from "@/components/profile/FullProfile";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { loadScrapbook } from "@/lib/profile/data";
@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const metadata: Metadata = { title: app.people.title, robots: { index: false } };
 
 /**
- * Another member's scrapbook, read as the viewer: row security decides who is visible, so a
+ * Another member's full profile (the same view as on Discover, without Pass / Like), read as the viewer: row security decides who is visible, so a
  * paused, onboarding or (with the verification switch on) unverified member simply isn't
  * found. Opening your own id shows the preview of how others see you.
  */
@@ -42,7 +42,7 @@ async function Person({ params }: { params: Promise<{ id: string }> }) {
           </Button>
         </div>
       )}
-      <ProfileScrapbook profile={profile} headingLevel={1} viewer="other" />
+      <FullProfile profile={profile} headingLevel={1} />
     </>
   );
 }
