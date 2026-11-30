@@ -40,6 +40,11 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
                 {app.people.previewButton}
               </Button>
             )}
+            {me && profile.name && (
+              <Button href="/profile/values" variant="ghost">
+                {app.profile.editValues}
+              </Button>
+            )}
             {me && profile.name && !!profile.loves?.length && (
               <Button href="/profile/tastes" variant="ghost">
                 {app.profile.editTastes}

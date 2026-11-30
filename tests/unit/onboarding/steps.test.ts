@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STEPS, currentStep, nextStep, canOpen } from "@/lib/onboarding/steps";
 
 describe("onboarding steps", () => {
-  it("has the 9 approved steps in order", () => {
+  it("has the 10 approved steps in order", () => {
     expect(STEPS).toEqual([
       "consent",
       "about",
@@ -11,6 +11,7 @@ describe("onboarding steps", () => {
       "photos",
       "prompts",
       "tastes",
+      "values",
       "voice",
       "review",
     ]);
@@ -49,7 +50,8 @@ describe("onboarding steps", () => {
     expect(nextStep("consent")).toBe("about");
     expect(nextStep("voice")).toBe("review");
     expect(nextStep("prompts")).toBe("tastes");
-    expect(nextStep("tastes")).toBe("voice");
+    expect(nextStep("tastes")).toBe("values");
+    expect(nextStep("values")).toBe("voice");
     expect(nextStep("review")).toBe("done");
   });
 

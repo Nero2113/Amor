@@ -171,6 +171,15 @@
         "error": "Pick 3 to 5 things you love, and up to 5 you can't stand.",
         "save": "Save"
       },
+      "values": {
+        "title": "What matters to you",
+        "body": "Five quick questions. They work out how compatible you are with people, and a dealbreaker keeps you apart from someone who clashes with you on it.",
+        "dealbreaker": "This is a dealbreaker for me",
+        "dealbreakerHint": "You'll never see people whose answer clashes with yours.",
+        "error": "Answer all five questions.",
+        "save": "Save",
+        "answered": "{n} of 5 answered"
+      },
       "voice": {
         "title": "Add a voice intro",
         "body": "Say hello in up to 30 seconds. It's optional, but people love hearing a real voice.",
@@ -215,7 +224,8 @@
     "loves": "Loves",
     "hates": "Can't stand",
     "addTastes": "Add what you love",
-    "editTastes": "Edit loves"
+    "editTastes": "Edit loves",
+    "editValues": "Edit what matters to you"
   },
   "settings": {
     "title": "Settings",
