@@ -9,6 +9,8 @@ export type Match = {
   matchId: string;
   person: { id: string; name: string; age: number; photo?: MatchPhoto };
   createdAt: string;
+  /** Until someone writes: when the match ends (the 72-hour rule). */
+  expiresAt?: string | null;
 };
 
 type Row = {
@@ -27,9 +29,18 @@ type Row = {
 
 /** The member's matches, newest first, with 1-hour links to each person's main photo. */
 export async function loadMatches(supabase: Client): Promise<Match[]> {
-  const { data, error } = await supabase.rpc("my_matches");
+  const [{ data, error }, { data: chats }] = await Promise.all([
+    supabase.rpc("my_matches"),
+    supabase.rpc("my_chats"),
+  ]);
   if (error) throw new Error(`matches: could not load (${error.code})`);
   const rows = (data ?? []) as Row[];
+  const expiry = new Map(
+    ((chats ?? []) as { match_id: string; expires_at: string | null }[]).map((c) => [
+      c.match_id,
+      c.expires_at,
+    ]),
+  );
   const paths = rows.flatMap((r) => (r.main_photo_path ? [r.main_photo_path] : []));
   const links = new Map<string, string>();
   if (paths.length) {
@@ -41,6 +52,7 @@ export async function loadMatches(supabase: Client): Promise<Match[]> {
     return {
       matchId: r.match_id,
       createdAt: r.created_at,
+      expiresAt: expiry.get(r.match_id) ?? null,
       person: {
         id: r.other_id,
         name: r.first_name,

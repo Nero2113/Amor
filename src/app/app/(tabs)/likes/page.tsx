@@ -7,6 +7,7 @@ import { CroppedPhoto } from "@/components/photos/CroppedPhoto";
 import { cn } from "@/components/ui/cn";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
+import { timeLeft } from "@/lib/chats/time";
 import { loadMatches, type Match } from "@/lib/matches/data";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -37,6 +38,7 @@ async function Matches() {
         </p>
       </div>
     );
+  const now = new Date();
   return (
     <ul
       className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4"
@@ -71,6 +73,11 @@ async function Matches() {
             <span className="mt-2 block text-label-m text-ink">
               {m.person.name}, {m.person.age}
             </span>
+            {m.expiresAt && timeLeft(m.expiresAt, now) && (
+              <span className="mt-1 inline-block rounded-full bg-[#FFE7B8] px-2 py-0.5 text-label-s text-ink">
+                {L.left.replace("{time}", timeLeft(m.expiresAt, now))}
+              </span>
+            )}
           </Link>
         </li>
       ))}

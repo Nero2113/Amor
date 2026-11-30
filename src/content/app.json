@@ -306,7 +306,8 @@
       "body": "You and {name} like each other.",
       "keepSwiping": "Keep swiping",
       "seeProfile": "See {name}'s profile",
-      "chatSoon": "Chats open in the next update, so say hello soon."
+      "chatSoon": "You have 72 hours to say hi, or the match ends.",
+      "sayHi": "Say hi"
     }
   },
   "photos": {
@@ -366,7 +367,8 @@
     "emptyTitle": "No matches yet",
     "emptyBody": "When someone you like likes you back, they'll be taped in here.",
     "matched": "Matched {when}",
-    "open": "Open {name}'s profile"
+    "open": "Open {name}'s profile",
+    "left": "{time} to say hi"
   },
   "safety": {
     "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
@@ -410,6 +412,24 @@
       "voice": "Loved your voice intro! What's the story behind it?",
       "area": "Another {area} person! Favourite spot around there?",
       "hello": "Hi {name}! How's your week going?"
+    }
+  },
+  "push": {
+    "expiry": {
+      "title": "12 hours left to say hi",
+      "body": "Your match with {name} ends soon. Send a message to keep it."
+    },
+    "match": {
+      "title": "It's a match!",
+      "body": "You and {name} like each other. Say hi within 72 hours."
+    },
+    "message": {
+      "title": "{name}",
+      "voice": "🎙 Voice note"
+    },
+    "urgent": {
+      "title": "Urgent report",
+      "body": "A report needs a moderator within the hour."
     }
   }
 }

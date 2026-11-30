@@ -1,6 +1,6 @@
 -- Chats (Phase 4, task 1 ⭐): who can read and write, the 72-hour rule, the chat list.
 begin;
-select plan(20);
+select plan(21);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-10 12:00:00+00', true);
@@ -89,6 +89,9 @@ select pg_temp.as_user(pg_temp.u('a1'));
 select is((select deleted from public.my_chats() limit 1), true, 'an erased partner shows as deleted');
 select is((select count(*) from public.messages), 1::bigint, 'and their messages are erased (Ada''s own stays)');
 reset role;
+delete from auth.users where id = pg_temp.u('a1');
+select is((select count(*) from public.matches where user_a is null and user_b is null), 0::bigint,
+  'once both people are erased, the match goes too');
 
 select * from finish();
 rollback;
