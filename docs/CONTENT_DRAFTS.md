@@ -103,3 +103,52 @@ Used to show people close to you more often and to say "Yaba · ~25 min away" on
 
 - **Island (18):** Lagos Island, Obalende, Ikoyi, Victoria Island, Eko Atlantic, Oniru, Lekki Phase 1, Ikate, Agungi, Osapa London, Lekki (Chevron–Ajah), VGC, Ajah, Badore, Sangotedo, Awoyaya, Ibeju-Lekki, Island (other).
 - **Mainland (39):** Yaba, Akoka, Ebute Metta, Surulere, Mushin, Bariga, Shomolu, Palmgrove, Gbagada, Anthony Village, Ilupeju, Maryland, Ogudu, Ojota, Ketu, Mile 12, Magodo, Ikeja, Ikeja GRA, Ojodu-Berger, Omole, Ogba, Agege, Iju-Ishaga, Oshodi, Isolo, Ejigbo, Ikotun, Egbeda, Idimu, Ipaja, Festac, Amuwo-Odofin, Satellite Town, Ojo, Apapa, Ajegunle, Ikorodu, Mainland (other).
+
+
+## Loves and can't stand (full profile view, 2026-11-30)
+
+One list for both. Members pick 3-5 loves and up to 5 can't-stands. The id never changes, so
+labels can be reworded any time; retiring an item removes it from members' picks.
+
+| | Label | id |
+|---|---|---|
+| 🍛 | Jollof | `jollof` |
+| 🍢 | Suya | `suya` |
+| 🎉 | Owambe | `owambe` |
+| 🎶 | Afrobeats | `afrobeats` |
+| 🪘 | Amapiano | `amapiano` |
+| 🏖️ | Beach days | `beach-days` |
+| 🪩 | Clubbing | `clubbing` |
+| 🎤 | Karaoke | `karaoke` |
+| ⛪ | Church | `church` |
+| 🕌 | Mosque | `mosque` |
+| ⚽ | Football | `football` |
+| 🎬 | Nollywood | `nollywood` |
+| 🏋️ | Gym | `gym` |
+| 📚 | Books | `books` |
+| ✈️ | Travel | `travel` |
+| 🍳 | Cooking | `cooking` |
+| 🎮 | Gaming | `gaming` |
+| 👗 | Fashion | `fashion` |
+| 🎨 | Art | `art` |
+| 🎧 | Podcasts | `podcasts` |
+| 💃 | Dancing | `dancing` |
+| 🚗 | Road trips | `road-trips` |
+| 🥞 | Brunch | `brunch` |
+| 🍲 | Pepper soup | `pepper-soup` |
+| 🥟 | Small chops | `small-chops` |
+| 😂 | Comedy shows | `comedy-shows` |
+| 🎷 | Live music | `live-music` |
+| 💻 | Tech | `tech` |
+| 🥾 | Hiking | `hiking` |
+| 🌅 | Early mornings | `early-mornings` |
+| 🌙 | Late nights | `late-nights` |
+| 🐶 | Dogs | `dogs` |
+| 🐱 | Cats | `cats` |
+| 🚦 | Traffic | `traffic` |
+| 🔊 | Loud music | `loud-music` |
+| 🚬 | Smoking | `smoking` |
+| ⏰ | Lateness | `lateness` |
+| 📶 | Bad network | `bad-network` |
+| 💡 | NEPA taking light | `nepa` |
+| 🌶️ | Spicy food | `spicy-food` |

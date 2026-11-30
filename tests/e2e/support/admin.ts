@@ -120,6 +120,12 @@ export async function activateProfile(
       })),
     ),
   });
+  await rest("profile_tastes", {
+    method: "POST",
+    body: JSON.stringify(
+      ["jollof", "suya", "beach-days"].map((taste_id) => ({ user_id: id, taste_id, kind: "love" })),
+    ),
+  });
   return id;
 }
 
