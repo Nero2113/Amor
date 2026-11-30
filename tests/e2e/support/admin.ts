@@ -126,6 +126,13 @@ export async function activateProfile(
       ["jollof", "suya", "beach-days"].map((taste_id) => ({ user_id: id, taste_id, kind: "love" })),
     ),
   });
+  // Neutral values answers (religious but flexible, maybe kids, open to moving, flexible, involved).
+  await rest("values_answers", {
+    method: "POST",
+    body: JSON.stringify(
+      ["C", "B", "B", "C", "B"].map((answer, i) => ({ user_id: id, question_id: i + 1, answer })),
+    ),
+  });
   return id;
 }
 

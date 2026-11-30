@@ -81,6 +81,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000077c3');
 select throws_ok($$update public.profiles set status = 'active' where id = auth.uid()$$, '23514',
   'pick at least 3 things you love before finishing onboarding', 'finishing needs 3 loves');
 select public.save_tastes('{jollof,suya,owambe}', '{}');
+select public.save_values((select jsonb_agg(jsonb_build_object('question_id', id, 'answer', 'A')) from public.values_questions));
 update public.profiles set status = 'active' where id = auth.uid();
 reset role;
 -- Dayo finished before loves existed (none saved): he can still come back from a pause.
