@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PeopleSafety } from "@/components/people/PeopleSafety";
 import { FullProfile } from "@/components/profile/FullProfile";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -43,6 +44,11 @@ async function Person({ params }: { params: Promise<{ id: string }> }) {
         </div>
       )}
       <FullProfile profile={profile} headingLevel={1} />
+      {!mine && (
+        <div className="text-center">
+          <PeopleSafety id={id} name={profile.name!} />
+        </div>
+      )}
     </>
   );
 }

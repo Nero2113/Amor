@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { SafetyButton, type SafetyActions } from "@/components/safety/SafetyButton";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import app from "@/content/app.json";
 import { newerThan, sendText, sendVoice } from "@/lib/chats/actions";
@@ -31,6 +33,7 @@ export function ChatThread({
   extra,
   draft: initialDraft = "",
   ideas = [],
+  safety,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -44,7 +47,10 @@ export function ChatThread({
   draft?: string;
   /** Suggested openers, shown while the chat is empty. */
   ideas?: string[];
+  /** Report / block (previews pass stand-ins). */
+  safety?: SafetyActions;
 }) {
+  const router = useRouter();
   const [messages, setMessages] = useState(initial);
   const [error, setError] = useState<string>();
   const [draft, setDraft] = useState(initialDraft);
@@ -106,6 +112,13 @@ export function ChatThread({
         <Avatar photo={person.photo} />
         <div className="flex min-w-0 flex-col">
           <h1 className="truncate text-heading-m text-ink">{name}</h1>
+          {person.id && !person.deleted && (
+            <SafetyButton
+              person={{ id: person.id, name: person.name }}
+              actions={safety}
+              onBlocked={() => router.push("/chats")}
+            />
+          )}
           {person.id && !person.deleted && (
             <Link
               href={`/people/${person.id}`}

@@ -184,6 +184,10 @@ export function Deck({
         onDecide={(dir) => void decide(dir)}
         onNote={() => setNoting(true)}
         load={actions.profile}
+        onBlocked={() => {
+          setProfileOpen(false);
+          if (top) setCards((c) => c.filter((x) => x.id !== top.id));
+        }}
       />
       <NoteSheet
         key={top?.id}

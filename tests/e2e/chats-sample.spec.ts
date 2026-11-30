@@ -82,3 +82,28 @@ test("a brand-new chat suggests openers; tapping one fills the box (it doesn't s
   await clean(page);
   expect(calls).toEqual([]);
 });
+
+test("report or block from a chat: 7 reasons, a note, also block", async ({ page }) => {
+  const S = app.safety;
+  await page.goto(`${APP}/chats/sample-chat`);
+  await expect(async () => {
+    await page.getByRole("button", { name: S.menu }).click();
+    await expect(
+      page.getByRole("dialog", { name: S.reportTitle.replace("{name}", "Tolu") }),
+    ).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const sheet = page.getByRole("dialog", { name: S.reportTitle.replace("{name}", "Tolu") });
+  await sheet.getByRole("button", { name: S.reportTitle.replace("{name}", "Tolu") }).click();
+  await expect(sheet.getByRole("radio")).toHaveCount(7);
+  await expect(
+    sheet.getByRole("checkbox", { name: S.alsoBlock.replace("{name}", "Tolu") }),
+  ).toBeChecked();
+  await sheet.getByRole("button", { name: S.send }).click();
+  await expect(sheet.getByRole("alert")).toHaveText(S.needReason);
+  await sheet.getByRole("radio", { name: S.reasons.danger }).check();
+  await sheet.getByLabel(S.noteLabel).fill("He keeps asking where I live.");
+  await expect(sheet.getByText(S.noteCount.replace("{n}", "29"))).toBeVisible();
+  await clean(page);
+  await sheet.getByRole("button", { name: S.send }).click();
+  await expect(sheet.getByRole("status")).toContainText(S.sentUrgent);
+});

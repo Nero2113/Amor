@@ -134,3 +134,31 @@ test("a message buzzes the other person, unless they have the chat open", async 
   await expect(b.page.getByRole("log").getByText("Second!")).toBeVisible({ timeout: 7000 });
   expect((await pushLogFor(b.id)).filter((p) => p.kind === "message")).toHaveLength(1);
 });
+
+test("blocking from a chat makes both people vanish for each other; unblocking is in Settings", async ({
+  browser,
+}) => {
+  const S = app.safety;
+  const tag = Math.random().toString(36).slice(2, 6);
+  const a = await member(browser, `Blk${tag}`);
+  const b = await member(browser, `Gon${tag}`);
+  const match = await makeMatch(a.id, b.id);
+  await a.page.goto(`${APP}/chats/${match}`);
+  await a.page.getByRole("button", { name: S.menu }).click();
+  const sheet = a.page.getByRole("dialog");
+  await sheet.getByRole("button", { name: S.block.replace("{name}", b.name) }).click();
+  await sheet.getByRole("button", { name: S.blockYes }).click();
+  await expect(sheet.getByRole("status")).toHaveText(S.blocked.replace("{name}", b.name));
+  await a.page.keyboard.press("Escape");
+  await expect(a.page).toHaveURL(`${APP}/chats`);
+  await expect(a.page.getByRole("link", { name: new RegExp(b.name) })).toHaveCount(0);
+  // B no longer sees A anywhere.
+  await b.page.goto(`${APP}/chats`);
+  await expect(b.page.getByRole("link", { name: new RegExp(a.name) })).toHaveCount(0);
+  await b.page.goto(`${APP}/people/${a.id}`);
+  await expect(b.page.getByTestId("person-not-found")).toBeVisible();
+  // A can unblock from Settings.
+  await a.page.goto(`${APP}/settings`);
+  await a.page.getByRole("button", { name: S.unblock.replace("{name}", b.name) }).click();
+  await expect(a.page.getByText(S.noneBlocked)).toBeVisible();
+});
