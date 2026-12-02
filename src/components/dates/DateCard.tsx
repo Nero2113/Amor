@@ -99,6 +99,7 @@ export function DateCard({
           </a>
         </div>
       )}
+      {set && chosenTime && <p className="mt-2 text-body-s text-ink-muted">{D.card.friendNote}</p>}
       {!set && (
         <ul className="mt-2 flex flex-wrap gap-2">
           {plan.times.map((t, i) => (

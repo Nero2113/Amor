@@ -99,6 +99,7 @@ test("picking a time sets the date: directions and Tell a friend (preview)", asy
   const href = (await tell.getAttribute("href"))!;
   expect(href.startsWith("https://wa.me/?text=")).toBe(true);
   expect(decodeURIComponent(href)).toContain("Chioma");
+  await expect(card).toContainText(T.card.friendNote);
   await new AxeBuilder({ page })
     .include("main")
     .analyze()

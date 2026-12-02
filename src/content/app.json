@@ -737,7 +737,8 @@
       "tellFriend": "Tell a friend",
       "spotChanged": "This spot may have changed. Check before you go, or plan another.",
       "readOnly": "This chat has ended. Your date details stay here for your safety.",
-      "setFor": "{time} with {name}"
+      "setFor": "{time} with {name}",
+      "friendNote": "Amor never contacts your friend. Only you can, with this message."
     },
     "lookUp": "Look it up",
     "openMaps": "Open in Maps",
