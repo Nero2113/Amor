@@ -42,6 +42,8 @@ design/icon.svg        ← the app icon
 2. **Words.** All website copy is in `src/content/site.json`, and app copy in `src/content/app.json`. The design scripts *and* the pages read these files, so the text in the design and on the site is always the same.
 3. **Names.** Design variable `color/bg/accent` is CSS `var(--color-bg-accent)`, the Tailwind class is `bg-accent`, and text style `Heading/L` is the class `text-heading-l`. Each design component's description names its React file.
 
+**The clickable prototype** (owner request, 2026-12-02: always up to date with every new feature): https://claude.ai/artifact/5XpoNMBy6SdgWpvkxGg8WW. `pnpm prototype` rebuilds it from the running app: every preview page captured at 390×844, short recordings of the real motion, and tap areas measured from the real buttons; the screens and what each tap does are listed in `design/prototype/screens.ts` and `flow.json`. Six onboarding steps that need a real database come from the design file. It is republished whenever features land (`design/prototype/README.md`).
+
 **Brand: "Lagos Sunset".** Wine `#6B1D2F`, deep wine `#2E0A14`, sunset coral `#FF6B4A` (main buttons, always with dark text), golden hour `#FFB547` (compatibility, Top Picks), peach `#FFEDE4` (app background). Font: **Nunito** everywhere (ExtraBold headings, Bold labels, Regular text), served from our own domain (no requests to Google from users' phones).
 
 ## 4. Folder tour

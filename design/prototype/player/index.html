@@ -1,0 +1,502 @@
+<title>Amor App Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  /* VOICE everyday: a phone you can tap through, nothing in front of it
+   IDEA the real Amor app in a phone frame, with its screen list like a scrapbook index
+   PICTURE the phone itself, playing recordings of the real app
+   COLOUR Amor Lagos Sunset: blush ground, wine ink, coral accent, gold tape
+   TYPE Nunito 800 + Nunito
+   LAYOUT laptop: screen list left, phone centre; phone: title, controls, phone */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#ffede4, #1c070d);
+    --surface: light-dark(#ffffff, #2e0a14);
+    --ink: light-dark(#2e0a14, #ffede4);
+    --muted: light-dark(#7a4a42, #d9b3a8);
+    --brand: light-dark(#6b1d2f, #ffb3a3);
+    --accent: #ff6b4a;
+    --gold: #ffb547;
+    --line: light-dark(#f3ddd5, #4a1a26);
+    --focus: #e0482b;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      16px/1.5 "Nunito",
+      system-ui,
+      sans-serif;
+    overflow-x: clip;
+  }
+  .wrap {
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+    padding-block: 14px 28px;
+    padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+  }
+  header {
+    width: min(100%, 440px);
+    display: grid;
+    gap: 8px;
+  }
+  h1 {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .step {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 99px;
+    margin-left: 6px;
+    background: var(--line);
+    color: var(--ink);
+  }
+  .tag.live {
+    background: var(--accent);
+    color: #2e0a14;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn,
+  select {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--brand);
+    background: var(--surface);
+    color: var(--ink);
+    font:
+      700 0.9rem "Nunito",
+      system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
+  select {
+    flex: 1 1 100%;
+    font-size: 16px;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .btn:focus-visible,
+  select:focus-visible,
+  .hot:focus-visible,
+  .list button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .toggle input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--brand);
+  }
+  .phone {
+    position: relative;
+    width: min(390px, 100%, calc((100dvh - 250px) * 390 / 844));
+    min-width: 240px;
+    aspect-ratio: 390/844;
+    border-radius: 30px;
+    overflow: hidden;
+    background: #ffede4;
+    box-shadow:
+      0 0 0 9px #2e0a14,
+      0 18px 40px rgb(46 10 20/0.28);
+  }
+  .phone img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .phone img.enter {
+    animation: enter 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+  }
+  .hot {
+    position: absolute;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .show .hot,
+  .hint .hot {
+    outline: 2.5px dashed var(--accent);
+    outline-offset: 1px;
+    background: rgb(255 107 74/0.16);
+  }
+  .ripple {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    background: rgb(255 107 74/0.45);
+    pointer-events: none;
+    animation: ripple 0.45s ease-out forwards;
+  }
+  @keyframes ripple {
+    to {
+      transform: scale(5);
+      opacity: 0;
+    }
+  }
+  .toast {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 12%;
+    background: #6b1d2f;
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 6px 18px rgb(46 10 20/0.3);
+  }
+  .note {
+    width: min(100%, 440px);
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .list {
+    display: none;
+  }
+  .list h2 {
+    margin: 14px 0 4px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .list ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .list button {
+    width: 100%;
+    min-height: 36px;
+    text-align: left;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    font:
+      600 0.95rem "Nunito",
+      system-ui,
+      sans-serif;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .list button:hover {
+    background: var(--line);
+  }
+  .list button[aria-current="true"] {
+    background: var(--brand);
+    color: var(--bg);
+  }
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: 6px;
+    vertical-align: 2px;
+  }
+  @media (min-width: 900px) {
+    .wrap {
+      grid-template-columns: 240px minmax(0, auto);
+      align-items: start;
+      justify-content: center;
+      column-gap: 48px;
+    }
+    .list {
+      display: block;
+      grid-row: 1/4;
+      position: sticky;
+      top: 14px;
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    header,
+    .note {
+      grid-column: 2;
+    }
+    .phone {
+      grid-column: 2;
+    }
+    select {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phone img.enter,
+    .ripple {
+      animation: none;
+    }
+  }
+</style>
+
+<div class="wrap">
+  <nav class="list" id="list" aria-label="All screens"></nav>
+  <header>
+    <h1>Amor app prototype</h1>
+    <span class="step" id="step" aria-live="polite">Loading the screens&hellip;</span>
+    <div class="bar">
+      <select id="pick" aria-label="Go to screen"></select>
+      <button class="btn" id="prev" type="button">&lsaquo; Back</button>
+      <button class="btn" id="next" type="button">Next &rsaquo;</button>
+      <button class="btn" id="replay" type="button">Replay motion</button>
+      <label class="toggle"><input type="checkbox" id="show" /> Tap areas</label>
+    </div>
+  </header>
+  <div class="phone" id="phone">
+    <img id="screen" alt="" />
+    <div id="hots"></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+  <p class="note" id="note">
+    <b>Live</b> screens are captured from the real Amor app (its preview pages, so nothing is
+    saved), and the ones marked with a dot play its real motion. <b>Design</b> screens are from the
+    design file: they still say &ldquo;Step N of 8&rdquo; from before Loves and the values questions
+    were added (onboarding now has 10 steps). Tap buttons on the screen, or use Back / Next.
+  </p>
+</div>
+
+<script>
+  {
+    const W = 390,
+      H = 844;
+    const $ = (id) => document.getElementById(id);
+    const img = $("screen"),
+      hots = $("hots"),
+      toast = $("toast"),
+      phone = $("phone");
+    let SCREENS = [],
+      FLOW = {},
+      current = 0,
+      plays = 0,
+      timer;
+
+    const idx = (id) => SCREENS.findIndex((s) => s.id === id);
+    function rule(screen, h) {
+      for (const [pat, act] of [...(FLOW[screen.id] ?? []), ...(FLOW["*"] ?? [])]) {
+        if (pat === "@back" ? h.kind === "back" : h.label && new RegExp(pat, "i").test(h.label))
+          return act;
+      }
+      return null;
+    }
+    function show(i) {
+      current = Math.max(0, Math.min(SCREENS.length - 1, i));
+      const s = SCREENS[current];
+      plays++;
+      img.classList.remove("enter");
+      void img.offsetWidth;
+      img.src = s.anim ? `${s.id}.anim.webp?play=${plays}` : `${s.id}.webp`;
+      if (!s.anim) img.classList.add("enter");
+      img.alt = `Amor app screen: ${s.name}`;
+      $("step").replaceChildren(
+        `Screen ${current + 1} of ${SCREENS.length}: ${s.name}`,
+        Object.assign(document.createElement("span"), {
+          className: `tag ${s.live ? "live" : ""}`,
+          textContent: s.live ? "Live app" : "Design",
+        }),
+      );
+      $("prev").disabled = current === 0;
+      $("next").disabled = current === SCREENS.length - 1;
+      $("replay").disabled = !s.anim;
+      $("pick").value = s.id;
+      for (const b of document.querySelectorAll(".list button"))
+        b.setAttribute("aria-current", String(b.dataset.id === s.id));
+      try {
+        history.replaceState(null, "", `#${s.id}`);
+      } catch {}
+      const tabs = /^(Discover|Likes|Chats|Profile)$/;
+      const hasTabs = s.hots.some((h) => tabs.test(h.label));
+      const sorted = [...s.hots].sort((a, b) => tabs.test(a.label) - tabs.test(b.label));
+      hots.replaceChildren(
+        ...sorted.flatMap((h) => {
+          const act = rule(s, h);
+          if (!act) return [];
+          if (hasTabs && !tabs.test(h.label) && h.y + h.h / 2 > 770) return [];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "hot";
+          b.setAttribute("aria-label", h.label || "Back");
+          const w = Math.max(44, h.w),
+            ht = Math.max(44, h.h);
+          const x = Math.max(0, h.x + h.w / 2 - w / 2),
+            y = Math.max(0, Math.min(H - ht, h.y + h.h / 2 - ht / 2));
+          Object.assign(b.style, {
+            left: `${(x / W) * 100}%`,
+            top: `${(y / H) * 100}%`,
+            width: `${(Math.min(w, W - x) / W) * 100}%`,
+            height: `${(ht / H) * 100}%`,
+          });
+          b.addEventListener("click", (e) => {
+            e.stopPropagation();
+            ripple(e);
+            const go = typeof act === "string" ? act : act.go;
+            if (act.toast) say(act.toast);
+            else hideToast();
+            if (go && idx(go) >= 0)
+              setTimeout(() => {
+                show(idx(go));
+                if (act.toast) say(act.toast);
+              }, 150);
+          });
+          return [b];
+        }),
+      );
+      if (!hots.children.length) hideToast();
+    }
+    function ripple(e) {
+      const r = phone.getBoundingClientRect();
+      const d = document.createElement("span");
+      d.className = "ripple";
+      d.style.left = `${(e.clientX || r.left + r.width / 2) - r.left}px`;
+      d.style.top = `${(e.clientY || r.top + r.height / 2) - r.top}px`;
+      phone.appendChild(d);
+      setTimeout(() => d.remove(), 500);
+    }
+    function say(msg) {
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(hideToast, 3200);
+    }
+    function hideToast() {
+      toast.hidden = true;
+    }
+
+    function buildLists() {
+      const groups = [...new Set(SCREENS.map((s) => s.group))];
+      $("pick").replaceChildren(
+        ...groups.map((g) => {
+          const og = document.createElement("optgroup");
+          og.label = g;
+          og.append(...SCREENS.filter((s) => s.group === g).map((s) => new Option(s.name, s.id)));
+          return og;
+        }),
+      );
+      $("list").replaceChildren(
+        ...groups.flatMap((g) => {
+          const h = document.createElement("h2");
+          h.textContent = g;
+          const ol = document.createElement("ol");
+          ol.append(
+            ...SCREENS.filter((s) => s.group === g).map((s) => {
+              const li = document.createElement("li"),
+                b = document.createElement("button");
+              b.type = "button";
+              b.dataset.id = s.id;
+              b.textContent = s.name;
+              if (s.anim)
+                b.append(
+                  Object.assign(document.createElement("span"), {
+                    className: "dot",
+                    title: "Plays the real motion",
+                  }),
+                );
+              b.addEventListener("click", () => show(idx(s.id)));
+              li.append(b);
+              return li;
+            }),
+          );
+          return [h, ol];
+        }),
+      );
+    }
+
+    phone.addEventListener("click", () => {
+      phone.classList.add("hint");
+      setTimeout(() => phone.classList.remove("hint"), 900);
+    });
+    $("show").addEventListener("change", (e) => phone.classList.toggle("show", e.target.checked));
+    $("prev").addEventListener("click", () => show(current - 1));
+    $("next").addEventListener("click", () => show(current + 1));
+    $("replay").addEventListener("click", () => show(current));
+    $("pick").addEventListener("change", (e) => show(idx(e.target.value)));
+    document.addEventListener("keydown", (e) => {
+      if (e.target.closest("select,input")) return;
+      if (e.key === "ArrowRight") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+    });
+
+    fetch("prototype.json")
+      .then((r) => r.json())
+      .then((d) => {
+        SCREENS = d.screens;
+        FLOW = d.flow;
+        buildLists();
+        const start = idx(location.hash.slice(1));
+        show(start >= 0 ? start : 0);
+        for (const s of SCREENS) {
+          const i = new Image();
+          i.src = `${s.id}.webp`;
+        }
+      })
+      .catch(() => {
+        $("step").textContent = "Couldn't load the screens. Reload the page to try again.";
+      });
+  }
+</script>

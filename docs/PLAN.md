@@ -1,6 +1,7 @@
 # Amor — Phase Plan
 
 > Status: **Draft for approval (Phase 0)**. This is the overview. At the start of each phase I write a detailed task-by-task plan (`docs/plans/phase-N.md`, via `superpowers:writing-plans`) and show it to you before building.
+> **Every phase (owner, 2026-12-02):** when features land, the clickable prototype is updated with them and republished to the same link (`design/prototype/README.md`).
 > ⭐ = test-first (TDD: red → green → refactor, output shown) **and** browser-tested where user-facing, at 360×800, 390×844 and 1440×900, with screenshots.
 
 ## Before Phase 1 (end of Phase 0)
