@@ -93,7 +93,7 @@ begin
   ),
   changed as (
     update public.date_plans d set spot_changed = true
-     where d.spot_id = p_spot and d.status = 'set' and d.ends_at > public.app_now()
+     where d.spot_id = p_spot and d.status = 'set' and d.ends_at > public.app_now() and not d.spot_changed
     returning d.id, d.match_id
   )
   select l.id, l.proposer, 'lapsed'::text from lapsed l

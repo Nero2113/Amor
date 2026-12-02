@@ -1,7 +1,7 @@
 -- Venue admin: add, edit, hide spots (logged); hiding affects date plans; members flag closed spots
 -- (Phase 6A, task 8 ⭐).
 begin;
-select plan(11);
+select plan(12);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-04 12:00:00+01', true);
@@ -57,6 +57,11 @@ select ok((select spot_changed and status = 'set' from public.date_plans where m
 select is((select array_agg(user_id::text || ':' || change order by change, user_id) from hit),
   array[pg_temp.u('a1') || ':changed', pg_temp.u('b1') || ':changed', pg_temp.u('a1') || ':lapsed'],
   'who to tell: both people of the set date, and the proposer');
+
+select pg_temp.as_user(pg_temp.u('d1'));
+select is((select count(*)::int from public.admin_set_spot_active(pg_temp.u('aa'), false, 'again')), 0,
+  'hiding it again tells nobody twice');
+reset role;
 
 -- Members flag a spot once; the admin's queue; resolving.
 select pg_temp.as_user(pg_temp.u('c1'));
