@@ -137,10 +137,13 @@ export function ChatThread({
       </div>
       <div
         role="log"
+        // Focusable so the list can be scrolled from a keyboard (axe: scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
         data-live="connecting"
         aria-label={C.log.replace("{name}", name)}
         aria-live="polite"
-        className="flex min-h-[40vh] flex-1 flex-col overflow-y-auto px-1 py-3"
+        className="flex min-h-[40vh] flex-1 flex-col overflow-y-auto px-1 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <ol className="flex flex-col gap-2.5">
           {messages.map((m) => (

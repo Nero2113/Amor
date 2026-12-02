@@ -26,8 +26,9 @@ const tag = () => Math.random().toString(36).slice(2, 6);
 async function deckWith(page: Page, n: number) {
   const email = newEmail("deck");
   await signIn(page, email);
-  const me = await activateProfile(email, { ...same, area: "Yaba" });
   const t = tag();
+  // A unique name: other deck tests' viewers can turn up in this deck too.
+  const me = await activateProfile(email, { ...same, firstName: `Me${t}`, area: "Yaba" });
   const names = Array.from({ length: n }, (_, i) => `Zee${t}${i}`);
   for (const firstName of names) await createMember({ firstName, ...same, area: "Yaba" });
   await page.goto(`${APP}/discover`);
