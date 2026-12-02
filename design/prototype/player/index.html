@@ -476,6 +476,10 @@
     $("next").addEventListener("click", () => show(current + 1));
     $("replay").addEventListener("click", () => show(current));
     $("pick").addEventListener("change", (e) => show(idx(e.target.value)));
+    addEventListener("hashchange", () => {
+      const i = idx(location.hash.slice(1));
+      if (i >= 0 && i !== current) show(i);
+    });
     document.addEventListener("keydown", (e) => {
       if (e.target.closest("select,input")) return;
       if (e.key === "ArrowRight") show(current + 1);

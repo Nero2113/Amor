@@ -18,6 +18,7 @@ export type Screen = {
   url?: string;
   /** Record this long (ms) after the page opens, to show its real motion. */
   anim?: number;
+
   settle?: number;
   prepare?: (page: Page) => Promise<void>;
 };
@@ -46,6 +47,7 @@ export const SCREENS: Screen[] = [
     group: "Sign up",
     who: "out",
     url: "/sign-in",
+    anim: 1500,
     prepare: async (page) => {
       await page.getByLabel(app.signIn.emailLabel).fill("temi@example.com");
       await page.getByRole("button", { name: app.signIn.submit }).click();
@@ -62,6 +64,7 @@ export const SCREENS: Screen[] = [
     group: "Onboarding",
     who: "fresh",
     url: "/onboarding/photos/sample",
+    anim: 1800,
   },
   { id: "prompts", name: "Prompts", group: "Onboarding", who: "fresh" },
   {
@@ -70,6 +73,7 @@ export const SCREENS: Screen[] = [
     group: "Onboarding",
     who: "fresh",
     url: "/onboarding/tastes/sample",
+    anim: 1800,
   },
   {
     id: "values",
@@ -77,6 +81,7 @@ export const SCREENS: Screen[] = [
     group: "Onboarding",
     who: "fresh",
     url: "/onboarding/values/sample",
+    anim: 1800,
   },
   {
     id: "voice",
@@ -84,6 +89,7 @@ export const SCREENS: Screen[] = [
     group: "Onboarding",
     who: "fresh",
     url: "/onboarding/voice/sample",
+    anim: 1800,
   },
   { id: "review", name: "Your finished scrapbook", group: "Onboarding", who: "fresh" },
   {
@@ -100,6 +106,7 @@ export const SCREENS: Screen[] = [
     group: "Discover",
     who: "member",
     url: "/discover/sample",
+    anim: 1500,
     prepare: async (page) => {
       await page
         .getByRole("button", { name: D.superLikeName.replace("{name}", "Chioma") })
@@ -113,6 +120,7 @@ export const SCREENS: Screen[] = [
     group: "Discover",
     who: "member",
     url: "/discover/sample",
+    anim: 1500,
     prepare: (page) => openSheet(page, D.seeProfile.replace("{name}", "Chioma")),
   },
   {
@@ -121,6 +129,7 @@ export const SCREENS: Screen[] = [
     group: "Discover",
     who: "member",
     url: "/discover/sample",
+    anim: 1500,
     prepare: async (page) => {
       await openSheet(page, D.seeProfile.replace("{name}", "Chioma"));
       await page.getByText(D.why.replace("{list}", "kids and family")).scrollIntoViewIfNeeded();
@@ -132,6 +141,7 @@ export const SCREENS: Screen[] = [
     group: "Discover",
     who: "member",
     url: "/discover/sample",
+    anim: 1500,
     prepare: async (page) => {
       await openSheet(page, D.seeProfile.replace("{name}", "Chioma"));
       await page.getByRole("button", { name: D.likeNote }).click();
@@ -147,6 +157,7 @@ export const SCREENS: Screen[] = [
     group: "Discover",
     who: "member",
     url: "/discover/sample",
+    anim: 1500,
     prepare: (page) => openSheet(page, app.discover.topPicks.open.replace("{name}", "Bisi")),
   },
   {
@@ -155,6 +166,7 @@ export const SCREENS: Screen[] = [
     group: "Discover",
     who: "member",
     url: "/discover/sample",
+    anim: 1500,
     prepare: async (page) => {
       await page.getByRole("button", { name: D.passName.replace("{name}", "Chioma") }).click();
       await page.waitForTimeout(600);
@@ -172,13 +184,14 @@ export const SCREENS: Screen[] = [
     url: "/discover/sample/match",
     anim: 3500,
   },
-  { id: "chats", name: "Chats", group: "Chats", who: "member", url: "/chats/sample" },
+  { id: "chats", name: "Chats", group: "Chats", who: "member", url: "/chats/sample", anim: 1800 },
   {
     id: "chat-new",
     name: "New match: openers",
     group: "Chats",
     who: "member",
     url: "/chats/sample-new",
+    anim: 1800,
   },
   {
     id: "chat",
@@ -186,6 +199,7 @@ export const SCREENS: Screen[] = [
     group: "Chats",
     who: "member",
     url: "/chats/sample-chat",
+    anim: 1800,
   },
   {
     id: "report",
@@ -193,6 +207,7 @@ export const SCREENS: Screen[] = [
     group: "Chats",
     who: "member",
     url: "/chats/sample-chat",
+    anim: 1500,
     prepare: (page) => openSheet(page, app.safety.menu),
   },
   {
@@ -201,6 +216,7 @@ export const SCREENS: Screen[] = [
     group: "Chats",
     who: "member",
     url: "/chats/sample-quiet",
+    anim: 1800,
   },
   {
     id: "profile",
@@ -216,14 +232,30 @@ export const SCREENS: Screen[] = [
     group: "Profile",
     who: "member",
     url: "/profile/traits/sample",
+    anim: 1800,
   },
-  { id: "settings", name: "Settings", group: "Profile", who: "member", url: "/settings/sample" },
+  {
+    id: "settings",
+    name: "Settings",
+    group: "Profile",
+    who: "member",
+    url: "/settings/sample",
+    anim: 1800,
+  },
   {
     id: "moderation",
     name: "Moderation (staff only)",
     group: "Staff",
     who: "member",
     url: "/moderation/sample",
+    anim: 1800,
   },
-  { id: "offline", name: "You're offline", group: "Other", who: "out", url: "/offline.html" },
+  {
+    id: "offline",
+    name: "You're offline",
+    group: "Other",
+    who: "out",
+    url: "/offline.html",
+    anim: 1500,
+  },
 ];
