@@ -47,6 +47,7 @@ select auth.uid(), n, n, 'Answer ' || n from generate_series(1, 3) n;
 -- (2 photos are needed too, one in frame 1; see 030_photos. Files are uploaded by the server.)
 reset role;
 insert into public.profile_tastes (user_id, taste_id, kind) values ('00000000-0000-0000-0000-0000000000a1', 'jollof', 'love'), ('00000000-0000-0000-0000-0000000000a1', 'suya', 'love'), ('00000000-0000-0000-0000-0000000000a1', 'owambe', 'love'); -- 3 loves (finishing needs them)
+insert into public.values_answers (user_id, question_id, answer) select '00000000-0000-0000-0000-0000000000a1', id, 'A' from public.values_questions; -- 5 values answers (finishing needs them)
 insert into storage.objects (bucket_id, name)
 select 'photos', '00000000-0000-0000-0000-0000000000a1/' || n || '.webp' from generate_series(1, 2) n;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');

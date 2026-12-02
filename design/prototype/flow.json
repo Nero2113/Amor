@@ -1,0 +1,194 @@
+{
+  "_about": "What each tap does in the prototype. Per screen: [label pattern (case-insensitive regex), action]. An action is a screen id, {\"toast\": text}, or both {\"go\": id, \"toast\": text}. \"@back\" matches back arrows. \"*\" holds rules for every screen. Taps with no rule aren't tappable.",
+  "*": [
+    ["^Discover$", "discover"],
+    [
+      "^Likes$",
+      { "toast": "Likes lists your matches, newest first, with the time left to say hi." }
+    ],
+    ["^Chats$", "chats"],
+    ["^Profile$", "profile"]
+  ],
+  "welcome": [
+    ["Get started", "sign-in"],
+    ["Back to the website", { "toast": "Opens the Amor website." }]
+  ],
+  "sign-in": [
+    ["Send my code", "enter-code"],
+    ["Email address", { "toast": "You type your email here." }],
+    ["Terms|Privacy", { "toast": "Opens it on the Amor website." }]
+  ],
+  "enter-code": [
+    ["^Continue$", "consent"],
+    ["^Back$|different email", "sign-in"],
+    ["new code", { "toast": "A new code is emailed." }],
+    ["6-digit", { "toast": "Type or paste the 6 digits; phones can fill them from the email." }]
+  ],
+  "consent": [
+    ["I agree", "about-you"],
+    ["@back", "enter-code"]
+  ],
+  "about-you": [
+    ["Continue", "area"],
+    ["@back", "consent"]
+  ],
+  "area": [
+    ["Continue", "verification"],
+    ["not in Lagos", { "toast": "Opens the city waitlist." }],
+    ["@back", "about-you"]
+  ],
+  "verification": [
+    ["Continue", "photos"],
+    ["@back", "area"]
+  ],
+  "photos": [
+    ["^Continue$", "prompts"],
+    ["^Back$", "verification"],
+    ["photo", { "toast": "Opens the darkroom: crop, then tape it in." }]
+  ],
+  "prompts": [
+    ["Continue", "tastes"],
+    ["@back", "photos"]
+  ],
+  "tastes": [
+    ["^Back$", "prompts"],
+    [".", { "toast": "Tap 3 to 5 loves and up to 5 can't-stands. Use Next › above to continue." }]
+  ],
+  "values": [
+    ["^Back$", "tastes"],
+    ["dealbreaker", { "toast": "A dealbreaker keeps you apart from people whose answer clashes." }],
+    [".", { "toast": "One answer for each of the 5 questions. Use Next › above to continue." }]
+  ],
+  "voice": [
+    ["^Back$", "values"],
+    ["Record", { "toast": "Records up to 30 seconds onto the cassette. You can skip it." }]
+  ],
+  "review": [
+    ["Start meeting people", "discover"],
+    ["@back", "voice"]
+  ],
+  "discover": [
+    ["Top Pick: Bisi", "pick"],
+    ["Top Pick", { "toast": "Opens their full profile, like Bisi's." }]
+  ],
+  "deck": [
+    ["See Chioma", "full-profile"],
+    ["Pass on Chioma", { "go": "super-liked", "toast": "Passed. Next: Tolu." }],
+    ["Rewind", { "toast": "Brings back your last pass (3 a day)." }],
+    [
+      "Super Like Chioma",
+      { "go": "super-liked", "toast": "⭐ Super Liked! Chioma sees you at the top of her deck." }
+    ],
+    ["Like Chioma", "match"]
+  ],
+  "full-profile": [
+    ["Close", "deck"],
+    ["Pass", { "go": "super-liked", "toast": "Passed. Next: Tolu." }],
+    ["Like with a note", "note"],
+    ["Super Like", { "go": "super-liked", "toast": "⭐ Super Liked!" }],
+    ["Like$", "match"],
+    ["photo", "full-profile-more"]
+  ],
+  "full-profile-more": [
+    ["Close", "deck"],
+    ["Pass", { "go": "super-liked", "toast": "Passed. Next: Tolu." }],
+    ["Like with a note", "note"],
+    ["Super Like", { "go": "super-liked", "toast": "⭐ Super Liked!" }],
+    ["Like$", "match"],
+    ["photo", "full-profile"]
+  ],
+  "note": [
+    ["Close", "full-profile"],
+    ["Super Like", { "go": "super-liked", "toast": "⭐ Super Liked, with your note pinned on." }],
+    ["Send like", "match"],
+    ["note", { "toast": "Up to 140 characters." }]
+  ],
+  "pick": [
+    ["Close", "discover"],
+    ["Pass", { "go": "discover", "toast": "Passed. Bisi leaves your Top Picks." }],
+    ["Super Like", { "go": "discover", "toast": "⭐ Super Liked Bisi!" }],
+    ["Like with a note", { "toast": "Adds a note to your like, as with Chioma." }],
+    ["Like$", { "go": "discover", "toast": "Liked! If Bisi likes you back, it's a match." }],
+    ["Report or block", { "toast": "Report or block, as in a chat." }]
+  ],
+  "super-liked": [
+    ["See Tolu", { "toast": "Opens Tolu's full profile." }],
+    ["Pass on Tolu", { "go": "deck", "toast": "Passed. (The preview starts again.)" }],
+    [
+      "Super Like Tolu",
+      { "toast": "You've used today's free Super Like. It comes back at midnight." }
+    ],
+    ["Like Tolu", { "go": "chats", "toast": "It's a match with Tolu!" }],
+    ["Rewind", { "go": "deck", "toast": "Chioma is back." }]
+  ],
+  "match": [
+    ["Say hi", "chat-new"],
+    ["See Chioma", "full-profile"],
+    ["Keep swiping", "deck"]
+  ],
+  "chats": [
+    ["^Tolu", "chat"],
+    ["^Chioma", "chat-new"],
+    ["^Ngozi", { "toast": "Opens your chat with Ngozi." }]
+  ],
+  "chat-new": [
+    ["Back to chats", "chats"],
+    ["Message|^Send$", { "toast": "Type a message; Enter sends." }],
+    [
+      ".",
+      {
+        "toast": "Puts this opener in your message box to edit. Nothing is sent until you press Send."
+      }
+    ]
+  ],
+  "chat": [
+    ["Back to chats", "chats"],
+    ["Report or block", "report"],
+    ["See Tolu", { "toast": "Opens Tolu's full profile." }],
+    ["voice note", { "toast": "Plays the voice note." }],
+    ["Message|^Send$", { "toast": "Type a message, or hold to record a voice note." }]
+  ],
+  "report": [
+    ["Close", "chat"],
+    [
+      "Report Tolu",
+      {
+        "toast": "Asks what's wrong (7 reasons), blocks by default, and keeps a copy of the chat for moderators."
+      }
+    ],
+    [
+      "Block Tolu",
+      {
+        "go": "chats",
+        "toast": "Blocked. You both vanish from each other everywhere. Nobody is told."
+      }
+    ]
+  ],
+  "chat-quiet": [
+    ["Back to chats", "chats"],
+    ["Report or block", "report"],
+    ["Send it", { "toast": "Puts the game in your message box." }],
+    ["Another one", { "toast": "Shows another game." }],
+    ["Message|^Send$", { "toast": "Type a message; the card goes once someone writes." }]
+  ],
+  "profile": [["photo", { "toast": "Opens the photo full screen." }]],
+  "traits": [
+    [
+      ".",
+      {
+        "toast": "Pick your height, build, style and personality; then My Type below. Use Next › above."
+      }
+    ]
+  ],
+  "settings": [["Pause", { "toast": "Hides you from everyone; your matches and chats stay." }]],
+  "moderation": [
+    [
+      "Open report",
+      {
+        "toast": "Opens the report: reason, copied chat, earlier actions; warn, suspend, ban or dismiss."
+      }
+    ],
+    ["Reports|Appeals", { "toast": "Switches between reports and ban appeals." }]
+  ],
+  "offline": [["Try again", { "toast": "Reloads once you're back online." }]]
+}

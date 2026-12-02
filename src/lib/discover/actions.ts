@@ -41,6 +41,8 @@ export type SwipeResult = {
   matched?: { matchId: string };
   /** Today's 50 likes are used (passes still work). */
   limit?: true;
+  /** Today's free Super Like is used (plain likes still work). */
+  superLimit?: true;
   /** They're no longer available (paused, deleted, hidden): the card just goes. */
   gone?: true;
   error?: string;
@@ -50,15 +52,29 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Like someone, optionally with a note (1-140 characters). The database applies every rule. */
 export async function likeAction(id: string, note?: string): Promise<SwipeResult> {
+  return sendLike("like_user", id, note);
+}
+
+/** Super Like someone (1 free a Lagos day, on top of the 50 likes), optionally with a note.
+ *  They see it at the very top of their deck. */
+export async function superLikeAction(id: string, note?: string): Promise<SwipeResult> {
+  return sendLike("super_like_user", id, note);
+}
+
+async function sendLike(
+  fn: "like_user" | "super_like_user",
+  id: string,
+  note?: string,
+): Promise<SwipeResult> {
   if (!UUID.test(id)) return { gone: true };
   const { supabase, uid } = await member();
-  const { data, error } = await supabase.rpc("like_user", {
+  const { data, error } = await supabase.rpc(fn, {
     target: id,
     ...(note?.trim() ? { note: note.trim() } : {}),
   });
   if (error) {
     if (error.code === "P0002") return { gone: true };
-    if (error.code === "P0001") return { limit: true };
+    if (error.code === "P0001") return fn === "like_user" ? { limit: true } : { superLimit: true };
     if (error.code === "23514") return { error: "A note can be up to 140 characters." };
     console.error(`discover: like failed (${error.code})`);
     return { error: TRY_AGAIN };

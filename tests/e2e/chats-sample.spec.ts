@@ -115,3 +115,31 @@ test("report or block from a chat: 7 reasons, a note, also block", async ({ page
   await sheet.getByRole("button", { name: S.send }).click();
   await expect(sheet.getByRole("status")).toContainText(S.sentUrgent);
 });
+
+test("a quiet chat offers a game card", async ({ page }, testInfo) => {
+  const G = app.chats.games;
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) calls.push(r.url());
+  });
+  await page.goto(`${APP}/chats/sample-quiet`);
+  const card = page.getByRole("region", { name: G.title });
+  await expect(card).toBeVisible();
+  const prompt = card.getByTestId("game-prompt");
+  const first = await prompt.innerText();
+  expect(G.prompts).toContain(first);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `screenshots/chat-quiet-${testInfo.project.name}.png` });
+  await card.getByRole("button", { name: G.another }).click();
+  await expect(prompt).not.toHaveText(first);
+  const second = await prompt.innerText();
+  await card.getByRole("button", { name: G.send }).click();
+  const box = page.getByLabel(C.messageLabel.replace("{name}", "Tolu"));
+  await expect(box).toHaveValue(second);
+  await expect(card).toBeVisible(); // filled, not sent
+  await clean(page);
+  await page.getByRole("button", { name: C.send, exact: true }).click();
+  await expect(page.getByRole("log").getByText(second)).toBeVisible();
+  await expect(card).toBeHidden();
+  expect(calls).toEqual([]);
+});

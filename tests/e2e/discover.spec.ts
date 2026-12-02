@@ -26,8 +26,9 @@ const tag = () => Math.random().toString(36).slice(2, 6);
 async function deckWith(page: Page, n: number) {
   const email = newEmail("deck");
   await signIn(page, email);
-  const me = await activateProfile(email, { ...same, area: "Yaba" });
   const t = tag();
+  // A unique name: other deck tests' viewers can turn up in this deck too.
+  const me = await activateProfile(email, { ...same, firstName: `Me${t}`, area: "Yaba" });
   const names = Array.from({ length: n }, (_, i) => `Zee${t}${i}`);
   for (const firstName of names) await createMember({ firstName, ...same, area: "Yaba" });
   await page.goto(`${APP}/discover`);
@@ -68,7 +69,9 @@ test("swiping right likes the top card, once (touch on phones, → on a keyboard
   expect(likes).toHaveLength(1); // one like, even with a fast swipe
   // The buttons work too.
   const second = await topName(page);
-  await page.getByRole("button", { name: D.likeName.replace("{name}", second) }).click();
+  await page
+    .getByRole("button", { name: D.likeName.replace("{name}", second), exact: true })
+    .click();
   await expect.poll(() => topName(page)).not.toBe(second);
   expect((await swipesFrom(me)).filter((s) => s.kind === "like")).toHaveLength(2);
 });
@@ -97,7 +100,9 @@ test("after 50 likes today the like waits until midnight, passing still works", 
   const { me } = await deckWith(page, 2);
   await useLikes(me, 50);
   const first = await topName(page);
-  await page.getByRole("button", { name: D.likeName.replace("{name}", first) }).click();
+  await page
+    .getByRole("button", { name: D.likeName.replace("{name}", first), exact: true })
+    .click();
   await expect(page.getByRole("status").filter({ hasText: D.limit })).toBeVisible();
   expect(await topName(page)).toBe(first); // the card stays
   // Dragging it right now springs it back into place (not left halfway, stamp showing).

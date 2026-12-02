@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Local Haskell (cabal) build output, not part of the app
 /dist-newstyle/
+
+# Clickable prototype build output (rebuilt by `pnpm prototype`, then published)
+design/prototype/site/

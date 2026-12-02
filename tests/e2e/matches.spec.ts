@@ -34,7 +34,7 @@ async function likeInDeck(page: import("@playwright/test").Page, name: string) {
     await page.getByRole("button", { name: D.passName.replace("{name}", top) }).click();
     await expect.poll(() => topName(page)).not.toBe(top); // wait for the pass to be saved
   }
-  await page.getByRole("button", { name: D.likeName.replace("{name}", name) }).click();
+  await page.getByRole("button", { name: D.likeName.replace("{name}", name), exact: true }).click();
 }
 
 test("a like back is a match: the second liker sees it now, the first next time, once", async ({

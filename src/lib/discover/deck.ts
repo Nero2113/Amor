@@ -20,6 +20,14 @@ export type DeckCard = {
   noteFlags?: SafetyFlag[];
   photo: { url: string; width: number; height: number; crop: Crop } | null;
   prompt: { question: string; answer: string } | null;
+  /** Compatibility % (null: no values answers in common). */
+  compat?: number | null;
+  /** Up to two areas you agree on (kids, relocation, career, family). */
+  why?: string[];
+  /** Fits your My Type. */
+  yourType?: boolean;
+  /** They Super Liked you. */
+  superLike?: boolean;
 };
 
 type Row = {
@@ -38,6 +46,10 @@ type Row = {
   crop_zoom: number | null;
   prompt_question: string | null;
   prompt_answer: string | null;
+  compat: number | null;
+  why: string[] | null;
+  your_type: boolean | null;
+  super_liked: boolean | null;
 };
 
 /** The next cards for the signed-in member, with private photo links that work for an hour. */
@@ -47,7 +59,17 @@ export async function loadDeck(supabase: Client, limit = 20, only?: string): Pro
     ...(only ? { p_only: only } : {}),
   });
   if (error) throw new Error(`discover: could not load the deck (${error.code})`);
-  const rows = (data ?? []) as Row[];
+  return toCards(supabase, (data ?? []) as Row[]);
+}
+
+/** Today's Top Picks (chosen on the first call of the Lagos day, kept until midnight). */
+export async function loadTopPicks(supabase: Client): Promise<DeckCard[]> {
+  const { data, error } = await supabase.rpc("my_top_picks");
+  if (error) throw new Error(`discover: could not load top picks (${error.code})`);
+  return toCards(supabase, (data ?? []) as Row[]);
+}
+
+async function toCards(supabase: Client, rows: Row[]): Promise<DeckCard[]> {
   const paths = rows.flatMap((r) => (r.main_photo_path ? [r.main_photo_path] : []));
   const links = new Map<string, string>();
   if (paths.length) {
@@ -67,6 +89,10 @@ export async function loadDeck(supabase: Client, limit = 20, only?: string): Pro
       verified: r.verified,
       note: r.note,
       noteFlags: r.note ? safetyFlags(r.note) : [],
+      compat: r.compat,
+      why: r.why ?? [],
+      yourType: !!r.your_type,
+      superLike: !!r.super_liked,
       photo: url
         ? {
             url,

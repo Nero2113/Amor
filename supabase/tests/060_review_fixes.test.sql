@@ -43,6 +43,7 @@ reset role;
 -- ---------- Finishing needs a photo in frame 1 (the main photo) ----------
 insert into public.consents (user_id, terms_version, privacy_version) values ('00000000-0000-0000-0000-0000000000b2', 'v', 'v');
 insert into public.profile_tastes (user_id, taste_id, kind) values ('00000000-0000-0000-0000-0000000000b2', 'jollof', 'love'), ('00000000-0000-0000-0000-0000000000b2', 'suya', 'love'), ('00000000-0000-0000-0000-0000000000b2', 'owambe', 'love'); -- 3 loves (finishing needs them)
+insert into public.values_answers (user_id, question_id, answer) select '00000000-0000-0000-0000-0000000000b2', id, 'A' from public.values_questions; -- 5 values answers (finishing needs them)
 insert into storage.objects (bucket_id, name) values
   ('photos', '00000000-0000-0000-0000-0000000000b2/2.webp'), ('photos', '00000000-0000-0000-0000-0000000000b2/3.webp');
 insert into public.photos (user_id, position, storage_path) values

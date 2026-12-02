@@ -14,7 +14,7 @@ const D = app.discover.deck;
 const fill = (s: string, name: string) => s.replace("{name}", name);
 
 /** Tap a card: their full profile (every photo big, loves and can't-stands, prompts, voice),
- *  with Pass / Like with a note / Like pinned at the bottom. Closing returns to the same card. */
+ *  with Pass / Like with a note / Super Like / Like pinned at the bottom. Closing returns to the same card. */
 export function ProfileSheet({
   card,
   busy,
@@ -27,7 +27,7 @@ export function ProfileSheet({
   card: DeckCard | null;
   busy: boolean;
   onClose: () => void;
-  onDecide: (dir: "like" | "pass") => void;
+  onDecide: (dir: "like" | "pass" | "super") => void;
   onNote: () => void;
   /** Where the profile comes from (design previews pass sample people). */
   load?: (id: string) => Promise<ScrapbookProfile | null>;
@@ -61,7 +61,11 @@ export function ProfileSheet({
           </p>
         ) : (
           <>
-            <FullProfile profile={profile} place={card?.place} />
+            <FullProfile
+              profile={profile}
+              place={card?.place}
+              compat={card ? { percent: card.compat ?? null, why: card.why ?? [] } : undefined}
+            />
             {card && (
               <div className="pt-6 text-center">
                 <SafetyButton person={{ id: card.id, name: card.name }} onBlocked={onBlocked} />
@@ -92,6 +96,17 @@ export function ProfileSheet({
             <span aria-hidden="true">✎</span>
             <span className="sm:hidden">{D.noteShort}</span>
             <span className="max-sm:hidden">{D.likeNote}</span>
+          </Button>
+          <Button
+            type="button"
+            variant="gold"
+            className="max-sm:px-3"
+            aria-label={D.superLike}
+            disabled={busy}
+            onClick={() => onDecide("super")}
+          >
+            <span aria-hidden="true">⭐</span>
+            <span className="max-sm:hidden">{D.superLike}</span>
           </Button>
           <Button
             type="button"

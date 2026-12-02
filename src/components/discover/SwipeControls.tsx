@@ -6,22 +6,24 @@ import app from "@/content/app.json";
 const D = app.discover.deck;
 const fill = (s: string, name: string) => s.replace("{name}", name);
 
-/** Pass, Rewind and Like as taped buttons under the deck. */
+/** Pass, Rewind, Super Like and Like as taped buttons under the deck. */
 export function SwipeControls({
   name,
   busy,
   onPass,
   onLike,
+  onSuper,
   onRewind,
 }: {
   name?: string;
   busy: boolean;
   onPass: () => void;
   onLike: () => void;
+  onSuper: () => void;
   onRewind: () => void;
 }) {
   return (
-    <div className="flex items-center justify-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-4">
       <Button
         type="button"
         variant="secondary"
@@ -34,6 +36,18 @@ export function SwipeControls({
       </Button>
       <Button type="button" variant="ghost" onClick={onRewind} disabled={busy}>
         <span aria-hidden="true">↺</span> {D.rewind}
+      </Button>
+      <Button
+        type="button"
+        variant="gold"
+        size="lg"
+        className="px-4"
+        onClick={onSuper}
+        disabled={busy || !name}
+        aria-label={name ? fill(D.superLikeName, name) : D.superLike}
+        title={D.superLike}
+      >
+        <span aria-hidden="true">⭐</span>
       </Button>
       <Button
         type="button"

@@ -13,12 +13,15 @@ type Moment = { matchId: string; person: { id: string; name: string; photo?: Mat
  *  time you open the app, for matches someone else completed while you were away. */
 export function DiscoverDeck({
   initial,
+  picks,
   me,
   waiting = [],
   actions,
   onSeen = markMatchSeenAction,
 }: {
   initial: DeckCard[];
+  /** Today's Top Picks. */
+  picks?: DeckCard[];
   /** Your main photo, for the match moment. */
   me?: MatchPhoto | null;
   /** Matches you haven't seen the moment for yet. */
@@ -33,6 +36,7 @@ export function DiscoverDeck({
     <>
       <Deck
         initial={initial}
+        picks={picks}
         actions={actions}
         onMatch={(matchId, card) =>
           setQueue((q) => [

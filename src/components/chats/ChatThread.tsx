@@ -6,12 +6,14 @@ import { SafetyButton, type SafetyActions } from "@/components/safety/SafetyButt
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import app from "@/content/app.json";
 import { newerThan, sendText, sendVoice } from "@/lib/chats/actions";
+import { isQuiet } from "@/lib/chats/games";
 import { viewingChat } from "@/lib/push/actions";
 import type { ChatActions, ChatMessage, ChatPerson } from "@/lib/chats/types";
 import { Avatar } from "./Avatar";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { Openers } from "./Openers";
+import { QuietCard } from "./QuietCard";
 import { useLiveMessages } from "./useLiveMessages";
 import { VoiceNote } from "./VoiceNote";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
@@ -34,6 +36,7 @@ export function ChatThread({
   draft: initialDraft = "",
   ideas = [],
   safety,
+  now,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -49,6 +52,8 @@ export function ChatThread({
   ideas?: string[];
   /** Report / block (previews pass stand-ins). */
   safety?: SafetyActions;
+  /** When the page was made (from the server): a chat quiet for 24 hours offers a game card. */
+  now?: string;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -132,10 +137,13 @@ export function ChatThread({
       </div>
       <div
         role="log"
+        // Focusable so the list can be scrolled from a keyboard (axe: scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
         data-live="connecting"
         aria-label={C.log.replace("{name}", name)}
         aria-live="polite"
-        className="flex min-h-[40vh] flex-1 flex-col overflow-y-auto px-1 py-3"
+        className="flex min-h-[40vh] flex-1 flex-col overflow-y-auto px-1 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <ol className="flex flex-col gap-2.5">
           {messages.map((m) => (
@@ -153,6 +161,9 @@ export function ChatThread({
         </ol>
       </div>
       {messages.length === 0 && !person.deleted && <Openers ideas={ideas} onPick={setDraft} />}
+      {now && !person.deleted && isQuiet(messages.at(-1)?.at ?? null, new Date(now)) && (
+        <QuietCard matchId={matchId} day={lagosDay(now)} onPick={setDraft} />
+      )}
       {error && (
         <p role="alert" className="px-2 pb-2 text-body-s text-danger">
           {error}
@@ -188,4 +199,9 @@ export function ChatThread({
       )}
     </div>
   );
+}
+
+/** YYYY-MM-DD in Lagos. */
+function lagosDay(iso: string) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date(iso));
 }

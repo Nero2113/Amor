@@ -28,5 +28,5 @@ export async function saveTastes(_prev: TastesState, form: FormData): Promise<Ta
   if (!(await advance(supabase, uid, "tastes"))) {
     return { error: "We couldn't save your progress just now. Try again." };
   }
-  redirect("/onboarding/voice");
+  redirect("/onboarding/values");
 }

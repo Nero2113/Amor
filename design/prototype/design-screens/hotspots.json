@@ -1,0 +1,112 @@
+{
+  "consent": [
+    {
+      "kind": "button",
+      "label": "I agree",
+      "x": 15,
+      "y": 772,
+      "w": 359,
+      "h": 59
+    },
+    {
+      "kind": "back",
+      "x": 16,
+      "y": 16,
+      "w": 44,
+      "h": 44
+    }
+  ],
+  "about-you": [
+    {
+      "kind": "button",
+      "label": "Continue",
+      "x": 15,
+      "y": 772,
+      "w": 359,
+      "h": 59
+    },
+    {
+      "kind": "back",
+      "x": 16,
+      "y": 16,
+      "w": 44,
+      "h": 44
+    }
+  ],
+  "area": [
+    {
+      "kind": "button",
+      "label": "Continue",
+      "x": 15,
+      "y": 772,
+      "w": 359,
+      "h": 59
+    },
+    {
+      "kind": "back",
+      "x": 16,
+      "y": 16,
+      "w": 44,
+      "h": 44
+    },
+    {
+      "kind": "link",
+      "label": "I'm not in Lagos",
+      "x": 16,
+      "y": 640,
+      "w": 118,
+      "h": 20
+    }
+  ],
+  "verification": [
+    {
+      "kind": "button",
+      "label": "Continue",
+      "x": 15,
+      "y": 772,
+      "w": 359,
+      "h": 59
+    },
+    {
+      "kind": "back",
+      "x": 16,
+      "y": 16,
+      "w": 44,
+      "h": 44
+    }
+  ],
+  "prompts": [
+    {
+      "kind": "button",
+      "label": "Continue",
+      "x": 15,
+      "y": 772,
+      "w": 359,
+      "h": 59
+    },
+    {
+      "kind": "back",
+      "x": 16,
+      "y": 16,
+      "w": 44,
+      "h": 44
+    }
+  ],
+  "review": [
+    {
+      "kind": "button",
+      "label": "Start meeting people",
+      "x": 15,
+      "y": 772,
+      "w": 359,
+      "h": 59
+    },
+    {
+      "kind": "back",
+      "x": 16,
+      "y": 16,
+      "w": 44,
+      "h": 44
+    }
+  ]
+}

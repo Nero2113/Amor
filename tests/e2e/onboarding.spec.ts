@@ -84,6 +84,16 @@ const photoCount = (page: Page, n: number) =>
   });
 const VO = S.voice;
 const TA = S.tastes;
+/** The values step: first answer to each question, then Continue. */
+async function answerValues(page: Page) {
+  await expect(page).toHaveURL(`${APP}/onboarding/values`);
+  const groups = page.getByRole("group");
+  await expect(groups).toHaveCount(5); // the page has rendered all five questions
+  for (const group of await groups.all()) await group.getByRole("radio").first().check();
+  const next = page.getByRole("button", { name: app.onboarding.next });
+  await expect(next).toBeEnabled();
+  await next.click();
+}
 /** Tap stickers in "Things I love" and "Things I can't stand". */
 async function pickTastes(page: Page, loves: string[], hates: string[]) {
   for (const [kind, names] of [
@@ -115,6 +125,7 @@ const toVoice = async (page: Page, tag: string) => {
   await expect(page).toHaveURL(`${APP}/onboarding/tastes`);
   await pickTastes(page, ["Jollof", "Suya", "Beach days"], []);
   await page.getByRole("button", { name: app.onboarding.next }).click();
+  await answerValues(page);
   await expect(page).toHaveURL(`${APP}/onboarding/voice`);
 };
 const noSerious = async (page: Page) => {
@@ -135,7 +146,9 @@ const noSerious = async (page: Page) => {
 };
 
 test.describe("onboarding: build your scrapbook", () => {
-  test("a new member goes through all 9 steps and lands in the app", async ({ page }, testInfo) => {
+  test("a new member goes through all 10 steps and lands in the app", async ({
+    page,
+  }, testInfo) => {
     test.setTimeout(90_000); // nine steps, photos and a real recording
     const shot = (name: string) =>
       page.screenshot({ path: `screenshots/onboarding-${name}-${testInfo.project.name}.png` });
@@ -195,18 +208,26 @@ test.describe("onboarding: build your scrapbook", () => {
     await shot("7-tastes");
     await next.click();
 
+    // What matters to you: five values questions.
+    await expect(page).toHaveURL(`${APP}/onboarding/values`);
+    await noSerious(page);
+    await shot("8-values");
+    await answerValues(page);
+
     await expect(page).toHaveURL(`${APP}/onboarding/voice`);
     // Going back shows the picks still there.
+    await page.goBack();
     await page.goBack();
     await expect(loves.getByRole("button", { name: "Jollof", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
     await page.goForward();
+    await page.goForward();
     await expect(page).toHaveURL(`${APP}/onboarding/voice`);
     await expect(page.getByTestId("cassette")).toBeVisible();
     await noSerious(page);
-    await shot("8-voice");
+    await shot("9-voice");
     await recordVoice(page, 2500);
     await page.getByRole("button", { name: VO.save }).click();
     await expect(page.getByText(VO.saved)).toBeVisible();
@@ -219,7 +240,7 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(book.getByText("Party jollof. No contest.")).toBeVisible();
     await expect(book.locator("img")).toHaveCount(2); // their 2 photos are in the polaroids
     await noSerious(page);
-    await shot("9-review");
+    await shot("10-review");
     await page.getByRole("button", { name: S.review.cta }).click();
 
     await expect(page).toHaveURL(`${APP}/discover`);

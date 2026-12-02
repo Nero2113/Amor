@@ -1,6 +1,7 @@
 # Amor — Phase Plan
 
 > Status: **Draft for approval (Phase 0)**. This is the overview. At the start of each phase I write a detailed task-by-task plan (`docs/plans/phase-N.md`, via `superpowers:writing-plans`) and show it to you before building.
+> **Every phase (owner, 2026-12-02):** when features land, the clickable prototype is updated with them and republished to the same link (`design/prototype/README.md`).
 > ⭐ = test-first (TDD: red → green → refactor, output shown) **and** browser-tested where user-facing, at 360×800, 390×844 and 1440×900, with screenshots.
 
 ## Before Phase 1 (end of Phase 0)
@@ -76,7 +77,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 
 🛑 Security review on chat + moderation, **launch-readiness checklist** for Lagos v1 → approval
 
-## Phase 5 — Better matching
+## Phase 5 — Better matching — built 2026-12-01 (see `docs/superpowers/plans/2026-12-01-phase-5-better-matching.md`)
 1. Values questions in onboarding + editable
 2. Compatibility % (pure function + SQL), dealbreakers
 3. My Type: trait lists, deck boost, "Your type" badge

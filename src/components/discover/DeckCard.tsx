@@ -168,6 +168,20 @@ export function DeckCard({
           <p className="text-body-s text-ink-muted" data-testid="deck-place">
             {card.place}
           </p>
+          {(card.compat != null || card.yourType) && (
+            <div className="flex flex-wrap gap-2">
+              {card.compat != null && (
+                <span className="-rotate-1 rounded-full bg-highlight px-2.5 py-0.5 text-label-s text-ink shadow-[0_1px_4px_rgba(46,10,20,0.15)]">
+                  {D.compat.replace("{n}", String(card.compat))}
+                </span>
+              )}
+              {card.yourType && (
+                <span className="rotate-1 rounded-full border-2 border-dashed border-ink-brand px-2.5 py-0.5 text-label-s text-ink-brand">
+                  {D.yourType}
+                </span>
+              )}
+            </div>
+          )}
           {card.prompt && (
             <div className="mt-1 -rotate-1 rounded-[3px] bg-[#FFE7B8] px-3 py-2 shadow-[0_2px_6px_rgba(46,10,20,0.12)]">
               <p className="text-label-s text-ink-muted">{card.prompt.question}</p>
@@ -185,12 +199,19 @@ export function DeckCard({
             </button>
           )}
         </div>
+        {card.superLike && !card.note && (
+          <div className="absolute -top-4 -right-3 z-10 rotate-3 rounded-[3px] bg-highlight px-3 py-2 text-label-m text-ink shadow-[0_4px_10px_rgba(46,10,20,0.2)]">
+            {D.superLiked}
+          </div>
+        )}
         {card.note && (
           <div
             data-testid="deck-note"
             className="absolute -top-4 -right-3 z-10 max-w-[70%] rotate-3 rounded-[3px] bg-[#FFD9CC] px-3 py-2 shadow-[0_4px_10px_rgba(46,10,20,0.2)]"
           >
-            <p className="text-label-s text-ink-brand">{fill(D.likedYou, card.name)}</p>
+            <p className="text-label-s text-ink-brand">
+              {card.superLike ? D.superLiked : fill(D.likedYou, card.name)}
+            </p>
             <p className="text-body-s text-ink">“{card.note}”</p>
             {card.noteFlags?.map((f) => (
               <p

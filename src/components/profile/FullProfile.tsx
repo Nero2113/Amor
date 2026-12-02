@@ -6,6 +6,7 @@ import { CassetteStrip } from "@/components/voice/CassetteStrip";
 import app from "@/content/app.json";
 import { PhotoCarousel } from "./PhotoCarousel";
 import { Reel, StickyNote, type ScrapbookProfile } from "./ProfileScrapbook";
+import { AboutMeStickers } from "./AboutMeStickers";
 import { TasteStickers } from "./TasteStickers";
 import { VerificationBadge } from "./VerificationBadge";
 
@@ -21,11 +22,14 @@ export function FullProfile({
   profile,
   headingLevel = 2,
   place,
+  compat,
 }: {
   profile: ScrapbookProfile;
   headingLevel?: 1 | 2;
   /** Overrides the area line (the deck shows "Yaba · ~25 min away"). */
   place?: string;
+  /** Your compatibility with them, and what you agree on (from the deck). */
+  compat?: { percent: number | null; why: string[] };
 }) {
   const [viewing, setViewing] = useState<number | null>(null);
   const { name = "", age, area, verified, prompts = [], voiceUrl, voiceIntroSeconds } = profile;
@@ -50,6 +54,25 @@ export function FullProfile({
               <VerificationBadge verified={!!verified} />
             </div>
           </div>
+          {compat?.percent != null && (
+            <p className="flex flex-wrap items-center gap-2 text-body-m text-ink">
+              <span className="-rotate-1 rounded-full bg-highlight px-3 py-1 text-label-m text-ink">
+                {app.discover.deck.compat.replace("{n}", String(compat.percent))}
+              </span>
+              {compat.why.length > 0 &&
+                app.discover.deck.why.replace(
+                  "{list}",
+                  compat.why
+                    .map(
+                      (w) =>
+                        app.discover.deck.whyNames[w as keyof typeof app.discover.deck.whyNames] ??
+                        w,
+                    )
+                    .join(app.discover.deck.and),
+                )}
+            </p>
+          )}
+          <AboutMeStickers about={profile.aboutMe} />
           <TasteStickers label={app.profile.loves} tastes={profile.loves ?? []} kind="love" />
           <TasteStickers label={app.profile.hates} tastes={profile.hates ?? []} kind="hate" />
           {prompts.map((p, i) => (
