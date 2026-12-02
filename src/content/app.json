@@ -727,10 +727,32 @@
       "directions": "Get directions",
       "tellFriend": "Tell a friend",
       "spotChanged": "This spot may have changed. Check before you go, or plan another.",
-      "readOnly": "This chat has ended. Your date details stay here for your safety."
+      "readOnly": "This chat has ended. Your date details stay here for your safety.",
+      "setFor": "{time} with {name}"
     },
     "lookUp": "Look it up",
     "openMaps": "Open in Maps",
-    "newTab": "(opens in a new tab)"
+    "newTab": "(opens in a new tab)",
+    "share": "I'm meeting {name} from Amor for a date at {spot} ({place}) on {start}–{end}. If you don't hear from me by {check}, please check on me.",
+    "homeSafe": {
+      "title": "Home safe after your date with {name}?",
+      "body": "Let us know you got home okay.",
+      "yes": "Yes, I'm home",
+      "help": "I need help",
+      "helpTitle": "Get help now",
+      "helpBody": "If you're in danger or don't feel safe, call for help now:",
+      "numbers": [
+        ["112", "Emergency (police, fire, ambulance)"],
+        ["767", "Lagos State emergency"]
+      ],
+      "tips": [
+        "Go somewhere public and well lit, and stay with people.",
+        "Call or message someone you trust and tell them where you are.",
+        "Don't go anywhere else with your date if you don't want to."
+      ],
+      "report": "Report or block {name}",
+      "thanks": "Glad you're home."
+    },
+    "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation"
   }
 }

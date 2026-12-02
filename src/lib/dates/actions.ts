@@ -5,6 +5,7 @@ import app from "@/content/app.json";
 import { notify } from "@/lib/push/notify";
 import { createServerClient } from "@/lib/supabase/server";
 import { loadDatePlan, loveLabels, toSpot } from "./data";
+import { lagosLabel } from "./times";
 import type { DateResult, DateTime, Spot } from "./types";
 
 const D = app.dates;
@@ -89,19 +90,65 @@ export async function proposeDateAction(
   return { plan };
 }
 
-// Task 7 builds picking and cancelling.
+/** Pick one of the offered times: the date is set, and the proposer gets a push. */
 export async function pickTimeAction(
   matchId: string,
   planId: string,
   position: number,
 ): Promise<DateResult> {
-  void matchId;
-  void planId;
-  void position;
-  throw new Error("dates: picking a time arrives in the next step");
+  if (!UUID.test(matchId) || !UUID.test(planId) || ![1, 2, 3].includes(position))
+    return { error: D.sendFailed };
+  const { supabase, uid } = await member();
+  const { error } = await supabase.rpc("pick_date_time", { p_plan: planId, p_position: position });
+  if (error) {
+    if (error.code !== "P0002") console.error(`dates: pick failed (${error.code})`);
+    return { error: D.sendFailed };
+  }
+  const plan = await loadDatePlan(supabase, matchId);
+  const { other, myName } = await people(supabase, uid, matchId);
+  const time = plan?.chosen ? plan.times[plan.chosen - 1] : undefined;
+  if (other && plan && time)
+    await notify(other, "date", {
+      title: app.push.dateSet.title,
+      body: app.push.dateSet.body
+        .replace("{name}", myName)
+        .replace("{time}", lagosLabel(time.startsAt))
+        .replace("{spot}", plan.spot.name),
+      url: `/chats/${matchId}`,
+    });
+  return { plan };
 }
+
+/** Cancel the plan (proposed or set); the other person gets a push. */
 export async function cancelDateAction(matchId: string, planId: string): Promise<DateResult> {
-  void matchId;
-  void planId;
-  throw new Error("dates: cancelling arrives in the next step");
+  if (!UUID.test(matchId) || !UUID.test(planId)) return { error: D.sendFailed };
+  const { supabase, uid } = await member();
+  const before = await loadDatePlan(supabase, matchId);
+  const { error } = await supabase.rpc("cancel_date", { p_plan: planId });
+  if (error) {
+    if (error.code !== "P0002") console.error(`dates: cancel failed (${error.code})`);
+    return { error: D.sendFailed };
+  }
+  const { other, myName } = await people(supabase, uid, matchId);
+  if (other && before)
+    await notify(other, "date", {
+      title: app.push.dateCancelled.title,
+      body: app.push.dateCancelled.body
+        .replace("{name}", myName)
+        .replace("{spot}", before.spot.name),
+      url: `/chats/${matchId}`,
+    });
+  return { plan: null };
+}
+
+/** "Home safe?": safe or help. */
+export async function answerCheckinAction(
+  planId: string,
+  answer: "safe" | "help",
+): Promise<{ ok?: true }> {
+  if (!UUID.test(planId) || !["safe", "help"].includes(answer)) return {};
+  const { supabase } = await member();
+  const { error } = await supabase.rpc("answer_checkin", { p_plan: planId, p_answer: answer });
+  if (error) console.error(`dates: check-in not saved (${error.code})`);
+  return error ? {} : { ok: true };
 }

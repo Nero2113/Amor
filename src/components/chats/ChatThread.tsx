@@ -23,7 +23,8 @@ import {
   proposeDateAction,
   suggestSpotsAction,
 } from "@/lib/dates/actions";
-import type { DateActions, DatePlan, Spot } from "@/lib/dates/types";
+import type { DateActions, DatePlan } from "@/lib/dates/types";
+import type { MapArea } from "@/components/dates/SpotMap";
 import { useLiveMessages } from "./useLiveMessages";
 import { VoiceNote } from "./VoiceNote";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
@@ -56,7 +57,7 @@ export function ChatThread({
   plan: initialPlan = null,
   dateActions = DATES,
   daytimeFirst,
-  spotMap,
+  areas,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -80,8 +81,8 @@ export function ChatThread({
   dateActions?: DateActions;
   /** Either person can't stand late nights: daytime times first. */
   daytimeFirst?: boolean;
-  /** The plan sheet's map tab. */
-  spotMap?: (spots: Spot[], onChoose: (s: Spot) => void) => ReactNode;
+  /** Both people's neighbourhoods, for the plan sheet's map. */
+  areas?: MapArea[];
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -207,7 +208,7 @@ export function ChatThread({
           now={now}
           actions={dateActions}
           daytimeFirst={daytimeFirst}
-          map={spotMap}
+          areas={areas}
           onSent={(p) => {
             setPlanning(false);
             setPlan(p);

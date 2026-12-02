@@ -61,6 +61,10 @@ export function SamplePlanChat({ now }: { now: string }) {
       live={false}
       now={now}
       dateActions={dates}
+      areas={[
+        { name: "Yaba", lat: 6.509, lng: 3.371 },
+        { name: "Lekki Phase 1", lat: 6.447, lng: 3.474 },
+      ]}
     />
   );
 }

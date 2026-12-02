@@ -1,7 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import app from "@/content/app.json";
+import { directionsLink, shareText, whatsappLink } from "@/lib/dates/share";
 import { lagosLabel } from "@/lib/dates/times";
 import type { DatePlan } from "@/lib/dates/types";
 import { SpotDoodle } from "./SpotDoodle";
@@ -25,6 +26,8 @@ export function DateCard({
   onCancel?: () => void;
 }) {
   const theirTurn = plan.status === "proposed" && !plan.proposerIsMe && plan.canAct;
+  const set = plan.status === "set";
+  const chosenTime = set && plan.chosen ? plan.times[plan.chosen - 1] : undefined;
   return (
     <section
       data-testid="date-card"
@@ -39,8 +42,15 @@ export function DateCard({
         <div className="min-w-0 flex-1">
           <p className="text-label-s text-ink-muted">
             <span aria-hidden="true">📌 </span>
-            {D.card.title}
+            {set ? D.card.set : D.card.title}
           </p>
+          {set && chosenTime && (
+            <p className="text-label-l text-ink-brand">
+              {D.card.setFor
+                .replace("{time}", lagosLabel(chosenTime.startsAt))
+                .replace("{name}", plan.otherName)}
+            </p>
+          )}
           <p className="text-heading-s text-ink">{plan.spot.name}</p>
           <p className="text-body-s text-ink-muted">
             {KIND[plan.spot.kind] ?? plan.spot.kind} · {plan.spot.area}
@@ -54,21 +64,63 @@ export function DateCard({
       </div>
       <SpotLinks spot={plan.spot} />
       {theirTurn && <p className="mt-2 text-label-m text-ink">{D.card.pickHint}</p>}
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {plan.times.map((t, i) => (
-          <li key={t.startsAt}>
-            {theirTurn ? (
-              <Button type="button" variant="gold" disabled={busy} onClick={() => onPick?.(i + 1)}>
-                {lagosLabel(t.startsAt)}
-              </Button>
-            ) : (
-              <span className="inline-block rounded-full bg-app px-3 py-1 text-label-m text-ink">
-                {lagosLabel(t.startsAt)}
-              </span>
+      {plan.spotChanged && (
+        <p role="note" className="mt-2 rounded-[3px] bg-[#FFE7B8] px-3 py-2 text-body-s text-ink">
+          {D.card.spotChanged}
+        </p>
+      )}
+      {!plan.canAct && <p className="mt-2 text-body-s text-ink-muted">{D.card.readOnly}</p>}
+      {set && chosenTime && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a
+            href={directionsLink(plan.spot.lat, plan.spot.lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClasses("secondary", "md")}
+          >
+            <span aria-hidden="true">🧭</span> {D.card.directions}
+          </a>
+          <a
+            href={whatsappLink(
+              shareText({
+                otherFirstName: plan.otherName,
+                spotName: plan.spot.name,
+                address: plan.spot.address,
+                area: plan.spot.area,
+                startsAt: chosenTime.startsAt,
+                endsAt: chosenTime.endsAt,
+              }),
             )}
-          </li>
-        ))}
-      </ul>
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClasses("gold", "md")}
+          >
+            <span aria-hidden="true">💬</span> {D.card.tellFriend}
+          </a>
+        </div>
+      )}
+      {!set && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {plan.times.map((t, i) => (
+            <li key={t.startsAt}>
+              {theirTurn ? (
+                <Button
+                  type="button"
+                  variant="gold"
+                  disabled={busy}
+                  onClick={() => onPick?.(i + 1)}
+                >
+                  {lagosLabel(t.startsAt)}
+                </Button>
+              ) : (
+                <span className="inline-block rounded-full bg-app px-3 py-1 text-label-m text-ink">
+                  {lagosLabel(t.startsAt)}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       {plan.status === "proposed" && plan.proposerIsMe && (
         <p className="mt-2 text-body-s text-ink-muted">
           {D.card.waiting.replace("{name}", plan.otherName)}

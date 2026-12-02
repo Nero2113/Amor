@@ -8,6 +8,7 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { DateActions, DatePlan, DateTime, Spot } from "@/lib/dates/types";
 import { SpotList } from "./SpotList";
+import { SpotMap, type MapArea } from "./SpotMap";
 import { TimesPicker } from "./TimesPicker";
 
 const D = app.dates;
@@ -22,7 +23,7 @@ export function PlanSheet({
   now,
   actions,
   daytimeFirst,
-  map,
+  areas = [],
   onSent,
 }: {
   open: boolean;
@@ -32,8 +33,8 @@ export function PlanSheet({
   now: string;
   actions: DateActions;
   daytimeFirst?: boolean;
-  /** The map tab's content, given the spots on screen. */
-  map?: (spots: Spot[], onChoose: (s: Spot) => void) => React.ReactNode;
+  /** Both people's neighbourhoods (already shown on their cards), shaded on the map. */
+  areas?: MapArea[];
   onSent: (plan: DatePlan | null) => void;
 }) {
   const [tab, setTab] = useState<Tab>("spots");
@@ -163,7 +164,9 @@ export function PlanSheet({
               )}
             </div>
           )}
-          {tab === "map" && map?.(spots, choose)}
+          {tab === "map" && (
+            <SpotMap spots={spots} areas={areas} chosen={spot?.id ?? null} onChoose={choose} />
+          )}
           {tab === "times" && (
             <TimesPicker
               value={times}

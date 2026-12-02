@@ -40,6 +40,7 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
   }
   let plan: DatePlan | null = null;
   let daytimeFirst = false;
+  let areas: { name: string; lat: number; lng: number }[] = [];
   try {
     const [p, { data: late }] = await Promise.all([
       loadDatePlan(supabase, match),
@@ -52,6 +53,22 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
     ]);
     plan = p;
     daytimeFirst = (late ?? []).length > 0;
+    // Both neighbourhoods (already shown on each other's cards), for the date-spot map.
+    const { data: homes } = await supabase
+      .from("profiles")
+      .select("area_id")
+      .in("id", [me, thread.person.id ?? me]);
+    const ids = [
+      ...new Set((homes ?? []).map((h: { area_id: number | null }) => h.area_id).filter(Boolean)),
+    ];
+    if (ids.length) {
+      const { data: rows } = await supabase.from("areas").select("name, lat, lng").in("id", ids);
+      areas = (rows ?? []).map((a: { name: string; lat: number; lng: number }) => ({
+        name: a.name,
+        lat: Number(a.lat),
+        lng: Number(a.lng),
+      }));
+    }
   } catch (e) {
     unstable_rethrow(e);
     console.error(e); // the chat still works without the date card
@@ -65,6 +82,7 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
       now={new Date().toISOString()}
       plan={plan}
       daytimeFirst={daytimeFirst}
+      areas={areas}
     />
   );
 }

@@ -43,11 +43,8 @@ export const SAMPLE_SPOTS: Spot[] = [
 }));
 
 /** On-screen stand-ins: planning works in the preview, nothing is sent. */
-export function sampleDateActions(
-  otherName: string,
-  setPlan?: (p: DatePlan | null) => void,
-): DateActions {
-  let plan: DatePlan | null = null;
+export function sampleDateActions(otherName: string, start: DatePlan | null = null): DateActions {
+  let plan: DatePlan | null = start;
   const made = (spot: Spot, times: DateTime[], proposerIsMe: boolean): DatePlan => ({
     id: "00000000-0000-4000-8000-000000000600",
     status: "proposed",
@@ -70,7 +67,6 @@ export function sampleDateActions(
         times,
         true,
       );
-      setPlan?.(plan);
       return { plan };
     },
     pick: async (_m, _p, position) => {
@@ -82,5 +78,26 @@ export function sampleDateActions(
       plan = null;
       return { plan: null };
     },
+  };
+}
+
+/** A plan Chioma proposed: three times on the next few days, at Elegushi Beach. */
+export function sampleProposal(now: string, otherName: string): DatePlan {
+  const day = (n: number, h: number) => {
+    const d = new Date(Date.parse(now) + n * 24 * 3600 * 1000);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(d);
+    return new Date(`${date}T${String(h).padStart(2, "0")}:00:00+01:00`).toISOString();
+  };
+  const t = (n: number, h: number) => ({ startsAt: day(n, h), endsAt: day(n, h + 2) });
+  return {
+    id: "00000000-0000-4000-8000-000000000601",
+    status: "proposed",
+    proposerIsMe: false,
+    spot: SAMPLE_SPOTS[3]!,
+    otherName,
+    times: [t(1, 14), t(1, 18), t(2, 16)],
+    chosen: null,
+    spotChanged: false,
+    canAct: true,
   };
 }

@@ -73,3 +73,79 @@ test("plan a date from a chat: suggested spots and up to 3 times (preview, no se
   await page.waitForTimeout(300);
   expect(calls).toEqual([]);
 });
+
+test("picking a time sets the date: directions and Tell a friend (preview)", async ({
+  page,
+}, testInfo) => {
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) calls.push(r.url());
+  });
+  await page.goto(`${APP}/chats/sample-date`);
+  const card = page.getByTestId("date-card");
+  await expect(card).toContainText(T.card.pickHint);
+  const times = card.getByRole("button", { name: /pm$/ });
+  await expect(times).toHaveCount(3);
+  await expect(async () => {
+    await times.nth(1).click();
+    await expect(card).toContainText(T.card.set, { timeout: 1000 });
+  }).toPass();
+  await expect(card.getByRole("button", { name: /pm$/ })).toHaveCount(0);
+  await expect(card.getByRole("link", { name: new RegExp(T.card.directions) })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=6\.435/,
+  );
+  const tell = card.getByRole("link", { name: new RegExp(T.card.tellFriend) });
+  const href = (await tell.getAttribute("href"))!;
+  expect(href.startsWith("https://wa.me/?text=")).toBe(true);
+  expect(decodeURIComponent(href)).toContain("Chioma");
+  await new AxeBuilder({ page })
+    .include("main")
+    .analyze()
+    .then((r) => expect(r.violations.map((v) => v.id)).toEqual([]));
+  await page.screenshot({ path: `screenshots/date-card-set-${testInfo.project.name}.png` });
+  expect(calls).toEqual([]);
+});
+
+test("the map shows date spots only, and your neighbourhoods (preview)", async ({
+  page,
+}, testInfo) => {
+  await page.goto(`${APP}/chats/sample-plan`);
+  const sheet = page.getByRole("dialog", { name: T.sheetTitle.replace("{name}", "Chioma") });
+  await expect(async () => {
+    await page.getByRole("button", { name: T.planButton }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(sheet.getByTestId("spot")).toHaveCount(7);
+  await sheet.getByRole("tab", { name: T.tabs.map }).click();
+  const pins = sheet.getByTestId("spot-pin");
+  await expect(pins).toHaveCount(7);
+  await expect(sheet.getByTestId("area-label")).toHaveText(["Yaba", "Lekki Phase 1"]);
+  // Only spots carry a position: never a person.
+  expect(await page.locator("[data-lat]").count()).toBe(7);
+  await expect(sheet.getByText(/OpenStreetMap/)).toBeVisible();
+  await pins.first().click();
+  await expect(pins.first()).toHaveAttribute("aria-pressed", "true");
+  await page.screenshot({ path: `screenshots/spot-map-${testInfo.project.name}.png` });
+});
+
+test("Home safe? after the date: Yes, or I need help with emergency numbers (preview)", async ({
+  page,
+}, testInfo) => {
+  const H = T.homeSafe;
+  await page.goto(`${APP}/chats/sample-date`);
+  const banner = page.getByRole("region", { name: H.title.replace("{name}", "Chioma") });
+  await expect(banner).toBeVisible();
+  await page.screenshot({ path: `screenshots/home-safe-${testInfo.project.name}.png` });
+  await banner.getByRole("button", { name: H.help }).click();
+  const help = page.getByRole("dialog", { name: H.helpTitle });
+  await expect(help).toContainText("112");
+  await expect(help).toContainText("767");
+  await new AxeBuilder({ page })
+    .include("dialog")
+    .analyze()
+    .then((r) => expect(r.violations.map((v) => v.id)).toEqual([]));
+  await help.getByRole("button", { name: app.discover.deck.close }).click();
+  await banner.getByRole("button", { name: H.yes }).click();
+  await expect(banner).toBeHidden();
+});
