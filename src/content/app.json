@@ -245,6 +245,7 @@
       "matches": "New matches",
       "messages": "Messages",
       "expiry": "Match about to expire",
+      "dates": "Date plans and reminders",
       "dateNight": "Friday date night",
       "mixers": "Mixers",
       "body": "Choose what Amor tells you about. Notifications arrive on your phone once chats launch.",
@@ -528,6 +529,30 @@
     "urgent": {
       "title": "Urgent report",
       "body": "A report needs a moderator within the hour."
+    },
+    "dateProposed": {
+      "title": "{name} wants to plan a date",
+      "body": "{spot}. Pick a time that works for you."
+    },
+    "dateSet": {
+      "title": "It's a date!",
+      "body": "{name} picked {time} at {spot}."
+    },
+    "dateCancelled": {
+      "title": "Date cancelled",
+      "body": "{name} cancelled your date at {spot}."
+    },
+    "dateReminder": {
+      "title": "Your date is today",
+      "body": "{time} at {spot} with {name}. Tell a friend where you'll be."
+    },
+    "dateCheckin": {
+      "title": "Home safe?",
+      "body": "Let us know you got home safe after your date with {name}."
+    },
+    "dateSpotChanged": {
+      "title": "Check your date spot",
+      "body": "{spot} may have changed. Check before you go, or plan another."
     }
   },
   "moderation": {
