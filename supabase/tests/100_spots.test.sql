@@ -1,6 +1,6 @@
 -- Date spots and the venue-admin role (Phase 6A, task 1).
 begin;
-select plan(9);
+select plan(12);
 
 update public.app_settings set require_verification = false;
 create or replace function pg_temp.u(n text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000100' || n)::uuid $$;
@@ -21,7 +21,7 @@ begin
 end $$;
 
 select pg_temp.as_user(pg_temp.u('a1'));
-select is((select array_agg(name) from public.spots), array['Suya Spot'], 'an active member sees active spots only');
+select is((select array_agg(name) from public.spots where id in (pg_temp.u('f1'), pg_temp.u('f2'))), array['Suya Spot'], 'an active member sees active spots only');
 select throws_ok($$ insert into public.spots (name, kind, area_id, lat, lng, source) values ('Mine', 'cafe', 1, 6.5, 3.3, 'admin') $$,
   '42501', null, 'members can''t add spots');
 select throws_ok($$ update public.spots set name = 'x' $$, '42501', null, 'or change them');
@@ -36,6 +36,11 @@ select ok(public.can_manage_spots(pg_temp.u('e2')), 'an admin manages spots');
 select throws_ok($$ insert into public.spots (name, kind, area_id, lat, lng, source) values ('Hotel', 'hotel', 1, 6.5, 3.3, 'admin') $$,
   '23514', null, 'hotels are never a spot');
 select is((select count(*)::int from public.taste_spot_kinds where taste_id = 'suya' and kind = 'grill'), 1, 'suya lovers like grills');
+
+-- The Overture import (as the owner).
+select ok((select count(*) from public.spots where source = 'overture') >= 500, 'about 1,000 Lagos spots are imported');
+select is((select count(*)::int from public.spots where kind not in ('cafe','eatery','restaurant','grill','lounge','bar','cinema','gallery','theatre','park','beach','mall')), 0, 'only date-spot kinds');
+select is((select count(*)::int from public.spots where area_id is null), 0, 'every spot has a neighbourhood');
 
 select * from finish();
 rollback;
