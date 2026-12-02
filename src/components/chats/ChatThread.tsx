@@ -14,12 +14,28 @@ import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { Openers } from "./Openers";
 import { QuietCard } from "./QuietCard";
+import { DateCard } from "@/components/dates/DateCard";
+import { PlanSheet } from "@/components/dates/PlanSheet";
+import { Button } from "@/components/ui/Button";
+import {
+  cancelDateAction,
+  pickTimeAction,
+  proposeDateAction,
+  suggestSpotsAction,
+} from "@/lib/dates/actions";
+import type { DateActions, DatePlan, Spot } from "@/lib/dates/types";
 import { useLiveMessages } from "./useLiveMessages";
 import { VoiceNote } from "./VoiceNote";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
 
 const C = app.chats;
 const SERVER: ChatActions = { sendText, newerThan, sendVoice };
+const DATES: DateActions = {
+  suggest: suggestSpotsAction,
+  propose: proposeDateAction,
+  pick: pickTimeAction,
+  cancel: cancelDateAction,
+};
 
 /**
  * Design: a chat (scrapbook). The other person's polaroid and name on top, the messages as
@@ -37,6 +53,10 @@ export function ChatThread({
   ideas = [],
   safety,
   now,
+  plan: initialPlan = null,
+  dateActions = DATES,
+  daytimeFirst,
+  spotMap,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -54,12 +74,35 @@ export function ChatThread({
   safety?: SafetyActions;
   /** When the page was made (from the server): a chat quiet for 24 hours offers a game card. */
   now?: string;
+  /** The date plan pinned at the top of the chat. */
+  plan?: DatePlan | null;
+  /** What dates save through (design previews pass stand-ins). */
+  dateActions?: DateActions;
+  /** Either person can't stand late nights: daytime times first. */
+  daytimeFirst?: boolean;
+  /** The plan sheet's map tab. */
+  spotMap?: (spots: Spot[], onChoose: (s: Spot) => void) => ReactNode;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
   const [error, setError] = useState<string>();
   const [draft, setDraft] = useState(initialDraft);
   const [recording, setRecording] = useState(false);
+  const [plan, setPlan] = useState<DatePlan | null>(initialPlan);
+  const [planning, setPlanning] = useState(false);
+  const [dateBusy, setDateBusy] = useState(false);
+  const dateStep = async (run: () => Promise<{ plan?: DatePlan | null; error?: string }>) => {
+    setDateBusy(true);
+    setError(undefined);
+    try {
+      const r = await run();
+      if (r.error) setError(r.error);
+      else setPlan(r.plan ?? null);
+    } catch {
+      setError(app.dates.sendFailed);
+    }
+    setDateBusy(false);
+  };
   const end = useRef<HTMLLIElement>(null);
   const name = person.deleted ? C.deleted : person.name;
 
@@ -125,6 +168,17 @@ export function ChatThread({
               onBlocked={() => router.push("/chats")}
             />
           )}
+          {now && !person.deleted && (!plan || plan.canAct) && (
+            <Button
+              type="button"
+              variant="gold"
+              className="mt-1 w-fit"
+              disabled={plan?.status === "set"}
+              onClick={() => setPlanning(true)}
+            >
+              <span aria-hidden="true">📅</span> {app.dates.planButton}
+            </Button>
+          )}
           {person.id && !person.deleted && (
             <Link
               href={`/people/${person.id}`}
@@ -135,6 +189,31 @@ export function ChatThread({
           )}
         </div>
       </div>
+      {plan && (
+        <DateCard
+          plan={plan}
+          busy={dateBusy}
+          onPick={(position) => void dateStep(() => dateActions.pick(matchId, plan.id, position))}
+          onSuggest={() => setPlanning(true)}
+          onCancel={() => void dateStep(() => dateActions.cancel(matchId, plan.id))}
+        />
+      )}
+      {now && (
+        <PlanSheet
+          open={planning}
+          onClose={() => setPlanning(false)}
+          matchId={matchId}
+          name={name}
+          now={now}
+          actions={dateActions}
+          daytimeFirst={daytimeFirst}
+          map={spotMap}
+          onSent={(p) => {
+            setPlanning(false);
+            setPlan(p);
+          }}
+        />
+      )}
       <div
         role="log"
         // Focusable so the list can be scrolled from a keyboard (axe: scrollable-region-focusable).

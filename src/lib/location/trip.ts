@@ -20,3 +20,14 @@ export function tripLabel(area: string, minutes: number | null): string {
   const rest = m % 60;
   return `${area} · ~${h} hr${rest ? ` ${rest} min` : ""} away`;
 }
+
+/** "~20 min", "~1 hr 10 min", "nearby" (same area), or "" when unknown: a trip on a date card. */
+export function tripTime(minutes: number | null): string {
+  if (minutes === null) return "";
+  const m = roundTrip(minutes);
+  if (m === 0) return "nearby";
+  if (m < 60) return `~${m} min`;
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  return `~${h} hr${rest ? ` ${rest} min` : ""}`;
+}

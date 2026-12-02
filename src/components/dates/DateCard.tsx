@@ -1,0 +1,84 @@
+"use client";
+
+import { Button } from "@/components/ui/Button";
+import app from "@/content/app.json";
+import { lagosLabel } from "@/lib/dates/times";
+import type { DatePlan } from "@/lib/dates/types";
+import { tripLine } from "./SpotList";
+
+const D = app.dates;
+const KIND = D.kinds as Record<string, string>;
+
+/** Design: the date plan, pinned at the top of the chat like a taped ticket. */
+export function DateCard({
+  plan,
+  busy,
+  onPick,
+  onSuggest,
+  onCancel,
+}: {
+  plan: DatePlan;
+  busy?: boolean;
+  onPick?: (position: number) => void;
+  onSuggest?: () => void;
+  onCancel?: () => void;
+}) {
+  const theirTurn = plan.status === "proposed" && !plan.proposerIsMe && plan.canAct;
+  return (
+    <section
+      data-testid="date-card"
+      aria-label={D.card.title}
+      className="relative mx-1 mb-3 -rotate-[0.4deg] rounded-[4px] border-l-8 border-highlight bg-surface px-4 py-3 shadow-[0_4px_14px_rgba(46,10,20,0.14)]"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute -top-2 left-1/2 h-4 w-14 -translate-x-1/2 rotate-2 bg-highlight/70"
+      />
+      <p className="text-label-s text-ink-muted">
+        <span aria-hidden="true">📌 </span>
+        {D.card.title}
+      </p>
+      <p className="text-heading-s text-ink">{plan.spot.name}</p>
+      <p className="text-body-s text-ink-muted">
+        {KIND[plan.spot.kind] ?? plan.spot.kind} · {plan.spot.area}
+        {plan.spot.address ? ` · ${plan.spot.address}` : ""}
+      </p>
+      {tripLine(plan.spot, plan.otherName) && (
+        <p className="text-body-s text-ink">{tripLine(plan.spot, plan.otherName)}</p>
+      )}
+      {theirTurn && <p className="mt-2 text-label-m text-ink">{D.card.pickHint}</p>}
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {plan.times.map((t, i) => (
+          <li key={t.startsAt}>
+            {theirTurn ? (
+              <Button type="button" variant="gold" disabled={busy} onClick={() => onPick?.(i + 1)}>
+                {lagosLabel(t.startsAt)}
+              </Button>
+            ) : (
+              <span className="inline-block rounded-full bg-app px-3 py-1 text-label-m text-ink">
+                {lagosLabel(t.startsAt)}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {plan.status === "proposed" && plan.proposerIsMe && (
+        <p className="mt-2 text-body-s text-ink-muted">
+          {D.card.waiting.replace("{name}", plan.otherName)}
+        </p>
+      )}
+      {plan.canAct && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {theirTurn && (
+            <Button type="button" variant="secondary" disabled={busy} onClick={onSuggest}>
+              {D.card.suggestChanges}
+            </Button>
+          )}
+          <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
+            {D.card.cancel}
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
