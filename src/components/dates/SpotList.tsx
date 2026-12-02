@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { Spot } from "@/lib/dates/types";
@@ -45,12 +46,18 @@ export function SpotList({
   name,
   chosen,
   onChoose,
+  onFlag,
 }: {
   spots: Spot[];
   name: string;
   chosen: string | null;
   onChoose: (spot: Spot) => void;
+  /** "Closed or wrong?": tell the venue admin. */
+  onFlag?: (spotId: string, note?: string) => Promise<{ ok?: true; error?: string }>;
 }) {
+  const [flagging, setFlagging] = useState<string | null>(null);
+  const [flagged, setFlagged] = useState<string[]>([]);
+  const [note, setNote] = useState("");
   if (!spots.length)
     return <p className="py-6 text-center text-body-m text-ink-muted">{D.noSpots}</p>;
   return (
@@ -82,8 +89,55 @@ export function SpotList({
                 {tripLine(s, name) && <p className="text-body-s text-ink">{tripLine(s, name)}</p>}
               </div>
             </div>
+            {onFlag &&
+              (flagged.includes(s.id) ? (
+                <p role="status" className="text-body-s text-ink-muted">
+                  {D.flagged}
+                </p>
+              ) : flagging === s.id ? (
+                <form
+                  className="flex flex-wrap items-end gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void onFlag(s.id, note).then((r) => {
+                      if (!r.error) {
+                        setFlagged((f) => [...f, s.id]);
+                        setFlagging(null);
+                        setNote("");
+                      }
+                    });
+                  }}
+                >
+                  <label className="flex min-w-40 flex-1 flex-col gap-1 text-label-s text-ink">
+                    {D.flagNote}
+                    <input
+                      value={note}
+                      maxLength={300}
+                      onChange={(e) => setNote(e.target.value)}
+                      className="min-h-11 rounded-md border border-line bg-app px-3 text-body-m"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="min-h-11 rounded-[3px] bg-surface px-3 text-label-m text-ink shadow-[0_1px_4px_rgba(46,10,20,0.15)]"
+                  >
+                    {D.flagSend}
+                  </button>
+                </form>
+              ) : null)}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <SpotLinks spot={s} />
+              <span className="flex flex-wrap items-center gap-x-4">
+                <SpotLinks spot={s} />
+                {onFlag && flagging !== s.id && !flagged.includes(s.id) && (
+                  <button
+                    type="button"
+                    onClick={() => setFlagging(s.id)}
+                    className="min-h-11 text-label-s text-ink-muted underline decoration-dotted underline-offset-4"
+                  >
+                    {D.flag}
+                  </button>
+                )}
+              </span>
               <button
                 type="button"
                 aria-label={picked ? `${D.chosen}: ${s.name}` : D.choose.replace("{spot}", s.name)}

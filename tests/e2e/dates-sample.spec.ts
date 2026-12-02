@@ -149,3 +149,17 @@ test("Home safe? after the date: Yes, or I need help with emergency numbers (pre
   await banner.getByRole("button", { name: H.yes }).click();
   await expect(banner).toBeHidden();
 });
+
+test("a member flags a closed spot for the venue admin (preview)", async ({ page }) => {
+  await page.goto(`${APP}/chats/sample-plan`);
+  const sheet = page.getByRole("dialog", { name: T.sheetTitle.replace("{name}", "Chioma") });
+  await expect(async () => {
+    await page.getByRole("button", { name: T.planButton }).click();
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const first = sheet.getByTestId("spot").first();
+  await first.getByRole("button", { name: T.flag }).click();
+  await first.getByLabel(T.flagNote).fill("It closed last month");
+  await first.getByRole("button", { name: T.flagSend }).click();
+  await expect(first.getByRole("status")).toHaveText(T.flagged);
+});

@@ -152,3 +152,21 @@ export async function answerCheckinAction(
   if (error) console.error(`dates: check-in not saved (${error.code})`);
   return error ? {} : { ok: true };
 }
+
+/** "Closed or wrong?": a member flags a spot for the venue admin. */
+export async function flagSpotAction(
+  spotId: string,
+  note?: string,
+): Promise<{ ok?: true; error?: string }> {
+  if (!UUID.test(spotId)) return { error: D.sendFailed };
+  const { supabase } = await member();
+  const { error } = await supabase.rpc("flag_spot", {
+    p_spot: spotId,
+    p_note: note?.trim().slice(0, 300) || null,
+  });
+  if (error && error.code !== "23505") {
+    console.error(`dates: flag failed (${error.code})`);
+    return { error: D.sendFailed };
+  }
+  return { ok: true }; // a repeat flag is fine: it's already in the queue
+}

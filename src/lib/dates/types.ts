@@ -39,4 +39,6 @@ export type DateActions = {
   propose: (matchId: string, spotId: string, times: DateTime[]) => Promise<DateResult>;
   pick: (matchId: string, planId: string, position: number) => Promise<DateResult>;
   cancel: (matchId: string, planId: string) => Promise<DateResult>;
+  /** "Closed or wrong?" on a suggested spot. */
+  flag?: (spotId: string, note?: string) => Promise<{ ok?: true; error?: string }>;
 };

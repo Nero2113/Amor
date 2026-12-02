@@ -278,6 +278,11 @@
       "iphone": "On iPhone: add Amor to your Home Screen first (Share → Add to Home Screen), then turn notifications on from there. Needs iOS 16.4 or later.",
       "notReady": "Notifications aren't set up yet. They'll be ready before launch.",
       "failed": "That didn't work. Try again in a moment."
+    },
+    "venues": {
+      "title": "Venues",
+      "body": "Manage the date spots Amor suggests.",
+      "open": "Open venues"
     }
   },
   "discover": {
@@ -553,6 +558,10 @@
     "dateSpotChanged": {
       "title": "Check your date spot",
       "body": "{spot} may have changed. Check before you go, or plan another."
+    },
+    "dateSpotLapsed": {
+      "title": "Pick another spot",
+      "body": "{spot} is no longer available. Plan your date somewhere else."
     }
   },
   "moderation": {
@@ -753,6 +762,53 @@
       "report": "Report or block {name}",
       "thanks": "Glad you're home."
     },
-    "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation"
+    "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation",
+    "flagged": "Thanks. We'll check it.",
+    "flagNote": "What's wrong? (optional)",
+    "flagSend": "Send"
+  },
+  "venues": {
+    "title": "Venues",
+    "lead": "Date spots Amor suggests. Hide anything closed, unsafe or not right for a first date.",
+    "tabs": {
+      "spots": "Spots",
+      "flags": "Flags"
+    },
+    "search": "Search spots",
+    "kind": "Kind",
+    "anyKind": "Any kind",
+    "show": "Show",
+    "all": "All",
+    "active": "Suggested",
+    "hidden": "Hidden",
+    "add": "Add a spot",
+    "edit": "Edit {spot}",
+    "flagsCount": "{n} flags",
+    "form": {
+      "name": "Name",
+      "kind": "Kind",
+      "address": "Address",
+      "area": "Neighbourhood",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "save": "Save",
+      "saved": "Saved.",
+      "hide": "Hide this spot",
+      "unhide": "Suggest it again",
+      "reason": "Why? (kept in the log)",
+      "hideConfirm": "Hide it",
+      "required": "Fill in the name, kind, neighbourhood and position."
+    },
+    "flags": {
+      "none": "No open flags.",
+      "resolve": "Done",
+      "open": "Open {spot}"
+    },
+    "more": "Show more",
+    "source": {
+      "overture": "Imported",
+      "admin": "Added by staff"
+    },
+    "failed": "That didn't save. Try again."
   }
 }

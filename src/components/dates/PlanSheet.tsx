@@ -146,7 +146,13 @@ export function PlanSheet({
                   className="min-h-11 rounded-md border border-line bg-app px-3 text-body-m"
                 />
               </label>
-              <SpotList spots={spots} name={name} chosen={spot?.id ?? null} onChoose={choose} />
+              <SpotList
+                spots={spots}
+                name={name}
+                chosen={spot?.id ?? null}
+                onChoose={choose}
+                onFlag={actions.flag}
+              />
               {more && spots.length > 0 && (
                 <Button
                   type="button"

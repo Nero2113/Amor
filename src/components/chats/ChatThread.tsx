@@ -19,6 +19,7 @@ import { PlanSheet } from "@/components/dates/PlanSheet";
 import { Button } from "@/components/ui/Button";
 import {
   cancelDateAction,
+  flagSpotAction,
   pickTimeAction,
   proposeDateAction,
   suggestSpotsAction,
@@ -36,6 +37,7 @@ const DATES: DateActions = {
   propose: proposeDateAction,
   pick: pickTimeAction,
   cancel: cancelDateAction,
+  flag: flagSpotAction,
 };
 
 /**

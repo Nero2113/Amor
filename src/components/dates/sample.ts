@@ -74,6 +74,7 @@ export function sampleDateActions(otherName: string, start: DatePlan | null = nu
       plan = { ...plan, status: "set", chosen: position };
       return { plan };
     },
+    flag: async () => ({ ok: true }),
     cancel: async () => {
       plan = null;
       return { plan: null };
