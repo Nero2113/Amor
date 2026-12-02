@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import type { DatePlan } from "@/lib/dates/types";
-import { tripLine } from "./SpotList";
+import { SpotDoodle } from "./SpotDoodle";
+import { SpotLinks, tripLine } from "./SpotList";
 
 const D = app.dates;
 const KIND = D.kinds as Record<string, string>;
@@ -34,18 +35,24 @@ export function DateCard({
         aria-hidden="true"
         className="absolute -top-2 left-1/2 h-4 w-14 -translate-x-1/2 rotate-2 bg-highlight/70"
       />
-      <p className="text-label-s text-ink-muted">
-        <span aria-hidden="true">📌 </span>
-        {D.card.title}
-      </p>
-      <p className="text-heading-s text-ink">{plan.spot.name}</p>
-      <p className="text-body-s text-ink-muted">
-        {KIND[plan.spot.kind] ?? plan.spot.kind} · {plan.spot.area}
-        {plan.spot.address ? ` · ${plan.spot.address}` : ""}
-      </p>
-      {tripLine(plan.spot, plan.otherName) && (
-        <p className="text-body-s text-ink">{tripLine(plan.spot, plan.otherName)}</p>
-      )}
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-label-s text-ink-muted">
+            <span aria-hidden="true">📌 </span>
+            {D.card.title}
+          </p>
+          <p className="text-heading-s text-ink">{plan.spot.name}</p>
+          <p className="text-body-s text-ink-muted">
+            {KIND[plan.spot.kind] ?? plan.spot.kind} · {plan.spot.area}
+            {plan.spot.address ? ` · ${plan.spot.address}` : ""}
+          </p>
+          {tripLine(plan.spot, plan.otherName) && (
+            <p className="text-body-s text-ink">{tripLine(plan.spot, plan.otherName)}</p>
+          )}
+        </div>
+        <SpotDoodle kind={plan.spot.kind} tilt={5} className="size-20" />
+      </div>
+      <SpotLinks spot={plan.spot} />
       {theirTurn && <p className="mt-2 text-label-m text-ink">{D.card.pickHint}</p>}
       <ul className="mt-2 flex flex-wrap gap-2">
         {plan.times.map((t, i) => (

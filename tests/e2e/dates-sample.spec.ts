@@ -22,6 +22,22 @@ test("plan a date from a chat: suggested spots and up to 3 times (preview, no se
   await expect(first).toContainText("Suya Spot");
   await expect(first).toContainText(T.reason.replace("{love}", "Suya"));
   await expect(first).toContainText("~20 min for you · ~25 min for Chioma");
+  // Each kind has its own doodle, and you can find out more about a spot.
+  await expect(first.getByTestId("spot-doodle")).toHaveAttribute("data-doodle", "suya");
+  await expect(sheet.getByTestId("spot").nth(3).getByTestId("spot-doodle")).toHaveAttribute(
+    "data-doodle",
+    "beach-umbrella",
+  );
+  const look = first.getByRole("link", { name: new RegExp(T.lookUp) });
+  await expect(look).toHaveAttribute(
+    "href",
+    "https://www.google.com/search?q=Suya+Spot+Lekki+Phase+1+Lagos",
+  );
+  await expect(look).toHaveAttribute("target", "_blank");
+  await expect(first.getByRole("link", { name: new RegExp(T.openMaps) })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Suya/,
+  );
   await page.screenshot({ path: `screenshots/plan-sheet-${testInfo.project.name}.png` });
   // Search by name
   await sheet.getByLabel(T.searchLabel).fill("beach");
@@ -48,7 +64,12 @@ test("plan a date from a chat: suggested spots and up to 3 times (preview, no se
   await expect(card).toContainText("2:00pm");
   await expect(card).toContainText("6:00pm");
   await expect(card).toContainText(T.card.waiting.replace("{name}", "Chioma"));
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await expect(card.getByTestId("spot-doodle")).toHaveAttribute("data-doodle", "beach-umbrella");
+  await expect(card.getByRole("link", { name: new RegExp(T.lookUp) })).toBeVisible();
+  await page.screenshot({ path: `screenshots/date-card-proposed-${testInfo.project.name}.png` });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
   await page.waitForTimeout(300);
   expect(calls).toEqual([]);
 });
