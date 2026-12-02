@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Make an existing Amor account a moderator (or admin). Run by the owner, with the project's
+// Make an existing Amor account a moderator, admin, or venue admin (date spots only). Run by the owner, with the project's
 // URL and service-role key in the environment (never committed):
-//   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/add-staff.mjs someone@example.com [moderator|admin]
+//   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/add-staff.mjs someone@example.com [moderator|admin|venue_admin]
 // To remove someone: … node scripts/add-staff.mjs someone@example.com remove
 import { createClient } from "@supabase/supabase-js";
 
 const [email, role = "moderator"] = process.argv.slice(2);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!email || !["moderator", "admin", "remove"].includes(role)) {
-  console.log("Usage: node scripts/add-staff.mjs <email> [moderator|admin|remove]");
+if (!email || !["moderator", "admin", "venue_admin", "remove"].includes(role)) {
+  console.log("Usage: node scripts/add-staff.mjs <email> [moderator|admin|venue_admin|remove]");
   process.exit(email ? 1 : 0);
 }
 if (!url || !key) {
