@@ -35,7 +35,8 @@ async function member(browser: Browser, name: string) {
 async function checkIn(page: import("@playwright/test").Page, code: string) {
   await page.goto(`${APP}/check-in?code=${code}`);
   await page.getByRole("button", { name: E.submit }).click();
-  return page.getByRole("status");
+  // Success is a status; a refused code is an alert.
+  return page.getByRole("status").or(page.getByRole("alert")).first();
 }
 
 test("an event's check-ins: two members both there see it on each other's profiles", async ({
