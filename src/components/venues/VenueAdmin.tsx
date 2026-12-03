@@ -219,6 +219,8 @@ function SpotForm({
     lat: existing?.lat ?? 6.5,
     lng: existing?.lng ?? 3.4,
   });
+  // Coordinates are typed as text ("6.", "-3") and read as numbers when saving.
+  const [coords, setCoords] = useState({ lat: String(fields.lat), lng: String(fields.lng) });
   const [active, setActive] = useState(existing?.active ?? true);
   const [hiding, setHiding] = useState(false);
   const [reason, setReason] = useState("");
@@ -238,13 +240,15 @@ function SpotForm({
         onSubmit={(e) => {
           e.preventDefault();
           setError(undefined);
-          void actions.save(savedId, fields).then((r) => {
-            if (r.error) setError(r.error);
-            else {
-              setSaved(true);
-              setSavedId(r.id ?? savedId);
-            }
-          });
+          void actions
+            .save(savedId, { ...fields, lat: Number(coords.lat), lng: Number(coords.lng) })
+            .then((r) => {
+              if (r.error) setError(r.error);
+              else {
+                setSaved(true);
+                setSavedId(r.id ?? savedId);
+              }
+            });
         }}
       >
         <h2 className="text-heading-m text-ink">{title}</h2>
@@ -300,8 +304,11 @@ function SpotForm({
             <input
               className={input}
               inputMode="decimal"
-              value={fields.lat}
-              onChange={(e) => set("lat", Number(e.target.value))}
+              value={coords.lat}
+              onChange={(e) => {
+                setSaved(false);
+                setCoords((c) => ({ ...c, lat: e.target.value }));
+              }}
             />
           </label>
           <label className="flex flex-col gap-1 text-label-m text-ink">
@@ -309,8 +316,11 @@ function SpotForm({
             <input
               className={input}
               inputMode="decimal"
-              value={fields.lng}
-              onChange={(e) => set("lng", Number(e.target.value))}
+              value={coords.lng}
+              onChange={(e) => {
+                setSaved(false);
+                setCoords((c) => ({ ...c, lng: e.target.value }));
+              }}
             />
           </label>
         </div>

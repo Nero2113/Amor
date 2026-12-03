@@ -38,3 +38,12 @@ def test_businesses_that_are_not_places_to_sit():
     assert not sittable("Bukky Foods Ventures Nig Ltd")
     assert sittable("Mathes Grills & Cocktail")
     assert sittable("Terra Kulture")
+
+
+def test_never_hotels_homes_or_places_of_worship():
+    for name in ["Aerol Hotel", "Eko Hotel Roundabout", "House 20 Guest House", "St Michael's Anglican Church",
+                 "Yolo apartment and lounge", "Ikoyi Suites", "Palm Lodge", "Central Mosque", "Holy Chapel",
+                 "Sunset Motel", "Lekki Apartments"]:
+        assert not sittable(name), name
+    assert sittable("Crossroads")
+    assert sittable("Suya Spot")

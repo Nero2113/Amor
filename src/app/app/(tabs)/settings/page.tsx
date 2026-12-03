@@ -29,7 +29,7 @@ async function Body() {
     loadSettings(supabase, uid),
     supabase.rpc("my_blocks"),
     supabase.rpc("i_am_staff"),
-    supabase.rpc("can_manage_spots", { uid }),
+    supabase.rpc("i_manage_spots"),
   ]);
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
     id: b.person_id,

@@ -21,7 +21,7 @@ async function Venues() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) notFound();
-  const { data: ok } = await supabase.rpc("can_manage_spots", { uid });
+  const { data: ok } = await supabase.rpc("i_manage_spots");
   if (ok !== true) notFound(); // venue admins and admins only
   const { data: areas } = await supabase
     .from("areas")

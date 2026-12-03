@@ -27,6 +27,13 @@ test("venue admin: search, edit and hide spots; see members' flags (preview, no 
   await page.getByRole("button", { name: V.edit.replace("{spot}", "Elegushi Beach") }).click();
   const sheet = page.getByRole("dialog", { name: V.edit.replace("{spot}", "Elegushi Beach") });
   await sheet.getByLabel(V.form.name).fill("Elegushi Public Beach");
+  // Coordinates can be typed with a decimal point (and a minus sign).
+  await sheet.getByLabel(V.form.lat).fill("");
+  await sheet.getByLabel(V.form.lat).pressSequentially("6.4521");
+  await expect(sheet.getByLabel(V.form.lat)).toHaveValue("6.4521");
+  await sheet.getByLabel(V.form.lng).fill("");
+  await sheet.getByLabel(V.form.lng).pressSequentially("3.47");
+  await expect(sheet.getByLabel(V.form.lng)).toHaveValue("3.47");
   await sheet.getByRole("button", { name: V.form.save }).click();
   await expect(sheet.getByText(V.form.saved)).toBeVisible();
   // Hide, with a reason

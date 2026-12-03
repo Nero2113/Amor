@@ -78,6 +78,7 @@ test("two members plan a date; the one who blocks keeps their card", async ({
   await expect(kept).toContainText(spot);
   await expect(kept).toContainText(T.card.readOnly);
   await expect(kept.getByRole("button", { name: T.card.cancel })).toHaveCount(0);
-  const gone = await a.page.goto(`${APP}/chats/${match}`);
-  expect(gone?.status()).toBe(404);
+  await a.page.goto(`${APP}/chats/${match}`);
+  await expect(a.page.getByTestId("chat-not-found")).toBeVisible();
+  await expect(a.page.getByTestId("date-card")).toHaveCount(0);
 });

@@ -32,6 +32,10 @@ test("a report: the copied chat with flags; a decision needs a reason", async ({
 }, testInfo) => {
   await page.goto(`${APP}/moderation/reports/sample`);
   await expect(page.getByRole("heading", { level: 1, name: "Kunle" })).toBeVisible();
+  // Where and when their date was (copied when the report was made).
+  const date = page.getByRole("region", { name: M.datePlan });
+  await expect(date).toContainText("Terra Kulture");
+  await expect(date).toContainText("Sat 5 Dec, 2:00pm");
   await expect(page.getByTestId("flag").filter({ hasText: M.flagMoney })).toBeVisible();
   await expect(page.getByTestId("flag").filter({ hasText: M.flagOffApp })).toBeVisible();
   await expect(async () => {

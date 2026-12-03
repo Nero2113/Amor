@@ -610,7 +610,16 @@
     "uphold": "Keep the ban",
     "lift": "Lift the ban",
     "decided": "Decided.",
-    "notStaff": "This page is for Amor's moderators."
+    "notStaff": "This page is for Amor's moderators.",
+    "datePlan": "Their date plan",
+    "dateStatus": {
+      "proposed": "Suggested",
+      "set": "Set",
+      "done": "Happened",
+      "cancelled": "Cancelled",
+      "lapsed": "Lapsed",
+      "replaced": "Replaced"
+    }
   },
   "standing": {
     "bannedTitle": "Your account is banned",

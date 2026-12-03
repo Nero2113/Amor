@@ -15,7 +15,7 @@ async function admin() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) notFound();
-  const { data: ok } = await supabase.rpc("can_manage_spots", { uid });
+  const { data: ok } = await supabase.rpc("i_manage_spots");
   if (ok !== true) notFound();
   return supabase;
 }
@@ -102,23 +102,17 @@ export async function setSpotActiveAction(
     console.error(`venues: hide/show failed (${error.code})`);
     return { error: V.failed };
   }
-  const { data: spot } = await supabase.rpc("admin_spots", {
-    p_query: null,
-    p_kind: null,
-    p_active: null,
-    p_offset: 0,
-  });
-  const name = ((spot ?? []) as Row[]).find((r) => r.id === id)?.name ?? "";
   for (const r of (data ?? []) as {
     plan_id: string;
     user_id: string;
     change: "lapsed" | "changed";
+    spot_name: string;
   }[]) {
     const copy = r.change === "lapsed" ? app.push.dateSpotLapsed : app.push.dateSpotChanged;
     try {
       await notify(r.user_id, "date", {
         title: copy.title,
-        body: copy.body.replace("{spot}", name),
+        body: copy.body.replace("{spot}", r.spot_name),
         url: "/chats",
       });
     } catch (e) {
