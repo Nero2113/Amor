@@ -18,6 +18,12 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
           <Link href="/moderation/appeals" className="text-ink underline-offset-4 hover:underline">
             {M.appeals}
           </Link>
+          <Link
+            href="/moderation/organisers"
+            className="text-ink underline-offset-4 hover:underline"
+          >
+            {M.organisers.nav}
+          </Link>
         </nav>
       </header>
       <main className="flex flex-1 flex-col px-4 py-6 lg:px-8">

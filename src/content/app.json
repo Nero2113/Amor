@@ -628,6 +628,31 @@
       "cancelled": "Cancelled",
       "lapsed": "Lapsed",
       "replaced": "Replaced"
+    },
+    "organisers": {
+      "nav": "Organisers",
+      "title": "Organisers",
+      "lead": "People who want to put their Lagos events on Amor. Approve the real ones; decline with a reason.",
+      "none": "No applications.",
+      "pending": "Waiting",
+      "approved": "Approved",
+      "declined": "Declined",
+      "removed": "Removed",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reason": "Reason (they'll see it)",
+      "confirmDecline": "Decline",
+      "remove": "Remove organiser",
+      "removeReason": "Why? (their upcoming events are cancelled)",
+      "confirmRemove": "Remove",
+      "events": "Events",
+      "noEvents": "No events yet.",
+      "checkins": "{n} check-ins",
+      "removeCheckins": "Remove check-ins",
+      "removeCheckinsReason": "Why? (for example, the code was posted online)",
+      "confirmRemoveCheckins": "Remove check-ins",
+      "done": "Done.",
+      "failed": "That didn't save. Try again."
     }
   },
   "standing": {
