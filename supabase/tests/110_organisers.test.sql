@@ -1,6 +1,6 @@
 -- Organisers apply; admins approve or decline; every decision is logged (Phase 6B, task 1).
 begin;
-select plan(10);
+select plan(11);
 
 create or replace function pg_temp.u(n text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000110' || n)::uuid $$;
 insert into auth.users (id, email) select pg_temp.u(n), n || '@test.amor' from unnest(array['a1','b1','c1','d1']) n;
@@ -38,6 +38,11 @@ select pg_temp.as_user(pg_temp.u('b1'));
 select lives_ok($$ select public.apply_organiser(pg_temp.app('https://lagosvibes.example')) $$, 'a declined person may apply again');
 reset role;
 select is((select count(*)::int from public.organiser_log), 2, 'every decision is logged');
+select pg_temp.as_user(pg_temp.u('d1'));
+select public.admin_remove_organiser(pg_temp.u('a1'), 'Fake events');
+select pg_temp.as_user(pg_temp.u('a1'));
+select throws_ok($$ select public.apply_organiser(pg_temp.app('https://lagosvibes.example')) $$, 'P0001', null,
+  'a removed organiser can''t apply again (the owner would not see why they were removed)');
 
 select * from finish();
 rollback;

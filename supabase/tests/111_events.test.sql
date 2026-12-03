@@ -1,6 +1,6 @@
 -- Events, codes and check-ins; "You were both at…" (Phase 6B, task 2 ⭐).
 begin;
-select plan(22);
+select plan(26);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-11 18:00:00+01', true);  -- a Friday, 6pm Lagos
@@ -76,6 +76,10 @@ select is((select result from public.check_in((select code from oldcode))), 'wro
 select pg_temp.as_user(pg_temp.u('a3'));
 select is((select result from public.check_in((select code from code))), 'ok', 'the new code works');
 
+select set_config('amor.now', '2026-12-12 00:01:00+01', true);
+select pg_temp.as_user(pg_temp.u('a4'));
+select is((select result from public.check_in((select code from code))), 'wrong', 'not more than an hour after the end');
+
 -- You were both at…
 select set_config('amor.now', '2026-12-12 12:00:00+01', true);
 select pg_temp.as_user(pg_temp.u('a1'));
@@ -89,10 +93,21 @@ select public.admin_remove_checkins((select id from ev), 'The code was posted on
 select pg_temp.as_user(pg_temp.u('a1'));
 select is(public.both_at(pg_temp.u('a2')), null, 'removed check-ins remove the sticker');
 
+-- An event that has started (or ended) can't be moved: its code would work again and its stickers change.
+select pg_temp.as_user(pg_temp.u('b1'));
+select throws_ok(format($$ select public.organiser_save_event(%L, pg_temp.ev('2026-12-19 20:00+01', '2026-12-19 23:00+01')) $$, (select id from ev)),
+  'P0002', null, 'an event that has ended can''t be moved or renamed');
+
 -- Cancelling; removing an organiser cancels their upcoming events.
 select pg_temp.as_user(pg_temp.u('b1'));
 create temp table ev2 as select public.organiser_save_event(null, pg_temp.ev('2026-12-18 20:00+01', '2026-12-18 23:00+01')) as id;
 grant select on ev2 to authenticated;
+select lives_ok(format($$ select public.organiser_save_event(%L, pg_temp.ev('2026-12-18 21:00+01', '2026-12-18 23:30+01')) $$, (select id from ev2)),
+  'an upcoming event can still be edited');
+select set_config('amor.now', '2026-12-18 20:30:00+01', true);
+select throws_ok(format($$ select public.organiser_save_event(%L, pg_temp.ev('2026-12-18 22:00+01', '2026-12-19 01:00+01')) $$, (select id from ev2)),
+  'P0002', null, 'no edits once check-in has opened');
+select set_config('amor.now', '2026-12-12 12:00:00+01', true);
 select pg_temp.as_user(pg_temp.u('d1'));
 select public.admin_remove_organiser(pg_temp.u('b1'), 'Fake events');
 select pg_temp.as_user(pg_temp.u('a1'));

@@ -161,9 +161,12 @@ export function Organise({
                   >
                     {O.newCode}
                   </Button>
-                  <Button type="button" variant="ghost" onClick={() => setEditing(e)}>
-                    {O.edit}
-                  </Button>
+                  {/* Check-in opens an hour before the start: from then on the event is fixed. */}
+                  {Date.parse(e.startsAt) - HOUR > Date.parse(now) && (
+                    <Button type="button" variant="ghost" onClick={() => setEditing(e)}>
+                      {O.edit}
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="ghost"

@@ -912,6 +912,13 @@
       "note": "Anything else? (optional)"
     },
     "apply": "Apply",
+    "problems": {
+      "name": "Add your name (up to 80 characters).",
+      "organisation": "Add your organisation or brand (up to 80 characters).",
+      "phone": "Check the phone number: digits only, spaces are fine (like 0803 123 4567).",
+      "link": "The link must start with https:// (up to 300 characters).",
+      "note": "Keep the note to 300 characters."
+    },
     "pending": "Thanks! We're reviewing your application. You'll see your events here once you're approved.",
     "declined": "Your last application wasn't approved: {reason}. You can apply again.",
     "removed": "You can no longer run events on Amor: {reason}.",

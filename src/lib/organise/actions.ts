@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
+import { applicationProblem, cleanApplication } from "./application";
 import type { Application, EventFields, OrgEvent, OrganiserStatus } from "./types";
 
 const O = app.organise;
@@ -26,8 +27,11 @@ export async function organiserStatusAction(): Promise<OrganiserStatus> {
 
 export async function applyAction(a: Application): Promise<{ ok?: true; error?: string }> {
   const supabase = await signedIn();
-  const { error } = await supabase.rpc("apply_organiser", { p: a });
-  if (error) return { error: error.code === "23514" ? O.fields.linkHint : O.failed };
+  const clean = cleanApplication(a);
+  const problem = applicationProblem(clean);
+  if (problem) return { error: problem };
+  const { error } = await supabase.rpc("apply_organiser", { p: clean });
+  if (error) return { error: O.failed };
   return { ok: true };
 }
 

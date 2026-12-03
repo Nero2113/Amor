@@ -11,7 +11,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Check Realtime is on for `messages` (the Phase 4 migration adds it to the `supabase_realtime` publication).
 - [ ] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
 - [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
-- [ ] Phase 6B: `20261205000001` – `20261205000003` (organisers, events and check-ins, date night).
+- [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
 
 ## Hosting and settings (owner, with Claude's help)
 
