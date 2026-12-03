@@ -296,3 +296,39 @@ export async function makeSpot(name: string, area: string, kind = "cafe") {
   const [row] = (await res.json()) as { id: string }[];
   return row!.id;
 }
+
+/** Test-only: an approved event organiser (what the owner's approval produces). */
+export async function makeOrganiser(email: string, organisation = "Test Events") {
+  const id = await userIdFor(email);
+  await rest("organisers", {
+    method: "POST",
+    body: JSON.stringify({
+      user_id: id,
+      name: "Test Organiser",
+      organisation,
+      phone: "+234 800 000 0000",
+      link: "https://example.com/events",
+      status: "approved",
+      decided_at: new Date().toISOString(),
+    }),
+  });
+  return id;
+}
+
+/** Test-only: move an event's times (for example to make it end), as time passing would. */
+export async function setEventTimes(id: string, startsAt: Date, endsAt: Date) {
+  await rest(`events?id=eq.${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString() }),
+  });
+}
+
+/** Test-only: the event an organiser made, by name. */
+export async function eventByName(name: string): Promise<{ id: string; code: string }> {
+  const res = await rest(`events?select=id,code&name=eq.${encodeURIComponent(name)}`, {
+    method: "GET",
+  });
+  const [row] = (await res.json()) as { id: string; code: string }[];
+  if (!row) throw new Error(`no event ${name}`);
+  return row;
+}

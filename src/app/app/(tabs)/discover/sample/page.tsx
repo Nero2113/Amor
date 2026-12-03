@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
 import { SampleDeck } from "@/components/discover/SampleDeck";
 import type { DeckCard } from "@/lib/discover/deck";
@@ -86,11 +88,22 @@ const SAMPLE_PICKS: DeckCard[] = [
   why: compat ? ["family"] : [],
 }));
 
-export default function DiscoverPreviewPage() {
+/** `?night=140` shows the date-night banner as on a Friday evening (`?night=0`: a quiet one). */
+async function Night({ searchParams }: { searchParams: Promise<{ night?: string }> }) {
+  const { night } = await searchParams;
+  if (night === undefined) return null;
+  const n = Number(night);
+  return <DateNight initial={Number.isFinite(n) && n > 0 ? n : null} />;
+}
+
+export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/discover/sample">) {
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+      <Suspense>
+        <Night searchParams={searchParams} />
+      </Suspense>
       <Nudge values type />
       <SampleDeck
         cards={SAMPLE_CARDS}

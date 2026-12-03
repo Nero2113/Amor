@@ -23,22 +23,31 @@ export async function loadScrapbook(
     .maybeSingle();
   if (error) throw new Error(`profile: could not read (${error.code})`);
   if (!p) return null;
-  const [{ data: age }, { data: answers }, photos, voice, { data: picks }, aboutMe] =
-    await Promise.all([
-      supabase.rpc("person_age", { pid: uid }),
-      supabase
-        .from("prompt_answers")
-        .select("position, answer, prompts(text)")
-        .eq("user_id", uid)
-        .order("position"),
-      loadPhotos(supabase, uid),
-      loadVoice(supabase, uid),
-      supabase
-        .from("profile_tastes")
-        .select("kind, tastes(id, label, emoji, position)")
-        .eq("user_id", uid),
-      loadPublicTraits(supabase, uid),
-    ]);
+  const [
+    { data: age },
+    { data: answers },
+    photos,
+    voice,
+    { data: picks },
+    aboutMe,
+    { data: bothAt },
+  ] = await Promise.all([
+    supabase.rpc("person_age", { pid: uid }),
+    supabase
+      .from("prompt_answers")
+      .select("position, answer, prompts(text)")
+      .eq("user_id", uid)
+      .order("position"),
+    loadPhotos(supabase, uid),
+    loadVoice(supabase, uid),
+    supabase
+      .from("profile_tastes")
+      .select("kind, tastes(id, label, emoji, position)")
+      .eq("user_id", uid),
+    loadPublicTraits(supabase, uid),
+    // "You were both at…": null for your own profile and for anyone you didn't meet at an event.
+    supabase.rpc("both_at", { p_other: uid }),
+  ]);
   type Pick = { kind: string; tastes: (Taste & { position: number }) | null };
   const sorted = ((picks ?? []) as unknown as Pick[])
     .filter((x) => x.tastes)
@@ -62,6 +71,7 @@ export async function loadScrapbook(
     voiceIntroSeconds: voice?.durationS,
     voiceUrl: voice?.url,
     ...(aboutMe ? { aboutMe } : {}),
+    ...(typeof bothAt === "string" ? { bothAt } : {}),
     loves: of("love"),
     hates: of("hate"),
     prompts: (answers ?? []).map((a) => ({

@@ -13,6 +13,7 @@ const SAMPLE_PROFILES: Record<string, ScrapbookProfile> = {
   Chioma: {
     name: "Chioma",
     age: 27,
+    bothAt: "Gallery Night",
     verified: true,
     photos: [{ src: "/samples/palm-tall.jpg" }, { src: "/samples/lagoon-wide.jpg" }],
     loves: sampleTastes("jollof", "owambe", "beach-days"),

@@ -283,6 +283,16 @@
       "title": "Venues",
       "body": "Manage the date spots Amor suggests.",
       "open": "Open venues"
+    },
+    "organise": {
+      "title": "Run events on Amor",
+      "body": "Organisers put Lagos events on Amor. Apply, and we'll review it.",
+      "open": "Organise events"
+    },
+    "events": {
+      "title": "Events",
+      "body": "Lagos events from organisers on Amor.",
+      "open": "What's on"
     }
   },
   "discover": {
@@ -562,6 +572,10 @@
     "dateSpotLapsed": {
       "title": "Pick another spot",
       "body": "{spot} is no longer available. Plan your date somewhere else."
+    },
+    "dateNight": {
+      "title": "It's date night 💃",
+      "body": "Fridays 7–11pm: more people swiping, and a game in your chats."
     }
   },
   "moderation": {
@@ -619,6 +633,31 @@
       "cancelled": "Cancelled",
       "lapsed": "Lapsed",
       "replaced": "Replaced"
+    },
+    "organisers": {
+      "nav": "Organisers",
+      "title": "Organisers",
+      "lead": "People who want to put their Lagos events on Amor. Approve the real ones; decline with a reason.",
+      "none": "No applications.",
+      "pending": "Waiting",
+      "approved": "Approved",
+      "declined": "Declined",
+      "removed": "Removed",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reason": "Reason (they'll see it)",
+      "confirmDecline": "Decline",
+      "remove": "Remove organiser",
+      "removeReason": "Why? (their upcoming events are cancelled)",
+      "confirmRemove": "Remove",
+      "events": "Events",
+      "noEvents": "No events yet.",
+      "checkins": "{n} check-ins",
+      "removeCheckins": "Remove check-ins",
+      "removeCheckinsReason": "Why? (for example, the code was posted online)",
+      "confirmRemoveCheckins": "Remove check-ins",
+      "done": "Done.",
+      "failed": "That didn't save. Try again."
     }
   },
   "standing": {
@@ -775,7 +814,46 @@
     "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation",
     "flagged": "Thanks. We'll check it.",
     "flagNote": "What's wrong? (optional)",
-    "flagSend": "Send"
+    "flagSend": "Send",
+    "night": {
+      "banner": "It's date night: about {n} people in {city} are swiping now.",
+      "bannerQuiet": "It's date night in {city}.",
+      "bannerSub": "Every Friday, 7–11pm.",
+      "cardTitle": "{theme}: a game for tonight",
+      "themes": {
+        "throwback": {
+          "name": "Throwback Friday",
+          "prompts": [
+            "Which 90s or 00s Naija song takes you straight back?",
+            "2Face or D'banj: who had the bigger 2000s hit?",
+            "What's the first Naija album you owned?",
+            "Which old-school jam would you request at a party tonight?",
+            "Plantashun Boiz, P-Square or Styl-Plus: pick one and defend it."
+          ]
+        },
+        "foodie": {
+          "name": "Foodie Friday",
+          "prompts": [
+            "What's your go-to Friday night food in Lagos?",
+            "Suya, shawarma or boli: what's winning tonight?",
+            "What dish could you eat every day for a week?",
+            "Best amala spot you know? No gatekeeping.",
+            "If we cooked together, what are we making?"
+          ]
+        },
+        "holiday": {
+          "name": "Dream holiday",
+          "prompts": [
+            "One trip anywhere, all paid. Where are you going?",
+            "Beach in Zanzibar or hills in Obudu?",
+            "What's the best trip you've ever taken?",
+            "Window or aisle, and why?",
+            "Which Nigerian city would you show a visitor first?"
+          ]
+        }
+      },
+      "notNow": "Not now"
+    }
   },
   "venues": {
     "title": "Venues",
@@ -820,5 +898,81 @@
       "admin": "Added by staff"
     },
     "failed": "That didn't save. Try again."
+  },
+  "organise": {
+    "title": "Organise",
+    "applyTitle": "Run events on Amor",
+    "applyLead": "Put your Lagos events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "fields": {
+      "name": "Your name",
+      "organisation": "Organisation or brand",
+      "phone": "Phone",
+      "link": "Link to your events (website or Instagram)",
+      "linkHint": "Starts with https://",
+      "note": "Anything else? (optional)"
+    },
+    "apply": "Apply",
+    "problems": {
+      "name": "Add your name (up to 80 characters).",
+      "organisation": "Add your organisation or brand (up to 80 characters).",
+      "phone": "Check the phone number: digits only, spaces are fine (like 0803 123 4567).",
+      "link": "The link must start with https:// (up to 300 characters).",
+      "note": "Keep the note to 300 characters."
+    },
+    "pending": "Thanks! We're reviewing your application. You'll see your events here once you're approved.",
+    "declined": "Your last application wasn't approved: {reason}. You can apply again.",
+    "removed": "You can no longer run events on Amor: {reason}.",
+    "eventsTitle": "Your events",
+    "newEvent": "New event",
+    "noEvents": "No events yet. Create one, then print its poster for the door.",
+    "code": "Check-in code",
+    "checkinsLater": "Check-ins: after the event",
+    "checkins": "Check-ins: {n}",
+    "edit": "Edit",
+    "newCode": "New code",
+    "newCodeHint": "The old code stops working straight away. Reprint the poster.",
+    "poster": "Poster",
+    "cancel": "Cancel event",
+    "cancelled": "Cancelled",
+    "ownNote": "You can't check in to your own events.",
+    "form": {
+      "title": "Event details",
+      "name": "Event name",
+      "venue": "Venue",
+      "area": "Neighbourhood",
+      "date": "Date",
+      "start": "Starts",
+      "length": "How long",
+      "hours": "{n} hours",
+      "link": "Tickets or info (https://)",
+      "description": "About the event (optional)",
+      "save": "Save event",
+      "invalid": "Check the details: the date must be in the next 90 days, at most 18 hours long, and the link must start with https://."
+    },
+    "posterHeading": "Single and here?",
+    "posterBody": "Check in on Amor with this code. If you match with someone who was here too, you'll both see it.",
+    "posterScan": "Scan to check in",
+    "print": "Print poster",
+    "failed": "That didn't save. Try again."
+  },
+  "events": {
+    "title": "What's on",
+    "lead": "Lagos events from organisers on Amor. Going? Check in with the event's code when you're there.",
+    "none": "No events coming up yet. Check back soon.",
+    "by": "by {organiser}",
+    "info": "Tickets and info",
+    "checkIn": "Check in",
+    "checkInTitle": "Check in",
+    "codeLabel": "Event code",
+    "codeHint": "6 letters and numbers, on the poster at the event.",
+    "submit": "Check in",
+    "ok": "You're checked in at {event}. Have fun!",
+    "wrong": "That code isn't working right now. Check it, or ask the organiser.",
+    "own": "That's your own event: organisers can't check in to their own events.",
+    "paused": "Too many tries. Wait a little and try again.",
+    "privacy": "Amor never asks where you are. Nobody sees who checked in.",
+    "link": "Events in Lagos",
+    "linkBody": "See what's on and meet people where you already go.",
+    "bothAt": "You were both at {event}"
   }
 }

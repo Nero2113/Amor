@@ -1,0 +1,45 @@
+export type OrganiserStatus = {
+  status: "pending" | "approved" | "declined" | "removed";
+  reason: string | null;
+} | null;
+export type Application = {
+  name: string;
+  organisation: string;
+  phone: string;
+  link: string;
+  note: string;
+};
+export type OrgEvent = {
+  id: string;
+  name: string;
+  venue: string;
+  areaId: number;
+  area: string;
+  startsAt: string;
+  endsAt: string;
+  link: string;
+  description: string | null;
+  code: string;
+  status: "live" | "cancelled";
+  /** Null until the event has ended. */
+  checkins: number | null;
+};
+export type EventFields = {
+  name: string;
+  venue: string;
+  areaId: number;
+  startsAt: string;
+  endsAt: string;
+  link: string;
+  description: string;
+};
+
+/** What the organiser screen saves through (the design preview passes stand-ins). */
+export type OrganiseActions = {
+  apply: (a: Application) => Promise<{ ok?: true; error?: string }>;
+  save: (id: string | null, f: EventFields) => Promise<{ ok?: true; error?: string }>;
+  cancel: (id: string) => Promise<{ ok?: true; error?: string }>;
+  newCode: (id: string) => Promise<{ code?: string; error?: string }>;
+  events: () => Promise<OrgEvent[]>;
+  status: () => Promise<OrganiserStatus>;
+};

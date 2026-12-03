@@ -6,7 +6,7 @@ import { openers } from "@/lib/chats/openers";
 import type { ChatActions } from "@/lib/chats/types";
 
 /** Design preview: nothing is sent anywhere. */
-export function SampleNewChat() {
+export function SampleNewChat({ now }: { now?: string } = {}) {
   const actions = useMemo<ChatActions>(
     () => ({
       sendText: async (_m, body) => ({
@@ -54,6 +54,7 @@ export function SampleNewChat() {
       actions={actions}
       live={false}
       ideas={ideas}
+      now={now}
     />
   );
 }

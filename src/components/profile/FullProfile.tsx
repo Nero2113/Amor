@@ -72,6 +72,14 @@ export function FullProfile({
                 )}
             </p>
           )}
+          {profile.bothAt && (
+            <p
+              data-testid="both-at"
+              className="w-fit -rotate-1 rounded-[3px] bg-[#FFE7B8] px-3 py-1.5 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)]"
+            >
+              {app.events.bothAt.replace("{event}", profile.bothAt)}
+            </p>
+          )}
           <AboutMeStickers about={profile.aboutMe} />
           <TasteStickers label={app.profile.loves} tastes={profile.loves ?? []} kind="love" />
           <TasteStickers label={app.profile.hates} tastes={profile.hates ?? []} kind="hate" />

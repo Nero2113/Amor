@@ -125,6 +125,7 @@
     ["@back", "voice"]
   ],
   "discover": [
+    ["Events in Lagos", "whats-on"],
     ["Top Pick: Bisi", "pick"],
     [
       "Top Pick",
@@ -400,9 +401,17 @@
       {
         "toast": "Hides you from everyone; your matches and chats stay."
       }
-    ]
+    ],
+    [
+      "Run events",
+      {
+        "go": "organise-apply"
+      }
+    ],
+    ["Events", "whats-on"]
   ],
   "moderation": [
+    ["^Organisers$", "organisers"],
     [
       "Open report",
       {
@@ -618,6 +627,120 @@
       ".",
       {
         "toast": "Search and filter the spots Amor suggests."
+      }
+    ]
+  ],
+  "date-night": [
+    ["Events in Lagos", "whats-on"],
+    [
+      "Top Pick",
+      {
+        "toast": "Opens their full profile, like Bisi's."
+      }
+    ]
+  ],
+  "chat-night": [
+    [
+      "Send it",
+      {
+        "toast": "Puts tonight's question in the message box to edit or send."
+      }
+    ],
+    [
+      "Another one",
+      {
+        "toast": "Shows another Foodie Friday question."
+      }
+    ],
+    [
+      "Not now",
+      {
+        "go": "chat",
+        "toast": "Hidden for tonight."
+      }
+    ],
+    ["Back to chats", "chats"]
+  ],
+  "whats-on": [
+    ["^Check in", "check-in"],
+    [
+      "Tickets and info",
+      {
+        "toast": "Opens the organiser's page."
+      }
+    ]
+  ],
+  "check-in": [
+    [
+      "What's on|Events",
+      {
+        "go": "whats-on"
+      }
+    ]
+  ],
+  "both-at": [
+    ["Close", "deck"],
+    [
+      "Pass",
+      {
+        "go": "super-liked",
+        "toast": "Passed. Next: Tolu."
+      }
+    ],
+    ["Like with a note", "note"],
+    [
+      "Super Like",
+      {
+        "go": "super-liked",
+        "toast": "⭐ Super Liked!"
+      }
+    ],
+    ["Like$", "match"],
+    ["photo", "full-profile-more"]
+  ],
+  "organise-apply": [["^Apply$", "organise"]],
+  "organise": [
+    ["^Poster$", "poster"],
+    [
+      "New event",
+      {
+        "toast": "Name, venue, neighbourhood, date, time, length and a link."
+      }
+    ],
+    [
+      "New code",
+      {
+        "toast": "The old code stops working straight away. Reprint the poster."
+      }
+    ],
+    [
+      "Cancel event",
+      {
+        "toast": "Takes it off What's on; the code stops working."
+      }
+    ]
+  ],
+  "poster": [
+    [
+      "Print",
+      {
+        "toast": "Prints the poster for the door."
+      }
+    ],
+    ["Close|@back", "organise"]
+  ],
+  "organisers": [
+    ["^Reports$|^Appeals$", "moderation"],
+    [
+      "Approve",
+      {
+        "toast": "They can create events straight away."
+      }
+    ],
+    [
+      "Decline",
+      {
+        "toast": "Asks for a reason; they see it and can apply again."
       }
     ]
   ]

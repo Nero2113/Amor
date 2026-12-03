@@ -56,6 +56,18 @@ async function Body() {
           </Button>
         </Card>
       )}
+      <Card title={app.settings.events.title} index={6}>
+        <p className="text-body-m text-ink-muted">{app.settings.events.body}</p>
+        <Button href="/events" variant="secondary">
+          {app.settings.events.open}
+        </Button>
+      </Card>
+      <Card title={app.settings.organise.title} index={7}>
+        <p className="text-body-m text-ink-muted">{app.settings.organise.body}</p>
+        <Button href="/organise" variant="secondary">
+          {app.settings.organise.open}
+        </Button>
+      </Card>
       {venues === true && (
         <Card title={app.settings.venues.title} index={5}>
           <p className="text-body-m text-ink-muted">{app.settings.venues.body}</p>

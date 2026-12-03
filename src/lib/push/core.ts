@@ -3,8 +3,9 @@
  * checks the member's notification settings, logs what was sent, sends to each of their
  * devices, and forgets devices the push service says are gone.
  */
-export type NotifyKind = "match" | "message" | "expiry" | "urgent_report" | "date" | "date_checkin";
-export type NotifyPref = "matches" | "messages" | "expiry_warnings" | "dates";
+export type NotifyKind =
+  "match" | "message" | "expiry" | "urgent_report" | "date" | "date_checkin" | "date_night";
+export type NotifyPref = "matches" | "messages" | "expiry_warnings" | "dates" | "date_night";
 export type NotifyPayload = { title: string; body: string; url: string };
 export type Subscription = { endpoint: string; p256dh: string; auth: string };
 /** The setting each kind follows (urgent reports for moderators and "Home safe?" always go out). */
@@ -15,6 +16,7 @@ export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   urgent_report: null,
   date: "dates",
   date_checkin: null,
+  date_night: "date_night",
 };
 
 export type PushDeps = {

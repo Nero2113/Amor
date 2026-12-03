@@ -2,9 +2,27 @@ import { safeNextPath } from "./next-path";
 
 /** App pages only members can open (public app paths, e.g. /discover, not /app/discover). */
 /** Includes other members' profiles (/people/…), which need a finished profile to view. */
-const TABS = ["/discover", "/likes", "/chats", "/profile", "/settings", "/people"];
-/** Moderation (staff, profile or not) and the ban / suspension screens need signing in too. */
-const MEMBERS_ONLY = [...TABS, "/onboarding", "/moderation", "/banned", "/suspended"];
+const TABS = [
+  "/discover",
+  "/likes",
+  "/chats",
+  "/profile",
+  "/settings",
+  "/people",
+  "/events",
+  "/check-in",
+];
+/** Staff areas (moderation, venues) and organisers (profile or not), and the ban / suspension
+ *  screens need signing in too. */
+const MEMBERS_ONLY = [
+  ...TABS,
+  "/onboarding",
+  "/moderation",
+  "/venues",
+  "/organise",
+  "/banned",
+  "/suspended",
+];
 /** Screens that only make sense when signed out. */
 const SIGNED_OUT_ONLY = ["/", "/sign-in"];
 

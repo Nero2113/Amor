@@ -1,12 +1,16 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { FiltersSheet } from "@/components/discover/FiltersSheet";
+import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
+import { isDateNight } from "@/lib/dates/night";
+import { swipingNowAction } from "@/lib/dates/night-actions";
 import { loadPrefs } from "@/lib/discover/data";
 import { loadDeck, loadTopPicks, type DeckCard } from "@/lib/discover/deck";
 import { loadMatches, loadUnseenMatchIds, type Match, type MatchPhoto } from "@/lib/matches/data";
@@ -48,6 +52,16 @@ async function MatchingNudge() {
     supabase.from("my_type").select("user_id").eq("user_id", uid).maybeSingle(),
   ]);
   return <Nudge values={(count ?? 0) < 5} type={!type} />;
+}
+
+/** Friday 7–11pm in Lagos: the date-night banner with a rounded live count. */
+async function Night() {
+  await connection();
+  if (!isDateNight(new Date())) return null;
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("swiping_now");
+  if (error) console.error(error); // the banner still shows, without a number
+  return <DateNight initial={typeof data === "number" ? data : null} refresh={swipingNowAction} />;
 }
 
 async function Cards() {
@@ -106,8 +120,18 @@ export default function Page() {
         </Suspense>
       </div>
       <Suspense>
+        <Night />
+      </Suspense>
+      <Suspense>
         <MatchingNudge />
       </Suspense>
+      <Link
+        href="/events"
+        className="flex w-fit items-center gap-2 rounded-[3px] bg-surface px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] hover:bg-[#FFE7B8]"
+      >
+        <span aria-hidden="true">🎟️</span> {app.events.link}
+        <span className="text-body-s text-ink-muted max-sm:hidden">· {app.events.linkBody}</span>
+      </Link>
       <Suspense>
         <Cards />
       </Suspense>

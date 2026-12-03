@@ -13,6 +13,7 @@ import { Avatar } from "./Avatar";
 import { Composer } from "./Composer";
 import { MessageBubble } from "./MessageBubble";
 import { Openers } from "./Openers";
+import { NightCard } from "./NightCard";
 import { QuietCard } from "./QuietCard";
 import { DateCard } from "@/components/dates/DateCard";
 import { PlanSheet } from "@/components/dates/PlanSheet";
@@ -24,6 +25,7 @@ import {
   proposeDateAction,
   suggestSpotsAction,
 } from "@/lib/dates/actions";
+import { isDateNight, nightTheme } from "@/lib/dates/night";
 import type { DateActions, DatePlan } from "@/lib/dates/types";
 import type { MapArea } from "@/components/dates/SpotMap";
 import { useLiveMessages } from "./useLiveMessages";
@@ -108,6 +110,8 @@ export function ChatThread({
   };
   const end = useRef<HTMLLIElement>(null);
   const name = person.deleted ? C.deleted : person.name;
+  // Friday 7–11pm: chats that have started get the week's themed game instead of the quiet one.
+  const night = !!now && !person.deleted && isDateNight(new Date(now)) && messages.length > 0;
 
   const add = useCallback((more: ChatMessage[]) => {
     setMessages((list) => {
@@ -201,6 +205,14 @@ export function ChatThread({
           onCancel={() => void dateStep(() => dateActions.cancel(matchId, plan.id))}
         />
       )}
+      {night && now && (
+        <NightCard
+          matchId={matchId}
+          day={lagosDay(now)}
+          theme={nightTheme(new Date(now))}
+          onPick={setDraft}
+        />
+      )}
       {now && (
         <PlanSheet
           open={planning}
@@ -243,7 +255,7 @@ export function ChatThread({
         </ol>
       </div>
       {messages.length === 0 && !person.deleted && <Openers ideas={ideas} onPick={setDraft} />}
-      {now && !person.deleted && isQuiet(messages.at(-1)?.at ?? null, new Date(now)) && (
+      {now && !night && !person.deleted && isQuiet(messages.at(-1)?.at ?? null, new Date(now)) && (
         <QuietCard matchId={matchId} day={lagosDay(now)} onPick={setDraft} />
       )}
       {error && (
