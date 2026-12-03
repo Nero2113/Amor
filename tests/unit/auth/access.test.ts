@@ -133,3 +133,29 @@ describe("moderation and account standing pages", () => {
     );
   });
 });
+
+describe("events and organisers (Phase 6B)", () => {
+  it("organisers need to be signed in but not to have a dating profile", () => {
+    expect(appAccess({ ...out, path: "/organise", search: "" })).toEqual({
+      redirect: `/sign-in?next=${encodeURIComponent("/organise")}`,
+    });
+    expect(appAccess({ ...inn, path: "/organise", search: "", onboarded: false })).toBe("allow");
+    expect(appAccess({ ...inn, path: "/venues", search: "", onboarded: false })).toBe("allow");
+    expect(appAccess({ ...out, path: "/venues", search: "" })).toEqual({
+      redirect: `/sign-in?next=${encodeURIComponent("/venues")}`,
+    });
+  });
+  it("What's on and check-in are for members with a finished profile", () => {
+    expect(appAccess({ ...inn, path: "/events", search: "", onboarded: false })).toEqual({
+      redirect: "/onboarding",
+    });
+    expect(appAccess({ ...inn, path: "/check-in", search: "", onboarded: false })).toEqual({
+      redirect: "/onboarding",
+    });
+  });
+  it("a poster's QR link survives signing in", () => {
+    expect(appAccess({ ...out, path: "/check-in", search: "?code=AB12CD" })).toEqual({
+      redirect: "/sign-in?next=%2Fcheck-in%3Fcode%3DAB12CD",
+    });
+  });
+});
