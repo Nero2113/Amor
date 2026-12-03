@@ -6,6 +6,7 @@ import { SAMPLE_PERSON, sampleThread } from "@/components/chats/sample";
 import type { ChatActions } from "@/lib/chats/types";
 import app from "@/content/app.json";
 import { safetyFlags } from "@/lib/safety/patterns";
+import { sampleDateActions } from "@/components/dates/sample";
 
 /** A chat for design previews: sending works on screen, nothing is saved, no server calls. */
 export function SampleThread({ now, quiet = false }: { now: string; quiet?: boolean }) {
@@ -32,6 +33,7 @@ export function SampleThread({ now, quiet = false }: { now: string; quiet?: bool
       // A quiet chat: the same messages, two days ago.
       initial={sampleThread(new Date(Date.parse(now) - (quiet ? 2 * 24 * 60 * 60 * 1000 : 0)))}
       now={now}
+      dateActions={sampleDateActions("Tolu")}
       actions={actions}
       live={false}
       safety={{

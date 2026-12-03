@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { createNotifier, type PushDeps } from "@/lib/push/core";
+import { createNotifier, PREF_FOR, type PushDeps } from "@/lib/push/core";
 
 function deps(over: Partial<PushDeps> = {}) {
   const sent: string[] = [];
@@ -53,6 +53,19 @@ describe("notify", () => {
   it("urgent reports always reach moderators", async () => {
     const { d, sent } = deps({ allowed: vi.fn(async () => false) });
     await createNotifier(d)("staff1", "urgent_report", payload);
+    expect(sent).toHaveLength(2);
+    expect(d.allowed).not.toHaveBeenCalled();
+  });
+});
+
+describe("date pushes", () => {
+  it("date plans follow the Dates switch; Home safe? always goes out", () => {
+    expect(PREF_FOR.date).toBe("dates");
+    expect(PREF_FOR.date_checkin).toBeNull();
+  });
+  it("sends Home safe? even when every switch is off", async () => {
+    const { d, sent } = deps({ allowed: vi.fn(async () => false) });
+    await createNotifier(d)("u1", "date_checkin", payload);
     expect(sent).toHaveLength(2);
     expect(d.allowed).not.toHaveBeenCalled();
   });

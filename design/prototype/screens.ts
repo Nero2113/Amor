@@ -219,6 +219,103 @@ export const SCREENS: Screen[] = [
     anim: 1800,
   },
   {
+    id: "plan-spots",
+    name: "Plan a date: spots for you both",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-plan",
+    anim: 1800,
+    prepare: (page) => openSheet(page, app.dates.planButton),
+  },
+  {
+    id: "plan-map",
+    name: "Plan a date: the map",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-plan",
+    anim: 1500,
+    prepare: async (page) => {
+      await openSheet(page, app.dates.planButton);
+      await page.getByRole("tab", { name: app.dates.tabs.map }).click();
+      await page.getByTestId("spot-pin").first().click();
+    },
+  },
+  {
+    id: "plan-times",
+    name: "Plan a date: up to 3 times",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-plan",
+    anim: 1500,
+    prepare: async (page) => {
+      await openSheet(page, app.dates.planButton);
+      await page
+        .getByRole("button", { name: app.dates.choose.replace("{spot}", "Suya Spot") })
+        .click();
+      await page.getByRole("tab", { name: app.dates.tabs.times }).click();
+      await page.getByTestId("day").nth(1).click();
+      await page.getByLabel(app.dates.startLabel).selectOption({ label: "2:00pm" });
+      await page.getByRole("button", { name: app.dates.addTime }).click();
+      await page.getByLabel(app.dates.startLabel).selectOption({ label: "6:00pm" });
+      await page.getByRole("button", { name: app.dates.addTime }).click();
+    },
+  },
+  {
+    id: "date-sent",
+    name: "Your plan, sent",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-plan",
+    anim: 1500,
+    prepare: async (page) => {
+      await openSheet(page, app.dates.planButton);
+      await page
+        .getByRole("button", { name: app.dates.choose.replace("{spot}", "Suya Spot") })
+        .click();
+      await page.getByRole("tab", { name: app.dates.tabs.times }).click();
+      await page.getByTestId("day").nth(1).click();
+      await page.getByRole("button", { name: app.dates.addTime }).click();
+      await page.getByRole("button", { name: app.dates.send.replace("{name}", "Chioma") }).click();
+    },
+  },
+  {
+    id: "date-proposed",
+    name: "Chioma suggested a date (and Home safe?)",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-date",
+    anim: 1800,
+    // Scroll so Chioma's three times are in view (the Home safe? note sits above).
+    prepare: async (page) => {
+      await page
+        .getByTestId("date-card")
+        .getByRole("button", { name: /pm$/ })
+        .last()
+        .scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    id: "date-set",
+    name: "Date set: directions, tell a friend",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-date",
+    anim: 1500,
+    prepare: async (page) => {
+      await page.getByTestId("date-card").getByRole("button", { name: /pm$/ }).nth(1).click();
+      await page.getByTestId("date-card").scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    id: "home-safe-help",
+    name: "Home safe? I need help",
+    group: "Dates",
+    who: "member",
+    url: "/chats/sample-date",
+    anim: 1500,
+    prepare: (page) => openSheet(page, app.dates.homeSafe.help),
+  },
+  {
     id: "profile",
     name: "Your profile (scrapbook)",
     group: "Profile",
@@ -249,6 +346,14 @@ export const SCREENS: Screen[] = [
     who: "member",
     url: "/moderation/sample",
     anim: 1800,
+  },
+  {
+    id: "venues",
+    name: "Venues (staff): date spots",
+    group: "Staff",
+    who: "member",
+    url: "/venues/sample",
+    anim: 1500,
   },
   {
     id: "offline",

@@ -3,19 +3,22 @@
  * checks the member's notification settings, logs what was sent, sends to each of their
  * devices, and forgets devices the push service says are gone.
  */
-export type NotifyKind = "match" | "message" | "expiry" | "urgent_report";
+export type NotifyKind = "match" | "message" | "expiry" | "urgent_report" | "date" | "date_checkin";
+export type NotifyPref = "matches" | "messages" | "expiry_warnings" | "dates";
 export type NotifyPayload = { title: string; body: string; url: string };
 export type Subscription = { endpoint: string; p256dh: string; auth: string };
-/** The setting each kind follows (urgent reports for moderators always go out). */
-export const PREF_FOR: Record<NotifyKind, "matches" | "messages" | "expiry_warnings" | null> = {
+/** The setting each kind follows (urgent reports for moderators and "Home safe?" always go out). */
+export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   match: "matches",
   message: "messages",
   expiry: "expiry_warnings",
   urgent_report: null,
+  date: "dates",
+  date_checkin: null,
 };
 
 export type PushDeps = {
-  allowed: (userId: string, pref: "matches" | "messages" | "expiry_warnings") => Promise<boolean>;
+  allowed: (userId: string, pref: NotifyPref) => Promise<boolean>;
   subscriptions: (userId: string) => Promise<Subscription[]>;
   log: (userId: string, kind: NotifyKind, payload: NotifyPayload) => Promise<void>;
   /** Returns the push service's HTTP status. */

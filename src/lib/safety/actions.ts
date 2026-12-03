@@ -45,10 +45,11 @@ async function keepVoiceCopies(reportId: string) {
 async function alertStaff(reportId: string) {
   const admin = createAdminClient();
   if (!admin) return;
-  const { data: staff, error } = await admin.from("staff").select("user_id");
+  // Moderators and admins only (venue admins don't handle reports).
+  const { data: staff, error } = await admin.rpc("staff_to_alert");
   if (error) return;
   await Promise.all(
-    (staff ?? []).map((s) =>
+    ((staff ?? []) as { user_id: string }[]).map((s) =>
       notify(s.user_id as string, "urgent_report", {
         title: app.push.urgent.title,
         body: app.push.urgent.body,

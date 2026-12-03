@@ -278,3 +278,21 @@ export async function banEmail(email: string) {
     body: JSON.stringify({ email: email.toLowerCase(), reason: "test" }),
   });
 }
+
+/** Test-only: a date spot (never a real place in tests). */
+export async function makeSpot(name: string, area: string, kind = "cafe") {
+  const res = await rest("spots", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      name,
+      kind,
+      area_id: await areaId(area),
+      lat: 6.47,
+      lng: 3.6,
+      source: "admin",
+    }),
+  });
+  const [row] = (await res.json()) as { id: string }[];
+  return row!.id;
+}

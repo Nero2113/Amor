@@ -6,6 +6,7 @@ import { VoiceNote } from "@/components/chats/VoiceNote";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
+import { lagosLabel } from "@/lib/dates/times";
 import { modAct } from "@/lib/moderation/actions";
 import type { ModState, ReportDetail } from "@/lib/moderation/types";
 
@@ -97,6 +98,19 @@ export function ReportView({
             </ol>
           )}
         </section>
+        {report.date && (
+          <section aria-labelledby="date-plan" className="flex flex-col gap-1">
+            <h2 id="date-plan" className="text-heading-s text-ink">
+              {M.datePlan}
+            </h2>
+            <p className="text-body-m text-ink">
+              {(M.dateStatus as Record<string, string>)[report.date.status] ?? report.date.status}:{" "}
+              {report.date.spotName}
+              {report.date.spotAddress ? `, ${report.date.spotAddress}` : ""}
+              {report.date.startsAt ? ` · ${lagosLabel(report.date.startsAt)}` : ""}
+            </p>
+          </section>
+        )}
         <section aria-labelledby="history" className="flex flex-col gap-1">
           <h2 id="history" className="text-heading-s text-ink">
             {M.history}

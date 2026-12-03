@@ -44,6 +44,13 @@ export async function loadReport(
     report: Record<string, unknown>;
     reported: { id: string; name: string; status: string } | null;
     context: Record<string, unknown>[];
+    date?: {
+      spot_name: string;
+      spot_address: string | null;
+      status: string;
+      starts_at: string | null;
+      ends_at: string | null;
+    } | null;
     history: { action: string; days?: number; reason: string; at: string }[];
   };
   const paths = d.context.flatMap((c) => (c.voice_copy_path ? [c.voice_copy_path as string] : []));
@@ -78,6 +85,15 @@ export async function loadReport(
       status: d.report.status as string,
       reported: d.reported,
       context,
+      date: d.date
+        ? {
+            spotName: d.date.spot_name,
+            spotAddress: d.date.spot_address,
+            status: d.date.status,
+            startsAt: d.date.starts_at,
+            endsAt: d.date.ends_at,
+          }
+        : null,
       history: d.history,
     },
   };

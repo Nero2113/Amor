@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChatList } from "@/components/chats/ChatList";
+import { KeptDates } from "@/components/dates/KeptDates";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
@@ -29,10 +30,22 @@ async function Chats() {
         {C.loadFailed}
       </p>
     );
-  if (!chats.length) return <EmptyState title={tab.label} body={tab.body} />;
+  const kept = (
+    <Suspense>
+      <KeptDates />
+    </Suspense>
+  );
+  if (!chats.length)
+    return (
+      <>
+        {kept}
+        <EmptyState title={tab.label} body={tab.body} />
+      </>
+    );
   return (
     <>
       <h1 className="text-heading-l text-ink lg:text-display-l">{C.title}</h1>
+      {kept}
       <ChatList chats={chats} now={new Date()} />
     </>
   );

@@ -28,6 +28,7 @@ export default function SettingsPreviewPage() {
             matches: true,
             messages: true,
             expiry_warnings: true,
+            dates: true,
             date_night: true,
             mixers: false,
           }}

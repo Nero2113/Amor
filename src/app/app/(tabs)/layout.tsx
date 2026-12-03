@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { HomeSafeBanner } from "@/components/dates/HomeSafeBanner";
 import { StandingGate } from "@/components/standing/StandingGate";
 import { BottomNav, Sidebar } from "@/components/ui/AppNav";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -14,6 +15,9 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
         </header>
         <PageTransition>
           <main className="bg-doodle-light flex flex-1 bg-app flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">
+            <Suspense>
+              <HomeSafeBanner />
+            </Suspense>
             {children}
           </main>
         </PageTransition>

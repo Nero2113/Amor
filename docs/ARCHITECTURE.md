@@ -148,6 +148,11 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 |---|---|
 | `swipes` | `from_id`, `to_id`, `kind` (`like`/`pass`), `super` (P5: a Super Like is a like with `super = true`), `note` (1–140), `created_at`, `rewound_at`, `seq`. Primary key (`from_id`,`to_id`). Members read only their own outgoing swipes; writes only via `like_user` / `pass_user` / `rewind_pass`. |
 | `daily_usage` | `user_id`, `day` (Lagos date), `likes` (≤50), `rewinds` (≤3), `super_likes` (≤1, P5; written only by `super_like_user`) |
+| `spots` / `taste_spot_kinds` / `taste_avoid_kinds` | P6A. Public date spots (name, kind, address, neighbourhood, map position, source Overture or admin, active). Members read active spots only; writes only through the venue-admin functions. Which loves point to which kinds, and which can't-stands steer away. `suggest_spots()` ranks them for a chat |
+| `date_plans` / `date_plan_times` | P6A. A chat's date plan (proposer, spot, status proposed/set/cancelled/lapsed/replaced, the picked time, `spot_changed`) and its 1–3 times. One active per match. Written only by `propose_date`, `pick_date_time`, `cancel_date`; read through `my_date_plan()` (and `my_kept_dates()` for the person who blocked). Deleted 30 days after |
+| `date_pushes` / `date_checkins` | P6A. Which reminders, "Home safe?" and spot-changed pushes were sent (once each), and the answers to "Home safe?" |
+| `spot_flags` / `spot_changes` | P6A. Members' "Closed or wrong?" flags, and the log of every venue-admin change (before/after, reason) |
+| `report_date_context` | P6A. A report's copy of the latest date plan with that person (staff-only) |
 | `top_picks` | P5. `viewer`, `day`, `target`, `position`: today's picks, chosen by `my_top_picks()` on the first Discover visit of the Lagos day (5, or 10 on Fridays). No member access; `discover_deck` leaves today's picks out. Both read cards through the internal `deck_rows()` |
 | `matches` | `id`, `user_a` < `user_b` (unique pair → exactly one match; set to null when that member is erased, so the other sees "Deleted member"), `created_at`, `seen_by_a`, `seen_by_b` (P3); `first_message_at` (stops the 72-hour clock), `expired_at` (P4) |
 | `blocks` | `blocker_id`, `blocked_id` |

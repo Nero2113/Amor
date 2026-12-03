@@ -81,6 +81,13 @@ export function sampleReport(now: Date): ReportDetail {
         sentAt: at(370),
       },
     ],
+    date: {
+      spotName: "Terra Kulture",
+      spotAddress: "1376 Tiamiyu Savage St",
+      status: "set",
+      startsAt: "2026-12-05T13:00:00Z",
+      endsAt: "2026-12-05T15:00:00Z",
+    },
     history: [],
   };
 }

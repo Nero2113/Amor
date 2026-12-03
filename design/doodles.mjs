@@ -109,4 +109,11 @@ export const DOODLES = {
     '<path d="M2 15h20l-3 4H5z"/><path d="M12 15V3l7 9h-7"/><path d="M12 6 7 12h5"/><path d="M1 22c2-1 4 1 6 0s4 1 6 0 4 1 6 0 3 .5 4 0"/>',
   "palm-wine":
     '<path d="M7 9c-2 2-3 5-3 7.5C4 19.5 7.5 21 12 21s8-1.5 8-4.5C20 14 19 11 17 9z"/><path d="M7 9h10M9 9V6h6v3"/><path d="M4.5 15c3 1 12 1 15 0"/><path d="M15 3c1 0 2 1 2 2"/>',
+  // ---------- Date spots (Phase 6A) ----------
+  "picture-frame":
+    '<rect x="3" y="3" width="18" height="15" rx="1"/><rect x="6" y="6" width="12" height="9"/><path d="M6 15l4-4 3 3 2-2 3 3"/><circle cx="15.5" cy="8.5" r="1.2"/><path d="M9 21l1.5-3M15 21l-1.5-3"/>',
+  "theatre-masks":
+    '<path d="M3 3h9v6a4.5 4.5 0 0 1-9 0z"/><path d="M5.5 6h.01M9.5 6h.01"/><path d="M5.5 10c1 1 3 1 4 0"/><path d="M12 9h9v6a4.5 4.5 0 0 1-9 0z"/><path d="M14.5 12h.01M18.5 12h.01"/><path d="M14.5 17c1-1 3-1 4 0"/>',
+  "shopping-bags":
+    '<path d="M3 9h11l-1 12H4z"/><path d="M6 9V7a2.5 2.5 0 0 1 5 0v2"/><path d="M14 12h7l-1 9h-6"/><path d="M16 12v-1.5a1.5 1.5 0 0 1 3 0V12"/>',
 };

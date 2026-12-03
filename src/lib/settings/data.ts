@@ -6,6 +6,7 @@ export const NOTIFICATION_KEYS = [
   "matches",
   "messages",
   "expiry_warnings",
+  "dates",
   "date_night",
   "mixers",
 ] as const;

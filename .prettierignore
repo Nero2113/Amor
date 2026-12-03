@@ -7,3 +7,4 @@ playwright-report
 supabase/.temp
 src/app/tokens.css
 design/exports
+.pytest_cache

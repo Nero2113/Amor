@@ -92,7 +92,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 
 🛑 Approval
 
-## Phase 6 — Real life (+ Paystack core)
+## Phase 6 — Real life (+ Paystack core) — split 2026-12-02 into 6A Plan a date (built, see `docs/superpowers/plans/2026-12-02-phase-6a-plan-a-date.md`), 6B Events and date night, 6C Payments and mixers
 1. Availability + overlap finder, venue suggestions, venue admin
 1a. **Date spots and the map (added 2026-11-29, see `docs/research/LOCATION_AND_MAPS.md`):** measure Lagos venue coverage in Foursquare Open Source Places, Overture Places and OpenStreetMap, then import the best into a PostGIS venues table (category, price band, vibe, safety) curated by the venue admin; spots in your area and fair "halfway" spots for a match; MapLibre map with OpenFreeMap tiles (self-hosted Protomaps Lagos extract as fallback); pins for date spots only, never people
 2. Share-my-date: WhatsApp share link + single end-time check-in

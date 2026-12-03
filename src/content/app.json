@@ -245,6 +245,7 @@
       "matches": "New matches",
       "messages": "Messages",
       "expiry": "Match about to expire",
+      "dates": "Date plans and reminders",
       "dateNight": "Friday date night",
       "mixers": "Mixers",
       "body": "Choose what Amor tells you about. Notifications arrive on your phone once chats launch.",
@@ -277,6 +278,11 @@
       "iphone": "On iPhone: add Amor to your Home Screen first (Share → Add to Home Screen), then turn notifications on from there. Needs iOS 16.4 or later.",
       "notReady": "Notifications aren't set up yet. They'll be ready before launch.",
       "failed": "That didn't work. Try again in a moment."
+    },
+    "venues": {
+      "title": "Venues",
+      "body": "Manage the date spots Amor suggests.",
+      "open": "Open venues"
     }
   },
   "discover": {
@@ -528,6 +534,34 @@
     "urgent": {
       "title": "Urgent report",
       "body": "A report needs a moderator within the hour."
+    },
+    "dateProposed": {
+      "title": "{name} wants to plan a date",
+      "body": "{spot}. Pick a time that works for you."
+    },
+    "dateSet": {
+      "title": "It's a date!",
+      "body": "{name} picked {time} at {spot}."
+    },
+    "dateCancelled": {
+      "title": "Date cancelled",
+      "body": "{name} cancelled your date at {spot}."
+    },
+    "dateReminder": {
+      "title": "Your date is today",
+      "body": "{time} at {spot} with {name}. Tell a friend where you'll be."
+    },
+    "dateCheckin": {
+      "title": "Home safe?",
+      "body": "Let us know you got home safe after your date with {name}."
+    },
+    "dateSpotChanged": {
+      "title": "Check your date spot",
+      "body": "{spot} may have changed. Check before you go, or plan another."
+    },
+    "dateSpotLapsed": {
+      "title": "Pick another spot",
+      "body": "{spot} is no longer available. Plan your date somewhere else."
     }
   },
   "moderation": {
@@ -576,7 +610,16 @@
     "uphold": "Keep the ban",
     "lift": "Lift the ban",
     "decided": "Decided.",
-    "notStaff": "This page is for Amor's moderators."
+    "notStaff": "This page is for Amor's moderators.",
+    "datePlan": "Their date plan",
+    "dateStatus": {
+      "proposed": "Suggested",
+      "set": "Set",
+      "done": "Happened",
+      "cancelled": "Cancelled",
+      "lapsed": "Lapsed",
+      "replaced": "Replaced"
+    }
   },
   "standing": {
     "bannedTitle": "Your account is banned",
@@ -643,5 +686,139 @@
     "nudgeTypeCta": "Set my type",
     "dismiss": "Not now",
     "tooOften": "You can change My Type 3 times a day. Try again tomorrow."
+  },
+  "dates": {
+    "planButton": "Plan a date",
+    "sheetTitle": "Plan a date with {name}",
+    "tabs": {
+      "spots": "Spots",
+      "map": "Map",
+      "times": "Times"
+    },
+    "spotsHint": "Spots that suit you both: a fair trip for each of you, and things you both love.",
+    "searchLabel": "Search spots",
+    "searchPlaceholder": "Search by name",
+    "reason": "You both love {love}",
+    "trip": "{mine} for you · {theirs} for {name}",
+    "choose": "Choose {spot}",
+    "chosen": "Chosen",
+    "more": "Show more",
+    "noSpots": "No spots found. Try another name.",
+    "flag": "Closed or wrong?",
+    "timesHint": "Offer up to 3 times. {name} picks the one that works.",
+    "dayLabel": "Day",
+    "startLabel": "Starts",
+    "lengthLabel": "How long",
+    "hours": "{n} hours",
+    "hour": "1 hour",
+    "addTime": "Add this time",
+    "removeTime": "Remove {time}",
+    "maxTimes": "That's 3 times, the most you can offer.",
+    "late": "late",
+    "needSpot": "Choose a spot first.",
+    "needTime": "Add at least one time.",
+    "send": "Send to {name}",
+    "sendFailed": "That didn't go through. Check your connection and try again.",
+    "setAlready": "You already have a date set. Cancel it first to plan another.",
+    "kinds": {
+      "cafe": "Café",
+      "eatery": "Eatery",
+      "restaurant": "Restaurant",
+      "grill": "Grill",
+      "lounge": "Lounge",
+      "bar": "Bar",
+      "cinema": "Cinema",
+      "gallery": "Gallery",
+      "theatre": "Theatre",
+      "park": "Park",
+      "beach": "Beach",
+      "mall": "Mall"
+    },
+    "card": {
+      "title": "Date plan",
+      "waiting": "Waiting for {name} to pick a time",
+      "pickHint": "Pick a time that works for you:",
+      "pick": "Pick {time}",
+      "suggestChanges": "Suggest changes",
+      "cancel": "Cancel plan",
+      "set": "Date set",
+      "directions": "Get directions",
+      "tellFriend": "Tell a friend",
+      "spotChanged": "This spot may have changed. Check before you go, or plan another.",
+      "readOnly": "This chat has ended. Your date details stay here for your safety.",
+      "setFor": "{time} with {name}",
+      "friendNote": "Amor never contacts your friend. Only you can, with this message."
+    },
+    "lookUp": "Look it up",
+    "openMaps": "Open in Maps",
+    "newTab": "(opens in a new tab)",
+    "share": "I'm meeting {name} from Amor for a date at {spot} ({place}) on {start}–{end}. If you don't hear from me by {check}, please check on me.",
+    "homeSafe": {
+      "title": "Home safe after your date with {name}?",
+      "body": "Let us know you got home okay.",
+      "yes": "Yes, I'm home",
+      "help": "I need help",
+      "helpTitle": "Get help now",
+      "helpBody": "If you're in danger or don't feel safe, call for help now:",
+      "numbers": [
+        ["112", "Emergency (police, fire, ambulance)"],
+        ["767", "Lagos State emergency"]
+      ],
+      "tips": [
+        "Go somewhere public and well lit, and stay with people.",
+        "Call or message someone you trust and tell them where you are.",
+        "Don't go anywhere else with your date if you don't want to."
+      ],
+      "report": "Report or block {name}",
+      "thanks": "Glad you're home."
+    },
+    "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation",
+    "flagged": "Thanks. We'll check it.",
+    "flagNote": "What's wrong? (optional)",
+    "flagSend": "Send"
+  },
+  "venues": {
+    "title": "Venues",
+    "lead": "Date spots Amor suggests. Hide anything closed, unsafe or not right for a first date.",
+    "tabs": {
+      "spots": "Spots",
+      "flags": "Flags"
+    },
+    "search": "Search spots",
+    "kind": "Kind",
+    "anyKind": "Any kind",
+    "show": "Show",
+    "all": "All",
+    "active": "Suggested",
+    "hidden": "Hidden",
+    "add": "Add a spot",
+    "edit": "Edit {spot}",
+    "flagsCount": "{n} flags",
+    "form": {
+      "name": "Name",
+      "kind": "Kind",
+      "address": "Address",
+      "area": "Neighbourhood",
+      "lat": "Latitude",
+      "lng": "Longitude",
+      "save": "Save",
+      "saved": "Saved.",
+      "hide": "Hide this spot",
+      "unhide": "Suggest it again",
+      "reason": "Why? (kept in the log)",
+      "hideConfirm": "Hide it",
+      "required": "Fill in the name, kind, neighbourhood and position."
+    },
+    "flags": {
+      "none": "No open flags.",
+      "resolve": "Done",
+      "open": "Open {spot}"
+    },
+    "more": "Show more",
+    "source": {
+      "overture": "Imported",
+      "admin": "Added by staff"
+    },
+    "failed": "That didn't save. Try again."
   }
 }

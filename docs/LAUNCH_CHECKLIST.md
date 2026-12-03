@@ -9,6 +9,8 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 3 and the full profile view: `20261130000001` – `20261130000007`, `20261201000001` – `20261201000002`.
 - [ ] Phase 4: `20261202000001` – `20261202000008` (chats, voice notes, the 72-hour job, push, block and report, moderation, banned emails).
 - [ ] Check Realtime is on for `messages` (the Phase 4 migration adds it to the `supabase_realtime` publication).
+- [ ] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
+- [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
 
 ## Hosting and settings (owner, with Claude's help)
 
@@ -17,6 +19,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Schedules, calling with `Authorization: Bearer <CRON_SECRET>`:
   - `POST /api/jobs/erase-accounts`, daily.
   - `POST /api/jobs/expire-matches`, every 15 minutes.
+  - `POST /api/jobs/date-reminders`, every 15 minutes (date reminders, "Home safe?", lapsed plans, cleanup).
 - [ ] Domains: the website and `app.` host.
 - [ ] A real email sender for login codes (e.g. Resend) on the Supabase project.
 - [ ] Supabase Pro (backups, no pausing).

@@ -20,6 +20,7 @@ const LABELS: Record<NotificationKey, string> = {
   matches: S.notifications.matches,
   messages: S.notifications.messages,
   expiry_warnings: S.notifications.expiry,
+  dates: S.notifications.dates,
   date_night: S.notifications.dateNight,
   mixers: S.notifications.mixers,
 };

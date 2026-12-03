@@ -28,3 +28,13 @@ describe("tripLabel: what a card says about where someone is", () => {
     expect(tripLabel("Lagos Island", null)).toBe("Lagos Island");
   });
 });
+
+describe("tripTime", () => {
+  it("rounds like the deck, for a date card", async () => {
+    const { tripTime } = await import("@/lib/location/trip");
+    expect(tripTime(22)).toBe("~20 min");
+    expect(tripTime(0)).toBe("nearby");
+    expect(tripTime(74)).toBe("~1 hr 10 min");
+    expect(tripTime(null)).toBe("");
+  });
+});

@@ -27,6 +27,14 @@ export type ReportDetail = {
   status: string;
   reported: { id: string; name: string; status: string } | null;
   context: ContextLine[];
+  /** A copy of their latest date plan, taken when the report was made. */
+  date?: {
+    spotName: string;
+    spotAddress: string | null;
+    status: string;
+    startsAt: string | null;
+    endsAt: string | null;
+  } | null;
   history: { action: string; days?: number; reason: string; at: string }[];
 };
 export type AppealItem = {
