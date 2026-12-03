@@ -819,6 +819,7 @@
       "banner": "It's date night: about {n} people in {city} are swiping now.",
       "bannerQuiet": "It's date night in {city}.",
       "bannerSub": "Every Friday, 7–11pm.",
+      "cardTitle": "{theme}: a game for tonight",
       "themes": {
         "throwback": {
           "name": "Throwback Friday",
