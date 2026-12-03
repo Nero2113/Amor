@@ -562,6 +562,10 @@
     "dateSpotLapsed": {
       "title": "Pick another spot",
       "body": "{spot} is no longer available. Plan your date somewhere else."
+    },
+    "dateNight": {
+      "title": "It's date night 💃",
+      "body": "Fridays 7–11pm: more people swiping, and a game in your chats."
     }
   },
   "moderation": {
@@ -775,7 +779,45 @@
     "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation",
     "flagged": "Thanks. We'll check it.",
     "flagNote": "What's wrong? (optional)",
-    "flagSend": "Send"
+    "flagSend": "Send",
+    "night": {
+      "banner": "It's date night: about {n} people in {city} are swiping now.",
+      "bannerQuiet": "It's date night in {city}.",
+      "bannerSub": "Every Friday, 7–11pm.",
+      "themes": {
+        "throwback": {
+          "name": "Throwback Friday",
+          "prompts": [
+            "Which 90s or 00s Naija song takes you straight back?",
+            "2Face or D'banj: who had the bigger 2000s hit?",
+            "What's the first Naija album you owned?",
+            "Which old-school jam would you request at a party tonight?",
+            "Plantashun Boiz, P-Square or Styl-Plus: pick one and defend it."
+          ]
+        },
+        "foodie": {
+          "name": "Foodie Friday",
+          "prompts": [
+            "What's your go-to Friday night food in Lagos?",
+            "Suya, shawarma or boli: what's winning tonight?",
+            "What dish could you eat every day for a week?",
+            "Best amala spot you know? No gatekeeping.",
+            "If we cooked together, what are we making?"
+          ]
+        },
+        "holiday": {
+          "name": "Dream holiday",
+          "prompts": [
+            "One trip anywhere, all paid. Where are you going?",
+            "Beach in Zanzibar or hills in Obudu?",
+            "What's the best trip you've ever taken?",
+            "Window or aisle, and why?",
+            "Which Nigerian city would you show a visitor first?"
+          ]
+        }
+      },
+      "notNow": "Not now"
+    }
   },
   "venues": {
     "title": "Venues",

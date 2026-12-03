@@ -15,7 +15,8 @@ create table if not exists auth.users (
   email text unique,
   phone text unique,
   raw_app_meta_data jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  last_sign_in_at timestamptz -- as in Supabase Auth
 );
 
 -- Same contract as Supabase's auth.uid(): the "sub" claim of the caller's JWT.
