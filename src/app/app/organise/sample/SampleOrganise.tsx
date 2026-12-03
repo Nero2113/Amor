@@ -21,11 +21,15 @@ export function SampleOrganise({ now }: { now: string }) {
         {
           id: "00000000-0000-4000-8000-000000000701",
           name: "Afrobeats Night",
-          venue: "Hard Rock Lagos",
+          venue: "The Rooftop VI",
           areaId: 3,
           area: "Victoria Island",
-          startsAt: new Date(Date.parse(now) + 2 * 86400000).toISOString(),
-          endsAt: new Date(Date.parse(now) + 2 * 86400000 + 4 * 3600000).toISOString(),
+          startsAt: new Date(
+            Math.floor(Date.parse(now) / 3600000) * 3600000 + 2 * 86400000,
+          ).toISOString(),
+          endsAt: new Date(
+            Math.floor(Date.parse(now) / 3600000) * 3600000 + 2 * 86400000 + 4 * 3600000,
+          ).toISOString(),
           link: "https://lagosvibes.example/afrobeats",
           description: null,
           code: "K7MQ3P",

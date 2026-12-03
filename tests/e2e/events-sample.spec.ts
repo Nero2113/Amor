@@ -17,7 +17,7 @@ test("What's on, and checking in with a code (preview, no server calls)", async 
   const cards = page.getByTestId("event");
   await expect(cards).toHaveCount(3);
   const live = cards.filter({ hasText: "Afrobeats Night" });
-  await expect(live).toContainText("Hard Rock Lagos · Victoria Island");
+  await expect(live).toContainText("The Rooftop VI · Victoria Island");
   await expect(live).toContainText(E.by.replace("{organiser}", "Lagos Vibes"));
   await expect(live.getByRole("link", { name: new RegExp(E.info) })).toHaveAttribute(
     "href",

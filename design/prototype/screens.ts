@@ -316,6 +316,99 @@ export const SCREENS: Screen[] = [
     prepare: (page) => openSheet(page, app.dates.homeSafe.help),
   },
   {
+    id: "date-night",
+    name: "Friday date night on Discover",
+    group: "Date night",
+    who: "member",
+    url: "/discover/sample?night=140",
+    anim: 2000,
+  },
+  {
+    id: "chat-night",
+    name: "Foodie Friday game in a chat",
+    group: "Date night",
+    who: "member",
+    url: "/chats/sample-night",
+    anim: 1800,
+  },
+  {
+    id: "whats-on",
+    name: "What's on: Lagos events",
+    group: "Events",
+    who: "member",
+    url: "/events/sample",
+    anim: 2000,
+  },
+  {
+    id: "check-in",
+    name: "Check in with the event's code",
+    group: "Events",
+    who: "member",
+    url: "/check-in/sample",
+    anim: 1500,
+    prepare: async (page) => {
+      await page.getByLabel(app.events.codeLabel).fill("K7MQ3P");
+      await page.getByRole("button", { name: app.events.submit }).click();
+      await page.getByRole("status").waitFor();
+    },
+  },
+  {
+    id: "both-at",
+    name: "You were both at… (on a profile)",
+    group: "Events",
+    who: "member",
+    url: "/discover/sample",
+    anim: 1500,
+    prepare: async (page) => {
+      await openSheet(page, D.seeProfile.replace("{name}", "Chioma"));
+      await page.getByTestId("both-at").scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    id: "organise-apply",
+    name: "Organisers: apply",
+    group: "Events",
+    who: "member",
+    url: "/organise/sample",
+    anim: 1800,
+  },
+  {
+    id: "organise",
+    name: "Organisers: your events",
+    group: "Events",
+    who: "member",
+    url: "/organise/sample",
+    anim: 1800,
+    prepare: async (page) => {
+      const O = app.organise;
+      await page.getByLabel(O.fields.name).fill("Tobi");
+      await page.getByLabel(O.fields.organisation).fill("Lagos Vibes");
+      await page.getByLabel(O.fields.phone).fill("08031234567");
+      await page.getByLabel(O.fields.link, { exact: false }).fill("https://example.com/vibes");
+      await page.getByRole("button", { name: O.apply }).click();
+      await page.getByRole("button", { name: "Preview: approve" }).click();
+      await page.getByTestId("org-event").first().waitFor();
+    },
+  },
+  {
+    id: "poster",
+    name: "Organisers: the QR poster",
+    group: "Events",
+    who: "member",
+    url: "/organise/sample",
+    anim: 1500,
+    prepare: async (page) => {
+      const O = app.organise;
+      await page.getByLabel(O.fields.name).fill("Tobi");
+      await page.getByLabel(O.fields.organisation).fill("Lagos Vibes");
+      await page.getByLabel(O.fields.phone).fill("08031234567");
+      await page.getByLabel(O.fields.link, { exact: false }).fill("https://example.com/vibes");
+      await page.getByRole("button", { name: O.apply }).click();
+      await page.getByRole("button", { name: "Preview: approve" }).click();
+      await openSheet(page, O.poster);
+    },
+  },
+  {
     id: "profile",
     name: "Your profile (scrapbook)",
     group: "Profile",
@@ -353,6 +446,14 @@ export const SCREENS: Screen[] = [
     group: "Staff",
     who: "member",
     url: "/venues/sample",
+    anim: 1500,
+  },
+  {
+    id: "organisers",
+    name: "Organiser approvals (staff)",
+    group: "Staff",
+    who: "member",
+    url: "/moderation/organisers/sample",
     anim: 1500,
   },
   {

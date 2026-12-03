@@ -11,6 +11,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Check Realtime is on for `messages` (the Phase 4 migration adds it to the `supabase_realtime` publication).
 - [ ] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
 - [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
+- [ ] Phase 6B: `20261205000001` – `20261205000003` (organisers, events and check-ins, date night).
 
 ## Hosting and settings (owner, with Claude's help)
 
@@ -20,6 +21,7 @@ changes the live project without the owner's go-ahead.
   - `POST /api/jobs/erase-accounts`, daily.
   - `POST /api/jobs/expire-matches`, every 15 minutes.
   - `POST /api/jobs/date-reminders`, every 15 minutes (date reminders, "Home safe?", lapsed plans, cleanup).
+  - `POST /api/jobs/date-night`, Fridays at 19:00 Lagos (18:00 UTC): "Date night is on" (sent once a Friday; a re-run within the evening is safe).
 - [ ] Domains: the website and `app.` host.
 - [ ] A real email sender for login codes (e.g. Resend) on the Supabase project.
 - [ ] Supabase Pro (backups, no pausing).

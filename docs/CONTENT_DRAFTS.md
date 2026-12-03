@@ -82,6 +82,12 @@ Ada: Faith C, Kids A, Relocation B, Career A, Family B. Tunde: Faith A, Kids A, 
 **Two truths and a lie:** take turns.
 **Date-night themes (Fridays):** "Throwback Friday" (90s/00s Naija music) · "Foodie Friday" · "Dream holiday".
 
+### Date-night prompts (Phase 6B, **needs your approval**; in `src/content/app.json` → `dates.night.themes`)
+**Throwback Friday:** Which 90s or 00s Naija song takes you straight back? · 2Face or D'banj: who had the bigger 2000s hit? · What's the first Naija album you owned? · Which old-school jam would you request at a party tonight? · Plantashun Boiz, P-Square or Styl-Plus: pick one and defend it.
+**Foodie Friday:** What's your go-to Friday night food in Lagos? · Suya, shawarma or boli: what's winning tonight? · What dish could you eat every day for a week? · Best amala spot you know? No gatekeeping. · If we cooked together, what are we making?
+**Dream holiday:** One trip anywhere, all paid. Where are you going? · Beach in Zanzibar or hills in Obudu? · What's the best trip you've ever taken? · Window or aisle, and why? · Which Nigerian city would you show a visitor first?
+**Banner:** "It's date night: about {n} people in Lagos are swiping now." (under 20: "It's date night in Lagos.") · **Push at 7pm:** see `push.dateNight`.
+
 ## 6. Money / off-app warning patterns (Phase 4, English)
 Triggers a safety tip for the **recipient**:
 - Naira amounts: `₦\d+`, `N\d+k`, `\d+k` near *send/transfer/borrow/lend/need*

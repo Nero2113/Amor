@@ -171,7 +171,10 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `availability` | `user_id`, `match_id`, `slot` (time range) |
 | `venues`, `date_suggestions` | Venue admin manages venues |
 | `shared_dates` | `user_id`, `match_id`, `place_text`, `starts_at`, `ends_at`, `checkin_sent_at`, `checked_in_at` |
-| `events`, `event_checkins` | `code_hash`, `valid_from/until`. Check-ins: `event_id`, `user_id`, `at`. **No location columns, by design.** |
+| `organisers` / `organiser_log` | P6B. Applications and approved organisers (name, organisation, phone, https link, status pending/approved/declined/removed, reason), and the log of every decision. Written only by `apply_organiser` and the admin functions |
+| `events` / `event_log` | P6B. An organiser's event (venue, neighbourhood, start/end, https link, 6-character `code` unique among live events, status live/cancelled), and the log of new codes, cancels and check-in removals. Written only by the `organiser_*` and `admin_*` functions; members read through `whats_on()` |
+| `checkins` / `checkin_tries` | P6B. Who checked in where (`event_id`, `user_id`, `at`; **no location columns, by design**), and wrong tries (10 an hour). Never readable by organisers; used only by `both_at()` and the after-the-event count |
+| `date_night_pushes` | P6B. Who got Friday's "Date night is on" (once per Friday) |
 | `mixers`, `mixer_registrations` | `capacity`, `price_kobo`, gender balance. Registrations: `status` (`offered`/`paid`/`waitlisted`/`expired`). |
 | `payments` | `reference` unique, `kind`, `amount_kobo`, `status`. `paystack_events(event_id unique)` makes webhooks apply exactly once. |
 | `subscriptions`, `entitlements`, `super_like_credits`, `boosts` | P7 |

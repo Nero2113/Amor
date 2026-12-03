@@ -8,24 +8,26 @@ import { sampleCheckIn } from "@/components/events/sample";
 /** Design preview: made-up Lagos events; the code K7MQ3P checks in. Nothing is saved. */
 export function SampleWhatsOn({ now }: { now: string }) {
   const events = useMemo<EventCard[]>(() => {
-    const t = (h: number) => new Date(Date.parse(now) + h * 3600000).toISOString();
+    // On the hour, like real events.
+    const hour = Math.floor(Date.parse(now) / 3600000) * 3600000;
+    const t = (h: number) => new Date(hour + h * 3600000).toISOString();
     return [
       {
         id: "e1",
         name: "Afrobeats Night",
-        venue: "Hard Rock Lagos",
+        venue: "The Rooftop VI",
         area: "Victoria Island",
         startsAt: t(-1),
         endsAt: t(3),
         link: "https://lagosvibes.example/afrobeats",
-        description: "Dance all night with DJ Spinall's crew.",
+        description: "Dance all night to the best of Afrobeats.",
         organiser: "Lagos Vibes",
         canCheckIn: true,
       },
       {
         id: "e2",
         name: "Gallery Night",
-        venue: "Nike Art Gallery",
+        venue: "Lekki Art House",
         area: "Lekki Phase 1",
         startsAt: t(48),
         endsAt: t(52),
@@ -37,11 +39,11 @@ export function SampleWhatsOn({ now }: { now: string }) {
       {
         id: "e3",
         name: "Sunday Jazz Brunch",
-        venue: "Terra Kulture",
+        venue: "Island Jazz Lounge",
         area: "Victoria Island",
         startsAt: t(72),
         endsAt: t(76),
-        link: "https://terrakulture.example",
+        link: "https://islandjazz.example",
         description: "Live jazz and small chops.",
         organiser: "Island Jazz Club",
         canCheckIn: false,
