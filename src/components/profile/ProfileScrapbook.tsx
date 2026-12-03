@@ -14,6 +14,8 @@ import { ScrapbookPhotos, type ScrapbookPhoto } from "./ScrapbookPhotos";
  * Anything not filled in yet shows as an empty slot inviting the person to add it.
  */
 export type ScrapbookProfile = {
+  /** "You were both at {event}" (an event you both checked in to, in the last 14 days). */
+  bothAt?: string | null;
   name?: string;
   age?: number;
   area?: string;

@@ -288,6 +288,11 @@
       "title": "Run events on Amor",
       "body": "Organisers put Lagos events on Amor. Apply, and we'll review it.",
       "open": "Organise events"
+    },
+    "events": {
+      "title": "Events",
+      "body": "Lagos events from organisers on Amor.",
+      "open": "What's on"
     }
   },
   "discover": {
@@ -941,5 +946,25 @@
     "posterScan": "Scan to check in",
     "print": "Print poster",
     "failed": "That didn't save. Try again."
+  },
+  "events": {
+    "title": "What's on",
+    "lead": "Lagos events from organisers on Amor. Going? Check in with the event's code when you're there.",
+    "none": "No events coming up yet. Check back soon.",
+    "by": "by {organiser}",
+    "info": "Tickets and info",
+    "checkIn": "Check in",
+    "checkInTitle": "Check in",
+    "codeLabel": "Event code",
+    "codeHint": "6 letters and numbers, on the poster at the event.",
+    "submit": "Check in",
+    "ok": "You're checked in at {event}. Have fun!",
+    "wrong": "That code isn't working right now. Check it, or ask the organiser.",
+    "own": "That's your own event: organisers can't check in to their own events.",
+    "paused": "Too many tries. Wait a little and try again.",
+    "privacy": "Amor never asks where you are. Nobody sees who checked in.",
+    "link": "Events in Lagos",
+    "linkBody": "See what's on and meet people where you already go.",
+    "bothAt": "You were both at {event}"
   }
 }

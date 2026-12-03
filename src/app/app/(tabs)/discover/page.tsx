@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
@@ -108,6 +109,13 @@ export default function Page() {
       <Suspense>
         <MatchingNudge />
       </Suspense>
+      <Link
+        href="/events"
+        className="flex w-fit items-center gap-2 rounded-[3px] bg-surface px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] hover:bg-[#FFE7B8]"
+      >
+        <span aria-hidden="true">🎟️</span> {app.events.link}
+        <span className="text-body-s text-ink-muted max-sm:hidden">· {app.events.linkBody}</span>
+      </Link>
       <Suspense>
         <Cards />
       </Suspense>
