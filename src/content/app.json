@@ -283,6 +283,11 @@
       "title": "Venues",
       "body": "Manage the date spots Amor suggests.",
       "open": "Open venues"
+    },
+    "organise": {
+      "title": "Run events on Amor",
+      "body": "Organisers put Lagos events on Amor. Apply, and we'll review it.",
+      "open": "Organise events"
     }
   },
   "discover": {
@@ -861,6 +866,55 @@
       "overture": "Imported",
       "admin": "Added by staff"
     },
+    "failed": "That didn't save. Try again."
+  },
+  "organise": {
+    "title": "Organise",
+    "applyTitle": "Run events on Amor",
+    "applyLead": "Put your Lagos events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "fields": {
+      "name": "Your name",
+      "organisation": "Organisation or brand",
+      "phone": "Phone",
+      "link": "Link to your events (website or Instagram)",
+      "linkHint": "Starts with https://",
+      "note": "Anything else? (optional)"
+    },
+    "apply": "Apply",
+    "pending": "Thanks! We're reviewing your application. You'll see your events here once you're approved.",
+    "declined": "Your last application wasn't approved: {reason}. You can apply again.",
+    "removed": "You can no longer run events on Amor: {reason}.",
+    "eventsTitle": "Your events",
+    "newEvent": "New event",
+    "noEvents": "No events yet. Create one, then print its poster for the door.",
+    "code": "Check-in code",
+    "checkinsLater": "Check-ins: after the event",
+    "checkins": "Check-ins: {n}",
+    "edit": "Edit",
+    "newCode": "New code",
+    "newCodeHint": "The old code stops working straight away. Reprint the poster.",
+    "poster": "Poster",
+    "cancel": "Cancel event",
+    "cancelled": "Cancelled",
+    "ownNote": "You can't check in to your own events.",
+    "form": {
+      "title": "Event details",
+      "name": "Event name",
+      "venue": "Venue",
+      "area": "Neighbourhood",
+      "date": "Date",
+      "start": "Starts",
+      "length": "How long",
+      "hours": "{n} hours",
+      "link": "Tickets or info (https://)",
+      "description": "About the event (optional)",
+      "save": "Save event",
+      "invalid": "Check the details: the date must be in the next 90 days, at most 18 hours long, and the link must start with https://."
+    },
+    "posterHeading": "Single and here?",
+    "posterBody": "Check in on Amor with this code. If you match with someone who was here too, you'll both see it.",
+    "posterScan": "Scan to check in",
+    "print": "Print poster",
     "failed": "That didn't save. Try again."
   }
 }

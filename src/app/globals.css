@@ -579,3 +579,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Organisers' door poster: when printing, print only the poster. */
+@media print {
+  body:has(.poster) * {
+    visibility: hidden;
+  }
+  .poster,
+  .poster * {
+    visibility: visible;
+  }
+  .poster {
+    position: absolute;
+    inset: 0 auto auto 0;
+    box-shadow: none;
+  }
+}

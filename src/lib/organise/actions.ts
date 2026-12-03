@@ -1,0 +1,103 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import app from "@/content/app.json";
+import { createServerClient } from "@/lib/supabase/server";
+import type { Application, EventFields, OrgEvent, OrganiserStatus } from "./types";
+
+const O = app.organise;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function signedIn() {
+  const supabase = await createServerClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims?.sub) redirect("/sign-in?next=%2Forganise");
+  return supabase;
+}
+
+export async function organiserStatusAction(): Promise<OrganiserStatus> {
+  const supabase = await signedIn();
+  const { data } = await supabase.rpc("my_organiser");
+  const r = (
+    (data ?? []) as { status: NonNullable<OrganiserStatus>["status"]; reason: string | null }[]
+  )[0];
+  return r ?? null;
+}
+
+export async function applyAction(a: Application): Promise<{ ok?: true; error?: string }> {
+  const supabase = await signedIn();
+  const { error } = await supabase.rpc("apply_organiser", { p: a });
+  if (error) return { error: error.code === "23514" ? O.fields.linkHint : O.failed };
+  return { ok: true };
+}
+
+type Row = {
+  id: string;
+  name: string;
+  venue: string;
+  area_id: number;
+  area_name: string;
+  starts_at: string;
+  ends_at: string;
+  link: string;
+  description: string | null;
+  code: string;
+  status: "live" | "cancelled";
+  checkins: number | null;
+};
+
+export async function organiserEventsAction(): Promise<OrgEvent[]> {
+  const supabase = await signedIn();
+  const { data, error } = await supabase.rpc("organiser_events");
+  if (error) return [];
+  return ((data ?? []) as Row[]).map((r) => ({
+    id: r.id,
+    name: r.name,
+    venue: r.venue,
+    areaId: r.area_id,
+    area: r.area_name,
+    startsAt: r.starts_at,
+    endsAt: r.ends_at,
+    link: r.link,
+    description: r.description,
+    code: r.code,
+    status: r.status,
+    checkins: r.checkins,
+  }));
+}
+
+export async function saveEventAction(
+  id: string | null,
+  f: EventFields,
+): Promise<{ ok?: true; error?: string }> {
+  if (id !== null && !UUID.test(id)) return { error: O.failed };
+  const supabase = await signedIn();
+  const { error } = await supabase.rpc("organiser_save_event", {
+    p_event: id,
+    p: {
+      name: f.name,
+      venue: f.venue,
+      area_id: f.areaId,
+      starts_at: f.startsAt,
+      ends_at: f.endsAt,
+      link: f.link,
+      description: f.description,
+    },
+  });
+  if (error) return { error: error.code === "23514" ? O.form.invalid : O.failed };
+  return { ok: true };
+}
+
+export async function cancelEventAction(id: string): Promise<{ ok?: true; error?: string }> {
+  if (!UUID.test(id)) return { error: O.failed };
+  const supabase = await signedIn();
+  const { error } = await supabase.rpc("organiser_cancel_event", { p_event: id });
+  return error ? { error: O.failed } : { ok: true };
+}
+
+export async function newCodeAction(id: string): Promise<{ code?: string; error?: string }> {
+  if (!UUID.test(id)) return { error: O.failed };
+  const supabase = await signedIn();
+  const { data, error } = await supabase.rpc("organiser_new_code", { p_event: id });
+  return error ? { error: O.failed } : { code: data as string };
+}
