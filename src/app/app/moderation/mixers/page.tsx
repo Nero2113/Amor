@@ -4,11 +4,14 @@ import { Suspense } from "react";
 import { MixerAdmin } from "@/components/moderation/MixerAdmin";
 import app from "@/content/app.json";
 import {
+  addMixerPhotoAction,
   adminMixersAction,
   attentionAction,
   cancelMixerAction,
   doorListAction,
   loadMixerAction,
+  orderMixerPhotosAction,
+  removeMixerPhotoAction,
   removeTicketAction,
   retryRefundAction,
   saveMixerAction,
@@ -40,6 +43,9 @@ async function Body() {
         removeTicket: removeTicketAction,
         attention: attentionAction,
         retryRefund: retryRefundAction,
+        addPhoto: addMixerPhotoAction,
+        removePhoto: removeMixerPhotoAction,
+        orderPhotos: orderMixerPhotosAction,
       }}
     />
   );

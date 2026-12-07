@@ -772,7 +772,17 @@
         "vipSit": "Can ask to sit with someone",
         "feeNote": "Members pay the price plus Paystack's fee.",
         "save": "Save mixer",
-        "saved": "Saved."
+        "saved": "Saved.",
+        "short": "Short description (one line for What's on)",
+        "long": "Long description (for the mixer page)",
+        "pictures": "Pictures (up to 6; the first is the cover)",
+        "picturesNote": "Use venue, food and décor shots. Only include people who have agreed.",
+        "addPicture": "Add a picture",
+        "moveEarlier": "Move earlier",
+        "removePicture": "Remove picture",
+        "saveFirst": "Save the mixer first, then add pictures.",
+        "uploading": "Uploading…",
+        "full": "That's 6 pictures: remove one to add another."
       },
       "doorLink": "Door",
       "attention": {
@@ -1158,6 +1168,8 @@
       "requested": "Refund requested. It's on its way, fee included."
     },
     "back": "Back to What's on",
-    "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do."
+    "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do.",
+    "about": "About the night",
+    "picture": "Picture {n} of {mixer}"
   }
 }

@@ -105,3 +105,30 @@ test("staff see payments that need a person and can retry a failed refund (previ
   await row.getByRole("button", { name: A.attention.retry }).click();
   await expect(row).toContainText(A.attention.retried);
 });
+
+test("the editor: short and long descriptions, and pictures to reorder or remove (preview)", async ({
+  page,
+}, testInfo) => {
+  await page.goto(`${APP}/moderation/mixers/sample`);
+  await page
+    .getByTestId("admin-mixer")
+    .filter({ hasText: "December Mixer" })
+    .getByRole("button", { name: A.edit.replace("{mixer}", "December Mixer") })
+    .click();
+  const form = page.getByRole("dialog", { name: A.form.title });
+  await expect(form.getByLabel(A.form.short)).toHaveAttribute("maxlength", "120");
+  await expect(form.getByLabel(A.form.long)).toHaveAttribute("maxlength", "2000");
+  await expect(form.getByText(A.form.picturesNote)).toBeVisible();
+  const pics = form.getByTestId("admin-photo");
+  await expect(pics).toHaveCount(2);
+  const second = await pics.nth(1).getByRole("img").getAttribute("src");
+  await pics.nth(1).getByRole("button", { name: A.form.moveEarlier }).click();
+  await expect(pics.nth(0).getByRole("img")).toHaveAttribute("src", second!);
+  await pics.nth(1).getByRole("button", { name: A.form.removePicture }).click();
+  await expect(pics).toHaveCount(1);
+  await page.screenshot({
+    path: `screenshots/mixer-editor-photos-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
+  expect(await serious(page)).toEqual([]);
+});

@@ -39,9 +39,17 @@ export function WhatsOn({
               data-testid="mixer"
               className="relative -rotate-[0.4deg] rounded-[6px] bg-ink-brand p-4 text-app shadow-[0_6px_18px_rgba(46,10,20,0.25)]"
             >
-              <span className="absolute -top-3 right-4 rotate-3 rounded-[3px] bg-[#FFD66B] px-3 py-1 text-label-s text-ink shadow">
+              <span className="absolute -top-3 right-4 z-10 rotate-3 rounded-[3px] bg-[#FFD66B] px-3 py-1 text-label-s text-ink shadow">
                 {app.mixers.badge}
               </span>
+              {m.coverUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={m.coverUrl}
+                  alt={m.name}
+                  className="mb-3 aspect-[16/9] w-full rotate-[0.6deg] rounded-[2px] bg-white object-cover p-1.5 shadow-[0_4px_10px_rgba(0,0,0,0.3)]"
+                />
+              )}
               <a
                 href={`/mixers/${m.id}`}
                 className="text-heading-m underline decoration-dashed underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
@@ -51,6 +59,7 @@ export function WhatsOn({
               <p className="text-body-s opacity-90">
                 {m.venue} · {m.area} · {lagosLabel(m.startsAt)}
               </p>
+              {m.shortDescription && <p className="text-body-m">{m.shortDescription}</p>}
               <p className="text-label-m">{E.mixerFrom.replace("{price}", naira(m.fromKobo))}</p>
             </li>
           ))}

@@ -19,6 +19,16 @@ export function sampleMixer(now: string): MixerSummary {
     startsAt: new Date(hour + 11 * 86400000 + 6 * 3600000).toISOString(),
     endsAt: new Date(hour + 11 * 86400000 + 11 * 3600000).toISOString(),
     fromKobo: 1000000,
+    shortDescription: "Rooftop drinks, small chops and good music",
+    description:
+      "Join other Amor members on a rooftop in Ikoyi for an easy evening: welcome drinks, small chops, a DJ and a few light games to get everyone talking.\n\nDress code: smart casual.",
+    // Scenery only in previews.
+    coverUrl: "/samples/lagoon-wide.jpg",
+    photos: [
+      { id: "s1", url: "/samples/lagoon-wide.jpg", width: 1600, height: 900 },
+      { id: "s2", url: "/samples/palm-tall.jpg", width: 800, height: 1400 },
+      { id: "s3", url: "/samples/lagoon-wide.jpg", width: 1600, height: 900 },
+    ],
   };
 }
 

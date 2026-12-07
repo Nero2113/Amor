@@ -2,12 +2,16 @@
 
 import { notFound } from "next/navigation";
 import app from "@/content/app.json";
+import { PhotoError, processPhoto } from "@/lib/photos/process";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
+import { loadMixerPhotos } from "./data";
 import type {
   AdminMixer,
   AttentionPayment,
   DoorRow,
   MixerFields,
+  MixerPhoto,
   Result,
   ScanResult,
 } from "./types";
@@ -54,6 +58,7 @@ export async function loadMixerAction(id: string): Promise<MixerFields | null> {
     starts_at: string;
     ends_at: string;
     description: string | null;
+    short_description: string | null;
     classes: {
       id: string;
       name: string;
@@ -74,6 +79,8 @@ export async function loadMixerAction(id: string): Promise<MixerFields | null> {
     startsAt: m.starts_at,
     endsAt: m.ends_at,
     description: m.description ?? "",
+    shortDescription: m.short_description ?? "",
+    photos: await loadMixerPhotos(supabase, id),
     classes: m.classes.map((c) => ({
       id: c.id,
       name: c.name,
@@ -104,6 +111,7 @@ export async function saveMixerAction(
       starts_at: f.startsAt,
       ends_at: f.endsAt,
       description: f.description,
+      short_description: f.shortDescription,
       classes: f.classes.map((c) => ({
         id: c.id,
         name: c.name,
@@ -191,4 +199,67 @@ export async function retryRefundAction(reference: string): Promise<Result> {
   if (!/^amor_[0-9a-f]{32}$/.test(reference)) return { error: A.failed };
   const supabase = await admin();
   return err((await supabase.rpc("admin_retry_refund", { p_reference: reference })).error);
+}
+
+type PhotoResult = { photos?: MixerPhoto[]; error?: string };
+
+/** Admins: process a picture (upright, ≤ 1600 px, WebP, all metadata removed), store it in the mixer's folder,
+ *  then record it; if recording fails (not an admin, 6 already), the file is deleted again. */
+export async function addMixerPhotoAction(mixerId: string, form: FormData): Promise<PhotoResult> {
+  if (!UUID.test(mixerId)) return { error: A.failed };
+  const supabase = await admin();
+  const { error: notAdmin } = await supabase.rpc("admin_mixer", { p_id: mixerId });
+  if (notAdmin) return { error: A.failed };
+  const file = form.get("photo");
+  if (!(file instanceof File)) return { error: A.failed };
+  let photo;
+  try {
+    photo = await processPhoto(Buffer.from(await file.arrayBuffer()));
+  } catch (e) {
+    return { error: e instanceof PhotoError ? e.message : A.failed };
+  }
+  const store = createAdminClient();
+  if (!store) return { error: A.failed };
+  const path = `${mixerId}/${crypto.randomUUID()}.webp`;
+  const { error: upErr } = await store.storage
+    .from("mixer-photos")
+    .upload(path, photo.data, { contentType: photo.contentType });
+  if (upErr) return { error: A.failed };
+  const { error } = await supabase.rpc("admin_add_mixer_photo", {
+    p_mixer: mixerId,
+    p_path: path,
+    p_width: photo.width,
+    p_height: photo.height,
+  });
+  if (error) {
+    await store.storage.from("mixer-photos").remove([path]);
+    return { error: error.code === "P0001" ? A.form.full : A.failed };
+  }
+  return { photos: await loadMixerPhotos(supabase, mixerId) };
+}
+
+export async function removeMixerPhotoAction(
+  mixerId: string,
+  photoId: string,
+): Promise<PhotoResult> {
+  if (!UUID.test(mixerId) || !UUID.test(photoId)) return { error: A.failed };
+  const supabase = await admin();
+  const { data, error } = await supabase.rpc("admin_remove_mixer_photo", { p_photo: photoId });
+  if (error) return { error: A.failed };
+  await createAdminClient()
+    ?.storage.from("mixer-photos")
+    .remove([String(data)]);
+  return { photos: await loadMixerPhotos(supabase, mixerId) };
+}
+
+export async function orderMixerPhotosAction(mixerId: string, ids: string[]): Promise<PhotoResult> {
+  if (!UUID.test(mixerId) || ids.length > 6 || !ids.every((id) => UUID.test(id)))
+    return { error: A.failed };
+  const supabase = await admin();
+  const { error } = await supabase.rpc("admin_order_mixer_photos", {
+    p_mixer: mixerId,
+    p_ids: ids,
+  });
+  if (error) return { error: A.failed };
+  return { photos: await loadMixerPhotos(supabase, mixerId) };
 }

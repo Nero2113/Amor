@@ -7,7 +7,14 @@ export type MixerSummary = {
   startsAt: string;
   endsAt: string;
   fromKobo: number;
+  /** One line for What's on (≤ 120). */
+  shortDescription?: string | null;
+  /** The full story for the mixer page (≤ 2,000, paragraphs). */
+  description?: string | null;
+  coverUrl?: string | null;
+  photos?: MixerPhoto[];
 };
+export type MixerPhoto = { id: string; url: string; width: number; height: number };
 export type MixerClass = {
   id: string;
   name: string;
@@ -119,7 +126,10 @@ export type MixerFields = {
   startsAt: string;
   endsAt: string;
   description: string;
+  shortDescription: string;
   classes: ClassFields[];
+  /** Pictures already saved (managed separately from Save). */
+  photos?: MixerPhoto[];
 };
 export type DoorRow = {
   ticketId: string;
@@ -150,6 +160,15 @@ export type MixerAdminActions = {
   door: (id: string) => Promise<DoorRow[]>;
   scan: (mixerId: string, token: string) => Promise<ScanResult>;
   attention: () => Promise<AttentionPayment[]>;
+  addPhoto: (mixerId: string, form: FormData) => Promise<{ photos?: MixerPhoto[]; error?: string }>;
+  removePhoto: (
+    mixerId: string,
+    photoId: string,
+  ) => Promise<{ photos?: MixerPhoto[]; error?: string }>;
+  orderPhotos: (
+    mixerId: string,
+    ids: string[],
+  ) => Promise<{ photos?: MixerPhoto[]; error?: string }>;
   retryRefund: (reference: string) => Promise<Result>;
   removeTicket: (ticketId: string, reason: string) => Promise<Result>;
 };

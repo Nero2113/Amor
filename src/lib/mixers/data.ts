@@ -1,13 +1,37 @@
 import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { createServerClient } from "@/lib/supabase/server";
-import type { Guest, MixerClass, MixerSummary, MyTicket, Purchase, SitRequest } from "./types";
+import type {
+  Guest,
+  MixerClass,
+  MixerPhoto,
+  MixerSummary,
+  MyTicket,
+  Purchase,
+  SitRequest,
+} from "./types";
 
 type Supabase = Awaited<ReturnType<typeof createServerClient>>;
+
+/** Short links to mixer pictures. The bucket has no member access: call this only with paths a database
+ *  function has just returned for this member (mixers_on, mixer_photos). */
+export async function signMixerPhotos(paths: string[]): Promise<Map<string, string>> {
+  const admin = createAdminClient();
+  if (!admin || paths.length === 0) return new Map();
+  const { data } = await admin.storage.from("mixer-photos").createSignedUrls(paths, 60 * 60);
+  const links = new Map<string, string>();
+  for (const x of data ?? []) if (x.path && x.signedUrl) links.set(x.path, x.signedUrl);
+  return links;
+}
 
 export async function loadMixersOn(supabase: Supabase): Promise<MixerSummary[]> {
   const { data, error } = await supabase.rpc("mixers_on");
   if (error) throw new Error(`mixers: ${error.code}`);
-  return ((data ?? []) as Record<string, unknown>[]).map((m) => ({
+  const rows = (data ?? []) as Record<string, unknown>[];
+  const links = await signMixerPhotos(
+    rows.map((m) => m.cover_path as string | null).filter((p): p is string => !!p),
+  );
+  return rows.map((m) => ({
     id: String(m.id),
     name: String(m.name),
     venue: String(m.venue),
@@ -15,7 +39,25 @@ export async function loadMixersOn(supabase: Supabase): Promise<MixerSummary[]> 
     startsAt: String(m.starts_at),
     endsAt: String(m.ends_at),
     fromKobo: Number(m.from_kobo),
+    shortDescription: (m.short_description as string | null) ?? null,
+    description: (m.description as string | null) ?? null,
+    coverUrl: links.get(m.cover_path as string) ?? null,
   }));
+}
+
+export async function loadMixerPhotos(supabase: Supabase, mixerId: string): Promise<MixerPhoto[]> {
+  const { data, error } = await supabase.rpc("mixer_photos", { p_mixer: mixerId });
+  if (error) return [];
+  const rows = (data ?? []) as {
+    id: string;
+    storage_path: string;
+    width: number;
+    height: number;
+  }[];
+  const links = await signMixerPhotos(rows.map((r) => r.storage_path));
+  return rows
+    .filter((r) => links.has(r.storage_path))
+    .map((r) => ({ id: r.id, url: links.get(r.storage_path)!, width: r.width, height: r.height }));
 }
 
 export async function loadClasses(supabase: Supabase, mixerId: string): Promise<MixerClass[]> {
@@ -60,7 +102,8 @@ export async function loadMyTickets(supabase: Supabase): Promise<MyTicket[]> {
 
 /** A mixer's details for its page (null when it isn't on: cancelled, ended, or another city). */
 export async function loadMixer(supabase: Supabase, id: string): Promise<MixerSummary | null> {
-  return (await loadMixersOn(supabase)).find((m) => m.id === id) ?? null;
+  const mixer = (await loadMixersOn(supabase)).find((m) => m.id === id);
+  return mixer ? { ...mixer, photos: await loadMixerPhotos(supabase, id) } : null;
 }
 
 async function photoLinks(supabase: Supabase, paths: (string | null)[]) {

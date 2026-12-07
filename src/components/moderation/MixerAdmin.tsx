@@ -15,6 +15,7 @@ import {
   type ClassFields,
   type MixerAdminActions,
   type MixerFields,
+  type MixerPhoto,
 } from "@/lib/mixers/types";
 
 const A = app.moderation.mixers;
@@ -50,6 +51,7 @@ export function MixerAdmin({
     startsAt: "",
     endsAt: "",
     description: "",
+    shortDescription: "",
     classes: [newClass()],
   });
   return (
@@ -326,14 +328,24 @@ function MixerForm({
           </label>
         </div>
         <label className="flex flex-col gap-1 text-label-m text-ink">
-          {F.description}
+          {F.short}
+          <input
+            className={input}
+            maxLength={120}
+            value={f.shortDescription}
+            onChange={(e) => set({ shortDescription: e.target.value })}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-label-m text-ink">
+          {F.long}
           <textarea
-            className={cn(input, "min-h-20 py-2")}
-            maxLength={500}
+            className={cn(input, "min-h-32 py-2")}
+            maxLength={2000}
             value={f.description}
             onChange={(e) => set({ description: e.target.value })}
           />
         </label>
+        <Pictures mixerId={savedId} mixerName={f.name} initial={f.photos ?? []} actions={actions} />
         <fieldset className="flex flex-col gap-3">
           <legend className="text-label-l text-ink">{F.classes}</legend>
           <p className="text-body-s text-ink-muted">{F.feeNote}</p>
@@ -548,5 +560,106 @@ function Attention({ actions }: { actions: MixerAdminActions }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** The mixer's pictures (saved straight away, apart from "Save mixer"): add, move earlier, remove. */
+function Pictures({
+  mixerId,
+  mixerName,
+  initial,
+  actions,
+}: {
+  mixerId: string | null;
+  mixerName: string;
+  initial: MixerPhoto[];
+  actions: MixerAdminActions;
+}) {
+  const [photos, setPhotos] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const run = async (step: () => Promise<{ photos?: MixerPhoto[]; error?: string }>) => {
+    setBusy(true);
+    setError(undefined);
+    const r = await step();
+    if (r.error) setError(r.error);
+    else if (r.photos) setPhotos(r.photos);
+    setBusy(false);
+  };
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="text-label-l text-ink">{F.pictures}</legend>
+      <p className="rounded-[3px] bg-[#FFE7B8] p-3 text-body-s text-ink">{F.picturesNote}</p>
+      {!mixerId ? (
+        <p className="text-body-s text-ink-muted">{F.saveFirst}</p>
+      ) : (
+        <>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {photos.map((p, i) => (
+              <li
+                key={p.id}
+                data-testid="admin-photo"
+                className="flex flex-col gap-1 rounded-[3px] bg-white p-1.5 shadow"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={p.url}
+                  alt={app.mixers.picture
+                    .replace("{n}", String(i + 1))
+                    .replace("{mixer}", mixerName)}
+                  className="aspect-[4/3] w-full rounded-[2px] object-cover"
+                />
+                <div className="flex flex-wrap gap-1">
+                  {i > 0 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        const ids = photos.map((x) => x.id);
+                        [ids[i - 1], ids[i]] = [ids[i]!, ids[i - 1]!];
+                        void run(() => actions.orderPhotos(mixerId, ids));
+                      }}
+                    >
+                      {F.moveEarlier}
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => void run(() => actions.removePhoto(mixerId, p.id))}
+                  >
+                    {F.removePicture}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {photos.length < 6 ? (
+            <label className="flex flex-col gap-1 text-label-m text-ink">
+              {busy ? F.uploading : F.addPicture}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={busy}
+                className="text-body-s"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  const form = new FormData();
+                  form.set("photo", file);
+                  void run(() => actions.addPhoto(mixerId, form));
+                }}
+              />
+            </label>
+          ) : (
+            <p className="text-body-s text-ink-muted">{F.full}</p>
+          )}
+          <FormError message={error} />
+        </>
+      )}
+    </fieldset>
   );
 }

@@ -128,3 +128,23 @@ test("a payment that arrived after the place had gone explains the refund (previ
   await expect(page.getByRole("status")).toHaveText(M.lateRefund, { timeout: 10_000 });
   await expect(page.getByTestId("ticket")).toHaveCount(0);
 });
+
+test("pictures and descriptions: a cover and one line in What's on, the full story on the mixer page (preview)", async ({
+  page,
+}, testInfo) => {
+  await page.goto(`${APP}/events/sample`);
+  const card = page.getByTestId("mixer").first();
+  await expect(card.getByRole("img", { name: "December Mixer" })).toBeVisible();
+  await expect(card).toContainText("Rooftop drinks, small chops and good music");
+  await page.goto(`${APP}/mixers/sample`);
+  await expect(page.getByTestId("mixer-photo")).toHaveCount(3);
+  const about = page.getByTestId("mixer-about");
+  await expect(about.locator("p")).toHaveCount(2);
+  await expect(about).toContainText("Dress code: smart casual.");
+  await page.screenshot({
+    path: `screenshots/mixer-photos-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
+  expect(await serious(page)).toEqual([]);
+  await noSideways(page);
+});

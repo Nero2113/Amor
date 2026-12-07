@@ -96,6 +96,53 @@ export function MixerPage({
         <p className="text-label-l">{lagosLabel(mixer.startsAt)}</p>
       </header>
 
+      {(mixer.photos?.length ?? 0) > 0 && (
+        <ul
+          aria-label={mixer.name}
+          // Scrolls sideways on phones: focusable so it can be scrolled from a keyboard (axe).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-1 pb-3 lg:mx-0 lg:px-0"
+        >
+          {mixer.photos!.map((p, i) => (
+            <li
+              key={p.id}
+              data-testid="mixer-photo"
+              className={cn(
+                "w-[min(78vw,20rem)] shrink-0 snap-start bg-white p-2 pb-6 shadow-[0_6px_16px_rgba(46,10,20,0.18)]",
+                i % 2 ? "rotate-[1.2deg]" : "-rotate-[1.2deg]",
+              )}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={p.url}
+                alt={M.picture.replace("{n}", String(i + 1)).replace("{mixer}", mixer.name)}
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {mixer.description && (
+        <section
+          data-testid="mixer-about"
+          aria-labelledby="mixer-about"
+          className="flex flex-col gap-2"
+        >
+          <h2 id="mixer-about" className="text-heading-m text-ink">
+            {M.about}
+          </h2>
+          {mixer.description
+            .split(/\n\s*\n/)
+            .filter((para) => para.trim())
+            .map((para, i) => (
+              <p key={i} className="text-body-m whitespace-pre-line text-ink">
+                {para.trim()}
+              </p>
+            ))}
+        </section>
+      )}
+
       {confirming && (
         <p role="status" className="rounded-[3px] bg-[#FFE7B8] px-4 py-3 text-label-m text-ink">
           {waitedLong ? M.stillConfirming : M.confirming}

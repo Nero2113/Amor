@@ -21,7 +21,12 @@ export function SampleMixerAdmin({ now }: { now: string }) {
       areaId: 1,
       startsAt: new Date(hour + 11 * 86400000).toISOString(),
       endsAt: new Date(hour + 11 * 86400000 + 5 * 3600000).toISOString(),
-      description: "",
+      description: "Join us on the roof.\n\nDress code: smart casual.",
+      shortDescription: "Rooftop drinks, small chops and good music",
+      photos: [
+        { id: "p1", url: "/samples/lagoon-wide.jpg", width: 1600, height: 900 },
+        { id: "p2", url: "/samples/palm-tall.jpg", width: 800, height: 1400 },
+      ],
       classes: [
         {
           id: "c1",
@@ -107,6 +112,17 @@ export function SampleMixerAdmin({ now }: { now: string }) {
         },
       ],
       retryRefund: async () => ({}),
+      addPhoto: async () => ({ error: "Pictures aren't saved in the preview." }),
+      removePhoto: async (id, photoId) => {
+        const f = db.fields[id];
+        if (f) f.photos = (f.photos ?? []).filter((p) => p.id !== photoId);
+        return { photos: f?.photos ?? [] };
+      },
+      orderPhotos: async (id, ids) => {
+        const f = db.fields[id];
+        if (f) f.photos = ids.map((x) => f.photos!.find((p) => p.id === x)!);
+        return { photos: f?.photos ?? [] };
+      },
     };
   }, [now]);
   return (
