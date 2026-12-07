@@ -1,0 +1,483 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useState } from "react";
+import { Sheet } from "@/components/discover/Sheet";
+import { FormError } from "@/components/onboarding/SubmitButton";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
+import app from "@/content/app.json";
+import { lagosLabel } from "@/lib/dates/times";
+import type { AdminMixer, ClassFields, MixerAdminActions, MixerFields } from "@/lib/mixers/types";
+
+const A = app.moderation.mixers;
+const F = A.form;
+type Area = { id: number; name: string };
+const HOUR = 3600000;
+const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m disabled:opacity-60";
+
+/** Design: Mixers (staff). Amor's own mixers as plain staff cards: sold count, edit, the door, cancel. */
+export function MixerAdmin({
+  actions,
+  areas,
+  doorHref = (id: string) => `/moderation/mixers/${id}/door`,
+}: {
+  actions: MixerAdminActions;
+  areas: Area[];
+  doorHref?: (id: string) => string;
+}) {
+  const [mixers, setMixers] = useState<AdminMixer[]>([]);
+  const [editing, setEditing] = useState<{ id: string | null; fields: MixerFields } | null>(null);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void actions.list().then((m) => live && setMixers(m));
+    return () => {
+      live = false;
+    };
+  }, [actions, version]);
+  const blank = (): MixerFields => ({
+    name: "",
+    venue: "",
+    areaId: areas[0]?.id ?? 0,
+    startsAt: "",
+    endsAt: "",
+    description: "",
+    classes: [newClass()],
+  });
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-heading-l text-ink">{A.title}</h1>
+          <p className="text-body-m text-ink-muted">{A.lead}</p>
+        </div>
+        <Button
+          type="button"
+          variant="gold"
+          onClick={() => setEditing({ id: null, fields: blank() })}
+        >
+          + {A.new}
+        </Button>
+      </div>
+      {mixers.length === 0 ? (
+        <p className="text-body-m text-ink-muted">{A.none}</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {mixers.map((m) => (
+            <MixerRow
+              key={m.id}
+              m={m}
+              doorHref={doorHref(m.id)}
+              onEdit={async () => {
+                const fields = await actions.load(m.id);
+                if (fields) setEditing({ id: m.id, fields });
+              }}
+              onCancel={async (reason) => {
+                const r = await actions.cancel(m.id, reason);
+                if (!r.error)
+                  setMixers((all) =>
+                    all.map((x) => (x.id === m.id ? { ...x, status: "cancelled" } : x)),
+                  );
+                return r;
+              }}
+            />
+          ))}
+        </ul>
+      )}
+      <MixerForm
+        key={editing ? (editing.id ?? "new") : "none"}
+        editing={editing}
+        areas={areas}
+        actions={actions}
+        onClose={() => {
+          setEditing(null);
+          setVersion((v) => v + 1);
+        }}
+      />
+    </div>
+  );
+}
+
+function MixerRow({
+  m,
+  doorHref,
+  onEdit,
+  onCancel,
+}: {
+  m: AdminMixer;
+  doorHref: string;
+  onEdit: () => void;
+  onCancel: (reason: string) => Promise<{ error?: string }>;
+}) {
+  const id = useId();
+  const [cancelling, setCancelling] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string>();
+  return (
+    <li
+      data-testid="admin-mixer"
+      className={cn(
+        "flex flex-col gap-2 rounded-[4px] bg-surface p-4 shadow-[0_1px_4px_rgba(46,10,20,0.1)]",
+        m.status === "cancelled" && "opacity-70",
+      )}
+    >
+      <p className="text-label-l text-ink">{m.name}</p>
+      <p className="text-body-s text-ink-muted">
+        {m.venue} · {lagosLabel(m.startsAt)}
+      </p>
+      <p className="text-body-s text-ink">
+        {m.status === "cancelled"
+          ? A.cancelled
+          : A.sold.replace("{sold}", String(m.sold)).replace("{places}", String(m.places))}
+      </p>
+      {m.status === "live" && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            aria-label={A.edit.replace("{mixer}", m.name)}
+            onClick={onEdit}
+          >
+            ✎
+          </Button>
+          <Link
+            href={doorHref}
+            className="inline-flex min-h-11 items-center px-2 text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+          >
+            {A.doorLink}
+          </Link>
+          <Button type="button" variant="ghost" onClick={() => setCancelling(true)}>
+            {A.cancel}
+          </Button>
+        </div>
+      )}
+      {cancelling && m.status === "live" && (
+        <div className="flex flex-col gap-2 rounded-[4px] bg-[#FFD9CC] p-3">
+          <p className="text-body-s text-ink">{A.cancelNote}</p>
+          <label htmlFor={`${id}-reason`} className="text-label-m text-ink">
+            {A.cancelReason}
+          </label>
+          <input
+            id={`${id}-reason`}
+            className={input}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
+          <FormError message={error} />
+          <Button
+            type="button"
+            variant="secondary"
+            className="self-start"
+            disabled={!reason.trim()}
+            onClick={() =>
+              void onCancel(reason).then((r) =>
+                r.error ? setError(r.error) : setCancelling(false),
+              )
+            }
+          >
+            {A.cancelConfirm}
+          </Button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+const newClass = (): ClassFields => ({
+  name: "",
+  priceKobo: 0,
+  places: null,
+  placesMen: null,
+  placesWomen: null,
+  perks: [],
+  vipSee: false,
+  vipSit: false,
+});
+
+/** "2026-12-19T17:00:00Z" ↔ "2026-12-19T18:00" (Lagos is UTC+1 all year). */
+const toLocal = (iso: string) =>
+  iso ? new Date(Date.parse(iso) + HOUR).toISOString().slice(0, 16) : "";
+const fromLocal = (v: string) => new Date(`${v}:00+01:00`).toISOString();
+
+function MixerForm({
+  editing,
+  areas,
+  actions,
+  onClose,
+}: {
+  editing: { id: string | null; fields: MixerFields } | null;
+  areas: Area[];
+  actions: MixerAdminActions;
+  onClose: () => void;
+}) {
+  const id = useId();
+  const f0 = editing?.fields;
+  const [f, setF] = useState<MixerFields | undefined>(f0);
+  const [starts, setStarts] = useState(f0 ? toLocal(f0.startsAt) : "");
+  const [hours, setHours] = useState(
+    f0 && f0.startsAt && f0.endsAt
+      ? Math.round((Date.parse(f0.endsAt) - Date.parse(f0.startsAt)) / HOUR)
+      : 5,
+  );
+  const [savedId, setSavedId] = useState<string | null>(editing?.id ?? null);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string>();
+  if (!f) return null;
+  const sold = f.classes.some((c) => (c.sold ?? 0) > 0);
+  const set = (patch: Partial<MixerFields>) => {
+    setSaved(false);
+    setF({ ...f, ...patch });
+  };
+  const setClass = (i: number, patch: Partial<ClassFields>) =>
+    set({ classes: f.classes.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
+  const num = (v: string) => (v === "" ? null : Math.max(0, Math.floor(Number(v))));
+  return (
+    <Sheet open={!!editing} onClose={onClose} label={F.title}>
+      <form
+        className="flex flex-col gap-3 px-5 pt-12 pb-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setError(undefined);
+          if (!starts) return setError(A.invalid);
+          const s = fromLocal(starts);
+          void actions
+            .save(savedId, {
+              ...f,
+              startsAt: s,
+              endsAt: new Date(Date.parse(s) + hours * HOUR).toISOString(),
+            })
+            .then((r) => {
+              if (r.error) setError(r.error);
+              else {
+                setSaved(true);
+                setSavedId(r.id ?? savedId);
+              }
+            });
+        }}
+      >
+        <h2 className="text-heading-m text-ink">{F.title}</h2>
+        {sold && (
+          <p className="rounded-[3px] bg-[#FFE7B8] p-3 text-body-s text-ink">{A.changedNote}</p>
+        )}
+        <label className="flex flex-col gap-1 text-label-m text-ink">
+          {F.name}
+          <input className={input} value={f.name} onChange={(e) => set({ name: e.target.value })} />
+        </label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 text-label-m text-ink">
+            {F.venue}
+            <input
+              className={input}
+              value={f.venue}
+              onChange={(e) => set({ venue: e.target.value })}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-label-m text-ink">
+            {F.area}
+            <select
+              className={input}
+              value={f.areaId}
+              onChange={(e) => set({ areaId: Number(e.target.value) })}
+            >
+              {areas.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-label-m text-ink">
+            {F.starts}
+            <input
+              type="datetime-local"
+              className={input}
+              value={starts}
+              onChange={(e) => {
+                setSaved(false);
+                setStarts(e.target.value);
+              }}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-label-m text-ink">
+            {F.hours}
+            <select
+              className={input}
+              value={hours}
+              onChange={(e) => {
+                setSaved(false);
+                setHours(Number(e.target.value));
+              }}
+            >
+              {[2, 3, 4, 5, 6, 8, 10, 12].map((h) => (
+                <option key={h} value={h}>
+                  {F.hoursN.replace("{n}", String(h))}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="flex flex-col gap-1 text-label-m text-ink">
+          {F.description}
+          <textarea
+            className={cn(input, "min-h-20 py-2")}
+            maxLength={500}
+            value={f.description}
+            onChange={(e) => set({ description: e.target.value })}
+          />
+        </label>
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-label-l text-ink">{F.classes}</legend>
+          <p className="text-body-s text-ink-muted">{F.feeNote}</p>
+          {f.classes.map((c, i) => {
+            const locked = (c.sold ?? 0) > 0;
+            const split = c.places === null && (c.placesMen !== null || c.placesWomen !== null);
+            return (
+              <div
+                key={c.id ?? `new-${i}`}
+                data-testid="class-form"
+                className="flex flex-col gap-2 rounded-[4px] bg-surface p-3"
+              >
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1 text-label-m text-ink">
+                    {F.className}
+                    <input
+                      className={input}
+                      value={c.name}
+                      onChange={(e) => setClass(i, { name: e.target.value })}
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-label-m text-ink">
+                    {F.price}
+                    <input
+                      className={input}
+                      inputMode="numeric"
+                      disabled={locked}
+                      value={c.priceKobo ? String(c.priceKobo / 100) : ""}
+                      onChange={(e) =>
+                        setClass(i, {
+                          priceKobo:
+                            Math.round(Number(e.target.value.replace(/[^0-9.]/g, "")) * 100) || 0,
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+                {locked && <p className="text-body-s text-ink-muted">{F.priceLocked}</p>}
+                <label className="flex items-center gap-2 text-label-m text-ink">
+                  <input
+                    type="checkbox"
+                    className="size-5"
+                    checked={split}
+                    onChange={(e) =>
+                      setClass(
+                        i,
+                        e.target.checked
+                          ? { places: null, placesMen: c.places ?? 0, placesWomen: 0 }
+                          : {
+                              places: (c.placesMen ?? 0) + (c.placesWomen ?? 0),
+                              placesMen: null,
+                              placesWomen: null,
+                            },
+                      )
+                    }
+                  />
+                  {F.split}
+                </label>
+                {split ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1 text-label-m text-ink">
+                      {F.men}
+                      <input
+                        className={input}
+                        inputMode="numeric"
+                        value={c.placesMen ?? ""}
+                        onChange={(e) => setClass(i, { placesMen: num(e.target.value) })}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-label-m text-ink">
+                      {F.women}
+                      <input
+                        className={input}
+                        inputMode="numeric"
+                        value={c.placesWomen ?? ""}
+                        onChange={(e) => setClass(i, { placesWomen: num(e.target.value) })}
+                      />
+                    </label>
+                  </div>
+                ) : (
+                  <label className="flex flex-col gap-1 text-label-m text-ink">
+                    {F.places}
+                    <input
+                      className={input}
+                      inputMode="numeric"
+                      value={c.places ?? ""}
+                      onChange={(e) => setClass(i, { places: num(e.target.value) })}
+                    />
+                  </label>
+                )}
+                <label className="flex flex-col gap-1 text-label-m text-ink">
+                  {F.perks}
+                  <textarea
+                    className={cn(input, "min-h-20 py-2")}
+                    value={c.perks.join("\n")}
+                    onChange={(e) => setClass(i, { perks: e.target.value.split("\n").slice(0, 8) })}
+                  />
+                </label>
+                <div className="flex flex-wrap gap-4">
+                  <label className="flex items-center gap-2 text-label-m text-ink">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      checked={c.vipSee}
+                      onChange={(e) => setClass(i, { vipSee: e.target.checked })}
+                    />
+                    {F.vipSee}
+                  </label>
+                  <label className="flex items-center gap-2 text-label-m text-ink">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      checked={c.vipSit}
+                      onChange={(e) => setClass(i, { vipSit: e.target.checked })}
+                    />
+                    {F.vipSit}
+                  </label>
+                </div>
+                {f.classes.length > 1 && !locked && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="self-start"
+                    onClick={() => set({ classes: f.classes.filter((_, j) => j !== i) })}
+                  >
+                    {F.removeClass}
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+          {f.classes.length < 5 && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="self-start"
+              onClick={() => set({ classes: [...f.classes, newClass()] })}
+            >
+              + {F.addClass}
+            </Button>
+          )}
+        </fieldset>
+        <FormError message={error} />
+        {saved && (
+          <p id={`${id}-saved`} role="status" className="text-body-s text-ink-brand">
+            {F.saved}
+          </p>
+        )}
+        <Button type="submit" className="self-end">
+          {F.save}
+        </Button>
+      </form>
+    </Sheet>
+  );
+}

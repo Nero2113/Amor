@@ -24,6 +24,9 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
           >
             {M.organisers.nav}
           </Link>
+          <Link href="/moderation/mixers" className="text-ink underline-offset-4 hover:underline">
+            {M.mixers.nav}
+          </Link>
         </nav>
       </header>
       <main className="flex flex-1 flex-col px-4 py-6 lg:px-8">
