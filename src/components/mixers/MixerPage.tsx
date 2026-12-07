@@ -136,7 +136,7 @@ export function MixerPage({
             .split(/\n\s*\n/)
             .filter((para) => para.trim())
             .map((para, i) => (
-              <p key={i} className="text-body-m whitespace-pre-line text-ink">
+              <p key={i} className="text-body-m break-words whitespace-pre-line text-ink">
                 {para.trim()}
               </p>
             ))}

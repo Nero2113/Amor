@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
+import { preparePhoto } from "@/lib/photos/shrink";
 import {
   naira,
   type AdminMixer,
@@ -581,10 +582,16 @@ function Pictures({
   const run = async (step: () => Promise<{ photos?: MixerPhoto[]; error?: string }>) => {
     setBusy(true);
     setError(undefined);
-    const r = await step();
-    if (r.error) setError(r.error);
-    else if (r.photos) setPhotos(r.photos);
-    setBusy(false);
+    try {
+      const r = await step();
+      if (r.error) setError(r.error);
+      else if (r.photos) setPhotos(r.photos);
+    } catch {
+      // The request itself failed (a file too big for the server, or the connection dropped).
+      setError(A.failed);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <fieldset className="flex flex-col gap-2">
@@ -648,9 +655,13 @@ function Pictures({
                   const file = e.target.files?.[0];
                   e.target.value = "";
                   if (!file) return;
-                  const form = new FormData();
-                  form.set("photo", file);
-                  void run(() => actions.addPhoto(mixerId, form));
+                  void run(async () => {
+                    // Shrunk on the phone first, like profile photos, so big camera files fit.
+                    const prepared = await preparePhoto(file);
+                    const form = new FormData();
+                    form.set("photo", prepared.blob, file.name);
+                    return actions.addPhoto(mixerId, form);
+                  });
                 }}
               />
             </label>

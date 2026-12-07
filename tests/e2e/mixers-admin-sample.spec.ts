@@ -132,3 +132,23 @@ test("the editor: short and long descriptions, and pictures to reorder or remove
   });
   expect(await serious(page)).toEqual([]);
 });
+
+test("a picture upload that fails says so and doesn't leave the editor stuck (preview)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/moderation/mixers/sample`);
+  await page
+    .getByTestId("admin-mixer")
+    .filter({ hasText: "December Mixer" })
+    .getByRole("button", { name: A.edit.replace("{mixer}", "December Mixer") })
+    .click();
+  const form = page.getByRole("dialog", { name: A.form.title });
+  await form.getByLabel(A.form.addPicture).setInputFiles({
+    name: "rooftop.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+  });
+  await expect(form.getByText(A.failed)).toBeVisible();
+  await expect(form.getByLabel(A.form.addPicture)).toBeEnabled();
+  await expect(form.getByRole("button", { name: A.form.removePicture }).first()).toBeEnabled();
+});

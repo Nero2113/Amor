@@ -112,7 +112,10 @@ export function SampleMixerAdmin({ now }: { now: string }) {
         },
       ],
       retryRefund: async () => ({}),
-      addPhoto: async () => ({ error: "Pictures aren't saved in the preview." }),
+      // Like a file too big for the server: the request itself fails.
+      addPhoto: async () => {
+        throw new Error("Body exceeded the size limit");
+      },
       removePhoto: async (id, photoId) => {
         const f = db.fields[id];
         if (f) f.photos = (f.photos ?? []).filter((p) => p.id !== photoId);

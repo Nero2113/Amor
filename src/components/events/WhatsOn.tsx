@@ -59,7 +59,9 @@ export function WhatsOn({
               <p className="text-body-s opacity-90">
                 {m.venue} · {m.area} · {lagosLabel(m.startsAt)}
               </p>
-              {m.shortDescription && <p className="text-body-m">{m.shortDescription}</p>}
+              {m.shortDescription && (
+                <p className="text-body-m break-words">{m.shortDescription}</p>
+              )}
               <p className="text-label-m">{E.mixerFrom.replace("{price}", naira(m.fromKobo))}</p>
             </li>
           ))}

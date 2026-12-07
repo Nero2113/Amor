@@ -1,6 +1,6 @@
 -- Mixer descriptions and pictures (Phase 6C addition, task 1).
 begin;
-select plan(12);
+select plan(18);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-08 12:00:00+01', true);
@@ -68,6 +68,29 @@ select is((select array_agg(storage_path) from public.mixer_photos(pg_temp.v('mx
   'members see the pictures in order');
 select pg_temp.as_user(pg_temp.u('a2'));
 select is((select count(*)::int from public.mixer_photos(pg_temp.v('mx')::uuid)), 0, 'a paused member gets no picture links');
+
+-- Review Focus: who may manage pictures, foreign ids, other folders, other cities.
+reset role;
+insert into public.cities (id, name, active) values ('zz', 'Test city', true) on conflict do nothing;
+insert into public.areas (city_id, name) values ('zz', 'Test area');
+insert into auth.users (id, email) values (pg_temp.u('b1'), 'b1@test.amor');
+insert into public.profiles (id, first_name, dob, gender, interested_in, city_id, area_id, status)
+  values (pg_temp.u('b1'), 'Bo', '1996-01-01', 'woman', '{men}', 'zz', (select id from public.areas where city_id = 'zz'), 'active');
+select pg_temp.as_user(pg_temp.u('d1'));
+insert into kv select 'm2', public.admin_save_mixer(null, pg_temp.mx('Second', 'Second mixer'))::text;
+insert into kv select 'q1', public.admin_add_mixer_photo(pg_temp.v('m2')::uuid, pg_temp.v('m2') || '/1.webp', 10, 10)::text;
+select throws_ok(format($$ select public.admin_order_mixer_photos(%L, (select array_agg(id) from public.mixer_photos(%L)) || %L::uuid) $$,
+  pg_temp.v('mx'), pg_temp.v('mx'), pg_temp.v('q1')), 'P0002', null, 'another mixer''s picture can''t be reordered in');
+select throws_ok(format($$ select public.admin_add_mixer_photo(%L, %L, 10, 10) $$, pg_temp.v('mx'), pg_temp.v('mx') || '/../x.webp'), '23514', null,
+  'no climbing out of the folder');
+select pg_temp.as_user(pg_temp.u('a1'));
+select is((select array_agg(storage_path) from public.mixer_photos(pg_temp.v('mx')::uuid))[1], pg_temp.v('mx') || '/3.webp',
+  'a refused reorder changes nothing');
+select throws_ok(format($$ select public.admin_remove_mixer_photo(%L) $$, pg_temp.v('q1')), '42501', null, 'members can''t remove pictures');
+select throws_ok(format($$ select public.admin_order_mixer_photos(%L, array[%L::uuid]) $$, pg_temp.v('m2'), pg_temp.v('q1')), '42501', null,
+  'or reorder them');
+select pg_temp.as_user(pg_temp.u('b1'));
+select is((select count(*)::int from public.mixer_photos(pg_temp.v('mx')::uuid)), 0, 'a member in another city gets no picture links');
 
 select * from finish();
 rollback;
