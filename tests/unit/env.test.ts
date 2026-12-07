@@ -46,3 +46,20 @@ describe("required environment variables", () => {
     expect(getEnv("APP_HOST", { NODE_ENV: "production", ...full })).toBe("app.amor.example");
   });
 });
+
+describe("Paystack settings", () => {
+  it("production must have the secret key; elsewhere the proxy placeholder is used", async () => {
+    const { paystackSettings } = await import("../../src/lib/env");
+    expect(() => paystackSettings({ NODE_ENV: "production" })).toThrow(/PAYSTACK_SECRET_KEY/);
+    expect(paystackSettings({ NODE_ENV: "development" })).toEqual({
+      apiUrl: "https://api.paystack.co",
+      secret: "proxy-injected",
+    });
+    expect(
+      paystackSettings({
+        PAYSTACK_SECRET_KEY: " sk_test_a ",
+        PAYSTACK_API_URL: "http://127.0.0.1:4010",
+      }),
+    ).toEqual({ apiUrl: "http://127.0.0.1:4010", secret: "sk_test_a" });
+  });
+});
