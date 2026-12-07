@@ -1,0 +1,76 @@
+import app from "@/content/app.json";
+import { jobAllowed } from "@/lib/jobs/secret";
+import { runMixerJob, type MixerPush } from "@/lib/mixers/job";
+import { paystack } from "@/lib/payments/paystack";
+import { markRefund, serverApply } from "@/lib/payments/server";
+import { notify, type NotifyKind } from "@/lib/push/notify";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const KINDS: Record<string, { kind: NotifyKind; copy: { title: string; body: string } }> = {
+  offer: { kind: "mixer_offer", copy: app.push.mixers.offer },
+  offer_reminder: { kind: "mixer_offer_reminder", copy: app.push.mixers.offerReminder },
+  sit: { kind: "mixer_sit", copy: app.push.mixers.sit },
+  sit_yes: { kind: "mixer_sit_yes", copy: app.push.mixers.sitYes },
+  changed: { kind: "mixer_changed", copy: app.push.mixers.changed },
+  cancelled: { kind: "mixer_cancelled", copy: app.push.mixers.cancelled },
+  day: { kind: "mixer_day", copy: app.push.mixers.day },
+};
+
+/**
+ * Every 5 minutes: moves holds and waitlist offers on, sends due mixer pushes (each once), re-checks
+ * payments still waiting after 10 minutes with Paystack, and sends queued refunds.
+ * Called with `Authorization: Bearer <CRON_SECRET>`.
+ */
+export async function POST(request: Request) {
+  if (!jobAllowed(request.headers.get("authorization"), process.env.CRON_SECRET))
+    return Response.json({ error: "not allowed" }, { status: 401 });
+  const admin = createAdminClient();
+  if (!admin) return Response.json({ error: "not configured" }, { status: 503 });
+  const names = new Map<string, string>();
+  const rows = async <T>(fn: string): Promise<T[]> => {
+    const { data, error } = await admin.rpc(fn);
+    if (error) throw new Error(`${fn}: ${error.code}`);
+    return (data ?? []) as T[];
+  };
+  try {
+    const result = await runMixerJob({
+      tick: async () => {
+        const due = await rows<{ user_id: string; kind: string; ref: string; mixer_id: string }>(
+          "mixer_tick",
+        );
+        const ids = [...new Set(due.map((d) => d.mixer_id))];
+        if (ids.length) {
+          const { data } = await admin.from("mixers").select("id, name").in("id", ids);
+          for (const m of (data ?? []) as { id: string; name: string }[]) names.set(m.id, m.name);
+        }
+        return due.map((d) => ({
+          userId: d.user_id,
+          kind: d.kind,
+          ref: d.ref,
+          mixerId: d.mixer_id,
+        }));
+      },
+      push: async (p: MixerPush) => {
+        const k = KINDS[p.kind];
+        if (!k) return;
+        const mixer = names.get(p.mixerId) ?? "your mixer";
+        await notify(p.userId, k.kind, {
+          title: k.copy.title.replace("{mixer}", mixer),
+          body: k.copy.body.replace("{mixer}", mixer),
+          url: `/mixers/${p.mixerId}`,
+        });
+      },
+      toReconcile: async () =>
+        (await rows<{ reference: string }>("payments_to_reconcile")).map((r) => r.reference),
+      applyVerified: serverApply(admin),
+      refundsDue: async () =>
+        (await rows<{ reference: string }>("refunds_due")).map((r) => r.reference),
+      refund: (ref) => paystack().refund(ref),
+      markRefund: (ref, state) => markRefund(admin, ref, state),
+    });
+    return Response.json(result);
+  } catch (e) {
+    console.error(`mixers job: ${(e as Error).message}`);
+    return Response.json({ error: "failed" }, { status: 500 });
+  }
+}

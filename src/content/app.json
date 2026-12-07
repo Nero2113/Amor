@@ -576,6 +576,40 @@
     "dateNight": {
       "title": "It's date night 💃",
       "body": "Fridays 7–11pm: more people swiping, and a game in your chats."
+    },
+    "mixers": {
+      "ticket": {
+        "title": "You're going! 🎟️",
+        "body": "Your ticket for {mixer} is in Amor. Show its QR code at the door."
+      },
+      "offer": {
+        "title": "A place opened up",
+        "body": "A ticket for {mixer} is yours if you want it. You have 24 hours."
+      },
+      "offerReminder": {
+        "title": "2 hours left",
+        "body": "Your place at {mixer} goes to the next person soon."
+      },
+      "sit": {
+        "title": "Someone would like to sit with you",
+        "body": "A VIP guest at {mixer} asked. Say yes or no in Amor."
+      },
+      "sitYes": {
+        "title": "It's a yes 🥂",
+        "body": "You'll be seated together at {mixer}."
+      },
+      "changed": {
+        "title": "{mixer} has changed",
+        "body": "The date, time or venue changed. Can't make it? Ask for a refund within 48 hours."
+      },
+      "cancelled": {
+        "title": "{mixer} is cancelled",
+        "body": "Sorry! Your money is on its way back, fee included."
+      },
+      "day": {
+        "title": "It's mixer day ✨",
+        "body": "{mixer} is tonight. Have your ticket's QR code ready."
+      }
     }
   },
   "moderation": {
@@ -657,6 +691,11 @@
       "removeCheckinsReason": "Why? (for example, the code was posted online)",
       "confirmRemoveCheckins": "Remove check-ins",
       "done": "Done.",
+      "failed": "That didn't save. Try again."
+    },
+    "mixers": {
+      "title": "Mixers",
+      "invalid": "Check the details: the date must be in the next 90 days and at most 18 hours long, and every class needs a name, a price and places.",
       "failed": "That didn't save. Try again."
     }
   },
@@ -974,5 +1013,18 @@
     "link": "Events in Lagos",
     "linkBody": "See what's on and meet people where you already go.",
     "bothAt": "You were both at {event}"
+  },
+  "mixers": {
+    "badge": "Amor Mixer",
+    "title": "Amor Mixers",
+    "failed": "That didn't work. Try again.",
+    "notNow": "That isn't possible right now.",
+    "needEmail": "Paystack needs an email address on your account.",
+    "alreadyHave": "You already have a ticket (or one waiting for payment) for this mixer.",
+    "cantBuy": "Tickets are for members who can see people on Amor.",
+    "paystackDown": "Paystack couldn't be reached. Nothing was charged; try again in a moment.",
+    "vip": {
+      "limit": "You've asked 3 people already, or requests have closed."
+    }
   }
 }

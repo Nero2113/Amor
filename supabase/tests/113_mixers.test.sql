@@ -1,6 +1,6 @@
 -- Amor mixers with ticket classes; the Paystack fee (Phase 6C, task 1).
 begin;
-select plan(12);
+select plan(14);
 
 select set_config('amor.now', '2026-12-08 12:00:00+01', true);
 create or replace function pg_temp.u(n text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000113' || n)::uuid $$;
@@ -45,6 +45,11 @@ select throws_ok($$ select public.admin_save_mixer(null, pg_temp.mx('2026-12-19 
 select pg_temp.as_user(pg_temp.u('c1'));
 select throws_ok($$ select public.admin_save_mixer(null, pg_temp.mx('2026-12-19 18:00+01', '2026-12-19 23:00+01', pg_temp.classes())) $$,
   '42501', null, 'moderators don''t make mixers');
+
+select pg_temp.as_user(pg_temp.u('d1'));
+select is((public.admin_mixer((select id from mx)) -> 'classes' -> 1 ->> 'places_men')::int, 10, 'admins load a mixer with its classes to edit');
+select pg_temp.as_user(pg_temp.u('c1'));
+select throws_ok(format($$ select public.admin_mixer(%L) $$, (select id from mx)), '42501', null, 'only admins');
 
 -- Members see it.
 select pg_temp.as_user(pg_temp.u('a1'));
