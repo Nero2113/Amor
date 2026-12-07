@@ -13,6 +13,7 @@ import { PushCard } from "@/components/settings/PushCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { signOut } from "@/lib/auth/actions";
+import { hasUnusedTickets } from "@/lib/mixers/data";
 import { loadSettings } from "@/lib/settings/data";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -25,12 +26,15 @@ async function Body() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fsettings");
-  const [settings, { data: blocks }, { data: staff }, { data: venues }] = await Promise.all([
-    loadSettings(supabase, uid),
-    supabase.rpc("my_blocks"),
-    supabase.rpc("i_am_staff"),
-    supabase.rpc("i_manage_spots"),
-  ]);
+  const [settings, { data: blocks }, { data: staff }, { data: venues }, unusedTickets] =
+    await Promise.all([
+      loadSettings(supabase, uid),
+      supabase.rpc("my_blocks"),
+      supabase.rpc("i_am_staff"),
+      supabase.rpc("i_manage_spots"),
+      hasUnusedTickets(supabase),
+    ]);
+
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
     id: b.person_id,
     name: b.first_name,
@@ -46,7 +50,7 @@ async function Body() {
           <PushCard />
           <NotificationsCard values={settings.notifications} index={1} />
           <BlockedCard people={blocked} index={2} />
-          <DeleteCard erasesOn={null} index={3} />
+          <DeleteCard erasesOn={null} index={3} unusedTickets={unusedTickets} />
         </>
       )}
       {staff === true && (
@@ -56,6 +60,12 @@ async function Body() {
           </Button>
         </Card>
       )}
+      <Card title={app.settings.purchases.link} index={5}>
+        <p className="text-body-m text-ink-muted">{app.settings.purchases.linkBody}</p>
+        <Button href="/settings/purchases" variant="secondary">
+          {app.settings.purchases.open}
+        </Button>
+      </Card>
       <Card title={app.settings.events.title} index={6}>
         <p className="text-body-m text-ink-muted">{app.settings.events.body}</p>
         <Button href="/events" variant="secondary">

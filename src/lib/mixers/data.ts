@@ -124,3 +124,10 @@ export async function loadPurchases(supabase: Supabase): Promise<Purchase[]> {
       refundedAt: (p.refunded_at as string | null) ?? null,
     }));
 }
+
+/** Does the member hold a paid ticket for a mixer that hasn't ended? (Deleting the account won't refund it.) */
+export async function hasUnusedTickets(supabase: Supabase): Promise<boolean> {
+  const tickets = await loadMyTickets(supabase).catch(() => []);
+  const now = Date.now();
+  return tickets.some((t) => t.status === "paid" && Date.parse(t.endsAt) > now);
+}

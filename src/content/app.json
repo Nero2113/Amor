@@ -261,7 +261,8 @@
       "sure": "Are you sure? Your profile disappears straight away.",
       "cancel": "Not now",
       "pending": "Your account will be erased on {date}. Until then you can keep it.",
-      "kept": "Welcome back. Your account is safe."
+      "kept": "Welcome back. Your account is safe.",
+      "tickets": "Mixer tickets you've bought won't be refunded."
     },
     "signOut": "Sign out",
     "open": "Settings",
@@ -293,6 +294,25 @@
       "title": "Events",
       "body": "Lagos events from organisers on Amor.",
       "open": "What's on"
+    },
+    "purchases": {
+      "title": "Purchases",
+      "link": "Purchases and receipts",
+      "linkBody": "Mixer tickets, with Paystack's reference for each.",
+      "none": "Nothing yet. Mixer tickets you buy show up here.",
+      "price": "Ticket",
+      "fee": "Paystack fee",
+      "total": "Total",
+      "reference": "Reference",
+      "status": {
+        "paid": "Paid",
+        "refund_pending": "Refund on its way",
+        "refund_sent": "Refund on its way",
+        "refunded": "Refunded",
+        "refund_failed": "Refund delayed: we're on it",
+        "mismatch": "Being checked by Amor"
+      },
+      "open": "See purchases"
     }
   },
   "discover": {
@@ -1012,7 +1032,8 @@
     "privacy": "Amor never asks where you are. Nobody sees who checked in.",
     "link": "Events in Lagos",
     "linkBody": "See what's on and meet people where you already go.",
-    "bothAt": "You were both at {event}"
+    "bothAt": "You were both at {event}",
+    "mixerFrom": "Tickets from {price}"
   },
   "mixers": {
     "badge": "Amor Mixer",
@@ -1024,7 +1045,48 @@
     "cantBuy": "Tickets are for members who can see people on Amor.",
     "paystackDown": "Paystack couldn't be reached. Nothing was charged; try again in a moment.",
     "vip": {
-      "limit": "You've asked 3 people already, or requests have closed."
-    }
+      "limit": "You've asked 3 people already, or requests have closed.",
+      "title": "Who's coming",
+      "lead": "Guests who chose to be shown to VIPs.",
+      "none": "No one has chosen to be shown yet. Check back closer to the night.",
+      "ask": "I'd like to sit with {name}",
+      "asked": "Asked",
+      "yes": "Yes",
+      "no": "No thanks",
+      "accepted": "It's a yes! You'll be seated together.",
+      "limitNote": "You can ask up to 3 people. Requests close 2 hours before the start.",
+      "requestsTitle": "Asked to sit with you",
+      "request": "{name}, {age}, would like to sit with you.",
+      "saidYes": "You said yes. Staff will seat you together.",
+      "saidNo": "You said no. They won't be told."
+    },
+    "lead": "Amor's own evenings for members to meet in person. Pick your ticket.",
+    "priceWithFee": "{price} + {fee} fee",
+    "youPay": "You pay {amount}",
+    "perks": "What's included",
+    "buy": "Get a ticket",
+    "join": "Join the waitlist",
+    "waiting": "You're on the waitlist. We'll tell you if a place opens.",
+    "leave": "Leave the waitlist",
+    "offered": "A place is yours until {time}.",
+    "held": "Payment in progress. If you closed Paystack, your place is released within 15 minutes.",
+    "confirming": "Confirming your payment…",
+    "stillConfirming": "Still confirming with Paystack. We'll send you a push as soon as your ticket is ready.",
+    "noRefunds": "Tickets aren't refundable, unless Amor cancels the mixer or changes its date, time or venue.",
+    "ticketTitle": "Your ticket",
+    "showAtDoor": "Show this QR code at the door.",
+    "showToVip": "Show me to VIP guests",
+    "showToVipHint": "VIP guests would see your first name, age and photo, and could ask to sit with you. You choose yes or no.",
+    "removed": "Amor removed this ticket.",
+    "refunded": "Refunded: your money is on its way back, fee included.",
+    "cancelled": "Amor cancelled this mixer. Your money is on its way back, fee included.",
+    "when": "{date}",
+    "changed": {
+      "title": "The date, time or venue changed",
+      "body": "Can't make it any more? You can get your money back until {time}.",
+      "refund": "Get a refund",
+      "requested": "Refund requested. It's on its way, fee included."
+    },
+    "back": "Back to What's on"
   }
 }

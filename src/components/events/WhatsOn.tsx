@@ -7,13 +7,23 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import type { EventCard, EventsActions } from "@/lib/events/types";
+import { naira, type MixerSummary } from "@/lib/mixers/types";
 import { CheckInForm } from "./CheckIn";
 
 const E = app.events;
 const TILT = ["-rotate-1", "rotate-1", "-rotate-[0.5deg]"];
 
 /** Design: What's on. Events as torn tickets: name, venue and area, when, organiser, their link. */
-export function WhatsOn({ events, actions }: { events: EventCard[]; actions: EventsActions }) {
+export function WhatsOn({
+  events,
+  actions,
+  mixers = [],
+}: {
+  events: EventCard[];
+  actions: EventsActions;
+  /** Amor's own mixers, shown first (stamped "Amor Mixer"). */
+  mixers?: MixerSummary[];
+}) {
   const [checking, setChecking] = useState(false);
   return (
     <div className="flex w-full max-w-[44rem] flex-col gap-5">
@@ -21,6 +31,31 @@ export function WhatsOn({ events, actions }: { events: EventCard[]; actions: Eve
         <h1 className="text-heading-l text-ink lg:text-display-l">{E.title}</h1>
         <p className="text-body-m text-ink-muted">{E.lead}</p>
       </div>
+      {mixers.length > 0 && (
+        <ul className="flex flex-col gap-4">
+          {mixers.map((m) => (
+            <li
+              key={m.id}
+              data-testid="mixer"
+              className="relative -rotate-[0.4deg] rounded-[6px] bg-ink-brand p-4 text-app shadow-[0_6px_18px_rgba(46,10,20,0.25)]"
+            >
+              <span className="absolute -top-3 right-4 rotate-3 rounded-[3px] bg-[#FFD66B] px-3 py-1 text-label-s text-ink shadow">
+                {app.mixers.badge}
+              </span>
+              <a
+                href={`/mixers/${m.id}`}
+                className="text-heading-m underline decoration-dashed underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                {m.name}
+              </a>
+              <p className="text-body-s opacity-90">
+                {m.venue} · {m.area} · {lagosLabel(m.startsAt)}
+              </p>
+              <p className="text-label-m">{E.mixerFrom.replace("{price}", naira(m.fromKobo))}</p>
+            </li>
+          ))}
+        </ul>
+      )}
       {events.length === 0 ? (
         <p className="text-body-m text-ink-muted">{E.none}</p>
       ) : (

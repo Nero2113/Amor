@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { WhatsOn } from "@/components/events/WhatsOn";
 import type { EventCard, EventsActions } from "@/lib/events/types";
 import { sampleCheckIn } from "@/components/events/sample";
+import { sampleMixer } from "@/components/mixers/sample";
 
 /** Design preview: made-up Lagos events; the code K7MQ3P checks in. Nothing is saved. */
 export function SampleWhatsOn({ now }: { now: string }) {
@@ -51,5 +52,5 @@ export function SampleWhatsOn({ now }: { now: string }) {
     ];
   }, [now]);
   const actions = useMemo<EventsActions>(() => ({ checkIn: sampleCheckIn }), []);
-  return <WhatsOn events={events} actions={actions} />;
+  return <WhatsOn events={events} mixers={[sampleMixer(now)]} actions={actions} />;
 }
