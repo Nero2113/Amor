@@ -96,6 +96,17 @@ export function SampleMixerAdmin({ now }: { now: string }) {
       door: async () => [],
       scan: async () => ({ result: "wrong" }),
       removeTicket: async () => ({}),
+      attention: async () => [
+        {
+          reference: "amor_6d2b9e1f4a7c8b3e0d5f2a9c1e7b4d8f",
+          mixerName: "November Mixer",
+          className: "VIP",
+          amountKobo: 2548224,
+          status: "refund_failed",
+          firstName: "Kemi",
+        },
+      ],
+      retryRefund: async () => ({}),
     };
   }, [now]);
   return (

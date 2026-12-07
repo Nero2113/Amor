@@ -58,8 +58,16 @@ export function paystackSettings(env: Env = process.env): { apiUrl: string; secr
       "Missing PAYSTACK_SECRET_KEY. Set it in the hosting provider's settings (never in the code).",
     );
   }
+  const apiUrl = env.PAYSTACK_API_URL?.trim() || "https://api.paystack.co";
+  // With a live key (real money) only the real Paystack may confirm payments; a test key can't move money,
+  // so browser tests may point it at the stand-in Paystack.
+  if (secret.startsWith("sk_live_") && apiUrl !== "https://api.paystack.co") {
+    throw new Error(
+      "PAYSTACK_API_URL must be https://api.paystack.co in production (or left unset).",
+    );
+  }
   return {
-    apiUrl: env.PAYSTACK_API_URL?.trim() || "https://api.paystack.co",
+    apiUrl,
     secret: secret || "proxy-injected",
   };
 }

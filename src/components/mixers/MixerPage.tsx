@@ -45,9 +45,10 @@ export function MixerPage({
   const [classes, setClasses] = useState(initialClasses);
   const [ticket, setTicket] = useState(initialTicket);
   const [waitedLong, setWaitedLong] = useState(false);
+  const [lateRefund, setLateRefund] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<string | null>(null);
-  const confirming = !!paidRef && !ticket;
+  const confirming = !!paidRef && !ticket && !lateRefund;
 
   useEffect(() => {
     if (!confirming) return;
@@ -56,18 +57,28 @@ export function MixerPage({
     const t = setInterval(() => {
       tries++;
       if (tries === 45) setWaitedLong(true);
-      void actions.ticket(mixer.id).then((found) => {
-        if (live && found) {
-          setTicket(found);
+      if (tries > 180) return clearInterval(t); // 6 minutes: the push tells them when it's ready
+      void actions.payment(paidRef!).then((status) => {
+        if (!live) return;
+        // The place went before the payment arrived: it's being refunded.
+        if (status && status !== "paid" && status !== "initiated") {
+          setLateRefund(true);
           clearInterval(t);
+          return;
         }
+        void actions.ticket(mixer.id).then((found) => {
+          if (live && found) {
+            setTicket(found);
+            clearInterval(t);
+          }
+        });
       });
     }, 2000);
     return () => {
       live = false;
       clearInterval(t);
     };
-  }, [confirming, actions, mixer.id]);
+  }, [confirming, actions, mixer.id, paidRef]);
 
   const setState = (id: string, state: MixerClass["state"]) =>
     setClasses((all) => all.map((c) => (c.id === id ? { ...c, state } : c)));
@@ -90,12 +101,18 @@ export function MixerPage({
           {waitedLong ? M.stillConfirming : M.confirming}
         </p>
       )}
+      {lateRefund && (
+        <p role="status" className="rounded-[3px] bg-[#FFD9CC] px-4 py-3 text-label-m text-ink">
+          {M.lateRefund}
+        </p>
+      )}
       <FormError message={error} />
 
       {ticket ? (
         <TicketView ticket={ticket} actions={actions} now={now} onChange={setTicket} />
       ) : (
-        !confirming && (
+        !confirming &&
+        !lateRefund && (
           <>
             <p className="text-body-m text-ink-muted">{M.lead}</p>
             <ul className="flex flex-col gap-4">

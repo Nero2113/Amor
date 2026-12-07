@@ -12,7 +12,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
 - [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
 - [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
-- [ ] Phase 6C: `20261207000001` – `20261207000004` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read).
+- [ ] Phase 6C: `20261207000001` – `20261207000005` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes).
 
 ## Hosting and settings (owner, with Claude's help)
 

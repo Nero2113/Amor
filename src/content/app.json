@@ -737,7 +737,9 @@
         "remove": "Remove ticket",
         "removeReason": "Why is this ticket removed?",
         "removeNote": "No refund. Their place goes to the waitlist.",
-        "removeConfirm": "Remove without refund"
+        "removeConfirm": "Remove without refund",
+        "otherMixer": "That ticket is for {mixer}, not this one.",
+        "refused": "This member can't come in: their account is banned or suspended."
       },
       "sold": "{sold} of {places} sold",
       "cancel": "Cancel mixer",
@@ -772,7 +774,19 @@
         "save": "Save mixer",
         "saved": "Saved."
       },
-      "doorLink": "Door"
+      "doorLink": "Door",
+      "attention": {
+        "title": "Payments that need a person",
+        "none": "Nothing needs attention.",
+        "retry": "Retry refund",
+        "retried": "Refund queued again.",
+        "status": {
+          "mismatch": "Amount didn't match: check it in Paystack",
+          "refund_failed": "Refund failed",
+          "refund_pending": "Refund not done after a day",
+          "refund_sent": "Refund not confirmed after a day"
+        }
+      }
     }
   },
   "standing": {
@@ -1143,6 +1157,7 @@
       "refund": "Get a refund",
       "requested": "Refund requested. It's on its way, fee included."
     },
-    "back": "Back to What's on"
+    "back": "Back to What's on",
+    "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do."
   }
 }

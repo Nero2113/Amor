@@ -8,7 +8,14 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
-import type { AdminMixer, ClassFields, MixerAdminActions, MixerFields } from "@/lib/mixers/types";
+import {
+  naira,
+  type AdminMixer,
+  type AttentionPayment,
+  type ClassFields,
+  type MixerAdminActions,
+  type MixerFields,
+} from "@/lib/mixers/types";
 
 const A = app.moderation.mixers;
 const F = A.form;
@@ -85,6 +92,7 @@ export function MixerAdmin({
           ))}
         </ul>
       )}
+      <Attention actions={actions} />
       <MixerForm
         key={editing ? (editing.id ?? "new") : "none"}
         editing={editing}
@@ -479,5 +487,66 @@ function MixerForm({
         </Button>
       </form>
     </Sheet>
+  );
+}
+
+/** Money that needs a person: an amount that didn't match, a failed refund, or one not done after a day. */
+function Attention({ actions }: { actions: MixerAdminActions }) {
+  const T = A.attention;
+  const [rows, setRows] = useState<AttentionPayment[]>([]);
+  const [retried, setRetried] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    void actions.attention().then((r) => live && setRows(r));
+    return () => {
+      live = false;
+    };
+  }, [actions]);
+  return (
+    <section aria-labelledby="attention" className="flex flex-col gap-2">
+      <h2 id="attention" className="text-heading-m text-ink">
+        {T.title}
+      </h2>
+      {rows.length === 0 ? (
+        <p className="text-body-m text-ink-muted">{T.none}</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {rows.map((p) => (
+            <li
+              key={p.reference}
+              data-testid="attention"
+              className="flex flex-wrap items-center gap-3 rounded-[4px] bg-[#FFD9CC] p-3"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-label-l text-ink">
+                  {T.status[p.status]} · {naira(p.amountKobo)}
+                </p>
+                <p className="text-body-s break-all text-ink">
+                  {p.firstName ?? "—"} · {p.mixerName} · {p.className} · {p.reference}
+                </p>
+              </div>
+              {p.status === "refund_failed" &&
+                (retried.includes(p.reference) ? (
+                  <p role="status" className="text-body-s text-ink">
+                    {T.retried}
+                  </p>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() =>
+                      void actions
+                        .retryRefund(p.reference)
+                        .then((r) => !r.error && setRetried((x) => [...x, p.reference]))
+                    }
+                  >
+                    {T.retry}
+                  </Button>
+                ))}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

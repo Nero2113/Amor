@@ -3,7 +3,14 @@
 import { notFound } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
-import type { AdminMixer, DoorRow, MixerFields, Result, ScanResult } from "./types";
+import type {
+  AdminMixer,
+  AttentionPayment,
+  DoorRow,
+  MixerFields,
+  Result,
+  ScanResult,
+} from "./types";
 
 const A = app.moderation.mixers;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -133,14 +140,19 @@ export async function doorListAction(id: string): Promise<DoorRow[]> {
   }));
 }
 
-export async function scanAction(token: string): Promise<ScanResult> {
+export async function scanAction(mixerId: string, token: string): Promise<ScanResult> {
+  if (!UUID.test(mixerId)) return { result: "wrong" };
   const supabase = await admin();
-  const { data } = await supabase.rpc("admin_scan", { p_token: token.slice(0, 200) });
+  const { data } = await supabase.rpc("admin_scan", {
+    p_mixer: mixerId,
+    p_token: token.slice(0, 200),
+  });
   const r = (
     (data ?? []) as {
       result: ScanResult["result"];
       first_name: string | null;
       class_name: string | null;
+      mixer_name: string | null;
     }[]
   )[0];
   return r
@@ -148,6 +160,7 @@ export async function scanAction(token: string): Promise<ScanResult> {
         result: r.result,
         firstName: r.first_name ?? undefined,
         className: r.class_name ?? undefined,
+        mixerName: r.mixer_name ?? undefined,
       }
     : { result: "wrong" };
 }
@@ -158,4 +171,24 @@ export async function removeTicketAction(ticketId: string, reason: string): Prom
   return err(
     (await supabase.rpc("admin_remove_ticket", { p_ticket: ticketId, p_reason: reason })).error,
   );
+}
+
+export async function attentionAction(): Promise<AttentionPayment[]> {
+  const supabase = await admin();
+  const { data, error } = await supabase.rpc("admin_payments_attention");
+  if (error) return [];
+  return ((data ?? []) as Record<string, unknown>[]).map((p) => ({
+    reference: String(p.reference),
+    mixerName: String(p.mixer_name),
+    className: String(p.class_name),
+    amountKobo: Number(p.amount_kobo),
+    status: p.status as AttentionPayment["status"],
+    firstName: (p.first_name as string | null) ?? null,
+  }));
+}
+
+export async function retryRefundAction(reference: string): Promise<Result> {
+  if (!/^amor_[0-9a-f]{32}$/.test(reference)) return { error: A.failed };
+  const supabase = await admin();
+  return err((await supabase.rpc("admin_retry_refund", { p_reference: reference })).error);
 }

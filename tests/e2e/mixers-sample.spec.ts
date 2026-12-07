@@ -120,3 +120,11 @@ test("deleting an account warns about unused tickets (preview)", async ({ page }
   await page.getByRole("button", { name: app.settings.delete.cta }).first().click();
   await expect(page.getByText(app.settings.delete.tickets)).toBeVisible();
 });
+
+test("a payment that arrived after the place had gone explains the refund (preview)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/mixers/sample?paid=amor_late`);
+  await expect(page.getByRole("status")).toHaveText(M.lateRefund, { timeout: 10_000 });
+  await expect(page.getByTestId("ticket")).toHaveCount(0);
+});

@@ -86,13 +86,13 @@ select throws_ok(format($$ select public.ask_to_sit(%L, %L) $$, pg_temp.id('mx')
 -- The door.
 select set_config('amor.now', '2026-12-19 18:30:00+01', true);
 select pg_temp.as_user(pg_temp.u('d1'));
-select is((select result from public.admin_scan(pg_temp.id('tok-a1'))), 'ok', 'a ticket scans in');
-select is((select result from public.admin_scan(pg_temp.id('tok-a1'))), 'used', 'only once');
-select is((select result from public.admin_scan('not-a-ticket')), 'wrong', 'a made-up code is refused');
-select public.admin_scan(pg_temp.id('tok-b2'));
+select is((select result from public.admin_scan(pg_temp.id('mx')::uuid, pg_temp.id('tok-a1'))), 'ok', 'a ticket scans in');
+select is((select result from public.admin_scan(pg_temp.id('mx')::uuid, pg_temp.id('tok-a1'))), 'used', 'only once');
+select is((select result from public.admin_scan(pg_temp.id('mx')::uuid, 'not-a-ticket')), 'wrong', 'a made-up code is refused');
+select public.admin_scan(pg_temp.id('mx')::uuid, pg_temp.id('tok-b2'));
 select is((select seat_with from public.admin_door_list(pg_temp.id('mx')::uuid) where first_name = 'Ayo'), 'Bunmi', 'the door list pairs who agreed');
 select pg_temp.as_user(pg_temp.u('e1'));
-select throws_ok(format($$ select * from public.admin_scan(%L) $$, pg_temp.id('tok-b2')), '42501', null, 'moderators don''t run the door');
+select throws_ok(format($$ select * from public.admin_scan(%L, %L) $$, pg_temp.id('mx'), pg_temp.id('tok-b2')), '42501', null, 'moderators don''t run the door');
 
 -- Afterwards: "You were both at…" for people who were scanned in.
 select set_config('amor.now', '2026-12-20 12:00:00+01', true);

@@ -21,13 +21,7 @@ export async function runMixerJob(d: MixerJobDeps) {
       console.error(`mixers job: a push wasn't sent (${(e as Error).message})`);
     }
   }
-  for (const ref of await d.toReconcile()) {
-    try {
-      if ((await d.applyVerified(ref, `reconcile:${ref}`)) === "issued") out.reconciled++;
-    } catch (e) {
-      console.error(`mixers job: a payment couldn't be checked (${(e as Error).message})`);
-    }
-  }
+  // Refunds first: money owed never waits behind re-checks.
   for (const ref of await d.refundsDue()) {
     try {
       if ((await d.refund(ref)).ok) {
@@ -35,7 +29,14 @@ export async function runMixerJob(d: MixerJobDeps) {
         out.refunds++;
       }
     } catch (e) {
-      console.error(`mixers job: a refund wasn't sent (${(e as Error).message})`);
+      console.error(`mixers job: refund not sent for ${ref} (${(e as Error).message})`);
+    }
+  }
+  for (const ref of await d.toReconcile()) {
+    try {
+      if ((await d.applyVerified(ref, `reconcile:${ref}`)) === "issued") out.reconciled++;
+    } catch (e) {
+      console.error(`mixers job: a payment couldn't be checked (${(e as Error).message})`);
     }
   }
   return out;

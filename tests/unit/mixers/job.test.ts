@@ -43,3 +43,25 @@ describe("the mixers job", () => {
     expect(d.markRefund).not.toHaveBeenCalled();
   });
 });
+
+describe("the mixers job's order", () => {
+  it("sends refunds before re-checking payments, so a slow re-check can't hold back money owed", async () => {
+    const order: string[] = [];
+    await runMixerJob({
+      tick: async () => [],
+      push: async () => {},
+      toReconcile: async () => {
+        order.push("reconcile");
+        return [];
+      },
+      applyVerified: async () => "issued",
+      refundsDue: async () => {
+        order.push("refunds");
+        return [];
+      },
+      refund: async () => ({ ok: true }),
+      markRefund: async () => {},
+    });
+    expect(order).toEqual(["refunds", "reconcile"]);
+  });
+});

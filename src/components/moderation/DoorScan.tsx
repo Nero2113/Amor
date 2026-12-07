@@ -46,7 +46,7 @@ export function DoorScan({
   }, []);
   const scan = async (value: string) => {
     if (!value.trim()) return;
-    setResult(await actions.scan(value.trim()));
+    setResult(await actions.scan(mixerId, value.trim()));
     setToken("");
     setVersion((v) => v + 1);
   };
@@ -54,9 +54,13 @@ export function DoorScan({
     result &&
     (result.result === "wrong"
       ? D.wrong
-      : (result.result === "ok" ? D.ok : D.used)
-          .replace("{name}", result.firstName ?? "")
-          .replace("{class}", result.className ?? ""));
+      : result.result === "other_mixer"
+        ? D.otherMixer.replace("{mixer}", result.mixerName ?? "")
+        : result.result === "refused"
+          ? D.refused
+          : (result.result === "ok" ? D.ok : D.used)
+              .replace("{name}", result.firstName ?? "")
+              .replace("{class}", result.className ?? ""));
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-heading-l text-ink">{D.title.replace("{mixer}", mixerName)}</h1>

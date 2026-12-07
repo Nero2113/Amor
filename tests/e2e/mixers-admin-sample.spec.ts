@@ -73,6 +73,11 @@ test("the door: scan a ticket once, see seat pairs, remove a ticket without refu
   await expect(page.getByRole("status")).toContainText(
     A.door.used.replace("{name}", "Ayo").replace("{class}", "VIP"),
   );
+  await page.getByLabel(A.door.token).fill("sample-ticket-january");
+  await page.getByRole("button", { name: A.door.scan }).click();
+  await expect(page.getByRole("status")).toContainText(
+    A.door.otherMixer.replace("{mixer}", "January Mixer"),
+  );
   await page.getByLabel(A.door.token).fill("nonsense");
   await page.getByRole("button", { name: A.door.scan }).click();
   await expect(page.getByRole("status")).toContainText(A.door.wrong);
@@ -89,4 +94,14 @@ test("the door: scan a ticket once, see seat pairs, remove a ticket without refu
     fullPage: true,
   });
   expect(await serious(page)).toEqual([]);
+});
+
+test("staff see payments that need a person and can retry a failed refund (preview)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/moderation/mixers/sample`);
+  const row = page.getByTestId("attention").filter({ hasText: A.attention.status.refund_failed });
+  await expect(row).toContainText("amor_");
+  await row.getByRole("button", { name: A.attention.retry }).click();
+  await expect(row).toContainText(A.attention.retried);
 });

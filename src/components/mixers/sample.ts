@@ -140,5 +140,7 @@ export function sampleActions(now: string): MixerActions {
     requests: async () => SAMPLE_REQUESTS,
     answerSit: ok,
     changeRefund: ok,
+    // "amor_late": a payment that arrived after the place had gone (refunded).
+    payment: async (ref) => (ref === "amor_late" ? "refund_pending" : "paid"),
   };
 }

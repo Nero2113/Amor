@@ -12,6 +12,7 @@ import {
   guestsAction,
   joinWaitlistAction,
   leaveWaitlistAction,
+  paymentAction,
   setShowToVipAction,
   sitRequestsAction,
   ticketAction,
@@ -74,6 +75,7 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
         requests: sitRequestsAction,
         answerSit: answerSitAction,
         changeRefund: changeRefundAction,
+        payment: paymentAction,
       }}
     />
   );

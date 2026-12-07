@@ -6,7 +6,7 @@ import { paystack } from "@/lib/payments/paystack";
 import { appUrl } from "@/lib/site/urls";
 import { createServerClient } from "@/lib/supabase/server";
 import { loadGuests, loadMyTickets, loadSitRequests } from "./data";
-import type { Guest, MyTicket, Result, SitRequest } from "./types";
+import type { Guest, MyTicket, Purchase, Result, SitRequest } from "./types";
 
 const M = app.mixers;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -104,4 +104,16 @@ export async function changeRefundAction(ticketId: string): Promise<Result> {
   if (!UUID.test(ticketId)) return { error: M.failed };
   const { supabase } = await member();
   return said((await supabase.rpc("request_change_refund", { p_ticket: ticketId })).error);
+}
+
+export async function paymentAction(
+  reference: string,
+): Promise<Purchase["status"] | "initiated" | null> {
+  if (!/^amor_[0-9a-f]{32}$/.test(reference)) return null;
+  const { supabase } = await member();
+  const { data } = await supabase.rpc("my_purchases");
+  const p = (
+    (data ?? []) as { reference: string; status: Purchase["status"] | "initiated" }[]
+  ).find((x) => x.reference === reference);
+  return p?.status ?? null;
 }

@@ -76,6 +76,8 @@ export type MixerActions = {
   requests: (mixerId: string) => Promise<SitRequest[]>;
   answerSit: (requestId: string, yes: boolean) => Promise<Result>;
   changeRefund: (ticketId: string) => Promise<Result>;
+  /** A payment's status by reference (to explain a late payment's refund on the return page). */
+  payment: (reference: string) => Promise<Purchase["status"] | "initiated" | null>;
 };
 
 /** ₦ with kobo only when there are some: ₦10,000 · ₦253.81. */
@@ -127,9 +129,18 @@ export type DoorRow = {
   seatWith: string | null;
 };
 export type ScanResult = {
-  result: "ok" | "used" | "wrong";
+  result: "ok" | "used" | "wrong" | "other_mixer" | "refused";
   firstName?: string;
   className?: string;
+  mixerName?: string;
+};
+export type AttentionPayment = {
+  reference: string;
+  mixerName: string;
+  className: string;
+  amountKobo: number;
+  status: "mismatch" | "refund_failed" | "refund_pending" | "refund_sent";
+  firstName: string | null;
 };
 export type MixerAdminActions = {
   list: () => Promise<AdminMixer[]>;
@@ -137,6 +148,8 @@ export type MixerAdminActions = {
   save: (id: string | null, f: MixerFields) => Promise<{ id?: string; error?: string }>;
   cancel: (id: string, reason: string) => Promise<Result>;
   door: (id: string) => Promise<DoorRow[]>;
-  scan: (token: string) => Promise<ScanResult>;
+  scan: (mixerId: string, token: string) => Promise<ScanResult>;
+  attention: () => Promise<AttentionPayment[]>;
+  retryRefund: (reference: string) => Promise<Result>;
   removeTicket: (ticketId: string, reason: string) => Promise<Result>;
 };

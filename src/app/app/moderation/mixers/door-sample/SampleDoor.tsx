@@ -21,7 +21,9 @@ export function SampleDoor() {
     const db = { list: rows };
     return {
       door: async () => db.list,
-      scan: async (token) => {
+      scan: async (_mixer, token) => {
+        if (token === "sample-ticket-january")
+          return { result: "other_mixer", mixerName: "January Mixer" };
         const name = token.replace("sample-ticket-", "");
         const row = db.list.find((r) => r.firstName.toLowerCase() === name);
         if (!row) return { result: "wrong" };

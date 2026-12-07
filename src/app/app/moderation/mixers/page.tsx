@@ -5,10 +5,12 @@ import { MixerAdmin } from "@/components/moderation/MixerAdmin";
 import app from "@/content/app.json";
 import {
   adminMixersAction,
+  attentionAction,
   cancelMixerAction,
   doorListAction,
   loadMixerAction,
   removeTicketAction,
+  retryRefundAction,
   saveMixerAction,
   scanAction,
 } from "@/lib/mixers/admin-actions";
@@ -36,6 +38,8 @@ async function Body() {
         door: doorListAction,
         scan: scanAction,
         removeTicket: removeTicketAction,
+        attention: attentionAction,
+        retryRefund: retryRefundAction,
       }}
     />
   );
