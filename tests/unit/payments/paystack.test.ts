@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createPaystack } from "../../../src/lib/payments/paystack";
 
 function stub(status: number, json: unknown) {
-  return vi.fn(
-    async (_url: string, _init?: RequestInit) =>
+  return vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+    async () =>
       new Response(JSON.stringify(json), {
         status,
         headers: { "content-type": "application/json" },
