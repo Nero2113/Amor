@@ -409,6 +409,44 @@ export const SCREENS: Screen[] = [
     },
   },
   {
+    id: "mixer",
+    name: "Amor Mixer: pick your ticket",
+    group: "Mixers",
+    who: "member",
+    url: "/mixers/sample",
+    anim: 1800,
+  },
+  {
+    id: "mixer-ticket",
+    name: "Your ticket (after Paystack)",
+    group: "Mixers",
+    who: "member",
+    url: "/mixers/sample?paid=amor_sample",
+    anim: 1500,
+    prepare: async (page) => {
+      await page.getByTestId("ticket").waitFor({ timeout: 10_000 });
+    },
+  },
+  {
+    id: "mixer-vip",
+    name: "VIP: who's coming, sit with…",
+    group: "Mixers",
+    who: "member",
+    url: "/mixers/sample?as=vip",
+    anim: 1500,
+    prepare: async (page) => {
+      await page.getByRole("heading", { name: app.mixers.vip.title }).scrollIntoViewIfNeeded();
+    },
+  },
+  {
+    id: "purchases",
+    name: "Purchases and receipts",
+    group: "Mixers",
+    who: "member",
+    url: "/settings/purchases/sample",
+    anim: 1500,
+  },
+  {
     id: "profile",
     name: "Your profile (scrapbook)",
     group: "Profile",
@@ -454,6 +492,30 @@ export const SCREENS: Screen[] = [
     group: "Staff",
     who: "member",
     url: "/moderation/organisers/sample",
+    anim: 1500,
+  },
+  {
+    id: "mixers-admin",
+    name: "Mixers (staff): classes and prices",
+    group: "Staff",
+    who: "member",
+    url: "/moderation/mixers/sample",
+    anim: 1500,
+    prepare: async (page) => {
+      await page
+        .getByRole("button", {
+          name: app.moderation.mixers.edit.replace("{mixer}", "December Mixer"),
+        })
+        .click();
+      await page.getByRole("dialog").first().waitFor();
+    },
+  },
+  {
+    id: "door",
+    name: "The door (staff)",
+    group: "Staff",
+    who: "member",
+    url: "/moderation/mixers/door-sample",
     anim: 1500,
   },
   {

@@ -348,19 +348,27 @@ export async function makeMixer(name: string, vipWomen = 1) {
     }),
   });
   const [mixer] = (await res.json()) as { id: string }[];
+  // The data API needs every row in one insert to list the same fields.
+  const row = (c: Record<string, unknown>) => ({
+    mixer_id: mixer!.id,
+    places: null,
+    places_men: null,
+    places_women: null,
+    vip_see: false,
+    vip_sit: false,
+    ...c,
+  });
   await rest("mixer_classes", {
     method: "POST",
     body: JSON.stringify([
-      {
-        mixer_id: mixer!.id,
+      row({
         name: "Standard",
         price_kobo: 1000000,
         places: 5,
         perks: ["Entry and name tag"],
         position: 1,
-      },
-      {
-        mixer_id: mixer!.id,
+      }),
+      row({
         name: "VIP",
         price_kobo: 2500000,
         places_men: 1,
@@ -369,7 +377,7 @@ export async function makeMixer(name: string, vipWomen = 1) {
         vip_see: true,
         vip_sit: true,
         position: 2,
-      },
+      }),
     ]),
   });
   return mixer!.id;

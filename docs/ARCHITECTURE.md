@@ -175,8 +175,11 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `events` / `event_log` | P6B. An organiser's event (venue, neighbourhood, start/end, https link, 6-character `code` unique among live events, status live/cancelled), and the log of new codes, cancels and check-in removals. Written only by the `organiser_*` and `admin_*` functions; members read through `whats_on()` |
 | `checkins` / `checkin_tries` | P6B. Who checked in where (`event_id`, `user_id`, `at`; **no location columns, by design**), and wrong tries (10 an hour). Never readable by organisers; used only by `both_at()` and the after-the-event count |
 | `date_night_pushes` | P6B. Who got Friday's "Date night is on" (once per Friday) |
-| `mixers`, `mixer_registrations` | `capacity`, `price_kobo`, gender balance. Registrations: `status` (`offered`/`paid`/`waitlisted`/`expired`). |
-| `payments` | `reference` unique, `kind`, `amount_kobo`, `status`. `paystack_events(event_id unique)` makes webhooks apply exactly once. |
+| `mixers` / `mixer_classes` / `mixer_log` | P6C. Amor's mixers (venue, neighbourhood, start/end, status, `changed_at`) and their ticket classes (`price_kobo`, `places` or `places_men`/`places_women`, perks, `vip_see`, `vip_sit`). Admin-only writes, logged |
+| `tickets` / `waitlist` / `sit_requests` / `mixer_pushes` | P6C. Tickets (held / expired / paid / removed / refunded, `qr_token`, `show_to_vip`, `scanned_at`, `change_refund_until`; one held-or-paid per member per mixer), the waitlist and its 24-hour offers, VIP sit-with requests (yes / no / pending), and which mixer pushes were sent |
+| `paystack_events` | P6C. Every Paystack event applied (primary key), so a repeat changes nothing |
+| `mixer_registrations` | (superseded by the P6C tables above; not built) `capacity`, `price_kobo`, gender balance. Registrations: `status` (`offered`/`paid`/`waitlisted`/`expired`). |
+| `payments` | P6C. `reference` unique, the ticket, price, fee and amount in kobo, status (initiated / paid / mismatch / refund_pending / refund_sent / refunded / refund_failed), Paystack's id. `user_id` is set to empty when an account is erased (records kept). Earlier note: `paystack_events(event_id unique)` makes webhooks apply exactly once. |
 | `subscriptions`, `entitlements`, `super_like_credits`, `boosts` | P7 |
 
 ## 5. Key rules and where they are enforced
@@ -195,7 +198,7 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | Chat only between matched, unblocked users | RLS on `messages` + realtime authorisation |
 | 72h expiry | pg_cron every minute: `status='expired'` where `expires_at < now()` and `first_message_at is null` |
 | Daily limits | Counters inside `like_user()`, in the same transaction |
-| Payments credited once | Unique `paystack_events.event_id` + signature check in the Edge Function |
+| Payments credited once | P6C: `POST /api/paystack/webhook` in the app (approach A, owners pick; replaces the planned Edge Function): HMAC-SHA512 signature, then Paystacks verify API, then `apply_payment` (unique `paystack_events.event_key`, one payment per reference, exact amount and NGN) |
 
 ## 6. Testing strategy
 

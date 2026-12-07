@@ -12,6 +12,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
 - [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
 - [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
+- [ ] Phase 6C: `20261207000001` – `20261207000004` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read).
 
 ## Hosting and settings (owner, with Claude's help)
 
@@ -22,6 +23,8 @@ changes the live project without the owner's go-ahead.
   - `POST /api/jobs/expire-matches`, every 15 minutes.
   - `POST /api/jobs/date-reminders`, every 15 minutes (date reminders, "Home safe?", lapsed plans, cleanup).
   - `POST /api/jobs/date-night`, Fridays at 19:00 Lagos (18:00 UTC): "Date night is on" (sent once a Friday; a re-run within the evening is safe).
+  - `POST /api/jobs/mixers`, every 5 minutes (holds, waitlist offers, mixer pushes, payment re-checks, refunds).
+- [ ] Paystack (owner): activate the business on Paystack; set **live** `PAYSTACK_SECRET_KEY` in the host's settings (never in git; the app refuses to start payments without it) and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`; in Paystack's dashboard set the webhook URL to `https://app.<domain>/api/paystack/webhook`. Do one small real purchase and refund before announcing mixers.
 - [ ] Domains: the website and `app.` host.
 - [ ] A real email sender for login codes (e.g. Resend) on the Supabase project.
 - [ ] Supabase Pro (backups, no pausing).
