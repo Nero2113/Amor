@@ -152,3 +152,18 @@ mixers listed in What's on, marked "Amor Mixer"; late payments refunded if no pl
 - Table layout, the QR library (reuse 6B's), the staff screens' layout (matching moderation and venues).
 - How the return page waits for the ticket (polling is fine).
 - How refunds are queued and retried.
+
+## Addition (owner, 2026-12-07): descriptions and pictures
+
+Approved by the owner: so members get excited before they buy.
+- **Short description** (≤ 120 characters): one line on the mixer's card in What's on.
+- **Long description** (≤ 2,000 characters, paragraphs kept): the full story on the mixer page (the night, dress
+  code, what's included). It replaces the old, unused 500-character description.
+- **Pictures:** up to 6 per mixer, uploaded by admins in the mixer editor, reorderable; the first is the cover
+  (on the What's on card); all show as a polaroid strip at the top of the mixer page. Only signed-in members who
+  can see people see them. Uploads go through the existing photo pipeline (upright, ≤ 1600 px, WebP, all
+  metadata, including location, removed).
+- **Faces (Claude's call, owner agreed):** the editor says "Use venue, food and décor shots. Only include people
+  who have agreed." Previews and the prototype use scenery only.
+- **Claude's calls:** a private `mixer-photos` bucket with no member access; the server signs short-lived links
+  after the database confirms the member may see the mixer (no storage policies to get wrong).
