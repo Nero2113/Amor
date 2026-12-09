@@ -56,13 +56,14 @@
   ],
   "area": [
     ["Continue", "verification"],
+    ["@back", "about-you"],
+    ["^Abuja$|^Port Harcourt$", "area-abuja"],
     [
-      "not in Lagos",
+      "Somewhere else",
       {
-        "toast": "Opens the city waitlist."
+        "toast": "Type your city: Amor cities show their map, others join the waitlist."
       }
-    ],
-    ["@back", "about-you"]
+    ]
   ],
   "verification": [
     ["Continue", "photos"],
@@ -405,7 +406,13 @@
     ],
     ["Events", "whats-on"],
     ["See purchases", "purchases"],
-    ["^Amor Plus$", "plus"]
+    ["^Amor Plus$", "plus"],
+    [
+      "Ask to move",
+      {
+        "toast": "Pick the new city and area; Amor support checks it."
+      }
+    ]
   ],
   "moderation": [
     ["^Organisers$", "organisers"],
@@ -421,7 +428,9 @@
       {
         "toast": "Switches between reports and ban appeals."
       }
-    ]
+    ],
+    ["^Cities$", "cities-admin"],
+    ["^Moves$", "moves-admin"]
   ],
   "offline": [
     [
@@ -871,6 +880,48 @@
       "Boost me",
       {
         "toast": "Near the top of people's Discover for 30 minutes."
+      }
+    ]
+  ],
+  "area-abuja": [
+    [
+      "Continue",
+      {
+        "go": "waiting",
+        "toast": "Saved. Abuja hasn't opened yet, so you wait (after finishing your profile)."
+      }
+    ],
+    ["^Lagos$", "area"],
+    ["@back", "about-you"]
+  ],
+  "waiting": [
+    ["Polish my profile", "profile"],
+    [
+      "Invite friends",
+      {
+        "toast": "Opens your phone's share sheet with an invite link."
+      }
+    ]
+  ],
+  "cities-admin": [
+    [
+      "^Open Abuja$|^Open Port Harcourt$",
+      {
+        "toast": "Asks to confirm, then opens the city and pushes everyone waiting."
+      }
+    ]
+  ],
+  "moves-admin": [
+    [
+      "^Approve$",
+      {
+        "toast": "The member moves; their matches, chats, tickets and Plus stay. They get a push."
+      }
+    ],
+    [
+      "^Decline$",
+      {
+        "toast": "Pick a reason; the member sees it in Settings."
       }
     ]
   ]
