@@ -250,7 +250,8 @@
       "mixers": "Mixers",
       "body": "Choose what Amor tells you about. Notifications arrive on your phone once chats launch.",
       "save": "Save",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "plus": "Amor Plus reminders"
     },
     "delete": {
       "title": "Delete my account",
@@ -629,6 +630,32 @@
       "day": {
         "title": "It's mixer day ✨",
         "body": "{mixer} is tonight. Have your ticket's QR code ready."
+      }
+    },
+    "plus": {
+      "started": {
+        "title": "You're on Amor Plus ✨",
+        "body": "See who likes you, 5 Super Likes a week and a weekly Boost. Enjoy!"
+      },
+      "renewed": {
+        "title": "Amor Plus renewed",
+        "body": "Another month of Plus. Thank you!"
+      },
+      "failed": {
+        "title": "Your card didn't go through",
+        "body": "Plus stays on for 3 more days. Update your card or pay for a month in Amor."
+      },
+      "lapsed": {
+        "title": "Amor Plus has ended",
+        "body": "Come back anytime: your likes are still waiting."
+      },
+      "headsUp": {
+        "title": "Amor Plus renews soon",
+        "body": "Amor Plus renews on {date} for {amount}. Cancel anytime in Settings."
+      },
+      "reminder": {
+        "title": "Amor Plus ends soon",
+        "body": "Your Plus ends on {date}. Pay for another month to keep it."
       }
     }
   },
@@ -1171,5 +1198,15 @@
     "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do.",
     "about": "About the night",
     "picture": "Picture {n} of {mixer}"
+  },
+  "plus": {
+    "title": "Amor Plus",
+    "failed": "That didn't work. Try again.",
+    "alreadyOpen": "You've just started paying: finish on Paystack's page, or try again in 15 minutes.",
+    "cantBuy": "Amor Plus isn't available on this account right now.",
+    "boost": {
+      "used": "You've used this week's Boost.",
+      "needPlus": "Boost comes with Amor Plus."
+    }
   }
 }

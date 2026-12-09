@@ -1,6 +1,6 @@
 -- Amor Plus: checkout, payments of two kinds, the Plus state (Phase 7A, task 1 ⭐).
 begin;
-select plan(15);
+select plan(17);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-10 12:00:00+01', true);
@@ -85,6 +85,13 @@ select is((select array[auto_renew::text, coalesce(authorization_code, '-')] fro
 -- Members never read Plus state directly.
 select pg_temp.as_user(pg_temp.u('a1'));
 select throws_ok($$ select * from public.plus_memberships $$, '42501', null, 'members can''t read Plus state directly');
+
+-- Notifications: an "Amor Plus" switch (on unless turned off), and Plus pushes can be logged.
+reset role;
+select is((select column_default from information_schema.columns where table_schema = 'public' and table_name = 'notification_prefs'
+  and column_name = 'plus'), 'true', 'an "Amor Plus" notification switch, on by default');
+select lives_ok($$ insert into public.push_log (user_id, kind, payload) values ('00000000-0000-0000-0000-0000000118a1', 'plus_heads_up', '{}') $$,
+  'Plus pushes are logged');
 
 select * from finish();
 rollback;

@@ -87,4 +87,57 @@ describe("Paystack client", () => {
   it("references are only letters, digits, dots, dashes and underscores", async () => {
     await expect(make(stub(200, {})).verify("../balance")).rejects.toThrow();
   });
+
+  it("charges a saved card for a renewal", async () => {
+    const fetch = stub(200, { status: true, data: { status: "success", reference: "amor_r2" } });
+    expect(
+      await make(fetch).chargeAuthorization({
+        authorizationCode: "AUTH_abc",
+        email: "ada@example.com",
+        amountKobo: 615229,
+        reference: "amor_r2",
+      }),
+    ).toEqual({ status: "success" });
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe("https://paystack.test/transaction/charge_authorization");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      authorization_code: "AUTH_abc",
+      email: "ada@example.com",
+      amount: 615229,
+      currency: "NGN",
+      reference: "amor_r2",
+    });
+    expect(
+      await make(stub(200, { status: true, data: { status: "failed" } })).chargeAuthorization({
+        authorizationCode: "AUTH_abc",
+        email: "a@b.c",
+        amountKobo: 1,
+        reference: "amor_r3",
+      }),
+    ).toEqual({ status: "failed" });
+  });
+
+  it("verify passes on the card Paystack can reuse", async () => {
+    const fetch = stub(200, {
+      status: true,
+      data: {
+        status: "success",
+        amount: 615229,
+        currency: "NGN",
+        id: 9,
+        authorization: {
+          authorization_code: "AUTH_abc",
+          reusable: true,
+          last4: "4081",
+          brand: "visa",
+        },
+      },
+    });
+    expect((await make(fetch).verify("amor_r1"))?.authorization).toEqual({
+      code: "AUTH_abc",
+      reusable: true,
+      last4: "4081",
+      brand: "visa",
+    });
+  });
 });

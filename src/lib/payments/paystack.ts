@@ -6,6 +6,8 @@ export type Verified = {
   amountKobo: number;
   currency: string;
   id: number;
+  /** The card Paystack can charge again (renew automatically), when it can. */
+  authorization?: { code: string; reusable: boolean; last4: string; brand: string };
 };
 export type Paystack = {
   initialize(p: {
@@ -16,6 +18,13 @@ export type Paystack = {
   }): Promise<{ authorizationUrl: string }>;
   verify(reference: string): Promise<Verified | null>;
   refund(reference: string): Promise<{ ok: boolean }>;
+  /** Charge a saved card (an Amor Plus renewal). "pending" means Paystack hasn't decided yet. */
+  chargeAuthorization(p: {
+    authorizationCode: string;
+    email: string;
+    amountKobo: number;
+    reference: string;
+  }): Promise<{ status: "success" | "failed" | "pending" }>;
 };
 
 const REFERENCE = /^[A-Za-z0-9._-]{1,100}$/;
@@ -63,9 +72,51 @@ export function createPaystack({
       if (res.status === 404 || res.status === 400) return null;
       if (!res.ok) return fail("verify", res);
       const { data } = (await res.json()) as {
-        data: { status: Verified["status"]; amount: number; currency: string; id: number };
+        data: {
+          status: Verified["status"];
+          amount: number;
+          currency: string;
+          id: number;
+          authorization?: {
+            authorization_code?: string;
+            reusable?: boolean;
+            last4?: string;
+            brand?: string;
+          };
+        };
       };
-      return { status: data.status, amountKobo: data.amount, currency: data.currency, id: data.id };
+      const a = data.authorization;
+      return {
+        status: data.status,
+        amountKobo: data.amount,
+        currency: data.currency,
+        id: data.id,
+        ...(a?.authorization_code
+          ? {
+              authorization: {
+                code: a.authorization_code,
+                reusable: a.reusable === true,
+                last4: a.last4 ?? "",
+                brand: a.brand ?? "card",
+              },
+            }
+          : {}),
+      };
+    },
+    async chargeAuthorization({ authorizationCode, email, amountKobo, reference }) {
+      const res = await call("/transaction/charge_authorization", {
+        authorization_code: authorizationCode,
+        email,
+        amount: amountKobo,
+        currency: "NGN",
+        reference: ref(reference),
+      });
+      if (!res.ok) return fail("charge_authorization", res);
+      const { data } = (await res.json()) as { data?: { status?: string } };
+      return {
+        status:
+          data?.status === "success" ? "success" : data?.status === "failed" ? "failed" : "pending",
+      };
     },
     async refund(reference) {
       const res = await call("/refund", { transaction: ref(reference) });

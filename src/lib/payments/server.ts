@@ -18,6 +18,14 @@ export function serverApply(admin: Admin) {
         p_currency: a.currency,
         p_paystack_id: a.paystackId,
         p_event_key: a.eventKey,
+        p_authorization: a.authorization
+          ? {
+              authorization_code: a.authorization.code,
+              reusable: a.authorization.reusable,
+              last4: a.authorization.last4,
+              brand: a.authorization.brand,
+            }
+          : null,
       });
       if (error) throw new Error(`apply_payment: ${error.code}`);
       return String(data);
@@ -25,15 +33,25 @@ export function serverApply(admin: Admin) {
     onIssued: async (ref) => {
       const { data } = await admin
         .from("payments")
-        .select("user_id, mixer_name, tickets(mixer_id)")
+        .select("user_id, kind, mixer_name, tickets(mixer_id)")
         .eq("reference", ref)
         .maybeSingle();
       const row = data as {
         user_id: string | null;
+        kind: string;
         mixer_name: string;
         tickets: { mixer_id: string } | null;
       } | null;
       if (!row?.user_id) return;
+      if (row.kind === "plus_month" || row.kind === "plus_renewal") {
+        const renewed = row.kind === "plus_renewal";
+        const c = renewed ? app.push.plus.renewed : app.push.plus.started;
+        await notify(row.user_id, renewed ? "plus_renewed" : "plus_started", {
+          ...c,
+          url: "/plus",
+        });
+        return;
+      }
       const t = app.push.mixers.ticket;
       await notify(row.user_id, "mixer_ticket", {
         title: t.title,

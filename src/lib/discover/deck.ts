@@ -69,6 +69,13 @@ export async function loadTopPicks(supabase: Client): Promise<DeckCard[]> {
   return toCards(supabase, (data ?? []) as Row[]);
 }
 
+/** Amor Plus: everyone who liked you whom your deck would show, newest first (refused without Plus). */
+export async function loadLikesYou(supabase: Client): Promise<DeckCard[]> {
+  const { data, error } = await supabase.rpc("likes_you");
+  if (error) throw new Error(`likes you: ${error.code}`);
+  return toCards(supabase, (data ?? []) as Row[]);
+}
+
 async function toCards(supabase: Client, rows: Row[]): Promise<DeckCard[]> {
   const paths = rows.flatMap((r) => (r.main_photo_path ? [r.main_photo_path] : []));
   const links = new Map<string, string>();

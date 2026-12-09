@@ -6,6 +6,8 @@ export type ApplyArgs = {
   currency: string;
   paystackId: number;
   eventKey: string;
+  /** The card Paystack can charge again (saved only for "renew automatically" payments). */
+  authorization?: Verified["authorization"];
 };
 export type ApplyDeps = {
   verify: (reference: string) => Promise<Verified | null>;
@@ -25,6 +27,7 @@ export async function applyVerified(reference: string, eventKey: string, deps: A
     currency: v.currency,
     paystackId: v.id,
     eventKey,
+    ...(v.authorization ? { authorization: v.authorization } : {}),
   });
   if (outcome === "issued") await deps.onIssued(reference);
   return outcome;

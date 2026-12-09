@@ -110,7 +110,32 @@ createServer(async (req, res) => {
         currency: "NGN",
         id: tx.id,
         reference: verify[1],
+        // Like Paystack: the card used, reusable for later charges (Amor Plus renewals).
+        authorization: {
+          authorization_code: `AUTH_${tx.email}`,
+          reusable: true,
+          last4: "4081",
+          brand: "visa",
+        },
       },
+    });
+  }
+
+  if (req.method === "POST" && url.pathname === "/transaction/charge_authorization") {
+    if (!authed) return json(res, 401, { status: false });
+    const b = JSON.parse(await readBody(req));
+    // A saved card is charged at once: "fail" cards are refused, others succeed.
+    const ok = !String(b.authorization_code).includes("fail");
+    txs.set(b.reference, {
+      amount: b.amount,
+      email: b.email,
+      callback: null,
+      paid: ok,
+      id: nextId++,
+    });
+    return json(res, 200, {
+      status: true,
+      data: { status: ok ? "success" : "failed", reference: b.reference },
     });
   }
 
