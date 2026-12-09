@@ -42,3 +42,14 @@ test("someone on the 'Somewhere else' list whose city is now on Amor is asked to
   await expect(page.getByText(W.count.replace("{n}", "214"))).toHaveCount(0);
   expect(await serious(page)).toEqual([]);
 });
+
+test("someone waiting who holds a mixer ticket can still open it (preview)", async ({ page }) => {
+  await page.goto(`${APP}/discover/sample?waiting=abuja&ticket=1`);
+  const card = page.getByTestId("city-waiting");
+  await expect(card.getByRole("heading", { name: W.tickets })).toBeVisible();
+  await expect(card.getByRole("link", { name: /December Mixer/ })).toHaveAttribute(
+    "href",
+    "/mixers/00000000-0000-0000-0000-00000000cc01",
+  );
+  expect(await serious(page)).toEqual([]);
+});

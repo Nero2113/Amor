@@ -1,4 +1,5 @@
 import "server-only";
+import { loadMyTickets } from "@/lib/mixers/data";
 import { createServerClient } from "@/lib/supabase/server";
 import { isCityId, type CityId } from "./types";
 
@@ -38,4 +39,14 @@ export async function myCity(supabase: Client): Promise<{ id: string; name: stri
     console.error(e);
   }
   return { id: "lagos", name: "Lagos" };
+}
+
+/** Paid tickets for mixers still to come, for the waiting card (reachable even from a closed city). */
+export async function loadUpcomingTickets(
+  supabase: Client,
+): Promise<{ mixerId: string; mixerName: string; startsAt: string }[]> {
+  const now = Date.now();
+  return (await loadMyTickets(supabase))
+    .filter((t) => t.status === "paid" && t.mixerStatus === "live" && Date.parse(t.endsAt) > now)
+    .map((t) => ({ mixerId: t.mixerId, mixerName: t.mixerName, startsAt: t.startsAt }));
 }

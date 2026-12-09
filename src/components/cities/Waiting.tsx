@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { buttonClasses } from "@/components/ui/Button";
+import { lagosLabel } from "@/lib/dates/times";
 import app from "@/content/app.json";
 import { CITY_NAMES } from "@/lib/cities/types";
 import type { CityStatus } from "@/lib/cities/data";
@@ -8,7 +10,18 @@ const W = app.cities.waiting;
 
 /** In place of Discover while a member's city hasn't opened: how many are waiting, and what to do meanwhile.
  *  `compact` is the one-line version for other tabs (Likes, Events). */
-export function Waiting({ status, compact = false }: { status: CityStatus; compact?: boolean }) {
+export type WaitingTicket = { mixerId: string; mixerName: string; startsAt: string };
+
+export function Waiting({
+  status,
+  compact = false,
+  tickets = [],
+}: {
+  status: CityStatus;
+  compact?: boolean;
+  /** Paid tickets for mixers still to come (e.g. from before a move): always reachable. */
+  tickets?: WaitingTicket[];
+}) {
   const elsewhere = status.cityId === "elsewhere";
   const city = elsewhere ? null : status.cityName;
   if (compact)
@@ -42,14 +55,32 @@ export function Waiting({ status, compact = false }: { status: CityStatus; compa
       )}
       <p className="text-body-m text-ink-muted">{W.body}</p>
       {status.suggestedCity && (
-        <a href="/city" className={buttonClasses("gold", "md", "w-full")}>
+        <Link href="/city" className={buttonClasses("gold", "md", "w-full")}>
           {W.pickArea.replace("{city}", CITY_NAMES[status.suggestedCity])}
-        </a>
+        </Link>
+      )}
+      {tickets.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-label-m text-ink">{W.tickets}</h3>
+          <ul className="flex flex-col gap-2">
+            {tickets.map((t) => (
+              <li key={t.mixerId}>
+                <Link
+                  href={`/mixers/${t.mixerId}`}
+                  className="flex min-h-11 items-center justify-between gap-3 rounded-[3px] bg-[#FFE7B8] px-3 py-2 text-label-m text-ink"
+                >
+                  <span>🎟️ {t.mixerName}</span>
+                  <span className="text-body-s text-ink-muted">{lagosLabel(t.startsAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <div className="flex flex-wrap gap-3">
-        <a href="/profile" className={buttonClasses("primary", "md")}>
+        <Link href="/profile" className={buttonClasses("primary", "md")}>
           {W.profile}
-        </a>
+        </Link>
         {city && <InviteButton city={city} />}
       </div>
     </section>

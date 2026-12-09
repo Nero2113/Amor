@@ -112,10 +112,10 @@ async function Body({
   searchParams,
   children,
 }: {
-  searchParams: Promise<{ waiting?: string; typed?: string }>;
+  searchParams: Promise<{ waiting?: string; typed?: string; ticket?: string }>;
   children: React.ReactNode;
 }) {
-  const { waiting, typed } = await searchParams;
+  const { waiting, typed, ticket } = await searchParams;
   if (waiting === undefined) return <>{children}</>;
   const city = isCityId(waiting) ? waiting : null;
   return (
@@ -127,6 +127,17 @@ async function Body({
         waiting: city ? 214 : null,
         suggestedCity: isCityId(typed) ? typed : null,
       }}
+      tickets={
+        ticket === "1"
+          ? [
+              {
+                mixerId: "00000000-0000-0000-0000-00000000cc01",
+                mixerName: "December Mixer",
+                startsAt: "2026-12-19T17:00:00Z",
+              },
+            ]
+          : []
+      }
     />
   );
 }

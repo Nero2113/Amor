@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Every 5 minutes: after a city opens, sends one push to each person who was waiting there (in batches;
- * each marked sent only once it went out). Called with `Authorization: Bearer <CRON_SECRET>`.
+ * each claimed before it is sent, so overlapping runs never send twice). Called with `Authorization: Bearer <CRON_SECRET>`.
  */
 export async function POST(request: Request) {
   if (!jobAllowed(request.headers.get("authorization"), process.env.CRON_SECRET))
@@ -26,11 +26,12 @@ export async function POST(request: Request) {
       },
       send: (userId, payload) => notify(userId, "city_open", payload),
       markSent: async (cityId, userId) => {
-        const { error } = await admin.rpc("mark_city_push_sent", {
+        const { data, error } = await admin.rpc("mark_city_push_sent", {
           p_city: cityId,
           p_user: userId,
         });
         if (error) throw new Error(`mark_city_push_sent: ${error.code}`);
+        return data === true;
       },
     });
     return Response.json(result);

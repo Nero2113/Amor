@@ -4,10 +4,19 @@ import { cityText, emergencyNumbers } from "@/lib/cities/copy";
 
 // What Lagos members saw before Phase 7B: the city-aware copy must render exactly this for Lagos.
 const LAGOS_BEFORE: [string, string][] = [
-  [app.onboarding.steps.voice.tips, "Tip: say your name, what you're into, and your perfect Lagos weekend."],
-  [app.discover.filters.closeness, "People close to you come up more often. Everyone in Lagos can still appear."],
+  [
+    app.onboarding.steps.voice.tips,
+    "Tip: say your name, what you're into, and your perfect Lagos weekend.",
+  ],
+  [
+    app.discover.filters.closeness,
+    "People close to you come up more often. Everyone in Lagos can still appear.",
+  ],
   [app.events.link, "Events in Lagos"],
-  [app.events.lead, "Lagos events from organisers on Amor. Going? Check in with the event's code when you're there."],
+  [
+    app.events.lead,
+    "Lagos events from organisers on Amor. Going? Check in with the event's code when you're there.",
+  ],
   [app.settings.events.body, "Lagos events from organisers on Amor."],
   [app.settings.organise.body, "Organisers put Lagos events on Amor. Apply, and we'll review it."],
 ];

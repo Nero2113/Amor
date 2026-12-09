@@ -1341,7 +1341,8 @@
       "copied": "Link copied. Send it to a friend.",
       "short": "This opens with Amor in {city}. We'll let you know.",
       "pickArea": "Amor is coming to {city}. Pick your area",
-      "plus": "Amor Plus opens with Amor in {city}."
+      "plus": "Amor Plus opens with Amor in {city}.",
+      "tickets": "Your mixer tickets"
     }
   }
 }
