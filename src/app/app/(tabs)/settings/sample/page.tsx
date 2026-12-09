@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SampleMoveCity } from "./SampleMoveCity";
 import { notFound } from "next/navigation";
 import {
   Card,
@@ -35,6 +36,7 @@ export default function SettingsPreviewPage() {
           }}
           index={1}
         />
+        <SampleMoveCity />
         <DeleteCard erasesOn={null} index={2} unusedTickets />
         <Card title={S.account} index={3}>
           <Button type="button" variant="secondary">

@@ -27,3 +27,36 @@ export type CitiesActions = {
   list: () => Promise<{ cities: AdminCity[]; typed: TypedCity[] }>;
   open: (cityId: string) => Promise<{ ok: boolean }>;
 };
+
+export type MoveReason = "not_confirmed" | "too_soon" | "other";
+/** The member's latest request to move city. */
+export type MyMove = {
+  id: string;
+  toCity: string;
+  toCityName: string;
+  toAreaName: string;
+  status: "pending" | "approved" | "declined" | "cancelled";
+  reason: MoveReason | null;
+};
+export type MoveActions = {
+  request: (city: string, area: number, note: string) => Promise<{ error?: string; move?: MyMove }>;
+  cancel: (id: string) => Promise<{ ok: boolean }>;
+};
+/** An open request on the staff Moves page. */
+export type AdminMove = {
+  id: string;
+  firstName: string;
+  fromCity: string;
+  fromArea: string | null;
+  toCity: string;
+  toArea: string;
+  note: string | null;
+  createdAt: string;
+  accountAgeDays: number;
+  pastMoves: number;
+  hasPlus: boolean;
+  upcomingTickets: number;
+};
+export type MovesActions = {
+  decide: (id: string, approve: boolean, reason: MoveReason | null) => Promise<{ ok: boolean }>;
+};

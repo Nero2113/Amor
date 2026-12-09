@@ -11,7 +11,7 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
         <span className="text-heading-m text-ink-brand">
           amor <span className="text-ink-muted">· {M.title}</span>
         </span>
-        <nav aria-label={M.title} className="flex gap-4 text-label-m">
+        <nav aria-label={M.title} className="flex flex-wrap gap-x-4 gap-y-1 text-label-m">
           <Link href="/moderation" className="text-ink underline-offset-4 hover:underline">
             {M.queue}
           </Link>
@@ -29,6 +29,9 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
           </Link>
           <Link href="/moderation/cities" className="text-ink underline-offset-4 hover:underline">
             {M.cities.nav}
+          </Link>
+          <Link href="/moderation/moves" className="text-ink underline-offset-4 hover:underline">
+            {M.moves.nav}
           </Link>
         </nav>
       </header>

@@ -231,6 +231,29 @@
     "editTraits": "About me & My Type"
   },
   "settings": {
+    "move": {
+      "title": "Move city",
+      "current": "You're in {area}, {city}.",
+      "lead": "Moved? Ask us to change your city. Your matches and chats stay with you.",
+      "ask": "Ask to move",
+      "cityLabel": "New city",
+      "areaLabel": "Area",
+      "areaPlaceholder": "Choose your area",
+      "noteLabel": "Anything we should know? (optional)",
+      "send": "Send request",
+      "cancelForm": "Never mind",
+      "pending": "Waiting for us to check your move to {area}, {city}.",
+      "cancel": "Cancel request",
+      "declined": "We couldn't move you to {city}: {reason}",
+      "approved": "Done: you're now in {city}.",
+      "needArea": "Choose your new area.",
+      "failed": "That didn't go through. Try again in a moment.",
+      "reasons": {
+        "not_confirmed": "we couldn't confirm the move.",
+        "too_soon": "it's too soon after your last move.",
+        "other": "something else. Contact support and we'll help."
+      }
+    },
     "title": "Settings",
     "pause": {
       "title": "Pause my account",
@@ -673,6 +696,26 @@
     }
   },
   "moderation": {
+    "moves": {
+      "nav": "Moves",
+      "title": "City moves",
+      "lead": "Members asking to change city. Approve real moves; decline with a reason. Their matches, chats, tickets and Plus stay either way.",
+      "empty": "No moves waiting.",
+      "from": "From {area}, {city}",
+      "to": "To {area}, {city}",
+      "note": "Note: {note}",
+      "age": "Member for {n} days",
+      "past": "{n} earlier moves",
+      "plus": "Has Amor Plus",
+      "tickets": "Holds {n} upcoming mixer tickets",
+      "ticketsOne": "Holds an upcoming mixer ticket",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reasonLabel": "Reason",
+      "confirmDecline": "Decline",
+      "done": "Done.",
+      "failed": "That didn't work. Refresh and try again."
+    },
     "cities": {
       "nav": "Cities",
       "title": "Cities",
