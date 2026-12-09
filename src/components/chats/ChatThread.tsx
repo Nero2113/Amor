@@ -62,6 +62,7 @@ export function ChatThread({
   dateActions = DATES,
   daytimeFirst,
   areas,
+  apart = false,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -87,6 +88,8 @@ export function ChatThread({
   daytimeFirst?: boolean;
   /** Both people's neighbourhoods, for the plan sheet's map. */
   areas?: MapArea[];
+  /** The two live in different cities: no Plan a Date, a short note instead. */
+  apart?: boolean;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -175,7 +178,10 @@ export function ChatThread({
               onBlocked={() => router.push("/chats")}
             />
           )}
-          {now && !person.deleted && (!plan || plan.canAct) && (
+          {now && !person.deleted && apart && !plan && (
+            <p className="text-label-s text-ink-muted">{app.dates.differentCities}</p>
+          )}
+          {now && !person.deleted && !(apart && !plan) && (!plan || plan.canAct) && (
             <Button
               type="button"
               variant="gold"

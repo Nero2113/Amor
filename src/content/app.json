@@ -910,6 +910,7 @@
     "chosen": "Chosen",
     "more": "Show more",
     "noSpots": "No spots found. Try another name.",
+    "differentCities": "You're in different cities right now, so there's nowhere to suggest for a date. Chat away!",
     "flag": "Closed or wrong?",
     "timesHint": "Offer up to 3 times. {name} picks the one that works.",
     "dayLabel": "Day",

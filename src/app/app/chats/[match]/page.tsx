@@ -40,9 +40,10 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
   }
   let plan: DatePlan | null = null;
   let daytimeFirst = false;
+  let apart = false;
   let areas: { name: string; lat: number; lng: number }[] = [];
   try {
-    const [p, { data: late }] = await Promise.all([
+    const [p, { data: late }, { data: differ }] = await Promise.all([
       loadDatePlan(supabase, match),
       supabase
         .from("profile_tastes")
@@ -50,8 +51,10 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
         .in("user_id", [me, thread.person.id ?? me])
         .eq("taste_id", "late-nights")
         .eq("kind", "hate"),
+      supabase.rpc("plan_date_cities_differ", { p_match: match }),
     ]);
     plan = p;
+    apart = differ === true;
     daytimeFirst = (late ?? []).length > 0;
     // Both neighbourhoods (already shown on each other's cards), for the date-spot map.
     const { data: homes } = await supabase
@@ -83,6 +86,7 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
       plan={plan}
       daytimeFirst={daytimeFirst}
       areas={areas}
+      apart={apart}
     />
   );
 }
