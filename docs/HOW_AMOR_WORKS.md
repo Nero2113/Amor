@@ -211,6 +211,18 @@ Ten steps, each adding a piece to your scrapbook: consent (an index card of prom
 - **Nothing free becomes paid:** pgTAP 121 checks a member without Plus can like (50 a day), Super Like (1 a day), pass, rewind, chat, report and buy a mixer ticket.
 - **Previews:** `/plus/sample` (`?as=plus`, `&card=no`, `?paid=x`), `/likes/sample` (`?plus=1`), `/discover/sample?plus=1`.
 
+## 5l. Cities: Abuja and Port Harcourt (Phase 7B)
+
+- **Three Amor cities:** Lagos (open), Abuja and Port Harcourt (both ready, closed until staff open them). Each has its own neighbourhoods with travel times (Abuja: 28, Port Harcourt: 23; distance only, the Island/Mainland penalty is Lagos's), date spots from Overture Maps (390 and 129), and a doodle map in onboarding.
+- **Onboarding** starts the area step with a city choice (Lagos, Abuja, Port Harcourt, Somewhere else). "Use my location" finds the nearest neighbourhood in any city, on the phone. Typing an Amor city under "Somewhere else" ("FCT", "PH"...) shows that city's map instead.
+- **While a city is closed** its members finish their whole profile and see a waiting card in Discover ("Amor opens in Abuja soon", one total count, never split by gender), with "Polish my profile" and "Invite friends". Likes you and Events say the same in a line; Chats keep working. New Amor Plus isn't offered there (an existing membership carries on). Everyone else in a closed city stays hidden from everyone, both ways.
+- **Opening a city** (admins, `/moderation/cities`): women and men waiting (and how many are verified), people who typed the city under "Somewhere else", other cities people asked for. "Open city" (with a confirmation) opens it once; `POST /api/jobs/cities` (every 5 minutes) then sends each waiting member one push ("Amor is open in Abuja"); people who typed the city get "Pick your area" (`/city`). No opening email yet: the app has no email sender (owner informed).
+- **Moving city** goes through support (owner): Settings → Move city (new city, area, an optional note; one open request). Staff decide at `/moderation/moves` (approve, or decline with a reason) and the member gets a push. Matches, chats, mixer tickets and Plus all stay; likes and passes from the old city simply stop mattering (the deck shows your city only). Members can't change their own city or area once onboarded (database rule), except joining an Amor city from "Somewhere else" once.
+- **Matches always see each other** (profile, photos, voice, prompts, loves, age), even when one has moved into a closed city; blocks, bans and expired chats still hide them. Plan a Date only suggests spots in the city both live in; across cities the button gives way to a note.
+- **Events and mixers** run in every city (organisers and admins pick an area in any city; staff can prepare a launch mixer before a city opens); members see only their own city's.
+- **Wording:** "Events in {city}", the voice-intro tip, Discover's closeness note and What's on name the member's city (Lagos members see exactly what they did before). Each city has its own "My perfect … Saturday" prompt. "Get help now" shows 112 to everyone and the Lagos State line to Lagos members; FCT and Rivers numbers wait for the owner to confirm them.
+- **Previews:** `/design/area?city=abuja`, `/discover/sample?waiting=abuja` (`?waiting=elsewhere&typed=port-harcourt`), `/moderation/cities/sample`, `/moderation/moves/sample`, `/settings/sample` (Move city).
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
