@@ -261,7 +261,8 @@
       "sure": "Are you sure? Your profile disappears straight away.",
       "cancel": "Not now",
       "pending": "Your account will be erased on {date}. Until then you can keep it.",
-      "kept": "Welcome back. Your account is safe."
+      "kept": "Welcome back. Your account is safe.",
+      "tickets": "Mixer tickets you've bought won't be refunded."
     },
     "signOut": "Sign out",
     "open": "Settings",
@@ -293,6 +294,25 @@
       "title": "Events",
       "body": "Lagos events from organisers on Amor.",
       "open": "What's on"
+    },
+    "purchases": {
+      "title": "Purchases",
+      "link": "Purchases and receipts",
+      "linkBody": "Mixer tickets, with Paystack's reference for each.",
+      "none": "Nothing yet. Mixer tickets you buy show up here.",
+      "price": "Ticket",
+      "fee": "Paystack fee",
+      "total": "Total",
+      "reference": "Reference",
+      "status": {
+        "paid": "Paid",
+        "refund_pending": "Refund on its way",
+        "refund_sent": "Refund on its way",
+        "refunded": "Refunded",
+        "refund_failed": "Refund delayed: we're on it",
+        "mismatch": "Being checked by Amor"
+      },
+      "open": "See purchases"
     }
   },
   "discover": {
@@ -576,6 +596,40 @@
     "dateNight": {
       "title": "It's date night 💃",
       "body": "Fridays 7–11pm: more people swiping, and a game in your chats."
+    },
+    "mixers": {
+      "ticket": {
+        "title": "You're going! 🎟️",
+        "body": "Your ticket for {mixer} is in Amor. Show its QR code at the door."
+      },
+      "offer": {
+        "title": "A place opened up",
+        "body": "A ticket for {mixer} is yours if you want it. You have 24 hours."
+      },
+      "offerReminder": {
+        "title": "2 hours left",
+        "body": "Your place at {mixer} goes to the next person soon."
+      },
+      "sit": {
+        "title": "Someone would like to sit with you",
+        "body": "A VIP guest at {mixer} asked. Say yes or no in Amor."
+      },
+      "sitYes": {
+        "title": "It's a yes 🥂",
+        "body": "You'll be seated together at {mixer}."
+      },
+      "changed": {
+        "title": "{mixer} has changed",
+        "body": "The date, time or venue changed. Can't make it? Ask for a refund within 48 hours."
+      },
+      "cancelled": {
+        "title": "{mixer} is cancelled",
+        "body": "Sorry! Your money is on its way back, fee included."
+      },
+      "day": {
+        "title": "It's mixer day ✨",
+        "body": "{mixer} is tonight. Have your ticket's QR code ready."
+      }
     }
   },
   "moderation": {
@@ -658,6 +712,91 @@
       "confirmRemoveCheckins": "Remove check-ins",
       "done": "Done.",
       "failed": "That didn't save. Try again."
+    },
+    "mixers": {
+      "title": "Mixers",
+      "invalid": "Check the details: the date must be in the next 90 days and at most 18 hours long, and every class needs a name, a price and places.",
+      "failed": "That didn't save. Try again.",
+      "nav": "Mixers",
+      "lead": "Amor's own mixers: classes, prices and places, the door, and cancellations.",
+      "none": "No mixers yet.",
+      "new": "New mixer",
+      "edit": "Edit {mixer}",
+      "door": {
+        "title": "Door: {mixer}",
+        "token": "Ticket code",
+        "scan": "Check ticket",
+        "camera": "Scan with camera",
+        "ok": "{name} · {class}: welcome in!",
+        "used": "Already used: {name} · {class}",
+        "wrong": "That isn't a ticket for an Amor mixer.",
+        "list": "Ticket holders",
+        "scanned": "In",
+        "notYet": "Not here yet",
+        "seatWith": "Seat with {names}",
+        "remove": "Remove ticket",
+        "removeReason": "Why is this ticket removed?",
+        "removeNote": "No refund. Their place goes to the waitlist.",
+        "removeConfirm": "Remove without refund",
+        "otherMixer": "That ticket is for {mixer}, not this one.",
+        "refused": "This member can't come in: their account is banned or suspended."
+      },
+      "sold": "{sold} of {places} sold",
+      "cancel": "Cancel mixer",
+      "cancelReason": "Why is it cancelled?",
+      "cancelNote": "Everyone who paid gets their money back, fee included, and is told straight away.",
+      "cancelConfirm": "Cancel and refund everyone",
+      "cancelled": "Cancelled",
+      "changedNote": "Tickets are sold: changing the date, time or venue tells every holder, and they can ask for a refund within 48 hours.",
+      "form": {
+        "title": "Mixer details",
+        "name": "Mixer name",
+        "venue": "Venue",
+        "area": "Neighbourhood",
+        "starts": "Starts (Lagos time)",
+        "hours": "How long",
+        "hoursN": "{n} hours",
+        "description": "About the evening (optional)",
+        "classes": "Ticket classes",
+        "addClass": "Add a class",
+        "removeClass": "Remove this class",
+        "className": "Class name",
+        "price": "Price (₦)",
+        "priceLocked": "Tickets are sold: the price can't change.",
+        "places": "Places",
+        "split": "Separate places for men and women",
+        "men": "Places for men",
+        "women": "Places for women",
+        "perks": "What's included (one per line)",
+        "vipSee": "Can see who's coming",
+        "vipSit": "Can ask to sit with someone",
+        "feeNote": "Members pay the price plus Paystack's fee.",
+        "save": "Save mixer",
+        "saved": "Saved.",
+        "short": "Short description (one line for What's on)",
+        "long": "Long description (for the mixer page)",
+        "pictures": "Pictures (up to 6; the first is the cover)",
+        "picturesNote": "Use venue, food and décor shots. Only include people who have agreed.",
+        "addPicture": "Add a picture",
+        "moveEarlier": "Move earlier",
+        "removePicture": "Remove picture",
+        "saveFirst": "Save the mixer first, then add pictures.",
+        "uploading": "Uploading…",
+        "full": "That's 6 pictures: remove one to add another."
+      },
+      "doorLink": "Door",
+      "attention": {
+        "title": "Payments that need a person",
+        "none": "Nothing needs attention.",
+        "retry": "Retry refund",
+        "retried": "Refund queued again.",
+        "status": {
+          "mismatch": "Amount didn't match: check it in Paystack",
+          "refund_failed": "Refund failed",
+          "refund_pending": "Refund not done after a day",
+          "refund_sent": "Refund not confirmed after a day"
+        }
+      }
     }
   },
   "standing": {
@@ -973,6 +1112,64 @@
     "privacy": "Amor never asks where you are. Nobody sees who checked in.",
     "link": "Events in Lagos",
     "linkBody": "See what's on and meet people where you already go.",
-    "bothAt": "You were both at {event}"
+    "bothAt": "You were both at {event}",
+    "mixerFrom": "Tickets from {price}"
+  },
+  "mixers": {
+    "badge": "Amor Mixer",
+    "title": "Amor Mixers",
+    "failed": "That didn't work. Try again.",
+    "notNow": "That isn't possible right now.",
+    "needEmail": "Paystack needs an email address on your account.",
+    "alreadyHave": "You already have a ticket (or one waiting for payment) for this mixer.",
+    "cantBuy": "Tickets are for members who can see people on Amor.",
+    "paystackDown": "Paystack couldn't be reached. Nothing was charged; try again in a moment.",
+    "vip": {
+      "limit": "You've asked 3 people already, or requests have closed.",
+      "title": "Who's coming",
+      "lead": "Guests who chose to be shown to VIPs.",
+      "none": "No one has chosen to be shown yet. Check back closer to the night.",
+      "ask": "I'd like to sit with {name}",
+      "asked": "Asked",
+      "yes": "Yes",
+      "no": "No thanks",
+      "accepted": "It's a yes! You'll be seated together.",
+      "limitNote": "You can ask up to 3 people. Requests close 2 hours before the start.",
+      "requestsTitle": "Asked to sit with you",
+      "request": "{name}, {age}, would like to sit with you.",
+      "saidYes": "You said yes. Staff will seat you together.",
+      "saidNo": "You said no. They won't be told."
+    },
+    "lead": "Amor's own evenings for members to meet in person. Pick your ticket.",
+    "priceWithFee": "{price} + {fee} fee",
+    "youPay": "You pay {amount}",
+    "perks": "What's included",
+    "buy": "Get a ticket",
+    "join": "Join the waitlist",
+    "waiting": "You're on the waitlist. We'll tell you if a place opens.",
+    "leave": "Leave the waitlist",
+    "offered": "A place is yours until {time}.",
+    "held": "Payment in progress. If you closed Paystack, your place is released within 15 minutes.",
+    "confirming": "Confirming your payment…",
+    "stillConfirming": "Still confirming with Paystack. We'll send you a push as soon as your ticket is ready.",
+    "noRefunds": "Tickets aren't refundable, unless Amor cancels the mixer or changes its date, time or venue.",
+    "ticketTitle": "Your ticket",
+    "showAtDoor": "Show this QR code at the door.",
+    "showToVip": "Show me to VIP guests",
+    "showToVipHint": "VIP guests would see your first name, age and photo, and could ask to sit with you. You choose yes or no.",
+    "removed": "Amor removed this ticket.",
+    "refunded": "Refunded: your money is on its way back, fee included.",
+    "cancelled": "Amor cancelled this mixer. Your money is on its way back, fee included.",
+    "when": "{date}",
+    "changed": {
+      "title": "The date, time or venue changed",
+      "body": "Can't make it any more? You can get your money back until {time}.",
+      "refund": "Get a refund",
+      "requested": "Refund requested. It's on its way, fee included."
+    },
+    "back": "Back to What's on",
+    "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do.",
+    "about": "About the night",
+    "picture": "Picture {n} of {mixer}"
   }
 }

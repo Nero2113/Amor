@@ -408,10 +408,12 @@
         "go": "organise-apply"
       }
     ],
-    ["Events", "whats-on"]
+    ["Events", "whats-on"],
+    ["See purchases", "purchases"]
   ],
   "moderation": [
     ["^Organisers$", "organisers"],
+    ["^Mixers$", "mixers-admin"],
     [
       "Open report",
       {
@@ -662,6 +664,7 @@
     ["Back to chats", "chats"]
   ],
   "whats-on": [
+    ["December Mixer", "mixer"],
     ["^Check in", "check-in"],
     [
       "Tickets and info",
@@ -741,6 +744,88 @@
       "Decline",
       {
         "toast": "Asks for a reason; they see it and can apply again."
+      }
+    ]
+  ],
+  "mixer": [
+    [
+      "Get a ticket",
+      {
+        "go": "mixer-ticket",
+        "toast": "Opens Paystack's secure page (card, transfer or USSD), then back to your ticket."
+      }
+    ],
+    [
+      "Join the waitlist",
+      {
+        "toast": "You're on the waitlist; a freed place is offered to you for 24 hours."
+      }
+    ],
+    ["@back", "whats-on"]
+  ],
+  "mixer-ticket": [
+    [
+      "Show me to VIP guests",
+      {
+        "toast": "Off by default. On: VIP guests can see you and ask to sit with you."
+      }
+    ],
+    ["@back", "whats-on"]
+  ],
+  "mixer-vip": [
+    [
+      "sit with",
+      {
+        "toast": "They get a request; it only happens if they say yes."
+      }
+    ],
+    [
+      "^Yes$",
+      {
+        "toast": "Staff will seat you together."
+      }
+    ],
+    [
+      "No thanks",
+      {
+        "toast": "They won't be told."
+      }
+    ],
+    [
+      "Get a refund",
+      {
+        "toast": "Within 48 hours of a change: your money back, fee included."
+      }
+    ],
+    ["@back", "whats-on"]
+  ],
+  "purchases": [],
+  "mixers-admin": [
+    [
+      "Save mixer",
+      {
+        "toast": "Saved. A sold class's price is locked."
+      }
+    ],
+    [
+      "Cancel mixer",
+      {
+        "toast": "Asks for a reason; everyone who paid is refunded, fee included."
+      }
+    ],
+    ["^Door$", "door"]
+  ],
+  "door": [
+    [
+      "Check ticket",
+      {
+        "toast": "Scans or checks the ticket code: welcome in, or already used."
+      }
+    ],
+    [
+      "Remove ticket",
+      {
+        "toast": "Asks for a reason. No refund; the place goes to the waitlist."
       }
     ]
   ]

@@ -159,3 +159,14 @@ describe("events and organisers (Phase 6B)", () => {
     });
   });
 });
+
+describe("Amor mixers (Phase 6C)", () => {
+  it("mixer pages are for members with a finished profile", () => {
+    expect(appAccess({ ...inn, path: "/mixers/abc", search: "", onboarded: false })).toEqual({
+      redirect: "/onboarding",
+    });
+    expect(appAccess({ ...out, path: "/mixers/abc", search: "?paid=ref1" })).toEqual({
+      redirect: "/sign-in?next=%2Fmixers%2Fabc%3Fpaid%3Dref1",
+    });
+  });
+});

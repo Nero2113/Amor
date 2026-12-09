@@ -154,7 +154,16 @@ export function NotificationsCard({
   );
 }
 
-export function DeleteCard({ erasesOn, index }: { erasesOn: string | null; index: number }) {
+export function DeleteCard({
+  erasesOn,
+  index,
+  unusedTickets = false,
+}: {
+  erasesOn: string | null;
+  index: number;
+  /** Holds a mixer ticket for a mixer still to come: warn that it won't be refunded. */
+  unusedTickets?: boolean;
+}) {
   const [asking, setAsking] = useState(false);
   if (erasesOn) {
     const date = new Intl.DateTimeFormat("en-NG", {
@@ -180,6 +189,7 @@ export function DeleteCard({ erasesOn, index }: { erasesOn: string | null; index
       {asking ? (
         <div className="flex flex-col gap-3 rounded-[3px] bg-[#FFD9CC] p-4">
           <p className="text-label-m text-ink">{S.delete.sure}</p>
+          {unusedTickets && <p className="text-body-s text-ink">{S.delete.tickets}</p>}
           <div className="flex flex-wrap items-center gap-4">
             <ActionButton action={requestDeletion}>{S.delete.confirm}</ActionButton>
             <Button type="button" variant="ghost" onClick={() => setAsking(false)}>

@@ -47,3 +47,27 @@ export function getEnv(name: RequiredEnv, env: Env = process.env): string {
   }
   return LOCAL_DEFAULTS[name];
 }
+
+/** Paystack's address and secret key (server only). The key must be set in production; elsewhere a
+ *  placeholder lets the cloud dev session's network proxy add the real test key to outgoing calls.
+ *  Webhook signatures need the real key inside the app, so they only verify where it is set. */
+export function paystackSettings(env: Env = process.env): { apiUrl: string; secret: string } {
+  const secret = env.PAYSTACK_SECRET_KEY?.trim() ?? "";
+  if (!secret && env.NODE_ENV === "production") {
+    throw new Error(
+      "Missing PAYSTACK_SECRET_KEY. Set it in the hosting provider's settings (never in the code).",
+    );
+  }
+  const apiUrl = env.PAYSTACK_API_URL?.trim() || "https://api.paystack.co";
+  // With a live key (real money) only the real Paystack may confirm payments; a test key can't move money,
+  // so browser tests may point it at the stand-in Paystack.
+  if (secret.startsWith("sk_live_") && apiUrl !== "https://api.paystack.co") {
+    throw new Error(
+      "PAYSTACK_API_URL must be https://api.paystack.co in production (or left unset).",
+    );
+  }
+  return {
+    apiUrl,
+    secret: secret || "proxy-injected",
+  };
+}

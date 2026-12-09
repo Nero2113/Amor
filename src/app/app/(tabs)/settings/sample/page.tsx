@@ -34,7 +34,7 @@ export default function SettingsPreviewPage() {
           }}
           index={1}
         />
-        <DeleteCard erasesOn={null} index={2} />
+        <DeleteCard erasesOn={null} index={2} unusedTickets />
         <Card title={S.account} index={3}>
           <Button type="button" variant="secondary">
             {S.signOut}

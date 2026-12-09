@@ -1,0 +1,135 @@
+// A stand-in for Paystack's API in browser tests (never used by the app outside tests).
+// It starts payments, shows a one-button checkout page, signs webhooks with the test secret and sends them to
+// the app, answers verify calls, and accepts refunds (then sends refund.processed). No real money, no network.
+import { createHmac } from "node:crypto";
+import { createServer, request } from "node:http";
+
+const PORT = Number(process.env.FAKE_PAYSTACK_PORT ?? 4010);
+const SECRET = process.env.PAYSTACK_SECRET_KEY ?? "sk_test_amor_e2e_only_not_a_real_key";
+const APP = { host: "127.0.0.1", port: 3000, hostHeader: "app.localhost:3000" };
+const txs = new Map(); // reference → { amount, email, callback, paid, id }
+let nextId = 1000;
+
+const json = (res, status, body) => {
+  res.writeHead(status, { "content-type": "application/json" });
+  res.end(JSON.stringify(body));
+};
+const readBody = (req) =>
+  new Promise((resolve) => {
+    let b = "";
+    req.on("data", (c) => (b += c));
+    req.on("end", () => resolve(b));
+  });
+
+function webhook(event, data) {
+  const body = JSON.stringify({ event, data });
+  const signature = createHmac("sha512", SECRET).update(body).digest("hex");
+  return new Promise((resolve) => {
+    const r = request(
+      {
+        host: APP.host,
+        port: APP.port,
+        path: "/api/paystack/webhook",
+        method: "POST",
+        headers: {
+          host: APP.hostHeader,
+          "content-type": "application/json",
+          "content-length": Buffer.byteLength(body),
+          "x-paystack-signature": signature,
+        },
+      },
+      (res) => {
+        res.resume();
+        res.on("end", () => resolve(res.statusCode));
+      },
+    );
+    r.on("error", () => resolve(0));
+    r.end(body);
+  });
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+  const authed = req.headers.authorization === `Bearer ${SECRET}`;
+  if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true });
+
+  if (req.method === "POST" && url.pathname === "/transaction/initialize") {
+    if (!authed) return json(res, 401, { status: false });
+    const b = JSON.parse(await readBody(req));
+    txs.set(b.reference, {
+      amount: b.amount,
+      email: b.email,
+      callback: b.callback_url,
+      paid: false,
+      id: nextId++,
+    });
+    return json(res, 200, {
+      status: true,
+      data: {
+        authorization_url: `http://127.0.0.1:${PORT}/checkout/${b.reference}`,
+        reference: b.reference,
+      },
+    });
+  }
+
+  const checkout = url.pathname.match(/^\/checkout\/([\w.-]+)(\/pay)?$/);
+  if (checkout) {
+    const tx = txs.get(checkout[1]);
+    if (!tx) return json(res, 404, { status: false });
+    if (req.method === "GET" && !checkout[2]) {
+      res.writeHead(200, { "content-type": "text/html" });
+      return res.end(
+        `<!doctype html><html lang="en"><title>Test checkout</title><main><h1>Test checkout</h1>` +
+          `<p>NGN ${(tx.amount / 100).toFixed(2)}</p><form method="post" action="/checkout/${checkout[1]}/pay">` +
+          `<button>Pay (test)</button></form></main></html>`,
+      );
+    }
+    if (req.method === "POST" && checkout[2]) {
+      tx.paid = true;
+      await webhook("charge.success", {
+        reference: checkout[1],
+        id: tx.id,
+        amount: tx.amount,
+        currency: "NGN",
+      });
+      res.writeHead(302, { location: tx.callback });
+      return res.end();
+    }
+  }
+
+  const verify = url.pathname.match(/^\/transaction\/verify\/([\w.-]+)$/);
+  if (req.method === "GET" && verify) {
+    if (!authed) return json(res, 401, { status: false });
+    const tx = txs.get(verify[1]);
+    if (!tx) return json(res, 400, { status: false, code: "transaction_not_found" });
+    return json(res, 200, {
+      status: true,
+      data: {
+        status: tx.paid ? "success" : "abandoned",
+        amount: tx.amount,
+        currency: "NGN",
+        id: tx.id,
+        reference: verify[1],
+      },
+    });
+  }
+
+  if (req.method === "POST" && url.pathname === "/refund") {
+    if (!authed) return json(res, 401, { status: false });
+    const { transaction } = JSON.parse(await readBody(req));
+    json(res, 200, {
+      status: true,
+      data: { status: "pending", transaction: { reference: transaction } },
+    });
+    setTimeout(
+      () =>
+        void webhook("refund.processed", {
+          transaction_reference: transaction,
+          status: "processed",
+        }),
+      200,
+    );
+    return;
+  }
+  json(res, 404, { status: false });
+}).listen(PORT, "127.0.0.1");

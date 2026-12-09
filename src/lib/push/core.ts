@@ -4,8 +4,23 @@
  * devices, and forgets devices the push service says are gone.
  */
 export type NotifyKind =
-  "match" | "message" | "expiry" | "urgent_report" | "date" | "date_checkin" | "date_night";
-export type NotifyPref = "matches" | "messages" | "expiry_warnings" | "dates" | "date_night";
+  | "match"
+  | "message"
+  | "expiry"
+  | "urgent_report"
+  | "date"
+  | "date_checkin"
+  | "date_night"
+  | "mixer_ticket"
+  | "mixer_offer"
+  | "mixer_offer_reminder"
+  | "mixer_sit"
+  | "mixer_sit_yes"
+  | "mixer_changed"
+  | "mixer_cancelled"
+  | "mixer_day";
+export type NotifyPref =
+  "matches" | "messages" | "expiry_warnings" | "dates" | "date_night" | "mixers";
 export type NotifyPayload = { title: string; body: string; url: string };
 export type Subscription = { endpoint: string; p256dh: string; auth: string };
 /** The setting each kind follows (urgent reports for moderators and "Home safe?" always go out). */
@@ -17,6 +32,15 @@ export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   date: "dates",
   date_checkin: null,
   date_night: "date_night",
+  // A ticket, a change to the date or venue, and a cancellation (with its refund) always go out.
+  mixer_ticket: null,
+  mixer_changed: null,
+  mixer_cancelled: null,
+  mixer_offer: "mixers",
+  mixer_offer_reminder: "mixers",
+  mixer_sit: "mixers",
+  mixer_sit_yes: "mixers",
+  mixer_day: "mixers",
 };
 
 export type PushDeps = {

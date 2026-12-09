@@ -53,8 +53,9 @@ select is((select status from public.date_plans where id = (select id from old))
 select pg_temp.as_user(pg_temp.u('a1'));
 select public.block_user(pg_temp.u('c1'));
 reset role;
--- (In one test transaction every block gets the same time; in real use Ada's came first.)
-update public.blocks set created_at = created_at - interval '1 hour' where blocker = pg_temp.u('a1');
+-- Blocks are stamped with the real time and reports with the test clock: put Ada's block on the test
+-- clock, before Chidi's report (in real use both are real time, and Ada's came first).
+update public.blocks set created_at = '2026-12-06 11:00+01' where blocker = pg_temp.u('a1');
 select pg_temp.as_user(pg_temp.u('c1'));
 select public.report_user(pg_temp.u('a1'), 'other', 'She blocked me');
 select is((select count(*)::int from public.my_date_plan(pg_temp.u('f2'))), 0, 'the blocked person stays without the card, even after reporting back');

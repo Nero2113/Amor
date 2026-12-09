@@ -332,3 +332,53 @@ export async function eventByName(name: string): Promise<{ id: string; code: str
   if (!row) throw new Error(`no event ${name}`);
   return row;
 }
+
+/** Test-only: an Amor mixer starting in 3 days at a made-up venue, with Standard and VIP classes. */
+export async function makeMixer(name: string, vipWomen = 1) {
+  const starts = new Date(Date.now() + 3 * 86400000);
+  const res = await rest("mixers", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      name,
+      venue: "Test Garden Room",
+      area_id: await areaId("Ikoyi"),
+      starts_at: starts.toISOString(),
+      ends_at: new Date(starts.getTime() + 5 * 3600000).toISOString(),
+    }),
+  });
+  const [mixer] = (await res.json()) as { id: string }[];
+  // The data API needs every row in one insert to list the same fields.
+  const row = (c: Record<string, unknown>) => ({
+    mixer_id: mixer!.id,
+    places: null,
+    places_men: null,
+    places_women: null,
+    vip_see: false,
+    vip_sit: false,
+    ...c,
+  });
+  await rest("mixer_classes", {
+    method: "POST",
+    body: JSON.stringify([
+      row({
+        name: "Standard",
+        price_kobo: 1000000,
+        places: 5,
+        perks: ["Entry and name tag"],
+        position: 1,
+      }),
+      row({
+        name: "VIP",
+        price_kobo: 2500000,
+        places_men: 1,
+        places_women: vipWomen,
+        perks: ["Reserved seating"],
+        vip_see: true,
+        vip_sit: true,
+        position: 2,
+      }),
+    ]),
+  });
+  return mixer!.id;
+}
