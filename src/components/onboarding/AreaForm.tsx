@@ -4,39 +4,67 @@ import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import app from "@/content/app.json";
+import { CITY_IDS, CITY_NAMES, type CityId } from "@/lib/cities/types";
 import { nearestArea } from "@/lib/location/nearest";
 import { joinWaitlist, saveArea } from "@/lib/onboarding/actions";
+import { CityMap } from "./maps/CityMap";
 import { FormError, SubmitButton } from "./SubmitButton";
 
 const R = app.onboarding.steps.area;
-/** Pins on the doodle map (percent of the map box). Other areas are in the list below. */
-const PINS: Record<string, [number, number]> = {
-  Ikeja: [22, 38],
-  Yaba: [47, 46],
-  Ikorodu: [76, 28],
-  "Victoria Island": [34, 82],
-  "Lekki Phase 1": [76, 82],
-};
-const PIN = "M11 25s9-8.5 9-14.5A9 9 0 0 0 2 10.5C2 16.5 11 25 11 25Z";
 
-/** Step 3: tap a pin on the Lagos doodle map (or pick from all areas). */
+export type AreaOption = {
+  id: number;
+  name: string;
+  cityId: CityId;
+  lat?: number | null;
+  lng?: number | null;
+};
+
+/** Step 3: choose your city, then tap a pin on its doodle map (or pick from all its areas). */
 export function AreaForm({
   areas,
+  initialCity = "lagos",
   initialAreaId,
+  startElsewhere = false,
 }: {
-  areas: { id: number; name: string; lat?: number | null; lng?: number | null }[];
+  areas: AreaOption[];
+  initialCity?: CityId;
   initialAreaId: number | null;
+  /** Design previews: open on "Somewhere else". */
+  startElsewhere?: boolean;
 }) {
   const [state, action] = useActionState(saveArea, {});
   const [wait, waitAction] = useActionState(joinWaitlist, {});
+  const [city, setCity] = useState<CityId>(
+    areas.find((a) => a.id === initialAreaId)?.cityId ?? initialCity,
+  );
   const [chosen, setChosen] = useState<number | null>(initialAreaId);
-  const [elsewhere, setElsewhere] = useState(false);
-  const chosenName = areas.find((a) => a.id === chosen)?.name;
+  const [elsewhere, setElsewhere] = useState(startElsewhere);
   const [locating, setLocating] = useState(false);
   const [locationNote, setLocationNote] = useState<string>();
+  const inCity = areas.filter((a) => a.cityId === city);
+  const chosenName = inCity.find((a) => a.id === chosen)?.name;
 
-  /** One reading of the phone's location, matched to the nearest area on the phone itself.
-   *  Nothing is sent anywhere: only the chosen area id is saved, as if picked from the list. */
+  // Typed "Abuja", "FCT", "PH"…: that's an Amor city, so show its map instead of the waitlist
+  // (adjusted while rendering, once per answer from the server).
+  const matched = wait.matchedCity;
+  const [seen, setSeen] = useState(wait);
+  if (seen !== wait) {
+    setSeen(wait);
+    if (matched) {
+      setCity(matched);
+      setChosen(null);
+      setElsewhere(false);
+    }
+  }
+
+  function pickCity(c: CityId) {
+    setCity(c);
+    if (!areas.some((a) => a.id === chosen && a.cityId === c)) setChosen(null);
+  }
+
+  /** One reading of the phone's location, matched to the nearest area (in any Amor city) on the phone
+   *  itself. Nothing is sent anywhere: only the chosen area id is saved, as if picked from the list. */
   function locateMe() {
     setLocationNote(undefined);
     if (!("geolocation" in navigator)) return setLocationNote(R.locationDenied);
@@ -50,8 +78,10 @@ export function AreaForm({
             : [],
         );
         const id = nearestArea({ lat: p.coords.latitude, lng: p.coords.longitude }, placed);
-        if (id === null) return setLocationNote(R.locationDenied);
-        setChosen(id);
+        const area = areas.find((a) => a.id === id);
+        if (!area) return setLocationNote(R.locationDenied);
+        setCity(area.cityId);
+        setChosen(area.id);
       },
       () => {
         setLocating(false);
@@ -81,7 +111,7 @@ export function AreaForm({
           className="self-center"
           onClick={() => setElsewhere(false)}
         >
-          {R.backToLagos}
+          {R.backToCities}
         </Button>
         <div className="flex-1" />
         <SubmitButton>{R.join}</SubmitButton>
@@ -90,61 +120,35 @@ export function AreaForm({
 
   return (
     <form action={action} className="flex flex-1 flex-col gap-4">
+      <input type="hidden" name="cityId" value={city} />
       <input type="hidden" name="areaId" value={chosen ?? ""} />
-      <div
-        data-testid="area-map"
-        className="relative h-60 rotate-1 animate-drop-in overflow-hidden rounded-md bg-[#FFF8F3] shadow-[0_4px_12px_rgba(46,10,20,0.14)]"
-      >
-        <svg viewBox="0 0 300 250" className="absolute inset-0 size-full" aria-hidden="true">
-          <path d="M0 150 C60 135 110 160 160 150 S250 120 300 135 V250 H0Z" fill="#FFD9CC" />
-          <path
-            d="M0 150 C60 135 110 160 160 150 S250 120 300 135"
-            fill="none"
-            stroke="#FF6B4A"
-            strokeWidth="2"
-            strokeDasharray="5 5"
-          />
-          <path d="M118 150 L190 140" stroke="#6B1D2F" strokeWidth="3" strokeLinecap="round" />
-          <path
-            d="M40 60 l6 -12 l6 12 M200 60 l8 -16 l8 16"
-            stroke="#A97A6E"
-            strokeWidth="1.6"
-            fill="none"
-          />
-        </svg>
-        {areas
-          .filter((a) => a.name in PINS)
-          .map((a) => {
-            const [x, y] = PINS[a.name]!;
-            const on = chosen === a.id;
-            return (
-              <button
-                key={a.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setChosen(a.id)}
-                style={{ left: `${x}%`, top: `${y}%` }}
-                className="absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-full flex-col items-center gap-0.5 p-1 text-[0.7rem] font-bold text-ink focus-visible:outline-3 focus-visible:outline-focus"
-              >
-                <svg
-                  viewBox="0 0 22 26"
-                  className={on ? "h-[26px] w-[22px] animate-pin-drop" : "h-[26px] w-[22px]"}
-                  aria-hidden="true"
-                >
-                  <path
-                    d={PIN}
-                    fill={on ? "#FF6B4A" : "#FFFFFF"}
-                    stroke="#6B1D2F"
-                    strokeWidth="2"
-                  />
-                </svg>
-                <span className={on ? "rounded-full bg-brand px-1.5 text-on-brand" : ""}>
-                  {a.name}
-                </span>
-              </button>
-            );
-          })}
-      </div>
+      <fieldset>
+        <legend className="sr-only">{R.city}</legend>
+        <div className="flex flex-wrap justify-center gap-2">
+          {CITY_IDS.map((c) => (
+            <label key={c} className="cursor-pointer">
+              <input
+                type="radio"
+                name="cityPick"
+                value={c}
+                checked={city === c}
+                onChange={() => pickCity(c)}
+                className="peer sr-only"
+              />
+              <span className="inline-flex min-h-11 items-center rounded-[3px] bg-surface px-4 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] transition-transform peer-checked:-rotate-2 peer-checked:bg-highlight peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+                {CITY_NAMES[c]}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {matched && (
+        <p className="text-center text-body-s text-ink-muted" role="status">
+          {R.matched.replace("{city}", CITY_NAMES[matched])}
+        </p>
+      )}
+
+      <CityMap key={city} city={city} areas={inCity} chosen={chosen} onChoose={setChosen} />
 
       <p className="text-center text-body-s text-ink-muted" aria-live="polite">
         {R.yourArea}: <b className="text-ink-brand">{chosenName ?? "…"}</b>
@@ -159,9 +163,11 @@ export function AreaForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-label-s text-ink-muted">{R.allAreas}</legend>
+        <legend className="mb-2 text-label-s text-ink-muted">
+          {R.allAreas.replace("{city}", CITY_NAMES[city])}
+        </legend>
         <div className="flex flex-wrap gap-2">
-          {areas.map((a) => (
+          {inCity.map((a) => (
             <label key={a.id} className="cursor-pointer">
               <input
                 type="radio"

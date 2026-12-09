@@ -1,4 +1,5 @@
 import "server-only";
+import { CITY_NAMES, isCityId } from "@/lib/cities/types";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { loadPhotos } from "@/lib/photos/data";
 import { loadVoice } from "@/lib/voice/data";
@@ -60,7 +61,7 @@ export async function loadScrapbook(
   return {
     name: p.first_name,
     age: typeof age === "number" ? age : undefined,
-    area: area ? `${area}, Lagos` : undefined,
+    area: area ? `${area}, ${isCityId(p.city_id) ? CITY_NAMES[p.city_id] : "Lagos"}` : undefined,
     verified: p.verification_status === "verified",
     photos: photos.map((ph) => ({
       src: ph.url,
