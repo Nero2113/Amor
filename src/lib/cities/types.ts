@@ -9,3 +9,21 @@ export const CITY_NAMES: Record<CityId, string> = {
 export function isCityId(v: unknown): v is CityId {
   return typeof v === "string" && (CITY_IDS as readonly string[]).includes(v);
 }
+
+/** A city as admins see it on the Cities page. */
+export type AdminCity = {
+  cityId: string;
+  cityName: string;
+  open: boolean;
+  openedAt: string | null;
+  women: number;
+  men: number;
+  womenVerified: number;
+  menVerified: number;
+  typedNoArea: number;
+};
+export type TypedCity = { cityName: string; people: number };
+export type CitiesActions = {
+  list: () => Promise<{ cities: AdminCity[]; typed: TypedCity[] }>;
+  open: (cityId: string) => Promise<{ ok: boolean }>;
+};

@@ -552,6 +552,17 @@
     }
   },
   "push": {
+    "cityOpen": {
+      "title": "Amor is open in {city}",
+      "body": "Your first people are waiting. Come say hi.",
+      "pickArea": "Pick your area to start meeting people."
+    },
+    "cityMove": {
+      "approvedTitle": "You're now in {city}",
+      "approvedBody": "Your matches and chats came with you. Say hi to someone new.",
+      "declinedTitle": "We couldn't move your city",
+      "declinedBody": "Open Settings to see why."
+    },
     "expiry": {
       "title": "12 hours left to say hi",
       "body": "Your match with {name} ends soon. Send a message to keep it."
@@ -662,6 +673,28 @@
     }
   },
   "moderation": {
+    "cities": {
+      "nav": "Cities",
+      "title": "Cities",
+      "lead": "Open a city once enough women and men are waiting. Everyone waiting gets a push when it opens.",
+      "open": "Open",
+      "closed": "Waiting to open",
+      "openedOn": "Open since {date}",
+      "women": "Women waiting",
+      "men": "Men waiting",
+      "verified": "{n} verified",
+      "typed": "{n} more typed \"{city}\" and still need to pick an area",
+      "openButton": "Open {city}",
+      "confirmTitle": "Open {city}?",
+      "confirmBody": "Everyone waiting gets a push now. This can't be undone in the app.",
+      "confirm": "Yes, open {city}",
+      "cancel": "Not yet",
+      "opened": "{city} is open. Pushes are on their way.",
+      "failed": "That didn't work. Refresh and try again.",
+      "demandTitle": "Other cities people asked for",
+      "demandEmpty": "Nobody has typed another city yet.",
+      "people": "{n} people"
+    },
     "title": "Moderation",
     "queue": "Reports",
     "appeals": "Appeals",

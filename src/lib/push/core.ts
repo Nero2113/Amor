@@ -24,7 +24,9 @@ export type NotifyKind =
   | "plus_failed"
   | "plus_lapsed"
   | "plus_heads_up"
-  | "plus_reminder";
+  | "plus_reminder"
+  | "city_open"
+  | "city_move";
 export type NotifyPref =
   "matches" | "messages" | "expiry_warnings" | "dates" | "date_night" | "mixers" | "plus";
 export type NotifyPayload = { title: string; body: string; url: string };
@@ -54,6 +56,9 @@ export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   plus_lapsed: null,
   plus_heads_up: null,
   plus_reminder: "plus",
+  // One-off service messages: a city opening, and the answer to a move request.
+  city_open: null,
+  city_move: null,
 };
 
 export type PushDeps = {
