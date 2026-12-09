@@ -60,3 +60,12 @@ export type AdminMove = {
 export type MovesActions = {
   decide: (id: string, approve: boolean, reason: MoveReason | null) => Promise<{ ok: boolean }>;
 };
+
+/** Areas in city order (Lagos first), then by name: editors default to the first one. */
+export function byCity<T extends { name: string; cityId?: string }>(a: T, b: T): number {
+  const i = (x: T) => {
+    const n = (CITY_IDS as readonly string[]).indexOf(x.cityId ?? "lagos");
+    return n < 0 ? CITY_IDS.length : n;
+  };
+  return i(a) - i(b) || a.name.localeCompare(b.name);
+}

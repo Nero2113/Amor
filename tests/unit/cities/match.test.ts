@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { matchCity } from "@/lib/cities/match";
+import { byCity } from "@/lib/cities/types";
 
 describe("matchCity", () => {
   it("recognises Abuja however it's typed", () => {
@@ -17,5 +18,18 @@ describe("matchCity", () => {
   it("leaves every other city alone", () => {
     for (const t of ["Ibadan", "", "Phoenix", "Enugu", "Abeokuta", "Philadelphia"])
       expect(matchCity(t)).toBeNull();
+  });
+});
+
+describe("byCity", () => {
+  it("puts Lagos first, then Abuja and Port Harcourt, each by name", () => {
+    const areas = [
+      { name: "Wuse", cityId: "abuja" },
+      { name: "Abuja (other)", cityId: "abuja" },
+      { name: "Yaba", cityId: "lagos" },
+      { name: "GRA", cityId: "port-harcourt" },
+      { name: "Ikeja", cityId: "lagos" },
+    ];
+    expect([...areas].sort(byCity).map((a) => a.name)).toEqual(["Ikeja", "Yaba", "Abuja (other)", "Wuse", "GRA"]);
   });
 });
