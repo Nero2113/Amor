@@ -30,6 +30,12 @@ describe("byCity", () => {
       { name: "GRA", cityId: "port-harcourt" },
       { name: "Ikeja", cityId: "lagos" },
     ];
-    expect([...areas].sort(byCity).map((a) => a.name)).toEqual(["Ikeja", "Yaba", "Abuja (other)", "Wuse", "GRA"]);
+    expect([...areas].sort(byCity).map((a) => a.name)).toEqual([
+      "Ikeja",
+      "Yaba",
+      "Abuja (other)",
+      "Wuse",
+      "GRA",
+    ]);
   });
 });

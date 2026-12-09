@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { runCityJob, type CityPush } from "@/lib/cities/job";
 
 const due = (n: number, typedOnly = false): CityPush[] =>
-  Array.from({ length: n }, (_, i) => ({ cityId: "abuja", cityName: "Abuja", userId: `u${i}`, typedOnly }));
+  Array.from({ length: n }, (_, i) => ({
+    cityId: "abuja",
+    cityName: "Abuja",
+    userId: `u${i}`,
+    typedOnly,
+  }));
 
 describe("runCityJob", () => {
   it("sends each push and marks it sent", async () => {
