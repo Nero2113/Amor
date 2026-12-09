@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CityGate } from "@/components/cities/CityGate";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -31,7 +32,9 @@ async function Body() {
 export default function EventsPage() {
   return (
     <Suspense>
-      <Body />
+      <CityGate>
+        <Body />
+      </CityGate>
     </Suspense>
   );
 }

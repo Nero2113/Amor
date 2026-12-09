@@ -26,14 +26,20 @@ export function AreaForm({
   initialCity = "lagos",
   initialAreaId,
   startElsewhere = false,
+  save = saveArea,
+  allowElsewhere = true,
 }: {
   areas: AreaOption[];
   initialCity?: CityId;
   initialAreaId: number | null;
   /** Design previews: open on "Somewhere else". */
   startElsewhere?: boolean;
+  /** Where the choice is saved: onboarding's step by default; "pick your area" for waitlisted members. */
+  save?: typeof saveArea;
+  /** Offer "Somewhere else" (not when someone is leaving the waitlist for an Amor city). */
+  allowElsewhere?: boolean;
 }) {
-  const [state, action] = useActionState(saveArea, {});
+  const [state, action] = useActionState(save, {});
   const [wait, waitAction] = useActionState(joinWaitlist, {});
   const [city, setCity] = useState<CityId>(
     areas.find((a) => a.id === initialAreaId)?.cityId ?? initialCity,
@@ -186,14 +192,16 @@ export function AreaForm({
       </fieldset>
 
       <FormError message={state.error} />
-      <Button
-        type="button"
-        variant="ghost"
-        className="self-center"
-        onClick={() => setElsewhere(true)}
-      >
-        {R.other}
-      </Button>
+      {allowElsewhere && (
+        <Button
+          type="button"
+          variant="ghost"
+          className="self-center"
+          onClick={() => setElsewhere(true)}
+        >
+          {R.other}
+        </Button>
+      )}
       <SubmitButton>{app.onboarding.next}</SubmitButton>
     </form>
   );

@@ -1,0 +1,30 @@
+import "server-only";
+import { createServerClient } from "@/lib/supabase/server";
+import { isCityId, type CityId } from "./types";
+
+type Client = Awaited<ReturnType<typeof createServerClient>>;
+
+export type CityStatus = {
+  cityId: string;
+  cityName: string;
+  open: boolean;
+  /** People waiting in a closed city (one total, never split by gender); null when open. */
+  waiting: number | null;
+  /** "Somewhere else" members whose typed city is an Amor city. */
+  suggestedCity: CityId | null;
+};
+
+/** The signed-in member's city: open, or how many are waiting for it. Null for no profile yet. */
+export async function loadCityStatus(supabase: Client): Promise<CityStatus | null> {
+  const { data, error } = await supabase.rpc("my_city_status");
+  if (error) throw new Error(`cities: status (${error.code})`);
+  const r = ((data ?? []) as Record<string, unknown>[])[0];
+  if (!r) return null;
+  return {
+    cityId: String(r.city_id),
+    cityName: String(r.city_name),
+    open: r.open === true,
+    waiting: typeof r.waiting === "number" ? r.waiting : null,
+    suggestedCity: isCityId(r.suggested_city) ? r.suggested_city : null,
+  };
+}

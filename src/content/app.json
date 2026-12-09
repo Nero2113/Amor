@@ -1254,5 +1254,20 @@
       "pass": "Pass on {name}",
       "matched": "It's a match! Say hi in Chats."
     }
+  },
+  "cities": {
+    "waiting": {
+      "title": "Amor opens in {city} soon",
+      "count": "{n} people waiting",
+      "countOne": "1 person waiting",
+      "body": "We open a city once there are enough people for great matches. We'll send you a push the moment it's live. Meanwhile, make your profile shine.",
+      "profile": "Polish my profile",
+      "invite": "Invite friends in {city}",
+      "inviteText": "I'm on Amor, the dating app for real dates. It opens in {city} once enough of us join. Come with me: {url}",
+      "copied": "Link copied. Send it to a friend.",
+      "short": "This opens with Amor in {city}. We'll let you know.",
+      "pickArea": "Amor is coming to {city}. Pick your area",
+      "plus": "Amor Plus opens with Amor in {city}."
+    }
   }
 }

@@ -9,6 +9,7 @@ import {
   plusPaymentAction,
   plusStatusAction,
 } from "@/lib/plus/actions";
+import { loadCityStatus } from "@/lib/cities/data";
 import { loadOffer, loadPlus } from "@/lib/plus/data";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -18,12 +19,19 @@ async function Body({ searchParams }: { searchParams: Promise<{ paid?: string }>
   await connection();
   const { paid } = await searchParams;
   const supabase = await createServerClient();
-  const [status, offer] = await Promise.all([loadPlus(supabase), loadOffer(supabase)]);
+  const [status, offer, city] = await Promise.all([
+    loadPlus(supabase),
+    loadOffer(supabase),
+    loadCityStatus(supabase).catch(() => null),
+  ]);
   return (
     <PlusPage
       status={status}
       offer={offer}
       paidRef={typeof paid === "string" ? paid : null}
+      closedCity={
+        city && !city.open ? (city.cityId === "elsewhere" ? "your city" : city.cityName) : null
+      }
       actions={{
         checkout: plusCheckoutAction,
         cancel: cancelPlusAction,

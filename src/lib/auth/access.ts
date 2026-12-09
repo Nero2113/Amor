@@ -13,6 +13,7 @@ const TABS = [
   "/check-in",
   "/mixers",
   "/plus",
+  "/city",
 ];
 /** Staff areas (moderation, venues) and organisers (profile or not), and the ban / suspension
  *  screens need signing in too. */

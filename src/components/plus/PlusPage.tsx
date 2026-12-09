@@ -16,12 +16,15 @@ export function PlusPage({
   offer,
   paidRef,
   actions,
+  closedCity = null,
 }: {
   status: PlusStatus;
   offer: PlusOffer;
   /** Back from Paystack: wait for the payment to be confirmed. */
   paidRef: string | null;
   actions: PlusActions;
+  /** The member's city hasn't opened: no new Plus (an existing membership carries on). */
+  closedCity?: string | null;
 }) {
   const [status, setStatus] = useState(initial);
   const [waiting, setWaiting] = useState(!!paidRef);
@@ -64,7 +67,10 @@ export function PlusPage({
     }
   };
   const until = status.endsAt ? lagosLabel(status.endsAt) : "";
-  const showBuy = !waiting && (!status.active || !status.autoRenew || status.inGrace);
+  const showBuy =
+    !waiting &&
+    (!status.active || !status.autoRenew || status.inGrace) &&
+    (!closedCity || status.active);
 
   return (
     <div className="flex w-full max-w-[40rem] flex-col gap-6 self-center">
@@ -149,6 +155,11 @@ export function PlusPage({
         </section>
       )}
 
+      {closedCity && !status.active && (
+        <p role="status" className="rounded-[3px] bg-[#FFE7B8] px-4 py-3 text-label-m text-ink">
+          {app.cities.waiting.plus.replace("{city}", closedCity)}
+        </p>
+      )}
       {showBuy && (
         <section
           aria-labelledby="plus-buy"
