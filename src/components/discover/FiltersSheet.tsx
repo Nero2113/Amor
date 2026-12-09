@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
+import { cityText } from "@/lib/cities/copy";
 import { FormError, SubmitButton } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -11,7 +12,7 @@ import type { DiscoveryPrefs } from "@/lib/discover/prefs";
 const F = app.discover.filters;
 
 /** The deck's filters, on a taped index card that unfolds under the "Filters" button. */
-export function FiltersSheet({ prefs }: { prefs: DiscoveryPrefs }) {
+export function FiltersSheet({ prefs, city = "Lagos" }: { prefs: DiscoveryPrefs; city?: string }) {
   const [open, setOpen] = useState(false);
   const [state, save] = useActionState(saveDiscoveryPrefs, {});
   const panel = useId();
@@ -53,7 +54,7 @@ export function FiltersSheet({ prefs }: { prefs: DiscoveryPrefs }) {
               defaultValue={prefs.ageMax}
             />
           </div>
-          <p className="text-body-s text-ink-muted">{F.closeness}</p>
+          <p className="text-body-s text-ink-muted">{cityText(F.closeness, city)}</p>
           <FormError message={state.error} />
           {state.saved && (
             <p role="status" className="text-label-s text-ink-brand">

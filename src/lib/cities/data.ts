@@ -28,3 +28,14 @@ export async function loadCityStatus(supabase: Client): Promise<CityStatus | nul
     suggestedCity: isCityId(r.suggested_city) ? r.suggested_city : null,
   };
 }
+
+/** The member's city for copy ("Events in {city}"): an Amor city's name, Lagos otherwise. Never throws. */
+export async function myCity(supabase: Client): Promise<{ id: string; name: string }> {
+  try {
+    const s = await loadCityStatus(supabase);
+    if (s && isCityId(s.cityId)) return { id: s.cityId, name: s.cityName };
+  } catch (e) {
+    console.error(e);
+  }
+  return { id: "lagos", name: "Lagos" };
+}

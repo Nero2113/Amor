@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cityText } from "@/lib/cities/copy";
 import { MoveCity } from "@/components/settings/MoveCity";
 import { cancelMoveAction, loadMyMove, requestMoveAction } from "@/lib/cities/moves";
 import { CITY_IDS, CITY_NAMES, isCityId, type CityId } from "@/lib/cities/types";
@@ -117,13 +118,17 @@ async function Body() {
         </Button>
       </Card>
       <Card title={app.settings.events.title} index={6}>
-        <p className="text-body-m text-ink-muted">{app.settings.events.body}</p>
+        <p className="text-body-m text-ink-muted">
+          {cityText(app.settings.events.body, place?.city.name ?? "Lagos")}
+        </p>
         <Button href="/events" variant="secondary">
           {app.settings.events.open}
         </Button>
       </Card>
       <Card title={app.settings.organise.title} index={7}>
-        <p className="text-body-m text-ink-muted">{app.settings.organise.body}</p>
+        <p className="text-body-m text-ink-muted">
+          {cityText(app.settings.organise.body, place?.city.name ?? "Lagos")}
+        </p>
         <Button href="/organise" variant="secondary">
           {app.settings.organise.open}
         </Button>

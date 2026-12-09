@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { cityText } from "@/lib/cities/copy";
 import { FormError, SubmitButton } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -28,9 +29,12 @@ export function VoiceRecorder({
   initial,
   name,
   next,
+  city = "Lagos",
 }: {
   initial: VoiceIntro | null;
   name: string;
+  /** The member's city, for the tip ("your perfect {city} weekend"). */
+  city?: string;
   /** The step's "carry on" action (server action), if this sits in onboarding. */
   next?: (prev: StepState) => Promise<StepState>;
 }) {
@@ -253,7 +257,7 @@ export function VoiceRecorder({
       )}
       {phase === "idle" && !error && (
         <p className="-rotate-1 self-start rounded-[3px] bg-[#FFE7B8] px-3 py-2 text-body-s text-ink shadow-[0_2px_6px_rgba(46,10,20,0.1)]">
-          {V.tips}
+          {cityText(V.tips, city)}
         </p>
       )}
     </div>

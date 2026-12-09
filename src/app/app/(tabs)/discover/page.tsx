@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { myCity } from "@/lib/cities/data";
+import { cityText } from "@/lib/cities/copy";
 import { CityGate } from "@/components/cities/CityGate";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
@@ -38,7 +40,7 @@ async function Filters() {
     console.error(e); // the deck still works without the filters button
     return null;
   }
-  return <FiltersSheet prefs={prefs} />;
+  return <FiltersSheet prefs={prefs} city={(await myCity(supabase)).name} />;
 }
 
 /** Values not answered, or no type yet: a gentle note above the deck. */
@@ -127,6 +129,21 @@ async function Cards() {
   return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
+/** "Events in {city}": a way into What's on. */
+async function EventsLink() {
+  await connection();
+  const city = await myCity(await createServerClient());
+  return (
+    <Link
+      href="/events"
+      className="flex w-fit items-center gap-2 rounded-[3px] bg-surface px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] hover:bg-[#FFE7B8]"
+    >
+      <span aria-hidden="true">🎟️</span> {cityText(app.events.link, city.name)}
+      <span className="text-body-s text-ink-muted max-sm:hidden">· {app.events.linkBody}</span>
+    </Link>
+  );
+}
+
 /** Design: Discover (scrapbook deck). People close to you come up more often. */
 export default function Page() {
   return (
@@ -148,15 +165,9 @@ export default function Page() {
           <Suspense>
             <MatchingNudge />
           </Suspense>
-          <Link
-            href="/events"
-            className="flex w-fit items-center gap-2 rounded-[3px] bg-surface px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] hover:bg-[#FFE7B8]"
-          >
-            <span aria-hidden="true">🎟️</span> {app.events.link}
-            <span className="text-body-s text-ink-muted max-sm:hidden">
-              · {app.events.linkBody}
-            </span>
-          </Link>
+          <Suspense>
+            <EventsLink />
+          </Suspense>
           <Suspense>
             <Cards />
           </Suspense>

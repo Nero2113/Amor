@@ -198,7 +198,7 @@
         "left": "{s} s left",
         "saved": "Your voice intro is saved.",
         "label": "{name}'s voice intro",
-        "tips": "Tip: say your name, what you're into, and your perfect Lagos weekend.",
+        "tips": "Tip: say your name, what you're into, and your perfect {city} weekend.",
         "unsupported": "This browser can't record audio. You can skip this and add a voice intro later.",
         "countdown": "Recording in {n}"
       },
@@ -312,12 +312,12 @@
     },
     "organise": {
       "title": "Run events on Amor",
-      "body": "Organisers put Lagos events on Amor. Apply, and we'll review it.",
+      "body": "Organisers put {city} events on Amor. Apply, and we'll review it.",
       "open": "Organise events"
     },
     "events": {
       "title": "Events",
-      "body": "Lagos events from organisers on Amor.",
+      "body": "{city} events from organisers on Amor.",
       "open": "What's on"
     },
     "purchases": {
@@ -353,7 +353,7 @@
       "age": "Ages",
       "from": "From",
       "to": "To",
-      "closeness": "People close to you come up more often. Everyone in Lagos can still appear.",
+      "closeness": "People close to you come up more often. Everyone in {city} can still appear.",
       "save": "Save",
       "saved": "Saved. Your deck will follow these."
     },
@@ -796,7 +796,7 @@
     "organisers": {
       "nav": "Organisers",
       "title": "Organisers",
-      "lead": "People who want to put their Lagos events on Amor. Approve the real ones; decline with a reason.",
+      "lead": "People who want to put their events on Amor. Approve the real ones; decline with a reason.",
       "none": "No applications.",
       "pending": "Waiting",
       "approved": "Approved",
@@ -1044,10 +1044,8 @@
       "help": "I need help",
       "helpTitle": "Get help now",
       "helpBody": "If you're in danger or don't feel safe, call for help now:",
-      "numbers": [
-        ["112", "Emergency (police, fire, ambulance)"],
-        ["767", "Lagos State emergency"]
-      ],
+      "numbers": [["112", "Emergency (police, fire, ambulance)"]],
+      "lagosNumbers": [["767", "Lagos State emergency"]],
       "tips": [
         "Go somewhere public and well lit, and stay with people.",
         "Call or message someone you trust and tell them where you are.",
@@ -1147,7 +1145,7 @@
   "organise": {
     "title": "Organise",
     "applyTitle": "Run events on Amor",
-    "applyLead": "Put your Lagos events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
     "fields": {
       "name": "Your name",
       "organisation": "Organisation or brand",
@@ -1202,7 +1200,7 @@
   },
   "events": {
     "title": "What's on",
-    "lead": "Lagos events from organisers on Amor. Going? Check in with the event's code when you're there.",
+    "lead": "{city} events from organisers on Amor. Going? Check in with the event's code when you're there.",
     "none": "No events coming up yet. Check back soon.",
     "by": "by {organiser}",
     "info": "Tickets and info",
@@ -1216,7 +1214,7 @@
     "own": "That's your own event: organisers can't check in to their own events.",
     "paused": "Too many tries. Wait a little and try again.",
     "privacy": "Amor never asks where you are. Nobody sees who checked in.",
-    "link": "Events in Lagos",
+    "link": "Events in {city}",
     "linkBody": "See what's on and meet people where you already go.",
     "bothAt": "You were both at {event}",
     "mixerFrom": "Tickets from {price}"
