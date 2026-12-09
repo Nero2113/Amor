@@ -2,12 +2,7 @@
   "_about": "What each tap does in the prototype. Per screen: [label pattern (case-insensitive regex), action]. An action is a screen id, {\"toast\": text}, or both {\"go\": id, \"toast\": text}. \"@back\" matches back arrows. \"*\" holds rules for every screen. Taps with no rule aren't tappable.",
   "*": [
     ["^Discover$", "discover"],
-    [
-      "^Likes$",
-      {
-        "toast": "Likes lists your matches, newest first, with the time left to say hi."
-      }
-    ],
+    ["^Likes$", "likes-free"],
     ["^Chats$", "chats"],
     ["^Profile$", "profile"]
   ],
@@ -409,7 +404,8 @@
       }
     ],
     ["Events", "whats-on"],
-    ["See purchases", "purchases"]
+    ["See purchases", "purchases"],
+    ["^Amor Plus$", "plus"]
   ],
   "moderation": [
     ["^Organisers$", "organisers"],
@@ -826,6 +822,55 @@
       "Remove ticket",
       {
         "toast": "Asks for a reason. No refund; the place goes to the waitlist."
+      }
+    ]
+  ],
+  "likes-free": [["See who with Amor Plus", "plus"]],
+  "plus": [
+    [
+      "Renew automatically",
+      {
+        "go": "plus-active",
+        "toast": "Paystack's page (card), then back: Plus starts when Paystack confirms."
+      }
+    ],
+    [
+      "Pay for one month",
+      {
+        "go": "plus-active",
+        "toast": "Card, bank transfer or USSD on Paystack's page."
+      }
+    ],
+    ["@back", "likes-free"]
+  ],
+  "plus-active": [
+    [
+      "Cancel auto-renew",
+      {
+        "toast": "Plus stays until the end of the paid month; no refunds for part-months."
+      }
+    ],
+    ["@back", "likes-plus"]
+  ],
+  "likes-plus": [
+    [
+      "back$",
+      {
+        "toast": "Like back: if they liked you, it's a match."
+      }
+    ],
+    [
+      "^Pass on",
+      {
+        "toast": "Passed (you can rewind it, as in Discover)."
+      }
+    ]
+  ],
+  "discover-plus": [
+    [
+      "Boost me",
+      {
+        "toast": "Near the top of people's Discover for 30 minutes."
       }
     ]
   ]

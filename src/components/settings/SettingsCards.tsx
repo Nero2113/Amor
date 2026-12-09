@@ -23,6 +23,7 @@ const LABELS: Record<NotificationKey, string> = {
   dates: S.notifications.dates,
   date_night: S.notifications.dateNight,
   mixers: S.notifications.mixers,
+  plus: S.notifications.plus,
 };
 const TAPES = ["bg-highlight/80", "bg-accent/50", "bg-[#FFD9CC]"];
 

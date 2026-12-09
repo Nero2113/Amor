@@ -18,9 +18,15 @@ export type NotifyKind =
   | "mixer_sit_yes"
   | "mixer_changed"
   | "mixer_cancelled"
-  | "mixer_day";
+  | "mixer_day"
+  | "plus_started"
+  | "plus_renewed"
+  | "plus_failed"
+  | "plus_lapsed"
+  | "plus_heads_up"
+  | "plus_reminder";
 export type NotifyPref =
-  "matches" | "messages" | "expiry_warnings" | "dates" | "date_night" | "mixers";
+  "matches" | "messages" | "expiry_warnings" | "dates" | "date_night" | "mixers" | "plus";
 export type NotifyPayload = { title: string; body: string; url: string };
 export type Subscription = { endpoint: string; p256dh: string; auth: string };
 /** The setting each kind follows (urgent reports for moderators and "Home safe?" always go out). */
@@ -41,6 +47,13 @@ export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   mixer_sit: "mixers",
   mixer_sit_yes: "mixers",
   mixer_day: "mixers",
+  // Money: started, renewed, failed, lapsed and the heads-up before a card renewal always go out.
+  plus_started: null,
+  plus_renewed: null,
+  plus_failed: null,
+  plus_lapsed: null,
+  plus_heads_up: null,
+  plus_reminder: "plus",
 };
 
 export type PushDeps = {

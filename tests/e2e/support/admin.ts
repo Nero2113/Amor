@@ -382,3 +382,11 @@ export async function makeMixer(name: string, vipWomen = 1) {
   });
   return mixer!.id;
 }
+
+/** Test-only: `fromId` likes `toId` (as a swipe in the deck would). */
+export async function makeLike(fromId: string, toId: string) {
+  await rest("swipes", {
+    method: "POST",
+    body: JSON.stringify({ from_id: fromId, to_id: toId, kind: "like" }),
+  });
+}

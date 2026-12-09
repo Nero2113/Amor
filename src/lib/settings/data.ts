@@ -9,6 +9,7 @@ export const NOTIFICATION_KEYS = [
   "dates",
   "date_night",
   "mixers",
+  "plus",
 ] as const;
 export type NotificationKey = (typeof NOTIFICATION_KEYS)[number];
 

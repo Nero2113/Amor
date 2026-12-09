@@ -7,6 +7,9 @@ import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { FiltersSheet } from "@/components/discover/FiltersSheet";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
+import { PlusBar } from "@/components/plus/PlusBar";
+import { boostAction } from "@/lib/plus/actions";
+import { loadPerks, loadPlus } from "@/lib/plus/data";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { isDateNight } from "@/lib/dates/night";
@@ -62,6 +65,20 @@ async function Night() {
   const { data, error } = await supabase.rpc("swiping_now");
   if (error) console.error(error); // the banner still shows, without a number
   return <DateNight initial={typeof data === "number" ? data : null} refresh={swipingNowAction} />;
+}
+
+/** Amor Plus members: Super Likes left this week, and Boost. */
+async function Plus() {
+  await connection();
+  const supabase = await createServerClient();
+  let perks = null;
+  try {
+    if ((await loadPlus(supabase)).active) perks = await loadPerks(supabase);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // Discover works without the strip
+  }
+  return perks && <PlusBar perks={perks} actions={{ boost: boostAction }} />;
 }
 
 async function Cards() {
@@ -121,6 +138,9 @@ export default function Page() {
       </div>
       <Suspense>
         <Night />
+      </Suspense>
+      <Suspense>
+        <Plus />
       </Suspense>
       <Suspense>
         <MatchingNudge />

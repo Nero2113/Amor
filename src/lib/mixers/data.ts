@@ -154,7 +154,7 @@ export async function loadPurchases(supabase: Supabase): Promise<Purchase[]> {
   const { data, error } = await supabase.rpc("my_purchases");
   if (error) throw new Error(`purchases: ${error.code}`);
   return ((data ?? []) as Record<string, unknown>[])
-    .filter((p) => p.status !== "initiated")
+    .filter((p) => p.status !== "initiated" && p.status !== "failed")
     .map((p) => ({
       reference: String(p.reference),
       mixerName: String(p.mixer_name),

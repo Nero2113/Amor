@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DateNight } from "@/components/discover/DateNight";
+import { SamplePlusBar } from "./SamplePlusBar";
 import { Nudge } from "@/components/discover/Nudge";
 import { SampleDeck } from "@/components/discover/SampleDeck";
 import type { DeckCard } from "@/lib/discover/deck";
@@ -89,6 +90,13 @@ const SAMPLE_PICKS: DeckCard[] = [
 }));
 
 /** `?night=140` shows the date-night banner as on a Friday evening (`?night=0`: a quiet one). */
+/** `?plus=1`: an Amor Plus member's strip (Super Likes left this week, Boost). */
+async function Plus({ searchParams }: { searchParams: Promise<{ plus?: string }> }) {
+  const { plus } = await searchParams;
+  if (plus !== "1") return null;
+  return <SamplePlusBar />;
+}
+
 async function Night({ searchParams }: { searchParams: Promise<{ night?: string }> }) {
   const { night } = await searchParams;
   if (night === undefined) return null;
@@ -103,6 +111,9 @@ export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/di
       <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
       <Suspense>
         <Night searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <Plus searchParams={searchParams} />
       </Suspense>
       <Nudge values type />
       <SampleDeck

@@ -170,3 +170,14 @@ describe("Amor mixers (Phase 6C)", () => {
     });
   });
 });
+
+describe("Amor Plus (Phase 7A)", () => {
+  it("the Plus page is for members with a finished profile, and survives signing in", () => {
+    expect(appAccess({ ...inn, path: "/plus", search: "", onboarded: false })).toEqual({
+      redirect: "/onboarding",
+    });
+    expect(appAccess({ ...out, path: "/plus", search: "?paid=amor_x" })).toEqual({
+      redirect: "/sign-in?next=%2Fplus%3Fpaid%3Damor_x",
+    });
+  });
+});

@@ -9,12 +9,40 @@ import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { timeLeft } from "@/lib/chats/time";
 import { loadMatches, type Match } from "@/lib/matches/data";
+import { LikesYou } from "@/components/plus/LikesYou";
+import { loadLikesYou } from "@/lib/discover/deck";
+import { likeBackAction, passLikerAction } from "@/lib/plus/actions";
+import { loadLikesCount, loadPlus } from "@/lib/plus/data";
+import type { Liker } from "@/lib/plus/types";
 import { createServerClient } from "@/lib/supabase/server";
 
 const tab = NAV_ITEMS.find((t) => t.href === "/likes")!;
 const L = app.likes;
 export const metadata: Metadata = { title: tab.label };
 const TILTS = ["-rotate-2", "rotate-[1.5deg]", "-rotate-1", "rotate-2"];
+
+/** Likes you: with Amor Plus, the people; without, only how many (they're in Discover anyway). */
+async function LikesYouSection() {
+  await connection();
+  const supabase = await createServerClient();
+  let likers: Liker[] | null = null;
+  let count = 0;
+  try {
+    const plus = await loadPlus(supabase);
+    if (plus.active) likers = await loadLikesYou(supabase);
+    else count = await loadLikesCount(supabase);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e);
+  }
+  return (
+    <LikesYou
+      count={count}
+      likers={likers}
+      actions={{ likeBack: likeBackAction, pass: passLikerAction }}
+    />
+  );
+}
 
 async function Matches() {
   await connection();
@@ -85,7 +113,7 @@ async function Matches() {
   );
 }
 
-/** Design: Likes tab = your matches (owner, 2026-11-30). "Who liked you" is Amor Plus (Phase 7). */
+/** Design: Likes tab: "Likes you" (Amor Plus shows who; owner, 2026-12-09), then your matches. */
 export default function Page() {
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch lg:self-center">
@@ -94,8 +122,16 @@ export default function Page() {
         <p className="mt-1 text-body-m text-ink-muted">{L.body}</p>
       </div>
       <Suspense>
-        <Matches />
+        <LikesYouSection />
       </Suspense>
+      <section aria-labelledby="matches-title" className="flex flex-col gap-4">
+        <h2 id="matches-title" className="text-heading-m text-ink">
+          {L.matchesTitle}
+        </h2>
+        <Suspense>
+          <Matches />
+        </Suspense>
+      </section>
     </div>
   );
 }

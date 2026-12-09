@@ -31,6 +31,7 @@ export default function SettingsPreviewPage() {
             dates: true,
             date_night: true,
             mixers: false,
+            plus: true,
           }}
           index={1}
         />
