@@ -60,6 +60,12 @@ async function Body() {
           </Button>
         </Card>
       )}
+      <Card title={app.plus.settingsTitle} index={4} tone="bg-[#FFE7B8]">
+        <p className="text-body-m text-ink-muted">{app.plus.settingsBody}</p>
+        <Button href="/plus" variant="gold">
+          {app.plus.open}
+        </Button>
+      </Card>
       <Card title={app.settings.purchases.link} index={5}>
         <p className="text-body-m text-ink-muted">{app.settings.purchases.linkBody}</p>
         <Button href="/settings/purchases" variant="secondary">

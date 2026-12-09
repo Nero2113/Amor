@@ -11,6 +11,7 @@ export const NO_PLUS: PlusStatus = {
   cardLabel: null,
   inGrace: false,
   graceUntil: null,
+  cardRefused: false,
 };
 
 export async function loadPlus(supabase: Supabase): Promise<PlusStatus> {
@@ -24,6 +25,7 @@ export async function loadPlus(supabase: Supabase): Promise<PlusStatus> {
     cardLabel: (r.card_label as string | null) ?? null,
     inGrace: !!r.in_grace,
     graceUntil: (r.grace_until as string | null) ?? null,
+    cardRefused: !!r.card_refused,
   };
 }
 

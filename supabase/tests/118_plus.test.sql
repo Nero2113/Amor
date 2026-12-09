@@ -1,6 +1,6 @@
 -- Amor Plus: checkout, payments of two kinds, the Plus state (Phase 7A, task 1 ⭐).
 begin;
-select plan(17);
+select plan(18);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-10 12:00:00+01', true);
@@ -63,6 +63,7 @@ select pg_temp.pay('b1b', 'charge.success:4', pg_temp.card(false));
 select pg_temp.as_user(pg_temp.u('b1'));
 select is((select array[active::text, auto_renew::text] from public.my_plus()), array['true', 'false'],
   'a card Paystack can''t reuse: Plus on, auto-renew off');
+select is((select card_refused from public.my_plus()), true, 'and the member is told their card can''t renew');
 select pg_temp.as_user(pg_temp.u('c1'));
 insert into kv select 'c1', reference from public.start_plus_checkout(true);
 reset role;

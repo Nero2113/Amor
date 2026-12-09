@@ -444,13 +444,14 @@
     "back": "Back"
   },
   "likes": {
-    "title": "Your matches",
-    "body": "People you've matched with. Chats arrive in the next update.",
+    "title": "Likes",
+    "body": "People who like you, and your matches.",
     "emptyTitle": "No matches yet",
     "emptyBody": "When someone you like likes you back, they'll be taped in here.",
     "matched": "Matched {when}",
     "open": "Open {name}'s profile",
-    "left": "{time} to say hi"
+    "left": "{time} to say hi",
+    "matchesTitle": "Your matches"
   },
   "safety": {
     "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
@@ -1205,8 +1206,51 @@
     "alreadyOpen": "You've just started paying: finish on Paystack's page, or try again in 15 minutes.",
     "cantBuy": "Amor Plus isn't available on this account right now.",
     "boost": {
+      "button": "Boost me",
+      "hint": "Be near the top of people's Discover for 30 minutes. One a week.",
+      "running": "Boosted: {min} min left",
       "used": "You've used this week's Boost.",
       "needPlus": "Boost comes with Amor Plus."
+    },
+    "lead": "See who already likes you, stand out more, and never miss a match.",
+    "perks": [
+      "See everyone who liked you",
+      "5 Super Likes a week, on top of your free one a day",
+      "A 30-minute Boost every week"
+    ],
+    "price": "{price} + {fee} fee a month",
+    "auto": "Renew automatically (card)",
+    "autoHint": "We'll remind you 3 days before each renewal. Cancel anytime.",
+    "once": "Pay for one month",
+    "onceHint": "Card, bank transfer or USSD. We'll remind you before it ends.",
+    "staysFree": "Discovering, liking, chatting and every safety tool stay free, always.",
+    "confirming": "Confirming your payment…",
+    "notPaid": "That payment didn't go through. Nothing was charged for Plus; try again.",
+    "activeShort": "You're on Amor Plus",
+    "until": "Until {date}.",
+    "renews": "Renews automatically on {date} with {card}.",
+    "nonReusable": "Paid by a card Paystack can't renew: pay again before {date} to keep Plus.",
+    "grace": "Your card didn't go through. Plus stays on until {date}: update your card or pay for a month.",
+    "cancel": "Cancel auto-renew",
+    "cancelNote": "Plus stays until {date}. There are no refunds for part-months.",
+    "cancelConfirm": "Yes, cancel auto-renew",
+    "cancelled": "Auto-renew is off. Plus stays until {date}.",
+    "updateCard": "Update card",
+    "payAgain": "Pay for another month",
+    "settingsTitle": "Amor Plus",
+    "settingsBody": "See who likes you, 5 Super Likes a week and a weekly Boost.",
+    "open": "Amor Plus",
+    "back": "Back",
+    "superLeft": "{n} Super Likes left this week",
+    "likes": {
+      "title": "Likes you",
+      "count": "{n} people like you",
+      "countOne": "1 person likes you",
+      "none": "No new likes yet. Keep swiping!",
+      "unlock": "See who with Amor Plus",
+      "likeBack": "Like {name} back",
+      "pass": "Pass on {name}",
+      "matched": "It's a match! Say hi in Chats."
     }
   }
 }

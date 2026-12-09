@@ -1,0 +1,25 @@
+"use client";
+
+import { useMemo } from "react";
+import { PlusPage } from "@/components/plus/PlusPage";
+import { samplePlus, samplePlusActions } from "@/components/plus/sample";
+
+export function SamplePlus({
+  now,
+  as,
+  paid,
+}: {
+  now: string;
+  as: "free" | "plus" | "card-no";
+  paid: string | null;
+}) {
+  const actions = useMemo(() => samplePlusActions(now, as), [now, as]);
+  return (
+    <PlusPage
+      status={samplePlus(now, as)}
+      offer={{ priceKobo: 600000, amountKobo: 619290 }}
+      paidRef={paid}
+      actions={actions}
+    />
+  );
+}

@@ -8,6 +8,8 @@ export type PlusStatus = {
   cardLabel: string | null;
   inGrace: boolean;
   graceUntil: string | null;
+  /** Asked to renew automatically, but Paystack couldn't save the card. */
+  cardRefused: boolean;
 };
 export type PlusPerks = { superLikesLeft: number; boostLeft: boolean; boostEndsAt: string | null };
 export type PlusOffer = { priceKobo: number; amountKobo: number };
