@@ -181,7 +181,8 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `paystack_events` | P6C. Every Paystack event applied (primary key), so a repeat changes nothing |
 | `mixer_registrations` | (superseded by the P6C tables above; not built) `capacity`, `price_kobo`, gender balance. Registrations: `status` (`offered`/`paid`/`waitlisted`/`expired`). |
 | `payments` | P6C. `reference` unique, the ticket, price, fee and amount in kobo, status (initiated / paid / mismatch / refund_pending / refund_sent / refunded / refund_failed), Paystack's id. `user_id` is set to empty when an account is erased (records kept). Earlier note: `paystack_events(event_id unique)` makes webhooks apply exactly once. |
-| `subscriptions`, `entitlements`, `super_like_credits`, `boosts` | P7 |
+| `plus_memberships` | P7A. Each member's Plus: `ends_at`, `auto_renew`, Paystack's reusable card token (server-only, forgotten on cancel, ban, suspension or deletion), `card_label`, `grace_until`, `last_attempt_at`, `cancelled_at`. Extended only by `apply_payment` for `payments.kind` 'plus_month' / 'plus_renewal' |
+| `weekly_usage` / `boosts` | P7A. Plus Super Likes and Boosts used per Lagos week (Monday start); running Boosts (30 minutes) |
 
 ## 5. Key rules and where they are enforced
 

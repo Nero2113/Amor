@@ -201,6 +201,16 @@ Ten steps, each adding a piece to your scrapbook: consent (an index card of prom
 - **Tests** use a stand-in Paystack (`tests/e2e/support/fake-paystack.mjs`) with a test-only key, so no test ever calls the real Paystack or moves money.
 - **Previews:** `/mixers/sample` (`?paid=x`, `?as=vip`, `&changed=1`), `/settings/purchases/sample`, `/moderation/mixers/sample`, `/moderation/mixers/door-sample`.
 
+## 5k. Amor Plus (Phase 7A)
+
+- **₦6,000 a month** (`/plus`; linked from Likes and Settings), plus Paystack's fee shown as its own line. Two ways to pay (owner): **Renew automatically** (card) or **Pay for one month** (card, transfer or USSD), both on Paystack's page. Plus starts only when Paystack confirms the payment, through the same exactly-once path as mixer tickets (`apply_payment` → `apply_plus_payment`).
+- **Card renewals** are charged by Amor's own hourly job (`POST /api/jobs/plus`) with the reusable card token Paystack returns from the first card payment (never the card itself). Each renewal is an ordinary payment, verified with Paystack and applied once; a charge whose result isn't known yet is never repeated. A refused card gets **3 days of grace** (Plus stays on, retried daily), then Plus lapses. A push goes 3 days before each card renewal; one-month members get reminders 3 days and 1 day before the end. Paying again adds a month after the current one.
+- **Cancel anytime:** auto-renew off, the card token forgotten, Plus kept to the end of the paid month; no refunds for part-months. A ban, suspension or deletion request also stops auto-renew and forgets the card (no refund).
+- **Likes you** (Likes tab, first section): with Plus, everyone who liked you whom your deck would show (same filters and blocks), with Like back and Pass (ordinary likes and passes: the 50-a-day limit and rewind apply). Free members see only the number and blank shapes; those people still turn up in Discover.
+- **5 Super Likes a week** (after the free one a day) and **one 30-minute Boost a week** (weeks start Monday, Lagos time); a boosted member comes right after Super Likes and note-likes in other people's decks. Discover shows a Plus strip with both.
+- **Nothing free becomes paid:** pgTAP 121 checks a member without Plus can like (50 a day), Super Like (1 a day), pass, rewind, chat, report and buy a mixer ticket.
+- **Previews:** `/plus/sample` (`?as=plus`, `&card=no`, `?paid=x`), `/likes/sample` (`?plus=1`), `/discover/sample?plus=1`.
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |
