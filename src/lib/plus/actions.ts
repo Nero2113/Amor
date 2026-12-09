@@ -37,6 +37,7 @@ export async function plusCheckoutAction(auto: boolean): Promise<{ url?: string;
       amountKobo: row.amount_kobo,
       reference: row.reference,
       callbackUrl: appUrl(`/plus?paid=${row.reference}`),
+      cardOnly: !!auto,
     });
     return { url: authorizationUrl };
   } catch (e) {

@@ -301,7 +301,7 @@
       "link": "Purchases and receipts",
       "linkBody": "Mixer tickets, with Paystack's reference for each.",
       "none": "Nothing yet. Mixer tickets you buy show up here.",
-      "price": "Ticket",
+      "price": "Price",
       "fee": "Paystack fee",
       "total": "Total",
       "reference": "Reference",

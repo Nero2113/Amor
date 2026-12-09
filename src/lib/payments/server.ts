@@ -24,6 +24,7 @@ export function serverApply(admin: Admin) {
               reusable: a.authorization.reusable,
               last4: a.authorization.last4,
               brand: a.authorization.brand,
+              channel: a.authorization.channel,
             }
           : null,
       });

@@ -13,7 +13,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
 - [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
 - [ ] Phase 6C: `20261207000001` – `20261207000006` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes, descriptions and pictures; creates the private `mixer-photos` bucket).
-- [ ] Phase 7A: `20261209000001` – `20261209000005` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status).
+- [ ] Phase 7A: `20261209000001` – `20261209000006` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status, review fixes).
 
 ## Hosting and settings (owner, with Claude's help)
 

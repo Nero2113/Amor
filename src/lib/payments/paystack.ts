@@ -7,7 +7,13 @@ export type Verified = {
   currency: string;
   id: number;
   /** The card Paystack can charge again (renew automatically), when it can. */
-  authorization?: { code: string; reusable: boolean; last4: string; brand: string };
+  authorization?: {
+    code: string;
+    reusable: boolean;
+    last4: string;
+    brand: string;
+    channel: string;
+  };
 };
 export type Paystack = {
   initialize(p: {
@@ -15,6 +21,8 @@ export type Paystack = {
     amountKobo: number;
     reference: string;
     callbackUrl: string;
+    /** Renew automatically: Paystack's page offers cards only (they're what can be charged again). */
+    cardOnly?: boolean;
   }): Promise<{ authorizationUrl: string }>;
   verify(reference: string): Promise<Verified | null>;
   refund(reference: string): Promise<{ ok: boolean }>;
@@ -53,13 +61,14 @@ export function createPaystack({
     throw new Error(`Paystack ${what}: ${res.status}`);
   };
   return {
-    async initialize({ email, amountKobo, reference, callbackUrl }) {
+    async initialize({ email, amountKobo, reference, callbackUrl, cardOnly }) {
       const res = await call("/transaction/initialize", {
         email,
         amount: amountKobo,
         currency: "NGN",
         reference: ref(reference),
         callback_url: callbackUrl,
+        ...(cardOnly ? { channels: ["card"] } : {}),
       });
       if (!res.ok) return fail("initialize", res);
       const json = (await res.json()) as { data?: { authorization_url?: string } };
@@ -82,6 +91,7 @@ export function createPaystack({
             reusable?: boolean;
             last4?: string;
             brand?: string;
+            channel?: string;
           };
         };
       };
@@ -98,6 +108,7 @@ export function createPaystack({
                 reusable: a.reusable === true,
                 last4: a.last4 ?? "",
                 brand: a.brand ?? "card",
+                channel: a.channel ?? "card",
               },
             }
           : {}),
@@ -111,6 +122,9 @@ export function createPaystack({
         currency: "NGN",
         reference: ref(reference),
       });
+      // Paystack refusing the card itself (expired, invalid authorization) is a failed renewal: grace starts.
+      // An outage (5xx) is an error, left for the reconcile job.
+      if (res.status >= 400 && res.status < 500) return { status: "failed" };
       if (!res.ok) return fail("charge_authorization", res);
       const { data } = (await res.json()) as { data?: { status?: string } };
       return {

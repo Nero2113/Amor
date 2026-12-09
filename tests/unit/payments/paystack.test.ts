@@ -138,6 +138,51 @@ describe("Paystack client", () => {
       reusable: true,
       last4: "4081",
       brand: "visa",
+      channel: "card",
     });
+  });
+
+  it("a card Paystack refuses outright (4xx) is a failed renewal; an outage (5xx) is an error", async () => {
+    const r = { authorizationCode: "AUTH_x", email: "a@b.c", amountKobo: 1, reference: "amor_r4" };
+    expect(
+      await make(
+        stub(400, { status: false, message: "Invalid authorization" }),
+      ).chargeAuthorization(r),
+    ).toEqual({
+      status: "failed",
+    });
+    await expect(make(stub(502, {})).chargeAuthorization(r)).rejects.toThrow();
+  });
+
+  it("renew automatically: card only at checkout, and verify says which channel paid", async () => {
+    const fetch = stub(200, {
+      status: true,
+      data: { authorization_url: "https://checkout.paystack.com/x" },
+    });
+    await make(fetch).initialize({
+      email: "a@b.c",
+      amountKobo: 619290,
+      reference: "amor_r5",
+      callbackUrl: "https://app.amor.example/plus",
+      cardOnly: true,
+    });
+    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body)).channels).toEqual(["card"]);
+    const v = stub(200, {
+      status: true,
+      data: {
+        status: "success",
+        amount: 1,
+        currency: "NGN",
+        id: 1,
+        authorization: {
+          authorization_code: "AUTH_b",
+          reusable: true,
+          last4: "0001",
+          brand: "x",
+          channel: "bank",
+        },
+      },
+    });
+    expect((await make(v).verify("amor_r5"))?.authorization?.channel).toBe("bank");
   });
 });
