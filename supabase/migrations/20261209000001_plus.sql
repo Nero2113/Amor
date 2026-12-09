@@ -44,7 +44,8 @@ begin
     raise exception 'can''t buy Plus' using errcode = '42501';
   end if;
   perform pg_advisory_xact_lock(hashtext('plus:' || me::text));
-  if exists (select 1 from public.payments x where x.user_id = me and x.kind in ('plus_month', 'plus_renewal')
+  -- Only the member's own open checkout blocks them (not a background card renewal).
+  if exists (select 1 from public.payments x where x.user_id = me and x.kind = 'plus_month'
               and x.status = 'initiated' and x.created_at > public.app_now() - interval '15 minutes') then
     raise exception 'a Plus payment is already open' using errcode = 'P0001';
   end if;
