@@ -183,6 +183,8 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | `payments` | P6C. `reference` unique, the ticket, price, fee and amount in kobo, status (initiated / paid / mismatch / refund_pending / refund_sent / refunded / refund_failed), Paystack's id. `user_id` is set to empty when an account is erased (records kept). Earlier note: `paystack_events(event_id unique)` makes webhooks apply exactly once. |
 | `plus_memberships` | P7A. Each member's Plus: `ends_at`, `auto_renew`, Paystack's reusable card token (server-only, forgotten on cancel, ban, suspension or deletion), `card_label`, `grace_until`, `last_attempt_at`, `cancelled_at`. Extended only by `apply_payment` for `payments.kind` 'plus_month' / 'plus_renewal' |
 | `weekly_usage` / `boosts` | P7A. Plus Super Likes and Boosts used per Lagos week (Monday start); running Boosts (30 minutes) |
+| `cities` / `city_aliases` / `city_launches` / `city_open_pushes` | P7B. Amor cities (`active` = open), what people type for each ("fct", "ph"...), when an admin opened a city, and the one opening push per waiting member (`sent_at` once sent) |
+| `city_moves` | P7B. Requests to move city (to city and area, note, status pending / approved / declined / cancelled, reason, who decided); one open request per member. Members use `request_city_move` / `cancel_city_move` / `my_city_move`; staff `admin_city_moves` / `admin_decide_move` |
 
 ## 5. Key rules and where they are enforced
 
@@ -201,6 +203,8 @@ All tables have RLS on. "Verified" means `profiles.verification_status = 'verifi
 | 72h expiry | pg_cron every minute: `status='expired'` where `expires_at < now()` and `first_message_at is null` |
 | Daily limits | Counters inside `like_user()`, in the same transaction |
 | Payments credited once | P6C: `POST /api/paystack/webhook` in the app (approach A, owners pick; replaces the planned Edge Function): HMAC-SHA512 signature, then Paystacks verify API, then `apply_payment` (unique `paystack_events.event_key`, one payment per reference, exact amount and NGN) |
+| Closed cities hidden both ways; matches always see each other | `can_see_people` / `is_visible_profile` (city must be open), plus `is_my_match` inside `can_view_person` for profile, photos, voice, prompts, loves, age (P7B) |
+| Members can't change their own city once onboarded | `protect_profile_city` trigger; moves through `city_moves` and staff (P7B) |
 
 ## 6. Testing strategy
 

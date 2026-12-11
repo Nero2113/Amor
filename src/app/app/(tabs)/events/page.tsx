@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { myCity } from "@/lib/cities/data";
+import { CityGate } from "@/components/cities/CityGate";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -24,14 +26,24 @@ async function Body() {
     unstable_rethrow(e);
     console.error(e);
   }
-  return <WhatsOn events={events} mixers={mixers} actions={{ checkIn: checkInAction }} />;
+  const supabase = await createServerClient();
+  return (
+    <WhatsOn
+      events={events}
+      mixers={mixers}
+      city={(await myCity(supabase)).name}
+      actions={{ checkIn: checkInAction }}
+    />
+  );
 }
 
 /** Design: What's on (Lagos events from approved organisers). */
 export default function EventsPage() {
   return (
     <Suspense>
-      <Body />
+      <CityGate>
+        <Body />
+      </CityGate>
     </Suspense>
   );
 }

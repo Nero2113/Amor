@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { emergencyNumbers } from "@/lib/cities/copy";
 import { Sheet } from "@/components/discover/Sheet";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -15,8 +16,11 @@ export type Checkin = { planId: string; otherName: string; spotName: string };
 export function HomeSafe({
   checkins,
   answer,
+  cityId = "lagos",
 }: {
   checkins: Checkin[];
+  /** The member's city: the state emergency line is shown only where we've confirmed it. */
+  cityId?: string;
   answer: (planId: string, a: "safe" | "help") => Promise<unknown>;
 }) {
   const [done, setDone] = useState<string[]>([]);
@@ -60,7 +64,7 @@ export function HomeSafe({
           <h2 className="text-heading-m text-ink">{H.helpTitle}</h2>
           <p className="text-body-m text-ink">{H.helpBody}</p>
           <ul className="flex flex-col gap-2">
-            {H.numbers.map(([n, what]) => (
+            {emergencyNumbers(cityId).map(([n, what]) => (
               <li key={n}>
                 <a
                   href={`tel:${n}`}

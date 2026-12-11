@@ -14,6 +14,7 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
 - [ ] Phase 6C: `20261207000001` – `20261207000006` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes, descriptions and pictures; creates the private `mixer-photos` bucket).
 - [ ] Phase 7A: `20261209000001` – `20261209000006` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status, review fixes).
+- [ ] Phase 7B: `20261210000001` – `20261210000010` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
 
 ## Hosting and settings (owner, with Claude's help)
 
@@ -26,10 +27,17 @@ changes the live project without the owner's go-ahead.
   - `POST /api/jobs/date-night`, Fridays at 19:00 Lagos (18:00 UTC): "Date night is on" (sent once a Friday; a re-run within the evening is safe).
   - `POST /api/jobs/mixers`, every 5 minutes (holds, waitlist offers, mixer pushes, payment re-checks, refunds).
   - `POST /api/jobs/plus`, hourly (card renewals, grace and lapsing, Plus reminders).
+  - `POST /api/jobs/cities`, every 5 minutes (the one push to everyone waiting when a city opens).
 - [ ] Paystack (owner): activate the business on Paystack; set **live** `PAYSTACK_SECRET_KEY` in the host's settings (never in git; the app refuses to start payments without it) and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`; in Paystack's dashboard set the webhook URL to `https://app.<domain>/api/paystack/webhook`. Do one small real purchase and refund before announcing mixers.
 - [ ] Domains: the website and `app.` host.
 - [ ] A real email sender for login codes (e.g. Resend) on the Supabase project.
 - [ ] Supabase Pro (backups, no pausing).
+
+## Before opening Abuja or Port Harcourt (owner)
+
+- [ ] Confirm the FCT and Rivers State emergency numbers for "Get help now" (CONTENT_DRAFTS §cities); until then members there see 112 only.
+- [ ] Check the city's date spots (venue admins can fix or hide any at `/venues`) and plan a launch mixer if wanted.
+- [ ] Decide the website's wording once a city opens ("Real people, real dates in Lagos").
 
 ## People (owner)
 

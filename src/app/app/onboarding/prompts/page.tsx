@@ -9,10 +9,10 @@ const P = app.onboarding.steps.prompts;
 export const metadata: Metadata = { title: P.title };
 
 async function Body() {
-  const { position, supabase, uid } = await loadOnboarding();
+  const { position, profile, supabase, uid } = await loadOnboarding();
   guard(position, "prompts");
   const [prompts, answers] = await Promise.all([
-    supabase.from("prompts").select("id, text").eq("active", true).order("id"),
+    supabase.from("prompts").select("id, text, city_scope").eq("active", true).order("id"),
     supabase
       .from("prompt_answers")
       .select("position, prompt_id, answer")
@@ -20,7 +20,12 @@ async function Body() {
       .order("position"),
   ]);
   if (prompts.error) throw new Error(`onboarding: could not read prompts (${prompts.error.code})`);
-  return <PromptsForm prompts={prompts.data ?? []} initial={answers.data ?? []} />;
+  // City prompts ("My perfect Abuja Saturday…") only for that city's members, or if already answered.
+  const answered = new Set((answers.data ?? []).map((a) => a.prompt_id));
+  const offered = (prompts.data ?? [])
+    .filter((p) => !p.city_scope || p.city_scope === profile?.city_id || answered.has(p.id))
+    .map(({ id, text }) => ({ id, text }));
+  return <PromptsForm prompts={offered} initial={answers.data ?? []} />;
 }
 export default function Page() {
   return (

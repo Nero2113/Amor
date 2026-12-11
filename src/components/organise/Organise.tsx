@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AreaOptions } from "@/components/ui/AreaOptions";
 import { Sheet } from "@/components/discover/Sheet";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +18,7 @@ import type {
 import { Poster } from "./Poster";
 
 const O = app.organise;
-type Area = { id: number; name: string };
+type Area = { id: number; name: string; cityId?: string };
 const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m";
 const HOUR = 60 * 60 * 1000;
 const lagosDate = (d: Date) =>
@@ -368,11 +369,7 @@ function EventForm({
               value={f.areaId}
               onChange={(e) => set("areaId", Number(e.target.value))}
             >
-              {areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
+              <AreaOptions areas={areas} />
             </select>
           </label>
         </div>

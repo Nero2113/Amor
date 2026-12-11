@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { byCity, CITY_IDS } from "@/lib/cities/types";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Organise } from "@/components/organise/Organise";
@@ -22,14 +23,20 @@ async function Body() {
   const supabase = await createServerClient();
   const { data: areas } = await supabase
     .from("areas")
-    .select("id, name")
-    .eq("city_id", "lagos")
+    .select("id, name, city_id")
+    .in("city_id", [...CITY_IDS])
     .order("name");
   return (
     <Organise
       initialStatus={status}
       initialEvents={events}
-      areas={(areas ?? []) as { id: number; name: string }[]}
+      areas={((areas ?? []) as { id: number; name: string; city_id: string }[])
+        .map((a) => ({
+          id: a.id,
+          name: a.name,
+          cityId: a.city_id,
+        }))
+        .sort(byCity)}
       now={new Date().toISOString()}
       actions={{
         apply: applyAction,

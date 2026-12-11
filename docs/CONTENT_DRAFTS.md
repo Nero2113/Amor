@@ -168,3 +168,12 @@ labels can be reworded any time; retiring an item removes it from members' picks
 - Money tip: "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match."
 - Off-app tip: "Safety tip: keep chatting on Amor until you've met. Moving to another app early is a common scam move."
 - Report reasons: asking for money or a scam · harassment or bullying · sexual or explicit content · fake profile · might be under 18 (urgent) · threats, or I feel unsafe meeting them (urgent) · something else.
+
+## Cities (Phase 7B, in use; `src/content/app.json` → `cities`, `settings.move`, `moderation.cities`, `moderation.moves`, `push.cityOpen`, `push.cityMove`)
+
+- **Waiting card:** "Amor opens in {city} soon" · "{n} people waiting" · "We open a city once there are enough people for great matches. We'll send you a push the moment it's live. Meanwhile, make your profile shine." · "Polish my profile" · "Invite friends in {city}".
+- **Opening push:** "Amor is open in {city}" · "Your first people are waiting. Come say hi." (people who typed the city: "Pick your area to start meeting people.")
+- **Move city:** "Moved? Ask us to change your city. Your matches and chats stay with you." · decline reasons: "we couldn't confirm the move", "it's too soon after your last move", "something else. Contact support and we'll help."
+- **City prompts:** "My perfect Abuja Saturday looks like…", "My perfect Port Harcourt Saturday looks like…" (the Lagos one stays for Lagos members).
+- **Website:** "Lagos now, Abuja and Port Harcourt soon" (the hero's trust line).
+- **Owner to confirm before each city opens:** the FCT and Rivers State emergency numbers for "Get help now" (not added until confirmed; members there see 112 meanwhile).

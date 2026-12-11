@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Waiting } from "@/components/cities/Waiting";
+import { CITY_NAMES, isCityId } from "@/lib/cities/types";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DateNight } from "@/components/discover/DateNight";
@@ -104,28 +106,68 @@ async function Night({ searchParams }: { searchParams: Promise<{ night?: string 
   return <DateNight initial={Number.isFinite(n) && n > 0 ? n : null} />;
 }
 
+/** `?waiting=abuja`: a member whose city hasn't opened yet (`?waiting=elsewhere&typed=port-harcourt`: someone
+ *  on the "Somewhere else" list whose typed city is now on Amor). */
+async function Body({
+  searchParams,
+  children,
+}: {
+  searchParams: Promise<{ waiting?: string; typed?: string; ticket?: string }>;
+  children: React.ReactNode;
+}) {
+  const { waiting, typed, ticket } = await searchParams;
+  if (waiting === undefined) return <>{children}</>;
+  const city = isCityId(waiting) ? waiting : null;
+  return (
+    <Waiting
+      status={{
+        cityId: city ?? "elsewhere",
+        cityName: city ? CITY_NAMES[city] : "Elsewhere",
+        open: false,
+        waiting: city ? 214 : null,
+        suggestedCity: isCityId(typed) ? typed : null,
+      }}
+      tickets={
+        ticket === "1"
+          ? [
+              {
+                mixerId: "00000000-0000-0000-0000-00000000cc01",
+                mixerName: "December Mixer",
+                startsAt: "2026-12-19T17:00:00Z",
+              },
+            ]
+          : []
+      }
+    />
+  );
+}
+
 export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/discover/sample">) {
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
       <Suspense>
-        <Night searchParams={searchParams} />
+        <Body searchParams={searchParams}>
+          <Suspense>
+            <Night searchParams={searchParams} />
+          </Suspense>
+          <Suspense>
+            <Plus searchParams={searchParams} />
+          </Suspense>
+          <Nudge values type />
+          <SampleDeck
+            cards={SAMPLE_CARDS}
+            picks={SAMPLE_PICKS}
+            me={{
+              url: "/samples/lagoon-wide.jpg",
+              width: 1600,
+              height: 900,
+              crop: { x: 0.5, y: 0.5, zoom: 1 },
+            }}
+          />
+        </Body>
       </Suspense>
-      <Suspense>
-        <Plus searchParams={searchParams} />
-      </Suspense>
-      <Nudge values type />
-      <SampleDeck
-        cards={SAMPLE_CARDS}
-        picks={SAMPLE_PICKS}
-        me={{
-          url: "/samples/lagoon-wide.jpg",
-          width: 1600,
-          height: 900,
-          crop: { x: 0.5, y: 0.5, zoom: 1 },
-        }}
-      />
     </div>
   );
 }

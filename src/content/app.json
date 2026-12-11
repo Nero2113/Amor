@@ -104,15 +104,16 @@
       },
       "area": {
         "title": "Where are you?",
-        "body": "Amor is starting in Lagos. Choose your area so we can show people nearby. We never use your exact location.",
+        "body": "Choose your city and area so we can show people nearby. We never use your exact location.",
         "city": "City",
         "area": "Area",
-        "other": "I'm not in Lagos",
+        "other": "Somewhere else",
         "yourArea": "Your area",
-        "allAreas": "All areas",
+        "allAreas": "All areas in {city}",
         "cityLabel": "Which city are you in?",
         "join": "Join the waitlist",
-        "backToLagos": "I'm in Lagos after all",
+        "backToCities": "Back to the cities",
+        "matched": "Amor is coming to {city}. Pick your area.",
         "error": "Choose your area to continue.",
         "useLocation": "Use my location",
         "locating": "Finding your area…",
@@ -197,7 +198,7 @@
         "left": "{s} s left",
         "saved": "Your voice intro is saved.",
         "label": "{name}'s voice intro",
-        "tips": "Tip: say your name, what you're into, and your perfect Lagos weekend.",
+        "tips": "Tip: say your name, what you're into, and your perfect {city} weekend.",
         "unsupported": "This browser can't record audio. You can skip this and add a voice intro later.",
         "countdown": "Recording in {n}"
       },
@@ -230,6 +231,29 @@
     "editTraits": "About me & My Type"
   },
   "settings": {
+    "move": {
+      "title": "Move city",
+      "current": "You're in {area}, {city}.",
+      "lead": "Moved? Ask us to change your city. Your matches and chats stay with you.",
+      "ask": "Ask to move",
+      "cityLabel": "New city",
+      "areaLabel": "Area",
+      "areaPlaceholder": "Choose your area",
+      "noteLabel": "Anything we should know? (optional)",
+      "send": "Send request",
+      "cancelForm": "Never mind",
+      "pending": "Waiting for us to check your move to {area}, {city}.",
+      "cancel": "Cancel request",
+      "declined": "We couldn't move you to {city}: {reason}",
+      "approved": "Done: you're now in {city}.",
+      "needArea": "Choose your new area.",
+      "failed": "That didn't go through. Try again in a moment.",
+      "reasons": {
+        "not_confirmed": "we couldn't confirm the move.",
+        "too_soon": "it's too soon after your last move.",
+        "other": "something else. Contact support and we'll help."
+      }
+    },
     "title": "Settings",
     "pause": {
       "title": "Pause my account",
@@ -288,12 +312,12 @@
     },
     "organise": {
       "title": "Run events on Amor",
-      "body": "Organisers put Lagos events on Amor. Apply, and we'll review it.",
+      "body": "Organisers put {city} events on Amor. Apply, and we'll review it.",
       "open": "Organise events"
     },
     "events": {
       "title": "Events",
-      "body": "Lagos events from organisers on Amor.",
+      "body": "{city} events from organisers on Amor.",
       "open": "What's on"
     },
     "purchases": {
@@ -329,7 +353,7 @@
       "age": "Ages",
       "from": "From",
       "to": "To",
-      "closeness": "People close to you come up more often. Everyone in Lagos can still appear.",
+      "closeness": "People close to you come up more often. Everyone in {city} can still appear.",
       "save": "Save",
       "saved": "Saved. Your deck will follow these."
     },
@@ -551,6 +575,17 @@
     }
   },
   "push": {
+    "cityOpen": {
+      "title": "Amor is open in {city}",
+      "body": "Your first people are waiting. Come say hi.",
+      "pickArea": "Pick your area to start meeting people."
+    },
+    "cityMove": {
+      "approvedTitle": "You're now in {city}",
+      "approvedBody": "Your matches and chats came with you. Say hi to someone new.",
+      "declinedTitle": "We couldn't move your city",
+      "declinedBody": "Open Settings to see why."
+    },
     "expiry": {
       "title": "12 hours left to say hi",
       "body": "Your match with {name} ends soon. Send a message to keep it."
@@ -661,6 +696,48 @@
     }
   },
   "moderation": {
+    "moves": {
+      "nav": "Moves",
+      "title": "City moves",
+      "lead": "Members asking to change city. Approve real moves; decline with a reason. Their matches, chats, tickets and Plus stay either way.",
+      "empty": "No moves waiting.",
+      "from": "From {area}, {city}",
+      "to": "To {area}, {city}",
+      "note": "Note: {note}",
+      "age": "Member for {n} days",
+      "past": "{n} earlier moves",
+      "plus": "Has Amor Plus",
+      "tickets": "Holds {n} upcoming mixer tickets",
+      "ticketsOne": "Holds an upcoming mixer ticket",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reasonLabel": "Reason",
+      "confirmDecline": "Decline",
+      "done": "Done.",
+      "failed": "That didn't work. Refresh and try again."
+    },
+    "cities": {
+      "nav": "Cities",
+      "title": "Cities",
+      "lead": "Open a city once enough women and men are waiting. Everyone waiting gets a push when it opens.",
+      "open": "Open",
+      "closed": "Waiting to open",
+      "openedOn": "Open since {date}",
+      "women": "Women waiting",
+      "men": "Men waiting",
+      "verified": "{n} verified",
+      "typed": "{n} more typed \"{city}\" and still need to pick an area",
+      "openButton": "Open {city}",
+      "confirmTitle": "Open {city}?",
+      "confirmBody": "Everyone waiting gets a push now. This can't be undone in the app.",
+      "confirm": "Yes, open {city}",
+      "cancel": "Not yet",
+      "opened": "{city} is open. Pushes are on their way.",
+      "failed": "That didn't work. Refresh and try again.",
+      "demandTitle": "Other cities people asked for",
+      "demandEmpty": "Nobody has typed another city yet.",
+      "people": "{n} people"
+    },
     "title": "Moderation",
     "queue": "Reports",
     "appeals": "Appeals",
@@ -719,7 +796,7 @@
     "organisers": {
       "nav": "Organisers",
       "title": "Organisers",
-      "lead": "People who want to put their Lagos events on Amor. Approve the real ones; decline with a reason.",
+      "lead": "People who want to put their events on Amor. Approve the real ones; decline with a reason.",
       "none": "No applications.",
       "pending": "Waiting",
       "approved": "Approved",
@@ -910,6 +987,7 @@
     "chosen": "Chosen",
     "more": "Show more",
     "noSpots": "No spots found. Try another name.",
+    "differentCities": "You're in different cities right now, so there's nowhere to suggest for a date. Chat away!",
     "flag": "Closed or wrong?",
     "timesHint": "Offer up to 3 times. {name} picks the one that works.",
     "dayLabel": "Day",
@@ -966,10 +1044,8 @@
       "help": "I need help",
       "helpTitle": "Get help now",
       "helpBody": "If you're in danger or don't feel safe, call for help now:",
-      "numbers": [
-        ["112", "Emergency (police, fire, ambulance)"],
-        ["767", "Lagos State emergency"]
-      ],
+      "numbers": [["112", "Emergency (police, fire, ambulance)"]],
+      "lagosNumbers": [["767", "Lagos State emergency"]],
       "tips": [
         "Go somewhere public and well lit, and stay with people.",
         "Call or message someone you trust and tell them where you are.",
@@ -1069,7 +1145,7 @@
   "organise": {
     "title": "Organise",
     "applyTitle": "Run events on Amor",
-    "applyLead": "Put your Lagos events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
     "fields": {
       "name": "Your name",
       "organisation": "Organisation or brand",
@@ -1124,7 +1200,7 @@
   },
   "events": {
     "title": "What's on",
-    "lead": "Lagos events from organisers on Amor. Going? Check in with the event's code when you're there.",
+    "lead": "{city} events from organisers on Amor. Going? Check in with the event's code when you're there.",
     "none": "No events coming up yet. Check back soon.",
     "by": "by {organiser}",
     "info": "Tickets and info",
@@ -1138,7 +1214,7 @@
     "own": "That's your own event: organisers can't check in to their own events.",
     "paused": "Too many tries. Wait a little and try again.",
     "privacy": "Amor never asks where you are. Nobody sees who checked in.",
-    "link": "Events in Lagos",
+    "link": "Events in {city}",
     "linkBody": "See what's on and meet people where you already go.",
     "bothAt": "You were both at {event}",
     "mixerFrom": "Tickets from {price}"
@@ -1251,6 +1327,22 @@
       "likeBack": "Like {name} back",
       "pass": "Pass on {name}",
       "matched": "It's a match! Say hi in Chats."
+    }
+  },
+  "cities": {
+    "waiting": {
+      "title": "Amor opens in {city} soon",
+      "count": "{n} people waiting",
+      "countOne": "1 person waiting",
+      "body": "We open a city once there are enough people for great matches. We'll send you a push the moment it's live. Meanwhile, make your profile shine.",
+      "profile": "Polish my profile",
+      "invite": "Invite friends in {city}",
+      "inviteText": "I'm on Amor, the dating app for real dates. It opens in {city} once enough of us join. Come with me: {url}",
+      "copied": "Link copied. Send it to a friend.",
+      "short": "This opens with Amor in {city}. We'll let you know.",
+      "pickArea": "Amor is coming to {city}. Pick your area",
+      "plus": "Amor Plus opens with Amor in {city}.",
+      "tickets": "Your mixer tickets"
     }
   }
 }

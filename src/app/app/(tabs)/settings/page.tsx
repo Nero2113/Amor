@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { cityText } from "@/lib/cities/copy";
+import { MoveCity } from "@/components/settings/MoveCity";
+import { cancelMoveAction, loadMyMove, requestMoveAction } from "@/lib/cities/moves";
+import { CITY_IDS, CITY_NAMES, isCityId, type CityId } from "@/lib/cities/types";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -20,20 +24,51 @@ import { createServerClient } from "@/lib/supabase/server";
 const S = app.settings;
 export const metadata: Metadata = { title: S.title };
 
+/** The member's city and area, and every Amor city's areas (for Move city). Null on the "Somewhere else" list. */
+async function loadPlace(supabase: Awaited<ReturnType<typeof createServerClient>>, uid: string) {
+  const [{ data: me }, { data: areas }] = await Promise.all([
+    supabase.from("profiles").select("city_id, areas(name)").eq("id", uid).maybeSingle(),
+    supabase
+      .from("areas")
+      .select("id, name, city_id")
+      .in("city_id", [...CITY_IDS])
+      .order("name"),
+  ]);
+  if (!me || !isCityId(me.city_id)) return null;
+  return {
+    city: { id: me.city_id, name: CITY_NAMES[me.city_id] },
+    area: (me.areas as unknown as { name: string } | null)?.name ?? null,
+    areas: ((areas ?? []) as { id: number; name: string; city_id: CityId }[]).map((a) => ({
+      id: a.id,
+      name: a.name,
+      cityId: a.city_id,
+    })),
+  };
+}
+
 async function Body() {
   await connection();
   const supabase = await createServerClient();
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fsettings");
-  const [settings, { data: blocks }, { data: staff }, { data: venues }, unusedTickets] =
-    await Promise.all([
-      loadSettings(supabase, uid),
-      supabase.rpc("my_blocks"),
-      supabase.rpc("i_am_staff"),
-      supabase.rpc("i_manage_spots"),
-      hasUnusedTickets(supabase),
-    ]);
+  const [
+    settings,
+    { data: blocks },
+    { data: staff },
+    { data: venues },
+    unusedTickets,
+    place,
+    move,
+  ] = await Promise.all([
+    loadSettings(supabase, uid),
+    supabase.rpc("my_blocks"),
+    supabase.rpc("i_am_staff"),
+    supabase.rpc("i_manage_spots"),
+    hasUnusedTickets(supabase),
+    loadPlace(supabase, uid),
+    loadMyMove().catch(() => null),
+  ]);
 
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
     id: b.person_id,
@@ -50,6 +85,16 @@ async function Body() {
           <PushCard />
           <NotificationsCard values={settings.notifications} index={1} />
           <BlockedCard people={blocked} index={2} />
+          {place && (
+            <MoveCity
+              city={place.city}
+              area={place.area}
+              areas={place.areas}
+              initial={move}
+              actions={{ request: requestMoveAction, cancel: cancelMoveAction }}
+              index={1}
+            />
+          )}
           <DeleteCard erasesOn={null} index={3} unusedTickets={unusedTickets} />
         </>
       )}
@@ -73,13 +118,17 @@ async function Body() {
         </Button>
       </Card>
       <Card title={app.settings.events.title} index={6}>
-        <p className="text-body-m text-ink-muted">{app.settings.events.body}</p>
+        <p className="text-body-m text-ink-muted">
+          {cityText(app.settings.events.body, place?.city.name ?? "Lagos")}
+        </p>
         <Button href="/events" variant="secondary">
           {app.settings.events.open}
         </Button>
       </Card>
       <Card title={app.settings.organise.title} index={7}>
-        <p className="text-body-m text-ink-muted">{app.settings.organise.body}</p>
+        <p className="text-body-m text-ink-muted">
+          {cityText(app.settings.organise.body, place?.city.name ?? "Lagos")}
+        </p>
         <Button href="/organise" variant="secondary">
           {app.settings.organise.open}
         </Button>

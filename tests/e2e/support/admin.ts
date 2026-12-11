@@ -71,16 +71,25 @@ export type MemberOptions = {
   verified?: boolean;
   gender?: "woman" | "man";
   interestedIn?: readonly ("men" | "women")[];
-  /** A Lagos neighbourhood name, e.g. "Yaba". */
+  /** A neighbourhood name in `city`, e.g. "Yaba". */
   area?: string;
+  /** Lagos unless said otherwise. */
+  city?: "lagos" | "abuja" | "port-harcourt";
 };
-async function areaId(name: string) {
-  const res = await rest(`areas?select=id&city_id=eq.lagos&name=eq.${encodeURIComponent(name)}`, {
+async function areaId(name: string, city = "lagos") {
+  const res = await rest(`areas?select=id&city_id=eq.${city}&name=eq.${encodeURIComponent(name)}`, {
     method: "GET",
   });
   const [row] = (await res.json()) as { id: number }[];
-  if (!row) throw new Error(`no Lagos area called ${name}`);
+  if (!row) throw new Error(`no ${city} area called ${name}`);
   return row.id;
+}
+
+/** Test-only: put a city back to closed (as before an admin opened it), so a test can open it again. */
+export async function closeCity(city: "abuja" | "port-harcourt") {
+  await rest(`city_open_pushes?city_id=eq.${city}`, { method: "DELETE" });
+  await rest(`city_launches?city_id=eq.${city}`, { method: "DELETE" });
+  await rest(`cities?id=eq.${city}`, { method: "PATCH", body: JSON.stringify({ active: false }) });
 }
 
 export async function activateProfile(
@@ -91,6 +100,7 @@ export async function activateProfile(
     gender = "woman",
     interestedIn = ["men"],
     area,
+    city = "lagos",
   }: MemberOptions = {},
 ) {
   const id = await userIdFor(email);
@@ -102,8 +112,8 @@ export async function activateProfile(
       dob: "1998-04-12",
       gender,
       interested_in: interestedIn,
-      city_id: "lagos",
-      area_id: area ? await areaId(area) : null,
+      city_id: city,
+      area_id: area ? await areaId(area, city) : null,
       status: "active",
       onboarding_step: "review",
       verification_status: verified ? "verified" : "unverified",

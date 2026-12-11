@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cityText } from "@/lib/cities/copy";
 import { Sheet } from "@/components/discover/Sheet";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -18,8 +19,11 @@ export function WhatsOn({
   events,
   actions,
   mixers = [],
+  city = "Lagos",
 }: {
   events: EventCard[];
+  /** The member's city ("{city} events from organisers…"). */
+  city?: string;
   actions: EventsActions;
   /** Amor's own mixers, shown first (stamped "Amor Mixer"). */
   mixers?: MixerSummary[];
@@ -29,7 +33,7 @@ export function WhatsOn({
     <div className="flex w-full max-w-[44rem] flex-col gap-5">
       <div>
         <h1 className="text-heading-l text-ink lg:text-display-l">{E.title}</h1>
-        <p className="text-body-m text-ink-muted">{E.lead}</p>
+        <p className="text-body-m text-ink-muted">{cityText(E.lead, city)}</p>
       </div>
       {mixers.length > 0 && (
         <ul className="flex flex-col gap-4">

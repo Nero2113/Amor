@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import { matchCity } from "@/lib/cities/match";
+import { isCityId, type CityId } from "@/lib/cities/types";
 import { createServerClient } from "@/lib/supabase/server";
 import { advance } from "./progress";
 import { stepToFix } from "./steps";
@@ -12,6 +14,8 @@ export type StepState = {
   errors?: Record<string, string>;
   /** What was submitted, so a form can refill itself after a failed attempt. */
   values?: Record<string, string>;
+  /** "Somewhere else" typed an Amor city: the form shows that city's map instead (nothing saved). */
+  matchedCity?: CityId;
 };
 const valuesOf = (form: FormData) =>
   Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
@@ -73,11 +77,13 @@ export async function saveAbout(_prev: StepState, form: FormData): Promise<StepS
 
 export async function saveArea(_prev: StepState, form: FormData): Promise<StepState> {
   const areaId = Number(form.get("areaId"));
-  if (!Number.isInteger(areaId) || areaId < 1) return { error: S.area.error };
+  const cityId = form.get("cityId") ?? "lagos";
+  if (!isCityId(cityId) || !Number.isInteger(areaId) || areaId < 1) return { error: S.area.error };
   const { supabase, uid } = await member();
+  // The database refuses an area outside the chosen city.
   const { error } = await supabase
     .from("profiles")
-    .update({ city_id: "lagos", area_id: areaId })
+    .update({ city_id: cityId, area_id: areaId })
     .eq("id", uid);
   if (error) return fail("area", error.code);
   await supabase.from("city_waitlist").delete().eq("user_id", uid);
@@ -88,6 +94,8 @@ export async function saveArea(_prev: StepState, form: FormData): Promise<StepSt
 export async function joinWaitlist(_prev: StepState, form: FormData): Promise<StepState> {
   const r = validateCity(String(form.get("city") ?? ""));
   if (!r.ok) return { errors: r.errors, values: valuesOf(form) };
+  const matchedCity = matchCity(r.value);
+  if (matchedCity) return { matchedCity, values: valuesOf(form) };
   const { supabase, uid } = await member();
   const a = await supabase
     .from("profiles")

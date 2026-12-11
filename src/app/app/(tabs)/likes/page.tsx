@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CityGate } from "@/components/cities/CityGate";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
@@ -122,7 +123,9 @@ export default function Page() {
         <p className="mt-1 text-body-m text-ink-muted">{L.body}</p>
       </div>
       <Suspense>
-        <LikesYouSection />
+        <CityGate compact>
+          <LikesYouSection />
+        </CityGate>
       </Suspense>
       <section aria-labelledby="matches-title" className="flex flex-col gap-4">
         <h2 id="matches-title" className="text-heading-m text-ink">

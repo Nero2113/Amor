@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { AreaOptions } from "@/components/ui/AreaOptions";
 import { SpotDoodle } from "@/components/dates/SpotDoodle";
 import { Sheet } from "@/components/discover/Sheet";
 import { FormError } from "@/components/onboarding/SubmitButton";
@@ -17,7 +18,7 @@ import type {
 
 const V = app.venues;
 const KINDS = app.dates.kinds as Record<string, string>;
-type Area = { id: number; name: string };
+type Area = { id: number; name: string; cityId?: string };
 
 /** Design: Venues (staff). Date spots Amor suggests: search, filter, edit, hide or add; and
  *  members' "Closed or wrong?" flags. Same plain staff look as moderation. */
@@ -282,11 +283,7 @@ function SpotForm({
               value={fields.areaId}
               onChange={(e) => set("areaId", Number(e.target.value))}
             >
-              {areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
+              <AreaOptions areas={areas} />
             </select>
           </label>
         </div>

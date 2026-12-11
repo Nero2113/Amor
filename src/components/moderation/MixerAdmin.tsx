@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AreaOptions } from "@/components/ui/AreaOptions";
 import { useEffect, useId, useState } from "react";
 import { Sheet } from "@/components/discover/Sheet";
 import { FormError } from "@/components/onboarding/SubmitButton";
@@ -21,7 +22,7 @@ import {
 
 const A = app.moderation.mixers;
 const F = A.form;
-type Area = { id: number; name: string };
+type Area = { id: number; name: string; cityId?: string };
 const HOUR = 3600000;
 const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m disabled:opacity-60";
 
@@ -291,11 +292,7 @@ function MixerForm({
               value={f.areaId}
               onChange={(e) => set({ areaId: Number(e.target.value) })}
             >
-              {areas.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
+              <AreaOptions areas={areas} />
             </select>
           </label>
           <label className="flex flex-col gap-1 text-label-m text-ink">

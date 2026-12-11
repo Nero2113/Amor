@@ -5,7 +5,7 @@ export default defineConfig({
   testDir: ".",
   testMatch: /capture\.spec\.ts/,
   workers: 1,
-  timeout: 15 * 60_000,
+  timeout: 25 * 60_000,
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:3000",

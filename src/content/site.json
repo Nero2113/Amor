@@ -21,7 +21,11 @@
     "title": "Real people.\nReal dates.",
     "intro": "Everyone on Amor is NIN-verified, so the person you match with is who they say they are.",
     "secondaryCta": "See how it works",
-    "trust": ["NIN + live selfie for everyone", "Safety tools always free", "Lagos first"],
+    "trust": [
+      "NIN + live selfie for everyone",
+      "Safety tools always free",
+      "Lagos now, Abuja and Port Harcourt soon"
+    ],
     "stepsHeading": "From swipe to a real date",
     "safetyHeading": "Safe by design, and always free",
     "safetyIntro": "Every safety tool is free, forever. Nobody pays to be protected.",

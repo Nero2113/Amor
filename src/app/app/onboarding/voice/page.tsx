@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { myCity } from "@/lib/cities/data";
 import { Suspense } from "react";
 import { StepFrame } from "@/components/onboarding/StepFrame";
 import { VoiceRecorder } from "@/components/voice/VoiceRecorder";
@@ -16,6 +17,7 @@ async function Body() {
   return (
     <VoiceRecorder
       initial={await loadVoice(supabase, uid)}
+      city={(await myCity(supabase)).name}
       name={profile?.first_name ?? ""}
       next={continueFromVoice}
     />
