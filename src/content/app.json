@@ -231,6 +231,11 @@
     "editTraits": "About me & My Type"
   },
   "settings": {
+    "data": {
+      "title": "Your data",
+      "body": "Download a copy of everything Amor keeps about you: your profile, matches, the messages you sent, payments and more.",
+      "download": "Download my data"
+    },
     "move": {
       "title": "Move city",
       "current": "You're in {area}, {city}.",

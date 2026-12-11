@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DataCard } from "@/components/settings/DataCard";
 import { cityText } from "@/lib/cities/copy";
 import { MoveCity } from "@/components/settings/MoveCity";
 import { cancelMoveAction, loadMyMove, requestMoveAction } from "@/lib/cities/moves";
@@ -141,6 +142,7 @@ async function Body() {
           </Button>
         </Card>
       )}
+      <DataCard index={2} />
       <Card title={S.account} index={3}>
         <form action={signOut}>
           <Button type="submit" variant="secondary">
