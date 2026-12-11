@@ -28,6 +28,7 @@ async function LikesYouSection() {
   const supabase = await createServerClient();
   let likers: Liker[] | null = null;
   let count = 0;
+  let failed = false;
   try {
     const plus = await loadPlus(supabase);
     if (plus.active) likers = await loadLikesYou(supabase);
@@ -35,11 +36,13 @@ async function LikesYouSection() {
   } catch (e) {
     unstable_rethrow(e);
     console.error(e);
+    failed = true;
   }
   return (
     <LikesYou
       count={count}
       likers={likers}
+      failed={failed}
       actions={{ likeBack: likeBackAction, pass: passLikerAction }}
     />
   );

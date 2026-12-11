@@ -16,11 +16,14 @@ const TILTS = ["-rotate-2", "rotate-[1.5deg]", "-rotate-1", "rotate-2"];
 export function LikesYou({
   count,
   likers,
+  failed = false,
   actions,
 }: {
   count: number;
   /** null: no Plus (only the count is shown). */
   likers: Liker[] | null;
+  /** Loading Likes you failed: say so, rather than showing "no likes". */
+  failed?: boolean;
   actions: LikesYouActions;
 }) {
   const [people, setPeople] = useState(likers ?? []);
@@ -48,7 +51,11 @@ export function LikesYou({
           {error}
         </p>
       )}
-      {likers === null ? (
+      {failed ? (
+        <p role="alert" className="text-body-m text-ink-muted">
+          {L.loadError}
+        </p>
+      ) : likers === null ? (
         count > 0 && (
           <>
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4" aria-hidden="true">

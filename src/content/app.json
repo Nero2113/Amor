@@ -252,6 +252,8 @@
       "declined": "We couldn't move you to {city}: {reason}",
       "approved": "Done: you're now in {city}.",
       "needArea": "Choose your new area.",
+      "alreadyAsked": "You already have a move waiting for us. Cancel it first to ask for a different one.",
+      "alreadyAnswered": "We've already answered this request. Refresh to see the result.",
       "failed": "That didn't go through. Try again in a moment.",
       "reasons": {
         "not_confirmed": "we couldn't confirm the move.",
@@ -719,7 +721,8 @@
       "reasonLabel": "Reason",
       "confirmDecline": "Decline",
       "done": "Done.",
-      "failed": "That didn't work. Refresh and try again."
+      "failed": "That didn't work. Refresh and try again.",
+      "alreadyDecided": "Someone else already decided that one."
     },
     "cities": {
       "nav": "Cities",
@@ -1328,6 +1331,7 @@
       "count": "{n} people like you",
       "countOne": "1 person likes you",
       "none": "No new likes yet. Keep swiping!",
+      "loadError": "We couldn't load your likes just now. Try again in a moment.",
       "unlock": "See who with Amor Plus",
       "likeBack": "Like {name} back",
       "pass": "Pass on {name}",

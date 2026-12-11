@@ -1,7 +1,30 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { createServerClient } from "@/lib/supabase/server";
 import app from "@/content/app.json";
 
 const M = app.moderation;
+
+/** Links to the admin-only pages (organisers, mixers, cities): moderators don't see them. */
+async function AdminLinks() {
+  await connection();
+  const { data } = await (await createServerClient()).rpc("i_am_admin");
+  if (data !== true) return null;
+  return (
+    <>
+      <Link href="/moderation/organisers" className="text-ink underline-offset-4 hover:underline">
+        {M.organisers.nav}
+      </Link>
+      <Link href="/moderation/mixers" className="text-ink underline-offset-4 hover:underline">
+        {M.mixers.nav}
+      </Link>
+      <Link href="/moderation/cities" className="text-ink underline-offset-4 hover:underline">
+        {M.cities.nav}
+      </Link>
+    </>
+  );
+}
 
 /** Staff area: its own plain header (no dating tabs), Reports and Appeals. */
 export default function ModerationLayout({ children }: LayoutProps<"/app/moderation">) {
@@ -18,21 +41,12 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
           <Link href="/moderation/appeals" className="text-ink underline-offset-4 hover:underline">
             {M.appeals}
           </Link>
-          <Link
-            href="/moderation/organisers"
-            className="text-ink underline-offset-4 hover:underline"
-          >
-            {M.organisers.nav}
-          </Link>
-          <Link href="/moderation/mixers" className="text-ink underline-offset-4 hover:underline">
-            {M.mixers.nav}
-          </Link>
-          <Link href="/moderation/cities" className="text-ink underline-offset-4 hover:underline">
-            {M.cities.nav}
-          </Link>
           <Link href="/moderation/moves" className="text-ink underline-offset-4 hover:underline">
             {M.moves.nav}
           </Link>
+          <Suspense>
+            <AdminLinks />
+          </Suspense>
         </nav>
       </header>
       <main className="flex flex-1 flex-col px-4 py-6 lg:px-8">

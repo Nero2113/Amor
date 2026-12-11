@@ -99,3 +99,10 @@ test("Discover with Plus: Super Likes left this week and a 30-minute Boost (prev
   expect(await serious(page)).toEqual([]);
   await noSideways(page);
 });
+
+test("if Likes you can't load, it says so instead of 'no likes' (preview)", async ({ page }) => {
+  await page.goto(`${APP}/likes/sample?plus=1&failed=1`);
+  const likes = page.getByRole("region", { name: P.likes.title });
+  await expect(likes.getByRole("alert")).toHaveText(P.likes.loadError);
+  await expect(likes.getByText(P.likes.none)).toHaveCount(0);
+});

@@ -34,9 +34,9 @@ select throws_ok($$ update public.profiles set city_id = 'abuja', area_id = pg_t
 select throws_ok($$ update public.profiles set area_id = pg_temp.area('lagos', 'Ikeja') where id = pg_temp.u('a1') $$,
   '42501', null, 'or area');
 select pg_temp.as_user(pg_temp.u('c1'));
-select lives_ok($$ update public.profiles set city_id = 'abuja', area_id = pg_temp.area('abuja', 'Wuse') where id = pg_temp.u('c1') $$,
-  'someone on the "Somewhere else" list can join an Amor city once');
-select throws_ok($$ update public.profiles set city_id = 'lagos', area_id = pg_temp.area('lagos', 'Yaba') where id = pg_temp.u('c1') $$,
+select lives_ok($$ update public.profiles set city_id = 'lagos', area_id = pg_temp.area('lagos', 'Yaba') where id = pg_temp.u('c1') $$,
+  'someone on the "Somewhere else" list can join an open Amor city once');
+select throws_ok($$ update public.profiles set city_id = 'lagos', area_id = pg_temp.area('lagos', 'Ikeja') where id = pg_temp.u('c1') $$,
   '42501', null, 'and not again after that');
 select pg_temp.as_user(pg_temp.u('e1'));
 select lives_ok($$ update public.profiles set city_id = 'abuja', area_id = pg_temp.area('abuja', 'Jabi') where id = pg_temp.u('e1') $$,

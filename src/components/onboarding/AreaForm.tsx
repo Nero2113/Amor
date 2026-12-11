@@ -28,6 +28,7 @@ export function AreaForm({
   startElsewhere = false,
   save = saveArea,
   allowElsewhere = true,
+  cities = CITY_IDS,
 }: {
   areas: AreaOption[];
   initialCity?: CityId;
@@ -38,6 +39,8 @@ export function AreaForm({
   save?: typeof saveArea;
   /** Offer "Somewhere else" (not when someone is leaving the waitlist for an Amor city). */
   allowElsewhere?: boolean;
+  /** The cities offered (someone leaving the waitlist: the one they typed, and open ones). */
+  cities?: readonly CityId[];
 }) {
   const [state, action] = useActionState(save, {});
   const [wait, waitAction] = useActionState(joinWaitlist, {});
@@ -131,7 +134,7 @@ export function AreaForm({
       <fieldset>
         <legend className="sr-only">{R.city}</legend>
         <div className="flex flex-wrap justify-center gap-2">
-          {CITY_IDS.map((c) => (
+          {cities.map((c) => (
             <label key={c} className="cursor-pointer">
               <input
                 type="radio"

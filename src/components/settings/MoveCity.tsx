@@ -57,7 +57,7 @@ export function MoveCity({
     const r = await actions.cancel(move.id);
     setBusy(false);
     if (r.ok) setMove({ ...move, status: "cancelled" });
-    else setError(M.failed);
+    else setError(M.alreadyAnswered);
   }
 
   return (
@@ -73,6 +73,11 @@ export function MoveCity({
           <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>
             {M.cancel}
           </Button>
+          {error && (
+            <p role="alert" className="text-body-s text-danger">
+              {error}
+            </p>
+          )}
         </>
       ) : asking ? (
         <div className="flex flex-col gap-3">
