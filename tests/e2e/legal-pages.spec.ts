@@ -65,3 +65,9 @@ test("the cookie policy lists only sign-in cookies and says there's no tracking"
   await expect(page.locator("main")).toContainText("amor_signin");
   await expect(page.locator("main")).toContainText("no analytics");
 });
+
+test("signing up says what you agree to, with links to the terms and privacy policy", async ({ page }) => {
+  await page.goto("http://app.localhost:3000/sign-in");
+  await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", `${SITE}/terms`);
+  await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", `${SITE}/privacy`);
+});

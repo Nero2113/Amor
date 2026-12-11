@@ -1145,7 +1145,7 @@
   "organise": {
     "title": "Organise",
     "applyTitle": "Run events on Amor",
-    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in. We use these details only to review your application and contact you about it (see our Privacy policy).",
     "fields": {
       "name": "Your name",
       "organisation": "Organisation or brand",
