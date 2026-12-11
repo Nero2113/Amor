@@ -20,7 +20,9 @@ function strings(o: unknown, path: string[] = []): [string, string][] {
   if (typeof o === "string") return [[path.join("."), o]];
   if (Array.isArray(o)) return o.flatMap((v, i) => strings(v, [...path, String(i)]));
   if (o && typeof o === "object")
-    return Object.entries(o).flatMap(([k, v]) => (k === "verification" ? [] : strings(v, [...path, k])));
+    return Object.entries(o).flatMap(([k, v]) =>
+      k === "verification" ? [] : strings(v, [...path, k]),
+    );
   return [];
 }
 function tsxFiles(dir: string): string[] {

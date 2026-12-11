@@ -23,11 +23,9 @@ for (const path of ["/privacy", "/terms", "/refunds", "/cookies"]) {
     await expect(who).toContainText(B.name);
     await expect(who).toContainText(B.address);
     await expect(
-      page
-        .locator("footer")
-        .getByRole("link", {
-          name: new RegExp(`^${site.footer.find((l) => l.path === path)!.label}$`),
-        }),
+      page.locator("footer").getByRole("link", {
+        name: new RegExp(`^${site.footer.find((l) => l.path === path)!.label}$`),
+      }),
     ).toHaveAttribute("href", path);
     expect(await serious(page)).toEqual([]);
     await noSideways(page);
@@ -66,8 +64,13 @@ test("the cookie policy lists only sign-in cookies and says there's no tracking"
   await expect(page.locator("main")).toContainText("no analytics");
 });
 
-test("signing up says what you agree to, with links to the terms and privacy policy", async ({ page }) => {
+test("signing up says what you agree to, with links to the terms and privacy policy", async ({
+  page,
+}) => {
   await page.goto("http://app.localhost:3000/sign-in");
   await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", `${SITE}/terms`);
-  await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", `${SITE}/privacy`);
+  await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+    "href",
+    `${SITE}/privacy`,
+  );
 });
