@@ -1,5 +1,6 @@
 import Link from "next/link";
 import site from "@/content/site.json";
+import { BusinessDetails } from "./LegalPage";
 
 export function SiteFooter() {
   return (
@@ -17,7 +18,10 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
-        <p className="text-body-s">{site.copyright}</p>
+        <div className="flex flex-col gap-1 text-body-s lg:max-w-[24rem] lg:text-right">
+          <p>{site.copyright}</p>
+          <BusinessDetails className="opacity-90" testId="footer-business" />
+        </div>
       </div>
     </footer>
   );

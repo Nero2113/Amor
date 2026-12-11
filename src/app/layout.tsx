@@ -15,7 +15,7 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   title: { default: "Amor: real people, real dates", template: "%s · Amor" },
   description:
-    "Nigerian dating where everyone is NIN-verified. Swipe, match and plan a real date. Safety tools are always free.",
+    "Nigerian dating for real dates. Swipe, match and plan a date. Safety tools are always free, and NIN verification is coming soon.",
 };
 
 export const viewport: Viewport = {
