@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import { usePathname } from "next/navigation";
 import { toPublicAppPath } from "@/lib/routing/host";
 import { cn } from "./cn";
@@ -43,12 +44,8 @@ export function Sidebar() {
       aria-label="Main"
       className="[view-transition-name:amor-sidebar] [view-transition-class:chrome] sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 border-r border-line-subtle bg-surface px-4 pt-6 lg:flex"
     >
-      <Link
-        href="/discover"
-        className="mb-4 min-h-11 text-heading-l text-ink-brand"
-        aria-label="Amor home"
-      >
-        amor
+      <Link href="/discover" className="mb-4 min-h-11 text-heading-l" aria-label="Amor home">
+        <Logo />
       </Link>
       {NAV_ITEMS.map(({ href, label, Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);

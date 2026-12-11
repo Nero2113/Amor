@@ -6,9 +6,13 @@ import { SampleLikes } from "./SampleLikes";
 
 export const metadata: Metadata = { title: "Likes preview", robots: { index: false } };
 
-async function Body({ searchParams }: { searchParams: Promise<{ plus?: string }> }) {
-  const { plus } = await searchParams;
-  return <SampleLikes plus={plus === "1"} />;
+async function Body({
+  searchParams,
+}: {
+  searchParams: Promise<{ plus?: string; failed?: string }>;
+}) {
+  const { plus, failed } = await searchParams;
+  return <SampleLikes plus={plus === "1"} failed={failed === "1"} />;
 }
 
 /** The Likes tab with made-up people (scenery photos): free (a count and blank shapes) or `?plus=1`.

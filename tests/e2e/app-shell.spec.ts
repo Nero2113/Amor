@@ -88,8 +88,9 @@ test.describe("app shell", () => {
     const others = nav.locator("a:not([aria-current]) svg [data-accent]");
     await expect(others).toHaveCount(0);
     // Each tab has its own drawing (no shared generic outline).
+    // (The "Amor home" link carries the logo, not a tab icon.)
     const shapes = await nav
-      .locator("a svg")
+      .locator('a:not([aria-label="Amor home"]) svg')
       .evaluateAll((svgs) => svgs.map((s) => s.getAttribute("data-icon")));
     expect(shapes).toEqual(["sunrise", "cupid-heart", "love-chat", "gele"]);
   });

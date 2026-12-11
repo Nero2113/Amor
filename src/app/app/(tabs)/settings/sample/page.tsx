@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DataCard } from "@/components/settings/DataCard";
 import { SampleMoveCity } from "./SampleMoveCity";
 import { notFound } from "next/navigation";
 import {
@@ -38,6 +39,7 @@ export default function SettingsPreviewPage() {
         />
         <SampleMoveCity />
         <DeleteCard erasesOn={null} index={2} unusedTickets />
+        <DataCard index={2} />
         <Card title={S.account} index={3}>
           <Button type="button" variant="secondary">
             {S.signOut}

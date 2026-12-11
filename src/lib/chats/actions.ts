@@ -78,6 +78,7 @@ export async function sendText(
   });
   if (error) {
     if (error.code === "P0002") return { error: C.gone };
+    if (error.code === "P0001") return { error: C.slowDown };
     console.error(`chats: message not sent (${error.code})`);
     return { error: C.sendFailed };
   }
@@ -147,6 +148,7 @@ export async function sendVoice(
   if (error) {
     await admin.storage.from("chat-voice").remove([path]); // not sent: don't keep the file
     if (error.code === "P0002") return { error: C.gone };
+    if (error.code === "P0001") return { error: C.slowDown };
     console.error(`chats: voice note not sent (${error.code})`);
     return { error: C.voiceFailed };
   }

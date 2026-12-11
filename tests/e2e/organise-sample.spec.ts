@@ -57,7 +57,7 @@ test("organisers: apply, then create an event with a code, a new code and a QR p
   const poster = page.getByTestId("poster");
   await expect(poster).toContainText("Amapiano Sunday");
   await expect(poster).toContainText(await code.innerText());
-  await expect(poster.locator("svg")).toBeVisible();
+  await expect(poster.getByRole("img", { name: O.posterScan })).toBeVisible();
   await page.screenshot({ path: `screenshots/organise-poster-${testInfo.project.name}.png` });
   await new AxeBuilder({ page })
     .analyze()

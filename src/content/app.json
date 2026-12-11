@@ -231,6 +231,11 @@
     "editTraits": "About me & My Type"
   },
   "settings": {
+    "data": {
+      "title": "Your data",
+      "body": "Download a copy of everything Amor keeps about you: your profile, matches, the messages you sent, payments and more.",
+      "download": "Download my data"
+    },
     "move": {
       "title": "Move city",
       "current": "You're in {area}, {city}.",
@@ -247,6 +252,8 @@
       "declined": "We couldn't move you to {city}: {reason}",
       "approved": "Done: you're now in {city}.",
       "needArea": "Choose your new area.",
+      "alreadyAsked": "You already have a move waiting for us. Cancel it first to ask for a different one.",
+      "alreadyAnswered": "We've already answered this request. Refresh to see the result.",
       "failed": "That didn't go through. Try again in a moment.",
       "reasons": {
         "not_confirmed": "we couldn't confirm the move.",
@@ -528,6 +535,7 @@
     "tooLong": "Messages can be up to 1,000 characters.",
     "count": "{n} / 1000",
     "sendFailed": "That didn't send. Check your connection and try again.",
+    "slowDown": "You're sending messages very fast. Wait a moment, then try again.",
     "gone": "This chat isn't available any more.",
     "back": "Back to chats",
     "openProfile": "See {name}'s profile",
@@ -714,7 +722,8 @@
       "reasonLabel": "Reason",
       "confirmDecline": "Decline",
       "done": "Done.",
-      "failed": "That didn't work. Refresh and try again."
+      "failed": "That didn't work. Refresh and try again.",
+      "alreadyDecided": "Someone else already decided that one."
     },
     "cities": {
       "nav": "Cities",
@@ -1145,7 +1154,7 @@
   "organise": {
     "title": "Organise",
     "applyTitle": "Run events on Amor",
-    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in. We use these details only to review your application and contact you about it (see our Privacy policy).",
     "fields": {
       "name": "Your name",
       "organisation": "Organisation or brand",
@@ -1323,6 +1332,7 @@
       "count": "{n} people like you",
       "countOne": "1 person likes you",
       "none": "No new likes yet. Keep swiping!",
+      "loadError": "We couldn't load your likes just now. Try again in a moment.",
       "unlock": "See who with Amor Plus",
       "likeBack": "Like {name} back",
       "pass": "Pass on {name}",

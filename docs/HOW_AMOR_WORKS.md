@@ -223,6 +223,15 @@ Ten steps, each adding a piece to your scrapbook: consent (an index card of prom
 - **Wording:** "Events in {city}", the voice-intro tip, Discover's closeness note and What's on name the member's city (Lagos members see exactly what they did before). Each city has its own "My perfect … Saturday" prompt. "Get help now" shows 112 to everyone and the Lagos State line to Lagos members; FCT and Rivers numbers wait for the owner to confirm them.
 - **Previews:** `/design/area?city=abuja`, `/discover/sample?waiting=abuja` (`?waiting=elsewhere&typed=port-harcourt`), `/moderation/cities/sample`, `/moderation/moves/sample`, `/settings/sample` (Move city).
 
+## 5m. Launch prep (soft launch, 2026-12-11)
+
+- **Sign-up is open to anyone** (email + code). NIN verification is still off, so nothing on the website or in the app claims members are verified: it's described as "coming soon". `tests/unit/content/claims.test.ts` fails if a verification claim comes back while it's off (copy meant for when it's on lives under `verification` keys).
+- **Legal pages that match the app:** Privacy, Terms, Refund policy and Cookie policy (`src/components/site/LegalPage.tsx`), each marked "Draft" until a lawyer reviews it. Business details (company, CAC, address, emails) live in one place, `site.json` → `business`, currently placeholders, shown in the footer and on every legal page.
+- **Cookies:** only the sign-in cookies (Supabase's and `amor_signin`), no analytics or tracking, so there's no cookie banner.
+- **Download my data** (Settings → Your data): `GET /api/me/export` returns a JSON file of everything Amor holds about you (`my_data_export()`): your profile, prompts, photos and voice file names, loves, values, likes and passes you made, matches by first name, messages you sent (never theirs), date plans, check-ins, tickets, payments, Plus (never the card token), reports you made, blocks, city moves.
+- **Logo (owner's pick, 2026-12-11): the heart pin**, a coral map pin with a heart cut out ("someone near you, somewhere to meet"), beside "amor" in Nunito Black, wine. One component (`src/components/ui/Logo.tsx`) in every header, the sidebar, the footer and event posters; `design/icon.svg` makes the app icons and favicon (`pnpm icons`: wine background, pin inside the maskable safe zone) and the sign-in email's small pin (`public/icons/pin-email.png`); `design/logo.svg` is the full logo for anything outside the app. The offline page shows the pin too.
+- **Sample pictures** on the homepage and in previews are Amor's own illustrations (`scripts/make-samples.mjs`, `public/samples/CREDITS.md`), with alt text.
+
 ## 6. Tests and CI
 
 | Command | What it checks | Count (now) |

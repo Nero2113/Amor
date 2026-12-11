@@ -83,7 +83,7 @@ def main():
     BBOX, out_name, heading = CITIES[args.city]
     out_path = os.path.join(MIGRATIONS, out_name)
     known = areas(args.city)
-    rows, seen = [], set()
+    rows, seen, near = [], set(), {}
     for r in read_lagos(args.cached).to_pylist():
         conf, status = r.get("confidence") or 0, r.get("operating_status")
         name = ((r.get("names") or {}).get("primary") or "").strip()
@@ -94,6 +94,11 @@ def main():
         area, dist = min(((n, km(lat, lng, a, b)) for n, a, b in known), key=lambda t: t[1])
         if dist > MAX_KM or r["id"] in seen:
             continue
+        # The same place listed twice (same name and area, within ~150 m): keep the first.
+        twin = (area, name.lower())
+        if any(km(lat, lng, a, b) < 0.15 for a, b in near.get(twin, [])):
+            continue
+        near.setdefault(twin, []).append((lat, lng))
         seen.add(r["id"])
         addr = (r.get("addresses") or [{}])[0].get("freeform") if r.get("addresses") else None
         rows.append(f"({q(name)}, '{kind}', {q(addr[:200] if addr else None)}, {q(area)}, {lat:.5f}, {lng:.5f}, {q(r['id'])})")

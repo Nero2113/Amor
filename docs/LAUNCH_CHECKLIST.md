@@ -14,7 +14,9 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
 - [ ] Phase 6C: `20261207000001` – `20261207000006` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes, descriptions and pictures; creates the private `mixer-photos` bucket).
 - [ ] Phase 7A: `20261209000001` – `20261209000006` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status, review fixes).
-- [ ] Phase 7B: `20261210000001` – `20261210000010` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
+- [ ] Phase 7B: `20261210000001` – `20261210000011` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
+
+- [ ] Launch prep: `20261211000001` – `20261211000004` (Download my data, tidy-ups from 7A/7B, duplicate spots removed, chat and moderation security fixes).
 
 ## Hosting and settings (owner, with Claude's help)
 
@@ -39,6 +41,12 @@ changes the live project without the owner's go-ahead.
 - [ ] Check the city's date spots (venue admins can fix or hide any at `/venues`) and plan a launch mixer if wanted.
 - [ ] Decide the website's wording once a city opens ("Real people, real dates in Lagos").
 
+## Business and legal details (owner)
+
+- [ ] Replace the placeholders in `src/content/site.json` → `business`: registered company name, CAC number, registered address, and the contact emails (general, privacy/DPO, legal). They show in the footer and on every legal page.
+- [ ] Have a Nigerian lawyer review the Privacy policy, Terms, Refund policy and Cookie policy (all marked "Draft"), then remove the draft notes (`draft` in each page's content).
+- [ ] DPIA (data protection impact assessment) under the NDPA; register with the NDPC if Amor's size requires it.
+
 ## People (owner)
 
 - [ ] Choose the first moderators. Each signs in to Amor once, then is added with `node scripts/add-staff.mjs their@email moderator`.
@@ -53,5 +61,5 @@ changes the live project without the owner's go-ahead.
 ## Checked by Claude before launch
 
 - [ ] CI green on the launch commit (unit, database on real Supabase and plain Postgres, browser at 360 / 390 / 1440, secret scan).
-- [ ] Security review of chat and moderation (Phase 4 🛑) done and fixes merged.
+- [x] Security review of chat and moderation (Phase 4 🛑): done 2026-12-11, Important findings fixed with tests (pgTAP 134). Left for later: staff can read appeals and actions directly through the API (independence is enforced on every action), and two moderators acting on one report at the same instant.
 - [ ] Smoke test on the live host: sign in, onboarding, deck, match, chat (text and voice), push on a phone, report, block, moderation queue.
