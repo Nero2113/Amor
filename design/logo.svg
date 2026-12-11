@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" viewBox="0 0 300 100" data-mark="heart-pin">
+  <!-- Amor logo: the heart pin beside "amor" in Nunito Black, wine. Use src/components/ui/Logo.tsx in the app. -->
+  <path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/>
+  <path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#FFFFFF"/>
+  <text x="84" y="72" font-family="Nunito, sans-serif" font-weight="900" font-size="68" letter-spacing="-2" fill="#6B1D2F">amor</text>
+</svg>

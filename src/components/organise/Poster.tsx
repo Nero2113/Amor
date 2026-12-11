@@ -1,6 +1,7 @@
 "use client";
 
 import QRCode from "qrcode";
+import { Logo } from "@/components/ui/Logo";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -45,7 +46,9 @@ export function Poster({ event }: { event: OrgEvent }) {
           aria-hidden="true"
           className="absolute -top-3 right-6 h-6 w-20 rotate-6 bg-highlight/70"
         />
-        <p className="text-heading-l text-ink-brand">amor</p>
+        <p className="text-heading-l">
+          <Logo />
+        </p>
         <h3 className="text-heading-m text-ink">{O.posterHeading}</h3>
         <p className="text-body-m text-ink">{O.posterBody}</p>
         <p className="font-mono text-[2.75rem] leading-none font-extrabold tracking-[0.2em] text-ink">

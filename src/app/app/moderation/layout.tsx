@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createServerClient } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
     <div className="flex min-h-dvh flex-col bg-app">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-surface px-4 py-3 lg:px-8">
         <span className="text-heading-m text-ink-brand">
-          amor <span className="text-ink-muted">· {M.title}</span>
+          <Logo /> <span className="text-ink-muted">· {M.title}</span>
         </span>
         <nav aria-label={M.title} className="flex flex-wrap gap-x-4 gap-y-1 text-label-m">
           <Link href="/moderation" className="text-ink underline-offset-4 hover:underline">
