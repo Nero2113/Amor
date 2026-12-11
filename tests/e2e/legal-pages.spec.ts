@@ -74,3 +74,9 @@ test("signing up says what you agree to, with links to the terms and privacy pol
     `${SITE}/privacy`,
   );
 });
+
+test("every picture on the homepage says what it shows", async ({ page }) => {
+  await page.goto(`${SITE}/`);
+  const missing = await page.locator("img:not([alt]), img[alt='']").count();
+  expect(missing).toBe(0);
+});
