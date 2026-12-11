@@ -14,7 +14,9 @@ changes the live project without the owner's go-ahead.
 - [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
 - [ ] Phase 6C: `20261207000001` – `20261207000006` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes, descriptions and pictures; creates the private `mixer-photos` bucket).
 - [ ] Phase 7A: `20261209000001` – `20261209000006` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status, review fixes).
-- [ ] Phase 7B: `20261210000001` – `20261210000010` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
+- [ ] Phase 7B: `20261210000001` – `20261210000011` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
+
+- [ ] Launch prep: `20261211000001` – `20261211000003` (Download my data, tidy-ups from 7A/7B, duplicate spots removed).
 
 ## Hosting and settings (owner, with Claude's help)
 
@@ -38,6 +40,12 @@ changes the live project without the owner's go-ahead.
 - [ ] Confirm the FCT and Rivers State emergency numbers for "Get help now" (CONTENT_DRAFTS §cities); until then members there see 112 only.
 - [ ] Check the city's date spots (venue admins can fix or hide any at `/venues`) and plan a launch mixer if wanted.
 - [ ] Decide the website's wording once a city opens ("Real people, real dates in Lagos").
+
+## Business and legal details (owner)
+
+- [ ] Replace the placeholders in `src/content/site.json` → `business`: registered company name, CAC number, registered address, and the contact emails (general, privacy/DPO, legal). They show in the footer and on every legal page.
+- [ ] Have a Nigerian lawyer review the Privacy policy, Terms, Refund policy and Cookie policy (all marked "Draft"), then remove the draft notes (`draft` in each page's content).
+- [ ] DPIA (data protection impact assessment) under the NDPA; register with the NDPC if Amor's size requires it.
 
 ## People (owner)
 
