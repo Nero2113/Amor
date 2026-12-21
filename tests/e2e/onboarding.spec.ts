@@ -297,7 +297,10 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(page).toHaveURL(`${APP}/onboarding/area`);
     await page.goto(`${APP}/discover`);
     await expect(page).toHaveURL(/\/onboarding/);
-    await page.goto(`${APP}/onboarding`);
+    // A redirect can still be settling and abort the next visit: retry it.
+    await expect(async () => {
+      await page.goto(`${APP}/onboarding`);
+    }).toPass();
     await expect(page).toHaveURL(`${APP}/onboarding/area`);
   });
 
