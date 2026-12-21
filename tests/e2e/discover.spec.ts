@@ -120,12 +120,17 @@ test("after 50 likes today the like waits until midnight, passing still works", 
   await expect.poll(() => topName(page), { timeout: 10_000 }).not.toBe(first);
 });
 
-test("with an age range nobody fits, the deck is a friendly empty note", async ({ page }) => {
+test("age never empties the deck; once you've seen everyone, a friendly empty note", async ({
+  page,
+}) => {
   const { me } = await deckWith(page, 1);
-  await setAgeRange(me, 18, 19);
+  await setAgeRange(me, 18, 19); // an old Discover filter: age is a soft preference in My Type now
   await page.reload();
+  await expect(page.getByTestId("deck-card")).toHaveCount(1);
+  const first = await topName(page);
+  await page.getByRole("button", { name: D.passName.replace("{name}", first) }).click();
   await expect(page.getByTestId("deck-empty")).toContainText(D.emptyTitle);
-  await expect(page.getByTestId("deck-card")).toHaveCount(0);
+  await expect(page.getByTestId("deck-empty")).not.toContainText("age range");
 });
 
 test("the deck has no serious accessibility problems and never scrolls sideways", async ({

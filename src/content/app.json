@@ -394,7 +394,7 @@
       "rewindLimit": "You've used today's 3 rewinds. More at midnight.",
       "rewindNone": "Nothing to bring back today.",
       "emptyTitle": "You've seen everyone for now",
-      "emptyBody": "New people join every day. Check back soon, or widen your age range.",
+      "emptyBody": "New people join every day. Check back soon!",
       "loadError": "We couldn't load your deck just now. Pull down or come back in a moment.",
       "openProfile": "{name}'s profile",
       "close": "Close",

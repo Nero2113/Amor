@@ -11,7 +11,8 @@ test.describe("Your profile: scrapbook", () => {
     await page.goto(`${APP}/design`);
     const book = page.getByTestId("scrapbook").first();
     await expect(book.getByRole("heading", { name: "Temi, 27" })).toBeVisible();
-    await expect(book.getByRole("img", { name: /Temi, photo \d/ })).toHaveCount(3);
+    await expect(book.getByRole("img", { name: /Temi, photo \d/ })).toHaveCount(2);
+    await expect(book.locator("video")).toHaveCount(1); // the third frame is a clip
     await expect(book.getByTestId("polaroid")).toHaveCount(3);
     await expect(book.getByTestId("sticky-note")).toHaveCount(2);
     await expect(book.getByText("Party jollof. No contest.")).toBeVisible();
