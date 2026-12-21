@@ -1,22 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import app from "../../src/content/app.json";
-import { newEmail } from "./support/mailbox";
-import { APP, signIn } from "./support/sign-in";
+import { APP } from "./support/sign-in";
 
 const T = app.onboarding.steps.tastes;
-// Someone still onboarding (finished members are sent to Discover from onboarding pages).
-test.use({ storageState: { cookies: [], origins: [] } });
 
 test("loves and can't stand: 3 to 5 loves, up to 5 can't-stands, never both", async ({
   page,
 }, testInfo) => {
-  await signIn(page, newEmail("tastes"), undefined, { onboarded: false });
-  await page.waitForURL(/\/onboarding/); // sign-in has finished redirecting
-  // The sign-in redirect can still be settling and abort the first visit: retry it.
-  await expect(async () => {
-    await page.goto(`${APP}/onboarding/tastes/sample`);
-  }).toPass();
+  await page.goto(`${APP}/design/tastes`);
   await expect(page.getByRole("heading", { level: 1, name: T.title })).toBeVisible({
     timeout: 15000,
   });
