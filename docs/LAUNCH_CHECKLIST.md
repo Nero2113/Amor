@@ -22,18 +22,22 @@ changes the live project without the owner's go-ahead.
 
 ## Hosting on Netlify (owner, with Claude's help)
 
-No domain yet, so Amor launches on two free Netlify addresses (names are examples; pick any free ones):
-the website at **amor-ng.netlify.app** and the app at **amor-app.netlify.app**. Both are Netlify sites built
+No domain yet, so Amor launches on two free Netlify addresses: the website at **amor-ng.netlify.app** and the
+app at **amor2113.netlify.app** (both live since 2026-12-21, account `tamilore-omoniyi`, branch `launch-prep`). Both are Netlify sites built
 from this repository with the same settings (`netlify.toml`); Amor tells them apart by `SITE_HOST` / `APP_HOST`.
 
-- [ ] Sign up at netlify.com with GitHub (the free plan allows commercial use).
+- [x] Sign up at netlify.com with GitHub (the free plan allows commercial use).
+- [x] Both sites created, all 13 settings saved on each (by Claude through Netlify's API, 2026-12-21; the free plan
+  can't mark settings "secret", which only hides them in the dashboard: they stay private to the account), first
+  deploys succeeded, and Supabase sign-in points at https://amor2113.netlify.app.
+- [ ] `PAYSTACK_SECRET_KEY` on both sites (owner: Paystack → Settings → API Keys & Webhooks; test key first).
 - [ ] **Add new site → Import an existing project → GitHub → Nero2113/Amor**, the branch Claude names. Netlify reads
   the build settings from `netlify.toml` (`pnpm build`, Node 22) and adds its Next.js support by itself.
 - [ ] **Site configuration → Change site name**: the app site (e.g. `amor-app`). Repeat both steps for the website
   site (e.g. `amor-ng`).
 - [ ] **Site configuration → Environment variables**, the same on **both** sites (secret ones marked secret):
-  - `SITE_HOST` = amor-ng.netlify.app · `APP_HOST` = amor-app.netlify.app
-  - `NEXT_PUBLIC_SITE_URL` = https://amor-ng.netlify.app · `NEXT_PUBLIC_APP_URL` = https://amor-app.netlify.app
+  - `SITE_HOST` = amor-ng.netlify.app · `APP_HOST` = amor2113.netlify.app
+  - `NEXT_PUBLIC_SITE_URL` = https://amor-ng.netlify.app · `NEXT_PUBLIC_APP_URL` = https://amor2113.netlify.app
   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API)
   - `SUPABASE_SERVICE_ROLE_KEY` (secret)
   - `CRON_SECRET` (secret, 32+ characters; Claude generates it)
@@ -54,7 +58,7 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
   (free, 300 a day) with a sender address you own: Brevo → Senders → add and confirm it; SMTP & API → SMTP key;
   Supabase → Authentication → Emails → SMTP Settings → Custom SMTP (smtp-relay.brevo.com, port 587, sender name Amor).
 - [ ] Paystack (owner): activate the business; set the **live** keys on both sites (the app refuses to start
-  payments without a secret key) and, in Paystack, the webhook URL `https://amor-app.netlify.app/api/paystack/webhook`.
+  payments without a secret key) and, in Paystack, the webhook URL `https://amor2113.netlify.app/api/paystack/webhook`.
   Do one small real purchase and refund before announcing mixers.
 - [ ] Supabase Pro (backups, no pausing).
 - [ ] Later, with a domain (e.g. amor.ng): add it to the website site and `app.` to the app site, change the four
