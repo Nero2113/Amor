@@ -7,17 +7,16 @@ import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
-import { FiltersSheet } from "@/components/discover/FiltersSheet";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
 import { PlusBar } from "@/components/plus/PlusBar";
 import { boostAction } from "@/lib/plus/actions";
 import { loadPerks, loadPlus } from "@/lib/plus/data";
+import { Button } from "@/components/ui/Button";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { isDateNight } from "@/lib/dates/night";
 import { swipingNowAction } from "@/lib/dates/night-actions";
-import { loadPrefs } from "@/lib/discover/data";
 import { loadDeck, loadTopPicks, type DeckCard } from "@/lib/discover/deck";
 import { loadMatches, loadUnseenMatchIds, type Match, type MatchPhoto } from "@/lib/matches/data";
 import { loadPhotos } from "@/lib/photos/data";
@@ -25,23 +24,6 @@ import { createServerClient } from "@/lib/supabase/server";
 
 const tab = NAV_ITEMS.find((t) => t.href === "/discover")!;
 export const metadata: Metadata = { title: tab.label };
-
-async function Filters() {
-  await connection();
-  const supabase = await createServerClient();
-  const { data } = await supabase.auth.getClaims();
-  const uid = data?.claims?.sub;
-  if (!uid) return null;
-  let prefs;
-  try {
-    prefs = await loadPrefs(supabase, uid);
-  } catch (e) {
-    unstable_rethrow(e);
-    console.error(e); // the deck still works without the filters button
-    return null;
-  }
-  return <FiltersSheet prefs={prefs} city={(await myCity(supabase)).name} />;
-}
 
 /** Values not answered, or no type yet: a gentle note above the deck. */
 async function MatchingNudge() {
@@ -150,9 +132,9 @@ export default function Page() {
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <div className="flex items-center justify-between gap-4">
         <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{tab.label}</h1>
-        <Suspense>
-          <Filters />
-        </Suspense>
+        <Button href="/profile/traits?from=discover" variant="ghost">
+          {app.traits.myType}
+        </Button>
       </div>
       <Suspense>
         <CityGate>

@@ -8,10 +8,6 @@ const LAGOS_BEFORE: [string, string][] = [
     app.onboarding.steps.voice.tips,
     "Tip: say your name, what you're into, and your perfect Lagos weekend.",
   ],
-  [
-    app.discover.filters.closeness,
-    "People close to you come up more often. Everyone in Lagos can still appear.",
-  ],
   [app.events.link, "Events in Lagos"],
   [
     app.events.lead,

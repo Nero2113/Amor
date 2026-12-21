@@ -21,8 +21,8 @@ $$;
 select pg_temp.answer('a1', 'CABAB');
 select pg_temp.answer('b1', 'CABAB');  -- 100%
 select pg_temp.answer('b2', 'EEDBC');  -- low
-insert into public.profile_traits (user_id, height) values (pg_temp.u('b3'), 'h180_190');
-insert into public.my_type (user_id, heights) values (pg_temp.u('a1'), '{h180_190}');
+insert into public.profile_traits (user_id, height_in) values (pg_temp.u('b3'), 73);
+insert into public.my_type (user_id, height_min_in, height_max_in) values (pg_temp.u('a1'), 71, 74);
 -- Noter liked Ada with a note; Super super-liked her.
 insert into public.swipes (from_id, to_id, kind, note) values (pg_temp.u('b4'), pg_temp.u('a1'), 'like', 'Hi!');
 insert into public.swipes (from_id, to_id, kind, super) values (pg_temp.u('b5'), pg_temp.u('a1'), 'like', true);

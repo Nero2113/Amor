@@ -31,7 +31,7 @@ end $$;
 -- Likes you: free members get a count of the people they'll meet in their deck; Plus members see them.
 select pg_temp.as_user(pg_temp.u('a2'));
 select throws_ok($$ select * from public.likes_you() $$, '42501', null, 'free members don''t see who liked them');
-select is(public.likes_you_count(), 2, 'they see how many, counting only people their filters show (not the 40-year-old)');
+select is(public.likes_you_count(), 3, 'they see how many (age is a soft preference, so the 40-year-old counts)');
 select pg_temp.as_user(pg_temp.u('a1'));
 select is((select array_agg(first_name) from public.likes_you()), array['B2', 'B3', 'B1'], 'Plus members see everyone who liked them, newest first');
 select is((select note from public.likes_you() where first_name = 'B2'), 'Suya this weekend?', 'with any note');

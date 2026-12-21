@@ -17,7 +17,7 @@ export const SAMPLE_PROFILE: ScrapbookProfile = {
   ],
   voiceIntroSeconds: 24,
   myType: ["Ambitious", "Funny", "Loves an owambe"],
-  aboutMe: { height: "h160_170", style: "afro_native", personality: ["funny", "ambitious"] },
+  aboutMe: { height: `5'5"`, style: "afro_native", personality: ["funny", "ambitious"] },
   loves: sampleTastes("jollof", "owambe", "beach-days"),
   hates: sampleTastes("traffic"),
 };
