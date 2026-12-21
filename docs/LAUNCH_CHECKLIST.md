@@ -56,7 +56,7 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
   - `mixers` and `cities` every 5 minutes; `plus` hourly
 - [ ] Supabase login settings for the app address (Claude runs `scripts/supabase-cloud.mjs auth` with
   `NEXT_PUBLIC_APP_URL` set): site address, allowed addresses, the Amor code email.
-- [ ] Email for login codes: Supabase's own sender only manages a few an hour. Without a domain, use **Brevo**
+- [x] Email for login codes (done 2026-12-21: Brevo SMTP, sender "Amor" <amor.nigeria@gmail.com>, login emails limited to 100 an hour): Supabase's own sender only manages a few an hour. Without a domain, use **Brevo**
   (free, 300 a day) with a sender address you own: Brevo → Senders → add and confirm it; SMTP & API → SMTP key;
   Supabase → Authentication → Emails → SMTP Settings → Custom SMTP (smtp-relay.brevo.com, port 587, sender name Amor).
 - [ ] Paystack (owner): activate the business; set the **live** keys on both sites (the app refuses to start
