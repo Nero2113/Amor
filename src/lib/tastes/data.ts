@@ -3,17 +3,18 @@ import type { createServerClient } from "@/lib/supabase/server";
 import type { Picks } from "./pick";
 
 type Supabase = Awaited<ReturnType<typeof createServerClient>>;
-export type Taste = { id: string; label: string; emoji: string };
+/** side: offered only as a love, only as a can't-stand, or either. */
+export type Taste = { id: string; label: string; emoji: string; side: "love" | "hate" | "both" };
 
 /** The list to pick from, in its set order. */
 export async function loadTastes(supabase: Supabase): Promise<Taste[]> {
   const { data, error } = await supabase
     .from("tastes")
-    .select("id, label, emoji")
+    .select("id, label, emoji, side")
     .eq("active", true)
     .order("position");
   if (error) throw new Error(`tastes: could not read the list (${error.code})`);
-  return data ?? [];
+  return (data ?? []) as Taste[];
 }
 
 /** Someone's picks (row security decides whether you may see them). */

@@ -154,6 +154,8 @@ Used to show people close to you more often and to say "Yaba · ~25 min away" on
 
 ## Loves and can't stand (full profile view, 2026-11-30)
 
+**Refreshed 2026-12-21 (tester feedback):** the live list is now in `supabase/migrations/20261221000003_fresh_tastes.sql` (78 items, each marked love, hate or both; also `src/lib/tastes/sample.ts`). The list below is the original.
+
 One list for both. Members pick 3-5 loves and up to 5 can't-stands. The id never changes, so
 labels can be reworded any time; retiring an item removes it from members' picks.
 

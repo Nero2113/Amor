@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { useKeptForm } from "@/components/ui/useKeptForm";
 import app from "@/content/app.json";
 import type { Taste } from "@/lib/tastes/data";
+import { offeredFor } from "@/lib/tastes/pick";
 import { saveTraits, type TraitsState } from "@/lib/traits/actions";
 import { feet, LIMITS, rangeText, TRAITS, type AboutMe, type MyType } from "@/lib/traits/lists";
 
@@ -314,7 +315,10 @@ export function TraitsForm({
         <Many
           name="loves"
           title={T.loves}
-          items={tastes.map((t) => ({ key: t.id, text: `${t.emoji} ${t.label}` }))}
+          items={offeredFor(tastes, "love", initial.type.loves).map((t) => ({
+            key: t.id,
+            text: `${t.emoji} ${t.label}`,
+          }))}
           value={type.loves}
           onChange={(v) => setType((t) => ({ ...t, loves: v }))}
         />

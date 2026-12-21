@@ -5,7 +5,7 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { saveTastes } from "@/lib/tastes/actions";
 import type { Taste } from "@/lib/tastes/data";
-import { MAX_PICKS, MIN_LOVES, togglePick, type Picks } from "@/lib/tastes/pick";
+import { MAX_PICKS, MIN_LOVES, offeredFor, togglePick, type Picks } from "@/lib/tastes/pick";
 import { FormError, SubmitButton } from "./SubmitButton";
 
 const T = app.onboarding.steps.tastes;
@@ -95,13 +95,13 @@ export function TastesForm({
       <input type="hidden" name="next" value={next} />
       <Stickers
         kind="love"
-        tastes={tastes}
+        tastes={offeredFor(tastes, "love", initial.loves)}
         picks={picks}
         onToggle={(id) => setPicks((p) => togglePick(p, "love", id))}
       />
       <Stickers
         kind="hate"
-        tastes={tastes}
+        tastes={offeredFor(tastes, "hate", initial.hates)}
         picks={picks}
         onToggle={(id) => setPicks((p) => togglePick(p, "hate", id))}
       />

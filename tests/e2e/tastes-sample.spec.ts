@@ -42,17 +42,21 @@ test("loves and can't stand: 3 to 5 loves, up to 5 can't-stands, never both", as
   await tap(loves, "Beach days");
   await expect(page.getByText(`${T.lovesHint} · ${T.count.replace("{n}", "5")}`)).toBeVisible();
   await expect(loves.getByRole("button", { name: "Gym", exact: true })).toBeDisabled();
-  // Jollof as a can't-stand takes it out of the loves.
-  await tap(hates, "Jollof");
-  await expect(loves.getByRole("button", { name: "Jollof", exact: true })).toHaveAttribute(
+  // Owambe (either side) as a can't-stand takes it out of the loves.
+  await tap(hates, "Owambe");
+  await expect(loves.getByRole("button", { name: "Owambe", exact: true })).toHaveAttribute(
     "aria-pressed",
     "false",
   );
-  await expect(hates.getByRole("button", { name: "Jollof", exact: true })).toHaveAttribute(
+  await expect(hates.getByRole("button", { name: "Owambe", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await tap(hates, "Traffic");
+  await tap(hates, "Ghosting");
+  // Each list only offers its own side: no Ghosting to love, no Detty December to hate.
+  await expect(loves.getByRole("button", { name: "Ghosting", exact: true })).toHaveCount(0);
+  await expect(hates.getByRole("button", { name: "Detty December", exact: true })).toHaveCount(0);
+  await expect(hates.getByRole("button", { name: "Jollof", exact: true })).toHaveCount(0);
   const r = await new AxeBuilder({ page }).analyze();
   expect(
     r.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id),

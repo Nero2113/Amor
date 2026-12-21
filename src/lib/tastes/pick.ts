@@ -1,3 +1,5 @@
+import type { Taste } from "./data";
+
 export type Picks = { loves: string[]; hates: string[] };
 export const MAX_PICKS = 5;
 export const MIN_LOVES = 3;
@@ -14,4 +16,16 @@ export function togglePick(state: Picks, kind: "love" | "hate", id: string): Pic
     [key]: [...state[key], id],
     [other]: state[other].filter((x) => x !== id),
   } as Picks;
+}
+
+/** The stickers a list offers: its own side first, then "either" ones, plus anything you already
+ *  picked there. */
+export function offeredFor<T extends Pick<Taste, "id" | "side">>(
+  tastes: T[],
+  kind: "love" | "hate",
+  mine: string[] = [],
+): T[] {
+  const other = kind === "love" ? "hate" : "love";
+  const offered = tastes.filter((t) => t.side !== other || mine.includes(t.id));
+  return [...offered.filter((t) => t.side === kind), ...offered.filter((t) => t.side !== kind)];
 }
