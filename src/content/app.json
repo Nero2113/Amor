@@ -162,7 +162,12 @@
         "frame": "Frame {n}",
         "tapToEdit": "Tap to edit",
         "editLabel": "Edit photo {n}",
-        "tooBig": "That photo is too big. Try one under 15 MB."
+        "tooBig": "That photo is too big. Try one under 15 MB.",
+        "videoTooLong": "Clips can be up to 15 seconds. Trim it on your phone and try again.",
+        "videoTooBig": "That clip is over 25 MB. Try a shorter one, or record at a lower quality.",
+        "videoNotVideo": "That doesn't look like a video we can play. Use an MP4 or MOV from your phone's camera.",
+        "videoNoPicture": "That clip has no picture. Pick a video, not a sound recording.",
+        "videoFormat": "We can't play that clip's format yet. Use a video recorded with your phone's camera."
       },
       "prompts": {
         "title": "Give them something to talk about",
