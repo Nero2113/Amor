@@ -299,3 +299,25 @@ test("Top Picks: a board above the deck; decide on a pick from its profile", asy
   await page.waitForTimeout(300);
   expect(calls).toEqual([]);
 });
+
+test("dates and mixers sit right on Discover, above the deck (preview)", async ({
+  page,
+}, testInfo) => {
+  const P = app.discover.plans;
+  await page.goto(`${APP}/discover/sample`);
+  const plans = page.getByRole("region", { name: P.title });
+  await expect(plans).toBeVisible();
+  await expect(plans.getByRole("link", { name: new RegExp(P.date) })).toHaveAttribute(
+    "href",
+    "/chats?plan=1",
+  );
+  await expect(plans.getByRole("link", { name: new RegExp(P.mixer) })).toHaveAttribute(
+    "href",
+    "/events",
+  );
+  await expect(plans).toContainText("Lagos");
+  const deck = page.getByRole("region", { name: app.discover.deck.label });
+  expect((await plans.boundingBox())!.y).toBeLessThan((await deck.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: `screenshots/discover-plans-${testInfo.project.name}.png` });
+});

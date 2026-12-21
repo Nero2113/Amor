@@ -418,6 +418,15 @@
       "title": "Top Picks for you",
       "hint": "Today's most compatible people. New picks at midnight.",
       "open": "See {name}'s profile, Top Pick"
+    },
+    "plans": {
+      "title": "Meet in person",
+      "date": "Plan a date",
+      "dateBody": "Pick a spot and a time with one of your matches. We'll remind you both.",
+      "mixer": "Mixers & events",
+      "mixerBody": "Singles mixers and events in {city}. Grab a ticket and meet people for real.",
+      "next": "Next: {name}, {when}",
+      "chatsHint": "Open a chat with a match, then tap Plan a date."
     }
   },
   "photos": {

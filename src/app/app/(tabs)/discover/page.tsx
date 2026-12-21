@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { myCity } from "@/lib/cities/data";
-import { cityText } from "@/lib/cities/copy";
 import { CityGate } from "@/components/cities/CityGate";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
@@ -9,6 +7,8 @@ import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
+import { Plans } from "@/components/discover/Plans";
+import { loadMixersOn } from "@/lib/mixers/data";
 import { PlusBar } from "@/components/plus/PlusBar";
 import { boostAction } from "@/lib/plus/actions";
 import { loadPerks, loadPlus } from "@/lib/plus/data";
@@ -111,19 +111,29 @@ async function Cards() {
   return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
-/** "Events in {city}": a way into What's on. */
-async function EventsLink() {
+/** Dates and mixers right on Discover, with the next mixer in your city when there is one. */
+async function PlansCards() {
   await connection();
-  const city = await myCity(await createServerClient());
-  return (
-    <Link
-      href="/events"
-      className="flex w-fit items-center gap-2 rounded-[3px] bg-surface px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] hover:bg-[#FFE7B8]"
-    >
-      <span aria-hidden="true">🎟️</span> {cityText(app.events.link, city.name)}
-      <span className="text-body-s text-ink-muted max-sm:hidden">· {app.events.linkBody}</span>
-    </Link>
-  );
+  const supabase = await createServerClient();
+  const city = await myCity(supabase);
+  let next = null;
+  try {
+    const [m] = await loadMixersOn(supabase);
+    if (m)
+      next = {
+        name: m.name,
+        when: new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Africa/Lagos",
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+        }).format(new Date(m.startsAt)),
+      };
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // the cards still work without the next mixer
+  }
+  return <Plans city={city.name} next={next} />;
 }
 
 /** Design: Discover (scrapbook deck). People close to you come up more often. */
@@ -148,7 +158,7 @@ export default function Page() {
             <MatchingNudge />
           </Suspense>
           <Suspense>
-            <EventsLink />
+            <PlansCards />
           </Suspense>
           <Suspense>
             <Cards />
