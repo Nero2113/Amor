@@ -36,6 +36,9 @@ importers:
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.63.0)
+      '@netlify/plugin-nextjs':
+        specifier: ^5.16.13
+        version: 5.16.13
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
@@ -476,6 +479,10 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
+
+  '@netlify/plugin-nextjs@5.16.13':
+    resolution: {integrity: sha512-qJnqOmaSP+yVrulyqXP/N0xQ2ktj1PFJ2LwrmJM4fb688BuXpCDNiAE/86SSYPA5N4TlRi10NlNEc3cbsSaZtw==}
+    engines: {node: '>=18.0.0'}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -3355,6 +3362,8 @@ snapshots:
       '@emnapi/runtime': 2.0.0-beta.2
       '@tybys/wasm-util': 0.10.5
     optional: true
+
+  '@netlify/plugin-nextjs@5.16.13': {}
 
   '@next/env@16.4.6': {}
 
