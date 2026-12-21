@@ -6,17 +6,19 @@ changes the live project without the owner's go-ahead.
 ## Live database (owner approves, Claude applies)
 
 - [x] Phase 1–2 migrations (`20261125000000` – `20261129000007`) are on the live project.
-- [ ] Phase 3 and the full profile view: `20261130000001` – `20261130000007`, `20261201000001` – `20261201000002`.
-- [ ] Phase 4: `20261202000001` – `20261202000008` (chats, voice notes, the 72-hour job, push, block and report, moderation, banned emails).
-- [ ] Check Realtime is on for `messages` (the Phase 4 migration adds it to the `supabase_realtime` publication).
-- [ ] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
-- [ ] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
-- [ ] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
-- [ ] Phase 6C: `20261207000001` – `20261207000006` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes, descriptions and pictures; creates the private `mixer-photos` bucket).
-- [ ] Phase 7A: `20261209000001` – `20261209000006` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status, review fixes).
-- [ ] Phase 7B: `20261210000001` – `20261210000011` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
+- [x] Phase 3 and the full profile view: `20261130000001` – `20261130000007`, `20261201000001` – `20261201000002`.
+- [x] Phase 4: `20261202000001` – `20261202000008` (chats, voice notes, the 72-hour job, push, block and report, moderation, banned emails).
+- [x] Check Realtime is on for `messages` (the Phase 4 migration adds it to the `supabase_realtime` publication).
+- [x] Phase 5: `20261203000001` – `20261203000006` (values, traits, deck, Super Like, Top Picks, review fixes).
+- [x] Phase 6A: `20261204000001` – `20261204000008` (date spots and the Lagos import, suggestions, date plans, date jobs, kept dates, venue admin, review fixes).
+- [x] Phase 6B: `20261205000001` – `20261205000004` (organisers, events and check-ins, date night, review fixes).
+- [x] Phase 6C: `20261207000001` – `20261207000006` (mixers and classes, tickets and payments, VIP guests and the door, the admin mixer read, review fixes, descriptions and pictures; creates the private `mixer-photos` bucket).
+- [x] Phase 7A: `20261209000001` – `20261209000006` (Amor Plus, renewals, perks, the Plus notification switch, card-refused status, review fixes).
+- [x] Phase 7B: `20261210000001` – `20261210000011` (Abuja and Port Harcourt neighbourhoods and travel times, their date spots, Plan a Date in one city, matches see each other across cities, city status, opening a city, moving city, events and mixers per city, the city prompts). Abuja and Port Harcourt stay closed until an admin opens them.
 
-- [ ] Launch prep: `20261211000001` – `20261211000004` (Download my data, tidy-ups from 7A/7B, duplicate spots removed, chat and moderation security fixes).
+- [x] Launch prep: `20261211000001` – `20261211000004` (Download my data, tidy-ups from 7A/7B, duplicate spots removed, chat and moderation security fixes).
+- [x] Applied 2026-12-21 (all 71 migrations live). The project had paused (free plan, a week idle) and was restored first. Checked after: Lagos open, Abuja and Port Harcourt closed, row security on all 73 tables, no owner-run function callable by signed-out visitors, 5 storage buckets, Realtime on `messages`, 1,427 date spots, verification switch off.
+- [ ] Upgrade the project to Supabase Pro so it never pauses again (a paused project takes the whole app offline).
 
 ## Hosting and settings (owner, with Claude's help)
 
