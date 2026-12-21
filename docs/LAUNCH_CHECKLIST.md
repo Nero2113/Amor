@@ -30,6 +30,8 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
 - [x] Both sites created, all 13 settings saved on each (by Claude through Netlify's API, 2026-12-21; the free plan
   can't mark settings "secret", which only hides them in the dashboard: they stay private to the account), first
   deploys succeeded, and Supabase sign-in points at https://amor2113.netlify.app.
+- [x] Live sites made public (Netlify's default team-login protection now covers previews only) and the website
+  site given Netlify's Next.js support (declared in `netlify.toml`); both serve pages, checked 2026-12-21.
 - [ ] `PAYSTACK_SECRET_KEY` on both sites (owner: Paystack → Settings → API Keys & Webhooks; test key first).
 - [ ] **Add new site → Import an existing project → GitHub → Nero2113/Amor**, the branch Claude names. Netlify reads
   the build settings from `netlify.toml` (`pnpm build`, Node 22) and adds its Next.js support by itself.
