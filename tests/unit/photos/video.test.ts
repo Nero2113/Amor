@@ -25,6 +25,11 @@ describe("checking a clip", () => {
     expect(v.codec).toBe("avc1");
     expect(v.contentType).toBe("video/mp4");
   });
+  it("reads the picture size, upright", () => {
+    expect(inspectVideo(fixture("short-faststart.mp4"))).toMatchObject({ width: 160, height: 284 });
+    // A phone held upright records landscape frames plus "turn 90°": shown portrait.
+    expect(inspectVideo(fixture("rotated.mp4"))).toMatchObject({ width: 160, height: 284 });
+  });
   it("reads a MOV too", () => {
     const v = inspectVideo(fixture("short.mov"));
     expect(v.seconds).toBeCloseTo(3, 1);

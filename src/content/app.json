@@ -167,7 +167,9 @@
         "videoTooBig": "That clip is over 25 MB. Try a shorter one, or record at a lower quality.",
         "videoNotVideo": "That doesn't look like a video we can play. Use an MP4 or MOV from your phone's camera.",
         "videoNoPicture": "That clip has no picture. Pick a video, not a sound recording.",
-        "videoFormat": "We can't play that clip's format yet. Use a video recorded with your phone's camera."
+        "videoFormat": "We can't play that clip's format yet. Use a video recorded with your phone's camera.",
+        "clipNotMain": "Your main photo has to be a photo. Clips can go in any other frame.",
+        "clipLimit": "You can have up to 2 clips. Remove one to add another."
       },
       "prompts": {
         "title": "Give them something to talk about",

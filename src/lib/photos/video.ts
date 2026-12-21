@@ -45,6 +45,9 @@ const fourcc = (buf: Uint8Array, at: number) =>
 
 export type VideoInfo = {
   seconds: number;
+  /** The picture's size as shown (after the track's rotation). */
+  width: number;
+  height: number;
   codec: string;
   contentType: "video/mp4" | "video/quicktime";
 };
@@ -68,11 +71,22 @@ export function inspectVideo(buf: Uint8Array): VideoInfo {
   const seconds = duration / scale;
 
   let codec: string | undefined;
+  let width = 0;
+  let height = 0;
   for (const trak of boxes(buf, moov.start + moov.header, moov.start + moov.size)) {
     if (trak.type !== "trak") continue;
     const mdia = child(buf, trak, "mdia");
     const hdlr = mdia && child(buf, mdia, "hdlr");
     if (!mdia || !hdlr || fourcc(buf, hdlr.start + hdlr.header + 8) !== "vide") continue;
+    const tkhd = child(buf, trak, "tkhd");
+    if (tkhd) {
+      // tkhd ends with the display matrix (9 × 4 bytes) and then width and height (16.16 fixed).
+      const end = tkhd.start + tkhd.size;
+      width = Math.round(v.getUint32(end - 8) / 65536);
+      height = Math.round(v.getUint32(end - 4) / 65536);
+      const a = v.getInt32(end - 44); // matrix a: 0 when turned by 90° or 270°
+      if (a === 0) [width, height] = [height, width];
+    }
     const minf = child(buf, mdia, "minf");
     const stbl = minf && child(buf, minf, "stbl");
     const stsd = stbl && child(buf, stbl, "stsd");
@@ -83,7 +97,13 @@ export function inspectVideo(buf: Uint8Array): VideoInfo {
   if (!CODECS.has(codec)) throw new VideoError(P.videoFormat);
   if (seconds > MAX_VIDEO_SECONDS + 0.5) throw new VideoError(P.videoTooLong);
   const brand = fourcc(buf, ftyp.start + 8);
-  return { seconds, codec, contentType: brand === "qt  " ? "video/quicktime" : "video/mp4" };
+  return {
+    seconds,
+    width,
+    height,
+    codec,
+    contentType: brand === "qt  " ? "video/quicktime" : "video/mp4",
+  };
 }
 
 /** The clip without its tag boxes (location, device, dates) and with recording times zeroed. */
