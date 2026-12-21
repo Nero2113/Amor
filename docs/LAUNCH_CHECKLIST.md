@@ -32,6 +32,12 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
   deploys succeeded, and Supabase sign-in points at https://amor2113.netlify.app.
 - [x] Live sites made public (Netlify's default team-login protection now covers previews only) and the website
   site given Netlify's Next.js support (declared in `netlify.toml`); both serve pages, checked 2026-12-21.
+- [x] Pull-request preview builds turned off on both sites (2026-12-21): only `launch-prep` builds, so each push
+  costs two builds, not four. The free plan's monthly build credits ran out on 2026-12-21 and Netlify skipped
+  publishing commit 54e3097 (the Dates tab). Once credits are back (monthly reset, or a paid plan), Claude
+  re-runs the latest build.
+- [ ] **Netlify build credits** (owner): free credits ran out on 2026-12-21. Either wait for the monthly reset or
+  upgrade under Netlify → Billing. Until then, pushes reach GitHub but the live sites don't change.
 - [ ] `PAYSTACK_SECRET_KEY` on both sites (owner: Paystack → Settings → API Keys & Webhooks; test key first).
 - [ ] **Add new site → Import an existing project → GitHub → Nero2113/Amor**, the branch Claude names. Netlify reads
   the build settings from `netlify.toml` (`pnpm build`, Node 22) and adds its Next.js support by itself.
