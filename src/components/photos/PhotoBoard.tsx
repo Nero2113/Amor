@@ -6,12 +6,17 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import {
   addPhoto,
+  finishClip,
   finishPhotos,
   makeMainPhoto,
   removePhoto,
   setPhotoCrop,
+  startClip,
   type PhotosState,
 } from "@/lib/photos/actions";
+import { MAX_CLIPS } from "@/lib/photos/clips";
+import { createBrowserClient } from "@/lib/supabase/browser";
+import { Clip } from "./Clip";
 import { DEFAULT_CROP, type Crop } from "@/lib/photos/crop";
 import type { MemberPhoto } from "@/lib/photos/data";
 import { preparePhoto, type PreparedPhoto } from "@/lib/photos/shrink";
@@ -34,7 +39,24 @@ const LOOK: Record<number, { tilt: string; tape: string }> = {
 const MAX_BYTES = 15 * 1024 * 1024;
 const isImage = (f: File) => f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name);
 
-type Pending = { src: string; width: number; height: number; crop: Crop };
+type Pending = { src: string; width: number; height: number; crop: Crop; clip?: true };
+const MAX_CLIP_BYTES = 25 * 1024 * 1024;
+const isClip = (f: File) =>
+  ["video/mp4", "video/quicktime"].includes(f.type) || /\.(mp4|mov)$/i.test(f.name);
+/** A clip's length, read on the phone before uploading (null if the browser can't tell). */
+const clipSeconds = (file: File) =>
+  new Promise<number | null>((resolve) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const done = (n: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve(n);
+    };
+    v.preload = "metadata";
+    v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : null);
+    v.onerror = () => done(null);
+    v.src = url;
+  });
 type Editing =
   | {
       mode: "new";
@@ -60,11 +82,15 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const [over, setOver] = useState<number>();
   const [busy, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
+  const clipInput = useRef<HTMLInputElement>(null);
   const target = useRef(1);
   const uploads = useRef<Promise<void>>(Promise.resolve());
   const [next, finish] = useActionState(finishPhotos, {});
 
   const byFrame = new Map(photos.map((p) => [p.position, p]));
+  const clips =
+    photos.filter((p) => p.kind === "video").length +
+    Object.values(pending).filter((p) => p.clip).length;
   const apply = (r: PhotosState) => {
     setPhotos(r.photos);
     setError(r.error);
@@ -89,6 +115,36 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
           Object.fromEntries(Object.entries(p).filter(([k]) => k !== String(frame))),
         );
         if (preview) URL.revokeObjectURL(preview.src);
+      }
+    });
+  }
+
+  /** A clip goes straight to storage from the phone, then the server checks and cleans it. */
+  async function addClip(file: File, frame: number) {
+    if (!isClip(file)) return setError(P.videoNotVideo);
+    if (file.size > MAX_CLIP_BYTES) return setError(P.videoTooBig);
+    const seconds = await clipSeconds(file);
+    if (seconds !== null && seconds > 15.5) return setError(P.videoTooLong);
+    setError(undefined);
+    const preview: Pending = { src: "", width: 9, height: 16, crop: DEFAULT_CROP, clip: true };
+    setPending((p) => ({ ...p, [frame]: preview }));
+    uploads.current = uploads.current.then(async () => {
+      try {
+        const start = await startClip(frame, file.size);
+        if (start.error || !start.path || !start.token) return setError(start.error);
+        const up = await createBrowserClient()
+          .storage.from("photos")
+          .uploadToSignedUrl(start.path, start.token, file, {
+            contentType: file.type || "video/mp4",
+          });
+        if (up.error) return setError(P.clipFailed);
+        apply(await finishClip(frame, start.path));
+      } catch {
+        setError(P.clipFailed);
+      } finally {
+        setPending((p) =>
+          Object.fromEntries(Object.entries(p).filter(([k]) => k !== String(frame))),
+        );
       }
     });
   }
@@ -136,6 +192,10 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const pick = (frame: number) => {
     target.current = frame;
     input.current?.click();
+  };
+  const pickClip = (frame: number) => {
+    target.current = frame;
+    clipInput.current?.click();
   };
   const closeEditor = () => {
     if (editing?.mode === "new") URL.revokeObjectURL(editing.src);
@@ -202,7 +262,20 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
               style={{ animationDelay: `${(n - 1) * 90}ms` }}
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2px]">
-                {photo ? (
+                {photo?.kind === "video" ? (
+                  <>
+                    <Clip src={photo.url} label={fill(P.clipAlt, n)} />
+                    <button
+                      type="button"
+                      aria-label={fill(P.removeClipLabel, n)}
+                      disabled={busy}
+                      onClick={() => run(() => removePhoto(photo.id))}
+                      className="absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-ink/60 text-heading-s text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      <span aria-hidden="true">✕</span>
+                    </button>
+                  </>
+                ) : photo ? (
                   <>
                     <CroppedPhoto
                       src={photo.url}
@@ -218,6 +291,13 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
                       className="absolute inset-0 cursor-pointer"
                     />
                   </>
+                ) : preview?.clip ? (
+                  <div className="absolute inset-0 grid animate-pulse place-items-center bg-[#FFD9CC] text-heading-m">
+                    <span aria-hidden="true">🎬</span>
+                    <span role="status" className="sr-only">
+                      {P.uploadingClip}
+                    </span>
+                  </div>
                 ) : preview ? (
                   <>
                     <CroppedPhoto
@@ -245,6 +325,16 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
                     <span className="text-label-s">{P.add}</span>
                   </button>
                 )}
+                {!photo && !preview && n > 1 && clips < MAX_CLIPS && (
+                  <button
+                    type="button"
+                    onClick={() => pickClip(n)}
+                    aria-label={fill(P.addClipLabel, n)}
+                    className="absolute inset-x-1 bottom-1 z-10 flex min-h-8 items-center justify-center gap-1 rounded-full bg-surface text-label-s text-ink-brand shadow-[0_1px_4px_rgba(46,10,20,0.2)] hover:bg-[#FFE7B8] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    <span aria-hidden="true">🎬</span> {P.addClip}
+                  </button>
+                )}
                 {over === n && (
                   <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-[2px] border-[3px] border-dashed border-accent bg-surface text-label-s text-ink-brand">
                     {P.dropHere}
@@ -267,7 +357,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
                   {P.main}
                 </span>
               )}
-              {photo && (
+              {photo && photo.kind !== "video" && (
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0.5 text-center text-[0.7rem] font-bold text-ink-muted"
@@ -280,6 +370,18 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
         })}
       </ol>
 
+      <input
+        ref={clipInput}
+        type="file"
+        accept="video/mp4,video/quicktime,.mp4,.mov"
+        hidden
+        data-testid="clip-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) void addClip(file, target.current);
+        }}
+      />
       <input
         ref={input}
         type="file"

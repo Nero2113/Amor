@@ -149,7 +149,7 @@
         "add": "Add photo",
         "main": "Main",
         "minError": "Add at least 2 photos to continue.",
-        "privacy": "We remove location data from every photo.",
+        "privacy": "We remove location data from every photo and clip. Clips: up to 2, 15 seconds each, never the main photo.",
         "pickError": "Choose a photo to add.",
         "uploading": "Adding your photo…",
         "makeMain": "Make main",
@@ -169,7 +169,13 @@
         "videoNoPicture": "That clip has no picture. Pick a video, not a sound recording.",
         "videoFormat": "We can't play that clip's format yet. Use a video recorded with your phone's camera.",
         "clipNotMain": "Your main photo has to be a photo. Clips can go in any other frame.",
-        "clipLimit": "You can have up to 2 clips. Remove one to add another."
+        "clipLimit": "You can have up to 2 clips. Remove one to add another.",
+        "addClip": "Add clip",
+        "addClipLabel": "Add clip, frame {n}",
+        "removeClipLabel": "Remove clip, frame {n}",
+        "clipAlt": "Your clip {n}",
+        "uploadingClip": "Uploading your clip…",
+        "clipFailed": "We couldn't add that clip. Check your connection and try again."
       },
       "prompts": {
         "title": "Give them something to talk about",
@@ -1387,5 +1393,11 @@
     "noMatches": "Match with someone first, then plan your date here.",
     "findPeople": "Go to Discover",
     "mixers": "Mixers & events"
+  },
+  "clips": {
+    "label": "Clip",
+    "sound": "Sound",
+    "play": "Play clip",
+    "pause": "Pause clip"
   }
 }

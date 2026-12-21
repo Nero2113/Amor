@@ -65,6 +65,7 @@ export async function loadScrapbook(
     verified: p.verification_status === "verified",
     photos: photos.map((ph) => ({
       src: ph.url,
+      kind: ph.kind,
       width: ph.width,
       height: ph.height,
       crop: ph.crop,

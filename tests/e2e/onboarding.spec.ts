@@ -360,6 +360,28 @@ test.describe("onboarding: photos", () => {
     expect(stored.includes(Buffer.from("PhoneMaker"))).toBe(false);
   });
 
+  test("a clip goes straight to storage, is checked and cleaned, and plays in its frame", async ({
+    page,
+  }) => {
+    await toPhotos(page, "clip");
+    await page.getByRole("button", { name: P.addClipLabel.replace("{n}", "3") }).click();
+    await page.getByTestId("clip-input").setInputFiles("tests/fixtures/video/short-faststart.mp4");
+    const clip = page.locator('[data-frame="3"] video');
+    await expect(clip).toBeVisible({ timeout: 30_000 });
+    const src = await clip.getAttribute("src");
+    expect(src).toMatch(/\/object\/sign\/photos\/.+\.mp4\?token=/);
+    const stored = Buffer.from(await (await page.request.get(src!)).body());
+    expect(stored.includes(Buffer.from("+06.4550")), "the made-up location is gone").toBe(false);
+    expect(stored.includes(Buffer.from("udta"))).toBe(false);
+    // Clips are extra: one clip doesn't count toward the 2 photos.
+    await page.getByRole("button", { name: app.onboarding.next }).click();
+    await expect(page.getByRole("alert").filter({ hasText: P.minError })).toBeVisible();
+    // Frame 1 never offers a clip.
+    await expect(
+      page.getByRole("button", { name: P.addClipLabel.replace("{n}", "1") }),
+    ).toHaveCount(0);
+  });
+
   const photo = (page: Page, n: number) =>
     page.getByRole("img", { name: P.photoAlt.replace("{n}", String(n)) });
   const pathOf = (u: string | null) => new URL(u!).pathname;

@@ -7,7 +7,11 @@ export const SAMPLE_PROFILE: ScrapbookProfile = {
   age: 27,
   area: "Yaba, Lagos",
   verified: false,
-  photos: [{ src: "/samples/lagoon-wide.jpg" }, { src: "/samples/palm-tall.jpg" }, {}],
+  photos: [
+    { src: "/samples/lagoon-wide.jpg" },
+    { src: "/samples/palm-tall.jpg" },
+    { src: "/samples/clip-sunset.mp4", kind: "video" },
+  ],
   prompts: [
     {
       question: "My perfect Lagos Saturday looks like…",
