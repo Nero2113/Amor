@@ -11,6 +11,14 @@ import { CityMap } from "./maps/CityMap";
 import { FormError, SubmitButton } from "./SubmitButton";
 
 const R = app.onboarding.steps.area;
+/** Lower-case, no accents or punctuation: "Lekki Phase-1" matches "lekki phase 1". */
+const fold = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 export type AreaOption = {
   id: number;
@@ -51,7 +59,10 @@ export function AreaForm({
   const [elsewhere, setElsewhere] = useState(startElsewhere);
   const [locating, setLocating] = useState(false);
   const [locationNote, setLocationNote] = useState<string>();
+  const [query, setQuery] = useState("");
   const inCity = areas.filter((a) => a.cityId === city);
+  const q = fold(query);
+  const shown = q ? inCity.filter((a) => fold(a.name).includes(q) || a.id === chosen) : inCity;
   const chosenName = inCity.find((a) => a.id === chosen)?.name;
 
   // Typed "Abuja", "FCT", "PH"…: that's an Amor city, so show its map instead of the waitlist
@@ -69,6 +80,7 @@ export function AreaForm({
 
   function pickCity(c: CityId) {
     setCity(c);
+    setQuery("");
     if (!areas.some((a) => a.id === chosen && a.cityId === c)) setChosen(null);
   }
 
@@ -171,12 +183,30 @@ export function AreaForm({
         </p>
       </div>
 
+      <label className="flex flex-col gap-1 text-label-s text-ink-muted">
+        {R.search.replace("{city}", CITY_NAMES[city])}
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={R.searchPlaceholder}
+          autoComplete="off"
+          enterKeyHint="search"
+          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+          className="min-h-11 rounded-[3px] border-2 border-line-strong bg-surface px-3 text-body-m text-ink placeholder:text-ink-muted"
+        />
+      </label>
       <fieldset>
         <legend className="mb-2 text-label-s text-ink-muted">
           {R.allAreas.replace("{city}", CITY_NAMES[city])}
         </legend>
+        {shown.length === 0 && (
+          <p role="status" className="text-body-s text-ink-muted">
+            {R.noMatch}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
-          {inCity.map((a) => (
+          {shown.map((a) => (
             <label key={a.id} className="cursor-pointer">
               <input
                 type="radio"
