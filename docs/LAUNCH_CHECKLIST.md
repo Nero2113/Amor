@@ -20,22 +20,46 @@ changes the live project without the owner's go-ahead.
 - [x] Applied 2026-12-21 (all 71 migrations live). The project had paused (free plan, a week idle) and was restored first. Checked after: Lagos open, Abuja and Port Harcourt closed, row security on all 73 tables, no owner-run function callable by signed-out visitors, 5 storage buckets, Realtime on `messages`, 1,427 date spots, verification switch off.
 - [ ] Upgrade the project to Supabase Pro so it never pauses again (a paused project takes the whole app offline).
 
-## Hosting and settings (owner, with Claude's help)
+## Hosting on Netlify (owner, with Claude's help)
 
-- [ ] Pick the host (Vercel Pro for a commercial app) and connect the repository.
-- [ ] Set the server env (never in git): `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` (32+ characters), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` (generate the keys with `npx web-push generate-vapid-keys`), plus the public values in `.env.example`.
-- [ ] Schedules, calling with `Authorization: Bearer <CRON_SECRET>`:
-  - `POST /api/jobs/erase-accounts`, daily.
-  - `POST /api/jobs/expire-matches`, every 15 minutes.
-  - `POST /api/jobs/date-reminders`, every 15 minutes (date reminders, "Home safe?", lapsed plans, cleanup).
-  - `POST /api/jobs/date-night`, Fridays at 19:00 Lagos (18:00 UTC): "Date night is on" (sent once a Friday; a re-run within the evening is safe).
-  - `POST /api/jobs/mixers`, every 5 minutes (holds, waitlist offers, mixer pushes, payment re-checks, refunds).
-  - `POST /api/jobs/plus`, hourly (card renewals, grace and lapsing, Plus reminders).
-  - `POST /api/jobs/cities`, every 5 minutes (the one push to everyone waiting when a city opens).
-- [ ] Paystack (owner): activate the business on Paystack; set **live** `PAYSTACK_SECRET_KEY` in the host's settings (never in git; the app refuses to start payments without it) and `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`; in Paystack's dashboard set the webhook URL to `https://app.<domain>/api/paystack/webhook`. Do one small real purchase and refund before announcing mixers.
-- [ ] Domains: the website and `app.` host.
-- [ ] A real email sender for login codes (e.g. Resend) on the Supabase project.
+No domain yet, so Amor launches on two free Netlify addresses (names are examples; pick any free ones):
+the website at **amor-ng.netlify.app** and the app at **amor-app.netlify.app**. Both are Netlify sites built
+from this repository with the same settings (`netlify.toml`); Amor tells them apart by `SITE_HOST` / `APP_HOST`.
+
+- [ ] Sign up at netlify.com with GitHub (the free plan allows commercial use).
+- [ ] **Add new site → Import an existing project → GitHub → Nero2113/Amor**, the branch Claude names. Netlify reads
+  the build settings from `netlify.toml` (`pnpm build`, Node 22) and adds its Next.js support by itself.
+- [ ] **Site configuration → Change site name**: the app site (e.g. `amor-app`). Repeat both steps for the website
+  site (e.g. `amor-ng`).
+- [ ] **Site configuration → Environment variables**, the same on **both** sites (secret ones marked secret):
+  - `SITE_HOST` = amor-ng.netlify.app · `APP_HOST` = amor-app.netlify.app
+  - `NEXT_PUBLIC_SITE_URL` = https://amor-ng.netlify.app · `NEXT_PUBLIC_APP_URL` = https://amor-app.netlify.app
+  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase → Project Settings → API)
+  - `SUPABASE_SERVICE_ROLE_KEY` (secret)
+  - `CRON_SECRET` (secret, 32+ characters; Claude generates it)
+  - `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (secret), `VAPID_SUBJECT` = mailto:your
+    contact email (Claude generates the pair with `npx web-push generate-vapid-keys`)
+  - `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (secret): test keys first, live ones after the check
+- [ ] **Deploys → Trigger deploy** on both sites; Claude reads the build log with you.
+- [ ] Background jobs run by themselves: Netlify scheduled functions (`netlify/functions/job-*.mts`) call each
+  `POST /api/jobs/<name>` with `Authorization: Bearer <CRON_SECRET>`, only from the app's site (so each runs once).
+  Netlify → the app site → **Logs → Functions** shows each run. Schedules (UTC; Lagos is UTC+1):
+  - `erase-accounts` daily at 02:15 (03:15 Lagos)
+  - `expire-matches` and `date-reminders` every 15 minutes
+  - `date-night` Fridays at 18:00 (19:00 Lagos)
+  - `mixers` and `cities` every 5 minutes; `plus` hourly
+- [ ] Supabase login settings for the app address (Claude runs `scripts/supabase-cloud.mjs auth` with
+  `NEXT_PUBLIC_APP_URL` set): site address, allowed addresses, the Amor code email.
+- [ ] Email for login codes: Supabase's own sender only manages a few an hour. Without a domain, use **Brevo**
+  (free, 300 a day) with a sender address you own: Brevo → Senders → add and confirm it; SMTP & API → SMTP key;
+  Supabase → Authentication → Emails → SMTP Settings → Custom SMTP (smtp-relay.brevo.com, port 587, sender name Amor).
+- [ ] Paystack (owner): activate the business; set the **live** keys on both sites (the app refuses to start
+  payments without a secret key) and, in Paystack, the webhook URL `https://amor-app.netlify.app/api/paystack/webhook`.
+  Do one small real purchase and refund before announcing mixers.
 - [ ] Supabase Pro (backups, no pausing).
+- [ ] Later, with a domain (e.g. amor.ng): add it to the website site and `app.` to the app site, change the four
+  address variables and redeploy, send Brevo mail from the domain, update the Paystack webhook, rerun the Supabase
+  login settings.
 
 ## Before opening Abuja or Port Harcourt (owner)
 
