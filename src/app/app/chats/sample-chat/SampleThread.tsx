@@ -9,7 +9,15 @@ import { safetyFlags } from "@/lib/safety/patterns";
 import { sampleDateActions } from "@/components/dates/sample";
 
 /** A chat for design previews: sending works on screen, nothing is saved, no server calls. */
-export function SampleThread({ now, quiet = false }: { now: string; quiet?: boolean }) {
+export function SampleThread({
+  now,
+  quiet = false,
+  openPlan = false,
+}: {
+  now: string;
+  quiet?: boolean;
+  openPlan?: boolean;
+}) {
   const actions = useMemo<ChatActions>(
     () => ({
       sendText: async (_m, body) => ({
@@ -36,6 +44,7 @@ export function SampleThread({ now, quiet = false }: { now: string; quiet?: bool
       dateActions={sampleDateActions("Tolu")}
       actions={actions}
       live={false}
+      openPlan={openPlan}
       safety={{
         report: async (_p, form) => {
           const reason = String(form.get("reason") ?? "");

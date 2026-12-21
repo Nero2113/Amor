@@ -7,8 +7,6 @@ import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
-import { Plans } from "@/components/discover/Plans";
-import { loadMixersOn } from "@/lib/mixers/data";
 import { PlusBar } from "@/components/plus/PlusBar";
 import { boostAction } from "@/lib/plus/actions";
 import { loadPerks, loadPlus } from "@/lib/plus/data";
@@ -111,31 +109,6 @@ async function Cards() {
   return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
-/** Dates and mixers right on Discover, with the next mixer in your city when there is one. */
-async function PlansCards() {
-  await connection();
-  const supabase = await createServerClient();
-  const city = await myCity(supabase);
-  let next = null;
-  try {
-    const [m] = await loadMixersOn(supabase);
-    if (m)
-      next = {
-        name: m.name,
-        when: new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Africa/Lagos",
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-        }).format(new Date(m.startsAt)),
-      };
-  } catch (e) {
-    unstable_rethrow(e);
-    console.error(e); // the cards still work without the next mixer
-  }
-  return <Plans city={city.name} next={next} />;
-}
-
 /** Design: Discover (scrapbook deck). People close to you come up more often. */
 export default function Page() {
   return (
@@ -156,9 +129,6 @@ export default function Page() {
           </Suspense>
           <Suspense>
             <MatchingNudge />
-          </Suspense>
-          <Suspense>
-            <PlansCards />
           </Suspense>
           <Suspense>
             <Cards />

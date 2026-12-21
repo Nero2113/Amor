@@ -63,6 +63,7 @@ export function ChatThread({
   daytimeFirst,
   areas,
   apart = false,
+  openPlan = false,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -90,6 +91,8 @@ export function ChatThread({
   areas?: MapArea[];
   /** The two live in different cities: no Plan a Date, a short note instead. */
   apart?: boolean;
+  /** Opened from the Dates tab's "Plan a date with…": the plan sheet starts open. */
+  openPlan?: boolean;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -97,7 +100,7 @@ export function ChatThread({
   const [draft, setDraft] = useState(initialDraft);
   const [recording, setRecording] = useState(false);
   const [plan, setPlan] = useState<DatePlan | null>(initialPlan);
-  const [planning, setPlanning] = useState(false);
+  const [planning, setPlanning] = useState(openPlan && !apart && !initialPlan && !person.deleted);
   const [dateBusy, setDateBusy] = useState(false);
   const dateStep = async (run: () => Promise<{ plan?: DatePlan | null; error?: string }>) => {
     setDateBusy(true);

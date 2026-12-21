@@ -13,7 +13,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="[view-transition-name:amor-bottom-nav] [view-transition-class:chrome] fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
+      className="[view-transition-name:amor-bottom-nav] [view-transition-class:chrome] fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-1 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
     >
       {NAV_ITEMS.map(({ href, label, Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -23,7 +23,7 @@ export function BottomNav() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-14 min-w-[4.75rem] flex-col items-center justify-center gap-1 rounded-md text-label-s",
+              "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-label-s",
               active ? "text-ink-brand" : "text-ink-muted",
             )}
           >

@@ -7,7 +7,7 @@ import { sampleCheckIn } from "@/components/events/sample";
 import { sampleMixer } from "@/components/mixers/sample";
 
 /** Design preview: made-up Lagos events; the code K7MQ3P checks in. Nothing is saved. */
-export function SampleWhatsOn({ now }: { now: string }) {
+export function SampleWhatsOn({ now, embedded }: { now: string; embedded?: boolean }) {
   const events = useMemo<EventCard[]>(() => {
     // On the hour, like real events.
     const hour = Math.floor(Date.parse(now) / 3600000) * 3600000;
@@ -52,5 +52,7 @@ export function SampleWhatsOn({ now }: { now: string }) {
     ];
   }, [now]);
   const actions = useMemo<EventsActions>(() => ({ checkIn: sampleCheckIn }), []);
-  return <WhatsOn events={events} mixers={[sampleMixer(now)]} actions={actions} />;
+  return (
+    <WhatsOn events={events} mixers={[sampleMixer(now)]} actions={actions} embedded={embedded} />
+  );
 }

@@ -92,7 +92,7 @@ test.describe("app shell", () => {
     const shapes = await nav
       .locator('a:not([aria-label="Amor home"]) svg')
       .evaluateAll((svgs) => svgs.map((s) => s.getAttribute("data-icon")));
-    expect(shapes).toEqual(["sunrise", "cupid-heart", "love-chat", "gele"]);
+    expect(shapes).toEqual(["sunrise", "cupid-heart", "date-calendar", "love-chat", "gele"]);
   });
 
   test("screenshots", async ({ page }, testInfo) => {

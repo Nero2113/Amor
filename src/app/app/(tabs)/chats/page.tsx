@@ -15,17 +15,8 @@ const C = app.chats;
 const tab = NAV_ITEMS.find((t) => t.href === "/chats")!;
 export const metadata: Metadata = { title: C.title };
 
-async function Chats({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+async function Chats() {
   await connection();
-  const { plan } = await searchParams;
-  const hint = plan === "1" && (
-    <p
-      role="status"
-      className="-rotate-[0.4deg] rounded-[3px] bg-[#FFD9CC] px-3 py-2 text-label-m text-ink"
-    >
-      {app.discover.plans.chatsHint}
-    </p>
-  );
   let chats: ChatSummary[] | null = null;
   try {
     chats = await loadChats(await createServerClient());
@@ -47,7 +38,6 @@ async function Chats({ searchParams }: { searchParams: Promise<{ plan?: string }
   if (!chats.length)
     return (
       <>
-        {hint}
         {kept}
         <EmptyState title={tab.label} body={tab.body} />
       </>
@@ -55,7 +45,6 @@ async function Chats({ searchParams }: { searchParams: Promise<{ plan?: string }
   return (
     <>
       <h1 className="text-heading-l text-ink lg:text-display-l">{C.title}</h1>
-      {hint}
       {kept}
       <ChatList chats={chats} now={new Date()} />
     </>
@@ -63,11 +52,11 @@ async function Chats({ searchParams }: { searchParams: Promise<{ plan?: string }
 }
 
 /** Design: Chats tab (scrapbook). */
-export default function Page({ searchParams }: PageProps<"/app/chats">) {
+export default function Page() {
   return (
     <div className="flex w-full max-w-[44rem] flex-1 flex-col gap-6 self-stretch lg:self-center">
       <Suspense>
-        <Chats searchParams={searchParams as Promise<{ plan?: string }>} />
+        <Chats />
       </Suspense>
     </div>
   );

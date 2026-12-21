@@ -6,7 +6,6 @@ import { Suspense } from "react";
 import { DateNight } from "@/components/discover/DateNight";
 import { SamplePlusBar } from "./SamplePlusBar";
 import { Nudge } from "@/components/discover/Nudge";
-import { Plans } from "@/components/discover/Plans";
 import { SampleDeck } from "@/components/discover/SampleDeck";
 import type { DeckCard } from "@/lib/discover/deck";
 
@@ -157,7 +156,6 @@ export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/di
             <Plus searchParams={searchParams} />
           </Suspense>
           <Nudge values type />
-          <Plans city="Lagos" next={{ name: "Lagos Singles Supper", when: "Sat 27 Dec" }} />
           <SampleDeck
             cards={SAMPLE_CARDS}
             picks={SAMPLE_PICKS}

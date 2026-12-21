@@ -13,7 +13,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const metadata: Metadata = { title: app.chats.title, robots: { index: false } };
 
 /** One chat, read as the viewer: row security decides; anyone outside the match gets not-found. */
-async function Thread({ params }: { params: Promise<{ match: string }> }) {
+async function Thread({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ match: string }>;
+  searchParams: Promise<{ plan?: string }>;
+}) {
+  const openPlan = (await searchParams).plan === "1";
   await connection();
   const { match } = await params;
   if (!UUID.test(match)) notFound();
@@ -87,14 +94,15 @@ async function Thread({ params }: { params: Promise<{ match: string }> }) {
       daytimeFirst={daytimeFirst}
       areas={areas}
       apart={apart}
+      openPlan={openPlan}
     />
   );
 }
 
-export default function Page({ params }: PageProps<"/app/chats/[match]">) {
+export default function Page({ params, searchParams }: PageProps<"/app/chats/[match]">) {
   return (
     <Suspense>
-      <Thread params={params} />
+      <Thread params={params} searchParams={searchParams as Promise<{ plan?: string }>} />
     </Suspense>
   );
 }
