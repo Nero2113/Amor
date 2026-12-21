@@ -80,3 +80,14 @@ test("every picture on the homepage says what it shows", async ({ page }) => {
   const missing = await page.locator("img:not([alt]), img[alt='']").count();
   expect(missing).toBe(0);
 });
+
+test("onboarding's consent step links to the terms and privacy policy, opening in a new tab (preview)", async ({
+  page,
+}) => {
+  await page.goto("http://app.localhost:3000/design/consent");
+  const terms = page.getByRole("link", { name: /Read the Terms of use/ });
+  const privacy = page.getByRole("link", { name: /Read the Privacy policy/ });
+  await expect(terms).toHaveAttribute("href", `${SITE}/terms`);
+  await expect(privacy).toHaveAttribute("href", `${SITE}/privacy`);
+  await expect(terms).toHaveAttribute("target", "_blank");
+});

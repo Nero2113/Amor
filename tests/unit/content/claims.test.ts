@@ -11,6 +11,7 @@ const CLAIMS = [
   /passed a nin check/i,
   /verified (id|name|date of birth|members|guests|person)/i,
   /from your verified/i,
+  /comes from your id/i,
   /everyone on amor (is|has)/i,
   /nin \+ live selfie for everyone/i,
   /bans are tied to your verified nin/i,

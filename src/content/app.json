@@ -77,12 +77,15 @@
         ],
         "cta": "I agree",
         "card": "The Amor promise",
-        "error": "Tick all three to continue."
+        "error": "Tick all three to continue.",
+        "readTerms": "Read the Terms of use",
+        "readPrivacy": "Read the Privacy policy",
+        "newTab": "(opens in a new tab)"
       },
       "about": {
         "title": "About you",
         "firstName": "First name",
-        "firstNameHint": "This is how you'll appear. Once you verify, it comes from your ID.",
+        "firstNameHint": "This is how you'll appear on Amor.",
         "dob": "Date of birth",
         "dobHint": "You must be 18 or older. Only your age is shown.",
         "dobError": "You must be 18 or older to join Amor.",

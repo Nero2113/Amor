@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { siteUrl } from "@/lib/site/urls";
 import app from "@/content/app.json";
 import { acceptConsent } from "@/lib/onboarding/actions";
 import { FormError, SubmitButton } from "./SubmitButton";
@@ -45,6 +46,22 @@ export function ConsentForm() {
           ))}
         </div>
       </fieldset>
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-body-s">
+        {[
+          [C.readTerms, "/terms"],
+          [C.readPrivacy, "/privacy"],
+        ].map(([label, path]) => (
+          <a
+            key={path}
+            href={siteUrl(path)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-ink-brand underline underline-offset-2"
+          >
+            {label} ↗<span className="sr-only"> {C.newTab}</span>
+          </a>
+        ))}
+      </p>
       <FormError message={state.error} />
       <div className="flex-1" />
       <SubmitButton>{C.cta}</SubmitButton>
