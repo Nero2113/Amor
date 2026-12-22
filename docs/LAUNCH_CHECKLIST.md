@@ -47,7 +47,7 @@ One Vercel project serves both the website and the app (they're told apart by ad
    `select vault.create_secret('https://amor2113.vercel.app', 'amor_app_url');`
    `select vault.create_secret('<the CRON_SECRET value>', 'amor_cron_secret');`
    Supabase → Integrations → Cron shows the seven `amor-…` jobs and each run.
-7. [ ] **Turn off Netlify's jobs** so they don't run twice: Netlify → the app site → Site configuration →
+7. [x] (done 2026-12-22: `CRON_SECRET` removed from both Netlify sites and their automatic builds stopped; it takes full effect on Netlify's next build, which won't happen while builds are stopped. Until then its scheduled functions may still call the old Netlify app; harmless, the work is in the database) **Turn off Netlify's jobs** so they don't run twice: Netlify → the app site → Site configuration →
    Environment variables → delete `CRON_SECRET` (its jobs then stop with an error; or delete the Netlify
    sites once Vercel works).
 8. [ ] Paystack (when used): webhook URL `https://amor2113.vercel.app/api/paystack/webhook`.
@@ -94,6 +94,7 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
   - `mixers` and `cities` every 5 minutes; `plus` hourly
 - [ ] Supabase login settings for the app address (Claude runs `scripts/supabase-cloud.mjs auth` with
   `NEXT_PUBLIC_APP_URL` set): site address, allowed addresses, the Amor code email.
+- [ ] **Login code emails don't arrive (checked 2026-12-22):** Supabase accepts each send (200) but nothing reaches any inbox, even spam. Owner: in amor.nigeria@gmail.com check Security → Recent security activity for blocked sign-ins and the Sent folder; make a **new app password** (Google Account → Security → 2-Step Verification → App passwords) and paste it in Supabase → Authentication → Emails → SMTP Settings → Password. Claude then sends a test code.
 - [x] Email for login codes (done 2026-12-21: Brevo SMTP, sender "Amor" <amor.nigeria@gmail.com>, login emails limited to 100 an hour): Supabase's own sender only manages a few an hour. Without a domain, use **Brevo**
   (free, 300 a day) with a sender address you own: Brevo → Senders → add and confirm it; SMTP & API → SMTP key;
   Supabase → Authentication → Emails → SMTP Settings → Custom SMTP (smtp-relay.brevo.com, port 587, sender name Amor).
