@@ -1071,6 +1071,22 @@
           "refund_sent": "Refund not confirmed after a day"
         }
       }
+    },
+    "media": {
+      "title": "Event media",
+      "lead": "Posters and trailers organisers added. Members see them only once approved. Check for nudity, scams, contact details, and people who don't look like they agreed to be shown.",
+      "empty": "Nothing waiting. 🎉",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reasonLabel": "Why (the organiser sees this)",
+      "confirmDecline": "Decline with this reason",
+      "cancel": "Cancel",
+      "needReason": "Add a reason the organiser can act on.",
+      "approved": "Approved. It now shows on What's on.",
+      "declined": "Declined. The organiser has been told why.",
+      "gone": "Someone already checked this one.",
+      "failed": "That didn't save. Try again.",
+      "byLine": "{organisation} · {when}"
     }
   },
   "standing": {

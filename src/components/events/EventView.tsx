@@ -68,7 +68,10 @@ export function EventFacts({ e }: { e: EventLook }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {facts.map((f) => (
-        <li key={f} className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-label-s text-ink">
+        <li
+          key={f}
+          className="rounded-full border border-line bg-surface px-2.5 py-0.5 text-label-s text-ink"
+        >
           {f}
         </li>
       ))}
