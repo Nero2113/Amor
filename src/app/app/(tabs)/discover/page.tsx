@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { DecisionNotice } from "@/components/studio/DecisionNotice";
+import { organiserStatusAction, seenNoticeAction } from "@/lib/organise/actions";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
@@ -119,6 +121,14 @@ async function Cards() {
   return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
+/** The answer to an organiser application, once (members who also organise). */
+async function OrganiserNotice() {
+  await connection();
+  const status = await organiserStatusAction();
+  if (!status?.unseen) return null;
+  return <DecisionNotice status={status} onSeen={seenNoticeAction} />;
+}
+
 /** Filters (Amor Plus): locked for free members. */
 async function Filters() {
   await connection();
@@ -145,6 +155,9 @@ export default function Page() {
           </Button>
         </div>
       </div>
+      <Suspense>
+        <OrganiserNotice />
+      </Suspense>
       <Suspense>
         <CityGate>
           <Suspense>

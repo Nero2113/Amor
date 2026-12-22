@@ -20,9 +20,22 @@ export async function organiserStatusAction(): Promise<OrganiserStatus> {
   const supabase = await signedIn();
   const { data } = await supabase.rpc("my_organiser");
   const r = (
-    (data ?? []) as { status: NonNullable<OrganiserStatus>["status"]; reason: string | null }[]
+    (data ?? []) as {
+      status: NonNullable<OrganiserStatus>["status"];
+      reason: string | null;
+      decided_at: string | null;
+      notice_unseen: boolean;
+    }[]
   )[0];
-  return r ?? null;
+  return r
+    ? { status: r.status, reason: r.reason, decidedAt: r.decided_at, unseen: r.notice_unseen }
+    : null;
+}
+
+/** "Got it" on the decision card. */
+export async function seenNoticeAction(): Promise<void> {
+  const supabase = await signedIn();
+  await supabase.rpc("seen_organiser_notice");
 }
 
 export async function applyAction(a: Application): Promise<{ ok?: true; error?: string }> {

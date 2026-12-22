@@ -1,6 +1,9 @@
 export type OrganiserStatus = {
   status: "pending" | "approved" | "declined" | "removed";
   reason: string | null;
+  decidedAt?: string | null;
+  /** The decision hasn't been acknowledged yet ("Got it"). */
+  unseen?: boolean;
 } | null;
 export type Application = {
   name: string;

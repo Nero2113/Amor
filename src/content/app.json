@@ -853,6 +853,14 @@
         "title": "Amor Plus ends soon",
         "body": "Your Plus ends on {date}. Pay for another month to keep it."
       }
+    },
+    "organiser": {
+      "approvedTitle": "You're approved to run events on Amor 🎉",
+      "approvedBody": "Open Organiser Studio to put your first event on What's on.",
+      "declinedTitle": "Your organiser application wasn't approved",
+      "removedTitle": "You can no longer run events on Amor",
+      "mediaDeclinedTitle": "Your {kind} for {event} wasn't approved",
+      "mediaApprovedTitle": "Your {kind} for {event} is live"
     }
   },
   "moderation": {
@@ -1602,5 +1610,16 @@
     "read": "Read the Privacy policy",
     "agree": "I agree",
     "failed": "That didn't save. Try again."
+  },
+  "studio": {
+    "notice": {
+      "approvedTitle": "You're an Amor organiser 🎉",
+      "approvedBody": "Put your events on What's on from Organiser Studio.",
+      "declinedTitle": "Your organiser application wasn't approved",
+      "removedTitle": "You can no longer run events on Amor",
+      "reason": "Reason: {reason}",
+      "open": "Open Organiser Studio",
+      "gotIt": "Got it"
+    }
   }
 }
