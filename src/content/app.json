@@ -559,7 +559,7 @@
     "emptyBody": "When you match with someone, your chat starts here. Say hi within 72 hours or the match ends.",
     "sayHi": "Say hi",
     "voiceNote": "Voice note",
-    "you": "You: ",
+    "you": "You",
     "deleted": "Deleted member",
     "deletedNote": "This member has left Amor. You can still read your chat.",
     "messageLabel": "Message to {name}",
@@ -618,7 +618,32 @@
     "videoFailed": "We couldn't send that video. Try again.",
     "deleteFailed": "We couldn't delete that just now.",
     "tooLateToUnsend": "You can only delete for everyone within an hour.",
-    "reactFailed": "That didn't go through. Try again."
+    "reactFailed": "That didn't go through. Try again.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "photo": "Photo",
+    "video": "Video",
+    "voice": "Voice note ({time})",
+    "ticks": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read"
+    },
+    "options": "Message options",
+    "reply": "Reply",
+    "deleteEveryone": "Delete for everyone",
+    "deleteMe": "Delete for me",
+    "attach": "Attach a photo or video",
+    "attachTitle": "Send a photo or video",
+    "caption": "Add a caption",
+    "cancelReply": "Cancel reply",
+    "replyingTo": "Replying to {name}",
+    "typing": "typing…",
+    "original": "Original message",
+    "menu": "More",
+    "viewProfile": "View profile",
+    "react": "React with {emoji}",
+    "messageDeleted": "This message was deleted"
   },
   "push": {
     "cityOpen": {
@@ -1156,6 +1181,13 @@
         }
       },
       "notNow": "Not now"
+    },
+    "bar": {
+      "label": "Your date",
+      "proposedMine": "Waiting for {name} to pick a time",
+      "proposedTheirs": "Your turn: pick a time",
+      "set": "✓ Set",
+      "show": "Show the date"
     }
   },
   "venues": {

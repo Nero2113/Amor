@@ -38,11 +38,30 @@ export type ChatSummary = {
 export type ChatPerson = { id: string | null; name: string; photo?: MatchPhoto; deleted: boolean };
 
 /** What the thread saves through (design previews pass stand-ins). */
+type Sent = Promise<{ message?: ChatMessage; error?: string }>;
+type Done = Promise<{ error?: string }>;
 export type ChatActions = {
-  sendText: (matchId: string, body: string) => Promise<{ message?: ChatMessage; error?: string }>;
+  sendText: (matchId: string, body: string, replyTo?: string) => Sent;
   newerThan: (matchId: string, after: string) => Promise<ChatMessage[]>;
   /** Voice notes (form: match, voice file, seconds). Left out in previews without a mic. */
   sendVoice?: (form: FormData) => Promise<{ message?: ChatMessage; error?: string }>;
+  /** Photos (form: match, photo, caption, replyTo). */
+  sendPhoto?: (form: FormData) => Sent;
+  /** Videos: a one-time upload link, then the server checks and sends it. */
+  startVideo?: (
+    matchId: string,
+    size: number,
+  ) => Promise<{ path?: string; token?: string; error?: string }>;
+  finishVideo?: (matchId: string, path: string, caption?: string, replyTo?: string) => Sent;
+  react?: (messageId: string, emoji: string | null) => Done;
+  hide?: (messageId: string) => Done;
+  unsend?: (messageId: string) => Done;
+  /** Delivered (and read, while the chat is open). */
+  mark?: (matchId: string, read: boolean) => Promise<void>;
+  extras?: (matchId: string) => Promise<{
+    reactions: { messageId: string; emoji: string; mine: boolean }[];
+    theirs: { deliveredUpTo: string | null; readUpTo: string | null };
+  }>;
 };
 
 export const MAX_MESSAGE = 1000;

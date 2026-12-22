@@ -20,17 +20,39 @@ export function SampleThread({
 }) {
   const actions = useMemo<ChatActions>(
     () => ({
-      sendText: async (_m, body) => ({
+      sendText: async (_m, body, replyTo) => ({
         message: {
           id: crypto.randomUUID(),
           mine: true,
           kind: "text",
           body,
+          ...(replyTo ? { replyTo } : {}),
           flags: safetyFlags(body),
           at: new Date().toISOString(),
         },
       }),
       newerThan: async () => [],
+      // Previews keep everything on screen: nothing is uploaded or saved.
+      sendPhoto: async (form) => {
+        const file = form.get("photo") as File;
+        const caption = String(form.get("caption") ?? "");
+        return {
+          message: {
+            id: crypto.randomUUID(),
+            mine: true,
+            kind: "photo",
+            mediaUrl: URL.createObjectURL(file),
+            width: 800,
+            height: 1000,
+            ...(caption ? { body: caption } : {}),
+            flags: [],
+            at: new Date().toISOString(),
+          },
+        };
+      },
+      react: async () => ({}),
+      hide: async () => ({}),
+      unsend: async () => ({}),
     }),
     [],
   );
@@ -44,6 +66,7 @@ export function SampleThread({
       dateActions={sampleDateActions("Tolu")}
       actions={actions}
       live={false}
+      initialExtras={{ reactions: [], theirs: { deliveredUpTo: now, readUpTo: now } }}
       openPlan={openPlan}
       safety={{
         report: async (_p, form) => {

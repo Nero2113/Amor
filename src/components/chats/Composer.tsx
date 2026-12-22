@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { MAX_MESSAGE } from "@/lib/chats/types";
@@ -15,6 +15,10 @@ export function Composer({
   value,
   onChange,
   textHidden = false,
+  replying,
+  onCancelReply,
+  onAttach,
+  onTyping,
 }: {
   name: string;
   /** Resolves true when sent (the box then empties). */
@@ -25,7 +29,15 @@ export function Composer({
   onChange: (v: string) => void;
   /** While a voice note is being recorded, the text box and Send step aside. */
   textHidden?: boolean;
+  /** The message being replied to, shown above the box. */
+  replying?: { name: string; text: string } | null;
+  onCancelReply?: () => void;
+  /** 📎: a photo or video picked to send. */
+  onAttach?: (file: File) => void;
+  /** Each keystroke (the other person sees "typing…"). */
+  onTyping?: () => void;
 }) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const length = value.trim().length;
   const tooLong = value.length > MAX_MESSAGE;
@@ -45,7 +57,52 @@ export function Composer({
       }}
       className="flex flex-col gap-1.5 border-t border-dashed border-line bg-surface/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
+      {replying && (
+        <div
+          data-testid="replying"
+          className="flex items-center gap-2 rounded-[8px] border-l-4 border-brand bg-app px-3 py-1.5"
+        >
+          <p className="min-w-0 flex-1 text-body-s">
+            <span className="block text-label-s text-ink-brand">
+              {C.replyingTo.replace("{name}", replying.name)}
+            </span>
+            <span className="line-clamp-1 text-ink-muted">{replying.text}</span>
+          </p>
+          <button
+            type="button"
+            aria-label={C.cancelReply}
+            onClick={onCancelReply}
+            className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-ink/5 focus-visible:outline-3 focus-visible:outline-focus"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <div className="flex items-end gap-2">
+        {onAttach && !textHidden && (
+          <>
+            <button
+              type="button"
+              aria-label={C.attach}
+              onClick={() => fileInput.current?.click()}
+              className="grid min-h-11 min-w-11 place-items-center rounded-full text-heading-s text-ink-muted hover:bg-ink/5 focus-visible:outline-3 focus-visible:outline-focus"
+            >
+              <span aria-hidden="true">📎</span>
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              hidden
+              data-testid="attach-input"
+              accept="image/*,video/mp4,video/quicktime,.heic,.heif,.mov"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) onAttach(f);
+              }}
+            />
+          </>
+        )}
         {extra}
         {!textHidden && (
           <>
@@ -59,7 +116,10 @@ export function Composer({
               placeholder={C.placeholder}
               aria-invalid={tooLong || undefined}
               aria-describedby="chat-count"
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(e) => {
+                onChange(e.target.value);
+                onTyping?.();
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();

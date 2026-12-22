@@ -170,3 +170,10 @@ export async function flagSpotAction(
   }
   return { ok: true }; // a repeat flag is fine: it's already in the queue
 }
+
+/** The chat's current plan, fetched again when a date card arrives live. */
+export async function refreshDateAction(matchId: string): Promise<DateResult> {
+  if (!UUID.test(matchId)) return { plan: null };
+  const { supabase } = await member();
+  return { plan: await loadDatePlan(supabase, matchId) };
+}
