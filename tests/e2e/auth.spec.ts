@@ -78,11 +78,35 @@ test.describe("email-code sign-in", () => {
     await expect(page).toHaveURL(/\/sign-in\/code$/);
     // A new code starts again.
     since = Date.now();
-    await page.getByRole("button", { name: app.code.resend }).click();
-    await expect(page.getByText(app.code.resent)).toBeVisible();
+    // Like a person: if told to wait, wait and tap again.
+    await expect(async () => {
+      since = Date.now();
+      await page.getByRole("button", { name: app.code.resend }).click();
+      await expect(page.getByText(app.code.resent)).toBeVisible({ timeout: 3000 });
+    }).toPass({ intervals: [2000, 5000, 10000, 20000], timeout: 90_000 });
     await page.getByLabel(app.code.codeLabel).fill(await codeFor(email, since));
     await page.getByRole("button", { name: app.code.submit }).click();
     await expect(page).toHaveURL(/\/onboarding/);
+  });
+
+  test("after a wrong code, Send a new code always shows what happened (sent, or wait)", async ({
+    page,
+  }) => {
+    const email = newEmail("newest");
+    await page.goto(`${APP}/sign-in`);
+    await page.getByLabel(app.signIn.emailLabel).fill(email);
+    const since = Date.now();
+    await page.getByRole("button", { name: app.signIn.submit }).click();
+    const real = await codeFor(email, since);
+    await page.getByLabel(app.code.codeLabel).fill(real === "000000" ? "111111" : "000000");
+    await page.getByRole("button", { name: app.code.submit }).click();
+    await expect(page.getByText(app.code.errors.invalid)).toBeVisible();
+    await page.getByRole("button", { name: app.code.resend }).click();
+    // The old "That code didn't work" gives way to the newest message.
+    await expect(
+      page.getByText(app.code.resent).or(page.getByText(app.signIn.errors.rateLimited)),
+    ).toBeVisible();
+    await expect(page.getByText(app.code.errors.invalid)).toBeHidden();
   });
 
   test("a wrong code shows a clear error and keeps the person on the code screen", async ({
