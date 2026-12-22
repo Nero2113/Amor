@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +32,7 @@ export function MixerPage({
   requests: initialRequests,
   actions,
   now,
+  early = null,
 }: {
   mixer: MixerSummary;
   classes: MixerClass[];
@@ -41,7 +43,10 @@ export function MixerPage({
   requests: SitRequest[];
   actions: MixerActions;
   now: string;
+  /** Amor Plus early access: when the general sale opens (if it hasn't yet), and whether I have Plus. */
+  early?: { until: string; plus: boolean } | null;
 }) {
+  const waiting = !!early && !early.plus && Date.parse(early.until) > Date.parse(now);
   const [classes, setClasses] = useState(initialClasses);
   const [ticket, setTicket] = useState(initialTicket);
   const [waitedLong, setWaitedLong] = useState(false);
@@ -161,6 +166,31 @@ export function MixerPage({
         !confirming &&
         !lateRefund && (
           <>
+            {early && Date.parse(early.until) > Date.parse(now) && (
+              <div
+                data-testid="early-access"
+                className="flex flex-col gap-1 rounded-[4px] bg-[#FFE7B8] px-4 py-3 text-ink shadow-[0_2px_8px_rgba(46,10,20,0.1)]"
+              >
+                <p className="text-label-l">
+                  {early.plus
+                    ? app.mixers.early.plusTitle
+                    : app.mixers.early.waitTitle.replace("{when}", lagosLabel(early.until))}
+                </p>
+                <p className="text-body-s">
+                  {early.plus
+                    ? app.mixers.early.plusBody.replace("{when}", lagosLabel(early.until))
+                    : app.mixers.early.waitBody}
+                </p>
+                {!early.plus && (
+                  <Link
+                    href="/plus?from=mixers"
+                    className="inline-flex min-h-11 items-center self-start text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+                  >
+                    {app.mixers.early.getPlus}
+                  </Link>
+                )}
+              </div>
+            )}
             <p className="text-body-m text-ink-muted">{M.lead}</p>
             <ul className="flex flex-col gap-4">
               {classes.map((c, i) => (
@@ -193,7 +223,7 @@ export function MixerPage({
                   )}
                   <ClassAction
                     c={c}
-                    busy={busy === c.id}
+                    busy={busy === c.id || waiting}
                     onBuy={async () => {
                       setBusy(c.id);
                       setError(undefined);

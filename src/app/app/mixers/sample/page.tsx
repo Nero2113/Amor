@@ -9,7 +9,13 @@ export const metadata: Metadata = { title: "Mixer preview", robots: { index: fal
 async function Body({
   searchParams,
 }: {
-  searchParams: Promise<{ paid?: string; as?: string; changed?: string }>;
+  searchParams: Promise<{
+    paid?: string;
+    as?: string;
+    changed?: string;
+    early?: string;
+    plus?: string;
+  }>;
 }) {
   await connection();
   const q = await searchParams;
@@ -19,6 +25,7 @@ async function Body({
       paid={typeof q.paid === "string" ? q.paid : null}
       vip={q.as === "vip"}
       changed={q.changed === "1"}
+      early={q.early === "1" ? { plus: q.plus === "1" } : null}
     />
   );
 }

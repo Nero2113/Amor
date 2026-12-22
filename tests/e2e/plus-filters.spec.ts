@@ -5,7 +5,9 @@ import app from "../../src/content/app.json";
 const APP = "http://app.localhost:3000";
 const F = app.discover.filters;
 
-test("Filters on Discover: free members see them as Amor Plus (preview)", async ({ page }, testInfo) => {
+test("Filters on Discover: free members see them as Amor Plus (preview)", async ({
+  page,
+}, testInfo) => {
   await page.goto(`${APP}/discover/sample`);
   const sheet = page.getByRole("dialog", { name: F.title });
   await expect(async () => {
@@ -13,7 +15,10 @@ test("Filters on Discover: free members see them as Amor Plus (preview)", async 
     await expect(sheet).toBeVisible({ timeout: 1000 });
   }).toPass();
   await expect(sheet.getByRole("checkbox", { name: F.verified })).toBeDisabled();
-  await expect(sheet.getByRole("link", { name: F.unlock })).toHaveAttribute("href", "/plus?from=filters");
+  await expect(sheet.getByRole("link", { name: F.unlock })).toHaveAttribute(
+    "href",
+    "/plus?from=filters",
+  );
   await page.screenshot({ path: `screenshots/plus-filters-free-${testInfo.project.name}.png` });
   const r = await new AxeBuilder({ page }).include("dialog[open]").analyze();
   expect(

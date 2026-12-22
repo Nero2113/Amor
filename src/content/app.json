@@ -1442,7 +1442,14 @@
     "back": "Back to What's on",
     "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do.",
     "about": "About the night",
-    "picture": "Picture {n} of {mixer}"
+    "picture": "Picture {n} of {mixer}",
+    "early": {
+      "waitTitle": "On sale to everyone {when}",
+      "waitBody": "Amor Plus members get 24 hours' early access to every new mixer.",
+      "getPlus": "Get early access with Amor Plus",
+      "plusTitle": "✨ Amor Plus early access",
+      "plusBody": "You can buy now. Everyone else can from {when}."
+    }
   },
   "plus": {
     "title": "Amor Plus",
