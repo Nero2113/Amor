@@ -65,9 +65,11 @@ export function PlanSheet({
     return () => clearTimeout(t);
   }, [open, query, matchId, actions]);
 
+  // Picking a spot moves on to the times (step by step).
   const choose = (s: Spot) => {
     setSpot(s);
     setError(undefined);
+    setTab("times");
   };
   const send = async () => {
     if (!spot) return setError(D.needSpot);
@@ -107,7 +109,7 @@ export function PlanSheet({
             aria-label={D.sheetTitle.replace("{name}", name)}
             className="mt-3 flex gap-2"
           >
-            {tabs.map((t) => (
+            {tabs.map((t, i) => (
               <button
                 key={t.id}
                 type="button"
@@ -121,6 +123,14 @@ export function PlanSheet({
                   tab === t.id ? "bg-ink-brand text-app" : "bg-surface text-ink",
                 )}
               >
+                <span
+                  className={cn(
+                    "mr-1.5 inline-grid size-5 place-items-center rounded-full text-label-s",
+                    tab === t.id ? "bg-app text-ink-brand" : "bg-ink-brand text-app",
+                  )}
+                >
+                  {i + 1}
+                </span>
                 {t.label}
                 {t.id === "times" && times.length > 0 && ` (${times.length})`}
               </button>
@@ -184,7 +194,18 @@ export function PlanSheet({
           )}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-dashed border-line bg-surface/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
-          {spot && <p className="mr-auto text-label-m text-ink">{spot.name}</p>}
+          <p
+            data-testid="plan-summary"
+            className="mr-auto flex flex-wrap gap-x-3 text-label-m text-ink"
+          >
+            <span>📍 {spot ? spot.name : D.summary.noSpot}</span>
+            <span>
+              🕒{" "}
+              {times.length
+                ? D.summary.times.replace("{n}", String(times.length))
+                : D.summary.noTimes}
+            </span>
+          </p>
           <FormError message={error} />
           <Button type="button" disabled={busy} onClick={() => void send()}>
             {D.send.replace("{name}", name)}

@@ -34,6 +34,7 @@ export function SpotMap({
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [project, setProject] = useState<((lat: number, lng: number) => Point) | null>(null);
   const [, redraw] = useState(0);
+  const mapRef = useRef<import("maplibre-gl").Map | null>(null);
 
   const bounds = useMemo(() => {
     const all = [...spots.map((s) => [s.lat, s.lng]), ...areas.map((a) => [a.lat, a.lng])];
@@ -51,7 +52,12 @@ export function SpotMap({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    // The map is made while the plan sheet is still opening (no size yet): whenever its box
+    // changes size, tell the map, or it stays blank.
+    const ro = new ResizeObserver(() => {
+      setSize({ w: el.clientWidth, h: el.clientHeight });
+      mapRef.current?.resize();
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -77,6 +83,8 @@ export function SpotMap({
           pitchWithRotate: false,
         });
         const m = map;
+        mapRef.current = m;
+        m.on("load", () => m.resize());
         const tick = () => redraw((n) => n + 1);
         m.on("move", tick);
         m.on("resize", tick);
@@ -85,6 +93,7 @@ export function SpotMap({
       .catch(() => {}); // no WebGL: the drawn pins below still work
     return () => {
       gone = true;
+      mapRef.current = null;
       map?.remove();
     };
   }, [bounds]);
@@ -106,6 +115,7 @@ export function SpotMap({
     <figure className="flex flex-col gap-2">
       <div
         ref={box}
+        data-testid="spot-map"
         className="relative h-[min(60dvh,26rem)] overflow-hidden rounded-[6px] border-2 border-dashed border-line bg-[#FBE3D6] shadow-inner"
       >
         <div ref={canvas} className="absolute inset-0" aria-hidden="true" />

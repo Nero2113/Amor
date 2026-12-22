@@ -1194,6 +1194,11 @@
       "proposedTheirs": "Your turn: pick a time",
       "set": "✓ Set",
       "show": "Show the date"
+    },
+    "summary": {
+      "noSpot": "Pick a spot",
+      "noTimes": "Pick up to 3 times",
+      "times": "{n} time(s)"
     }
   },
   "venues": {

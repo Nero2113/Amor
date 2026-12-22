@@ -125,9 +125,14 @@ test("the map shows date spots only, and your neighbourhoods (preview)", async (
   // Only spots carry a position: never a person.
   expect(await page.locator("[data-lat]").count()).toBe(7);
   await expect(sheet.getByText(/OpenStreetMap/)).toBeVisible();
-  await pins.first().click();
-  await expect(pins.first()).toHaveAttribute("aria-pressed", "true");
   await page.screenshot({ path: `screenshots/spot-map-${testInfo.project.name}.png` });
+  // Tapping a pin picks that spot and moves on to the times (step by step).
+  await pins.first().click();
+  await expect(sheet.getByRole("tab", { name: new RegExp(T.tabs.times) })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(sheet.getByTestId("plan-summary")).not.toContainText(T.summary.noSpot);
 });
 
 test("Home safe? after the date: Yes, or I need help with emergency numbers (preview)", async ({
