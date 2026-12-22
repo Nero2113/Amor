@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import { DoodleWave } from "@/components/ui/PageTransition";
+import { THEME_SCRIPT } from "@/components/ui/theme";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no requests to Google from users' phones.
@@ -26,7 +27,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={nunito.variable}>
+    <html lang="en" className={nunito.variable} data-theme="light" suppressHydrationWarning>
+      <head>
+        {/* Appearance (Settings) before the first paint: no light flash in dark mode. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         {children}
         <DoodleWave />

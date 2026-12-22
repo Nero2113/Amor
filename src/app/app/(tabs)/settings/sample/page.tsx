@@ -10,6 +10,7 @@ import {
   PauseCard,
 } from "@/components/settings/SettingsCards";
 import { PushCard } from "@/components/settings/PushCard";
+import { AppearanceCard } from "@/components/settings/AppearanceCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 
@@ -26,6 +27,7 @@ export default function SettingsPreviewPage() {
       <div className="flex flex-col gap-7">
         <PauseCard paused={false} index={0} />
         <PushCard />
+        <AppearanceCard />
         <NotificationsCard
           values={{
             matches: true,

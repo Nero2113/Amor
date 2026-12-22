@@ -393,6 +393,13 @@
       "label": "Read receipts",
       "body": "Blue ✓✓ ticks show when someone has read your message. If you turn this off, you won't see theirs either.",
       "failed": "We couldn't save that just now. Try again."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "body": "Choose how Amor looks on this device.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match my phone"
     }
   },
   "discover": {

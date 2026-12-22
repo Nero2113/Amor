@@ -16,6 +16,7 @@ import {
 } from "@/components/settings/SettingsCards";
 import { BlockedCard } from "@/components/settings/BlockedCard";
 import { PushCard } from "@/components/settings/PushCard";
+import { AppearanceCard } from "@/components/settings/AppearanceCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { signOut } from "@/lib/auth/actions";
@@ -85,6 +86,7 @@ async function Body() {
         <>
           <PauseCard paused={settings.status === "paused"} index={0} />
           <PushCard />
+          <AppearanceCard />
           <NotificationsCard values={settings.notifications} index={1} />
           <ReadReceiptsCard on={settings.readReceipts} index={2} />
           <BlockedCard people={blocked} index={2} />
