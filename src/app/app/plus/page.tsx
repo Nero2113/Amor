@@ -42,7 +42,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ paid?: string }>
   );
 }
 
-/** Design: Amor Plus (₦6,000 a month): your Plus, and the two ways to pay. */
+/** Design: Amor Plus (₦20,000 a month): your Plus, and the two ways to pay. */
 export default function Page({ searchParams }: PageProps<"/app/plus">) {
   return (
     <Suspense>

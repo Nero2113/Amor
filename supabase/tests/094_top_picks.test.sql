@@ -50,7 +50,7 @@ select set_config('amor.now', '2026-12-03 08:00:00+01', true);  -- Thursday
 select ok(exists (select 1 from public.my_top_picks() where id not in (select id from first_set)),
   'a new set the next day');
 select set_config('amor.now', '2026-12-04 08:00:00+01', true);  -- Friday
-select is((select count(*)::int from public.my_top_picks()), 10, '10 picks on a Friday');
+select is((select count(*)::int from public.my_top_picks()), 5, 'Friday: still 5 free (the date night extras are Amor Plus since 2026-12-22)');
 select throws_ok($$ select * from public.top_picks $$, '42501', null, 'members can''t read the picks table');
 reset role;
 

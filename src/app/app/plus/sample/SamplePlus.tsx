@@ -17,7 +17,7 @@ export function SamplePlus({
   return (
     <PlusPage
       status={samplePlus(now, as)}
-      offer={{ priceKobo: 600000, amountKobo: 619290 }}
+      offer={{ priceKobo: 2000000, amountKobo: 2040610 }}
       paidRef={paid}
       actions={actions}
     />

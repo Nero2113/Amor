@@ -32,8 +32,8 @@ select pg_temp.as_user(pg_temp.u('a1'));
 insert into kv select 'a1', reference from public.start_plus_checkout(false);
 select throws_ok($$ select * from public.start_plus_checkout(false) $$, 'P0001', null, 'one Plus checkout at a time');
 reset role;
-select is((select amount_kobo from public.payments where reference = pg_temp.v('a1')), public.checkout_amount(600000),
-  'Plus costs ₦6,000 plus Paystack''s fee');
+select is((select amount_kobo from public.payments where reference = pg_temp.v('a1')), public.checkout_amount(2000000),
+  'Plus costs ₦20,000 plus Paystack''s fee');
 select is(pg_temp.pay('a1', 'charge.success:1'), 'issued', 'Paystack''s confirmation starts Plus');
 select is(pg_temp.pay('a1', 'reconcile:a1'), 'duplicate', 'the same payment again changes nothing');
 select pg_temp.as_user(pg_temp.u('a1'));

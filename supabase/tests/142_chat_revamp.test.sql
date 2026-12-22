@@ -11,6 +11,8 @@ select pg_temp.u(n), initcap(n), '1995-01-01', case when n = 'a1' then 'woman' e
        case when n = 'a1' then '{men}'::text[] else '{women}'::text[] end, 'lagos', 'active'
   from unnest(array['a1','b1','c1']) n;
 insert into public.matches (id, user_a, user_b) values (pg_temp.u('f1'), pg_temp.u('a1'), pg_temp.u('b1')), (pg_temp.u('f2'), pg_temp.u('a1'), pg_temp.u('c1'));
+-- Ada has Amor Plus: read ticks are a Plus perk (2026-12-22, see 146).
+insert into public.plus_memberships (user_id, ends_at) values (pg_temp.u('a1'), now() + interval '30 days');
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', true);

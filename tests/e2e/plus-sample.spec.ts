@@ -17,7 +17,7 @@ test("Amor Plus: the price with Paystack's fee, two ways to pay (preview)", asyn
   await page.goto(`${APP}/plus/sample`);
   await expect(page.getByRole("heading", { level: 1, name: P.title })).toBeVisible();
   await expect(page.getByTestId("plus-price")).toHaveText(
-    P.price.replace("{price}", "₦6,000").replace("{fee}", "₦192.90"),
+    P.price.replace("{price}", "₦20,000").replace("{fee}", "₦406.10"),
   );
   await expect(page.getByRole("button", { name: P.auto })).toBeVisible();
   await expect(page.getByRole("button", { name: P.once })).toBeVisible();

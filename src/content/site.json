@@ -161,11 +161,16 @@
     },
     "plus": {
       "title": "Amor Plus",
-      "price": "₦6,000/month",
+      "price": "₦20,000/month",
       "items": [
         "See everyone who liked you",
-        "5 Super Likes a week",
-        "1 Boost a week",
+        "Unlimited likes and rewinds",
+        "Read ticks: see when they've read it",
+        "Extend a match by 24 hours",
+        "Incognito: only people you like see you",
+        "More filters and 10 Top Picks a day",
+        "5 Super Likes and 1 Boost a week",
+        "Early access to mixer tickets",
         "Cancel anytime"
       ]
     }
@@ -328,7 +333,7 @@
         },
         {
           "q": "Is Amor free?",
-          "a": "Yes. Discovering, liking, chatting, verification and every safety tool are free. Amor Plus (₦6,000/month) adds extras like seeing everyone who liked you."
+          "a": "Yes. Discovering, liking, chatting, verification and every safety tool are free. Amor Plus (₦20,000/month) adds extras like seeing everyone who liked you."
         },
         {
           "q": "Which cities is Amor in?",
@@ -436,7 +441,7 @@
         },
         {
           "title": "Paid features",
-          "body": "Amor Plus costs ₦6,000 a month plus Paystack's fee, shown as its own line before you pay. You can renew automatically by card or pay for one month at a time; cancel anytime and Plus lasts until the end of the month you paid for. Mixer tickets are priced per mixer. Refunds are explained in our refund policy. Safety tools are never paid."
+          "body": "Amor Plus costs ₦20,000 a month plus Paystack's fee, shown as its own line before you pay. You can renew automatically by card or pay for one month at a time; cancel anytime and Plus lasts until the end of the month you paid for. Mixer tickets are priced per mixer. Refunds are explained in our refund policy. Safety tools are never paid."
         },
         {
           "title": "Your content",
