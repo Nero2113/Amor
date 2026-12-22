@@ -30,7 +30,7 @@ One Vercel project serves both the website and the app (they're told apart by ad
 
 1. [x] (done by Claude 2026-12-22 through the Vercel connector: project `amor`, Node 22, functions in Dublin, Vercel login wall off) **vercel.com → Add New → Project → Import** `Nero2113/Amor`. Framework: Next.js (found automatically;
    `vercel.json` sets pnpm and the build). Don't deploy yet: open **Environment Variables** first.
-2. [x] (public ones and addresses done by Claude; **owner: add the three secrets** `SUPABASE_SERVICE_ROLE_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` as Sensitive, Production + Preview, copied from Netlify, then Redeploy) **Environment Variables** (Production and Preview): the same values as on Netlify (Netlify → the app
+2. [x] (done by Claude 2026-12-22 at the owner's request: public ones, addresses and the three secrets, Sensitive; `CRON_SECRET` is new, not Netlify's) **Environment Variables** (Production and Preview): the same values as on Netlify (Netlify → the app
    site → Site configuration → Environment variables shows them), except the four addresses:
    - `SITE_HOST` = `amor-ng.vercel.app` · `APP_HOST` = `amor2113.vercel.app`
    - `NEXT_PUBLIC_SITE_URL` = `https://amor-ng.vercel.app` · `NEXT_PUBLIC_APP_URL` = `https://amor2113.vercel.app`
@@ -38,12 +38,12 @@ One Vercel project serves both the website and the app (they're told apart by ad
    - `CRON_SECRET` (sensitive), `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
      (sensitive), `VAPID_SUBJECT`, `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (sensitive)
    (If `amor-ng` / `amor2113` are taken on vercel.app, pick other names and use them everywhere here.)
-3. [x] Builds come from `launch-prep` (Vercel treats it as production). The two addresses were pointed at the first build by hand. **Owner, once:** Vercel → amor → Settings → Domains → for `amor-ng.vercel.app` and `amor2113.vercel.app` choose Edit → Connect to an environment → **Production** (remove the Git branch), so every later push updates them by itself.
+3. [x] Builds from `launch-prep` are Vercel preview builds (Vercel's production branch is `main`); both addresses are linked to `launch-prep`, so every push updates them by itself (checked 2026-12-22).
 4. [x] **Settings → Domains → Add**: `amor-ng.vercel.app` and `amor2113.vercel.app` (both to Production).
 5. [x] (done 2026-12-22: 18 migrations applied and checked, sign-in pointed at amor2113.vercel.app) **Live database** (Claude, with your OK): apply every migration since 2026-12-21 (the January batch,
    `20261221000002` … `20261222000015`), then point Supabase's sign-in settings at the new app address
    (`scripts/supabase-cloud.mjs auth` with `NEXT_PUBLIC_APP_URL=https://amor2113.vercel.app`).
-6. [ ] **Timed jobs** (owner, Supabase → SQL Editor, once; paste your own CRON_SECRET, never in chat):
+6. [x] (done by Claude 2026-12-22; first runs answered 200 at 20:45 UTC) **Timed jobs** (owner, Supabase → SQL Editor, once; paste your own CRON_SECRET, never in chat):
    `select vault.create_secret('https://amor2113.vercel.app', 'amor_app_url');`
    `select vault.create_secret('<the CRON_SECRET value>', 'amor_cron_secret');`
    Supabase → Integrations → Cron shows the seven `amor-…` jobs and each run.
