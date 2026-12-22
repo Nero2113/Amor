@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { purgeExpiredMedia } from "@/lib/studio/storage";
 import { createServerClient } from "@/lib/supabase/server";
 import { applicationProblem, cleanApplication } from "./application";
 import type { Application, EventFields, OrgEvent, OrganiserStatus } from "./types";
@@ -109,7 +111,11 @@ export async function cancelEventAction(id: string): Promise<{ ok?: true; error?
   if (!UUID.test(id)) return { error: O.failed };
   const supabase = await signedIn();
   const { error } = await supabase.rpc("organiser_cancel_event", { p_event: id });
-  return error ? { error: O.failed } : { ok: true };
+  if (error) return { error: O.failed };
+  // A cancelled event's poster and trailer go at once.
+  const admin = createAdminClient();
+  if (admin) await purgeExpiredMedia(admin);
+  return { ok: true };
 }
 
 export async function newCodeAction(id: string): Promise<{ code?: string; error?: string }> {

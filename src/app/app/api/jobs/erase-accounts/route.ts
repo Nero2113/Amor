@@ -1,5 +1,6 @@
 import { jobAllowed } from "@/lib/jobs/secret";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { purgeExpiredMedia } from "@/lib/studio/storage";
 
 /**
  * Daily job: erase accounts whose 14-day undo window has passed (NDPA right to erasure).
@@ -7,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * deletes the member's photo, voice-intro and chat voice-note files through the Storage API, then erases the
  * account in the database (which keeps only a banned person's NIN hash).
  */
-const BUCKETS = ["photos", "voice"] as const;
+const BUCKETS = ["photos", "voice", "event-media"] as const;
 
 export async function POST(request: Request) {
   if (!jobAllowed(request.headers.get("authorization"), process.env.CRON_SECRET))
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
     console.error(`erase job: could not list accounts (${error.code})`);
     return Response.json({ error: "could not list accounts" }, { status: 500 });
   }
+  // Event posters and trailers: 30 days after the event, or once it's cancelled.
+  const media = await purgeExpiredMedia(admin);
   const ids = (due ?? []).map((r: { id: string }) => r.id);
   const failed: string[] = [];
   for (const id of ids) {
@@ -28,6 +31,8 @@ export async function POST(request: Request) {
         const { data: files, error: listError } = await admin.storage
           .from(bucket)
           .list(id, { limit: 1000 });
+        // Before the event-media store exists (it comes with a database update), it holds nothing.
+        if (listError && /not found/i.test(listError.message) && bucket === "event-media") continue;
         if (listError) throw new Error(`list ${bucket}: ${listError.message}`);
         if (files?.length) {
           const { error: rmError } = await admin.storage
@@ -56,5 +61,5 @@ export async function POST(request: Request) {
       failed.push(id);
     }
   }
-  return Response.json({ erased: ids.length - failed.length, failed: failed.length });
+  return Response.json({ erased: ids.length - failed.length, failed: failed.length, media });
 }

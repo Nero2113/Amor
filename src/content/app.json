@@ -1620,6 +1620,14 @@
       "reason": "Reason: {reason}",
       "open": "Open Organiser Studio",
       "gotIt": "Got it"
+    },
+    "media": {
+      "posterTooBig": "That poster is over 10 MB. Try a smaller image.",
+      "posterNotPhoto": "That file isn't an image we can use. Try a JPG, PNG, HEIC or WebP.",
+      "posterTooSmall": "That poster is too small. Use one at least 600 pixels wide.",
+      "trailerTooBig": "That trailer is over 40 MB. Try a shorter one, or export it at a lower quality.",
+      "trailerTooLong": "Trailers can be up to 30 seconds. Trim it and try again.",
+      "failed": "That didn't upload. Check your connection and try again."
     }
   }
 }

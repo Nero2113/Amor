@@ -53,9 +53,12 @@ export type VideoInfo = {
 };
 
 /** Is this a clip we can show? Throws VideoError with words for the member if not. */
-export function inspectVideo(buf: Uint8Array, opts: { maxSeconds?: number } = {}): VideoInfo {
+export function inspectVideo(
+  buf: Uint8Array,
+  opts: { maxSeconds?: number; maxBytes?: number } = {},
+): VideoInfo {
   const maxSeconds = opts.maxSeconds ?? MAX_VIDEO_SECONDS;
-  if (buf.length > MAX_VIDEO_BYTES) throw new VideoError(P.videoTooBig);
+  if (buf.length > (opts.maxBytes ?? MAX_VIDEO_BYTES)) throw new VideoError(P.videoTooBig);
   const top = boxes(buf, 0, buf.length);
   const ftyp = top[0]?.type === "ftyp" ? top[0] : undefined;
   const moov = top.find((b) => b.type === "moov");
