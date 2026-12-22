@@ -9,7 +9,9 @@ import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import type { EventCard, EventsActions } from "@/lib/events/types";
 import { naira, type MixerSummary } from "@/lib/mixers/types";
+import { priceLabel } from "@/lib/events/format";
 import { CheckInForm } from "./CheckIn";
+import { EventView } from "./EventView";
 
 const E = app.events;
 const TILT = ["-rotate-1", "rotate-1", "-rotate-[0.5deg]"];
@@ -32,6 +34,7 @@ export function WhatsOn({
   embedded?: boolean;
 }) {
   const [checking, setChecking] = useState(false);
+  const [open, setOpen] = useState<EventCard | null>(null);
   return (
     <div className="flex w-full max-w-[44rem] flex-col gap-5">
       {embedded ? (
@@ -104,6 +107,11 @@ export function WhatsOn({
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
                 <p className="text-label-l text-ink">{e.name}</p>
+                {priceLabel(e.priceNaira) && (
+                  <p className="w-fit rounded-full bg-[#FFE7B8] px-2 text-label-s text-ink">
+                    {priceLabel(e.priceNaira)}
+                  </p>
+                )}
                 <p className="text-body-s text-ink-muted">
                   {e.venue} · {e.area}
                 </p>
@@ -111,7 +119,9 @@ export function WhatsOn({
                 <p className="text-body-s text-ink-muted">
                   {E.by.replace("{organiser}", e.organiser)}
                 </p>
-                {e.description && <p className="text-body-s text-ink">{e.description}</p>}
+                {e.description && (
+                  <p className="line-clamp-2 text-body-s text-ink">{e.description}</p>
+                )}
                 <div className="mt-1 flex flex-wrap items-center gap-3">
                   <a
                     href={e.link}
@@ -121,6 +131,14 @@ export function WhatsOn({
                   >
                     {E.info} <span aria-hidden="true">&nbsp;↗</span>
                   </a>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    aria-label={E.moreLabel.replace("{name}", e.name)}
+                    onClick={() => setOpen(e)}
+                  >
+                    {E.more}
+                  </Button>
                   {e.canCheckIn && (
                     <Button type="button" variant="gold" onClick={() => setChecking(true)}>
                       {E.checkIn}
@@ -128,10 +146,25 @@ export function WhatsOn({
                   )}
                 </div>
               </div>
+              {e.posterUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- short-lived signed link from private storage
+                <img
+                  src={e.posterUrl}
+                  alt={app.studio.form.poster}
+                  className="aspect-[4/5] w-24 shrink-0 self-start object-cover sm:w-32"
+                />
+              )}
             </li>
           ))}
         </ul>
       )}
+      <Sheet open={!!open} onClose={() => setOpen(null)} label={open?.name ?? E.more}>
+        <div className="flex flex-col gap-3 px-5 pt-12 pb-6">
+          {open && (
+            <EventView e={{ ...open, organiser: E.by.replace("{organiser}", open.organiser) }} />
+          )}
+        </div>
+      </Sheet>
       <Sheet open={checking} onClose={() => setChecking(false)} label={E.checkInTitle}>
         <div className="flex flex-col gap-3 px-5 pt-12 pb-6">
           <h2 className="text-heading-m text-ink">{E.checkInTitle}</h2>

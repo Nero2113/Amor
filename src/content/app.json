@@ -1425,7 +1425,9 @@
     "link": "Events in {city}",
     "linkBody": "See what's on and meet people where you already go.",
     "bothAt": "You were both at {event}",
-    "mixerFrom": "Tickets from {price}"
+    "mixerFrom": "Tickets from {price}",
+    "more": "See details",
+    "moreLabel": "See details: {name}"
   },
   "mixers": {
     "badge": "Amor Mixer",

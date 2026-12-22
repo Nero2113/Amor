@@ -6,6 +6,21 @@ import type { EventCard, EventsActions } from "@/lib/events/types";
 import { sampleCheckIn } from "@/components/events/sample";
 import { sampleMixer } from "@/components/mixers/sample";
 
+// A made-up poster (a gradient, never a real person).
+const POSTER =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#6B1D2F"/><stop offset="1" stop-color="#FF6B4A"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><text x="30" y="430" font-size="48" font-family="sans-serif" fill="#FFD66B">AFROBEATS</text><text x="30" y="475" font-size="28" font-family="sans-serif" fill="#fff">NIGHT · VI</text></svg>',
+  );
+const plain = {
+  dressCode: null,
+  ageMin: null,
+  ageMax: null,
+  capacity: null,
+  posterUrl: null,
+  trailerUrl: null,
+};
+
 /** Design preview: made-up Lagos events; the code K7MQ3P checks in. Nothing is saved. */
 export function SampleWhatsOn({ now, embedded }: { now: string; embedded?: boolean }) {
   const events = useMemo<EventCard[]>(() => {
@@ -24,6 +39,14 @@ export function SampleWhatsOn({ now, embedded }: { now: string; embedded?: boole
         description: "Dance all night to the best of Afrobeats.",
         organiser: "Lagos Vibes",
         canCheckIn: true,
+        category: "party",
+        priceNaira: 5000,
+        dressCode: "All white",
+        ageMin: 21,
+        ageMax: 35,
+        capacity: 200,
+        posterUrl: POSTER,
+        trailerUrl: "/samples/none.mp4",
       },
       {
         id: "e2",
@@ -36,6 +59,9 @@ export function SampleWhatsOn({ now, embedded }: { now: string; embedded?: boole
         description: null,
         organiser: "Art Lovers Lagos",
         canCheckIn: false,
+        category: "other",
+        priceNaira: 0,
+        ...plain,
       },
       {
         id: "e3",
@@ -48,6 +74,9 @@ export function SampleWhatsOn({ now, embedded }: { now: string; embedded?: boole
         description: "Live jazz and small chops.",
         organiser: "Island Jazz Club",
         canCheckIn: false,
+        category: "brunch",
+        priceNaira: null,
+        ...plain,
       },
     ];
   }, [now]);
