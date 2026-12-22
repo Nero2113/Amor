@@ -40,3 +40,18 @@ test("the prompts step explains what prompts are for (preview)", async ({ page }
   await expect(why).toBeVisible();
   for (const line of P.why.points) await expect(why).toContainText(line);
 });
+
+test("after a match, the new chat opens with their prompts ready to reply to (preview)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/chats/sample-new?start=1`);
+  const sheet = page.getByRole("dialog", { name: PR.title.replace("{name}", "Chioma") });
+  await expect(sheet).toBeVisible();
+  await sheet
+    .getByRole("button", {
+      name: PR.reply.replace("{question}", "My perfect Lagos Saturday looks like…"),
+    })
+    .click();
+  await expect(page.getByTestId("replying")).toContainText("My perfect Lagos Saturday looks like…");
+  await expect(page.getByLabel(C.messageLabel.replace("{name}", "Chioma"))).toBeFocused();
+});

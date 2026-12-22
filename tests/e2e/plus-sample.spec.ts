@@ -80,6 +80,11 @@ test("Likes you with Plus: everyone, Like back or Pass (preview)", async ({ page
     .getByRole("button", { name: P.likes.likeBack.replace("{name}", "Bisi") })
     .click();
   await expect(likes.getByText(P.likes.matched)).toBeVisible();
+  // Straight into the new chat, with their prompts ready.
+  await expect(likes.getByRole("link", { name: app.discover.match.sayHi })).toHaveAttribute(
+    "href",
+    "/chats/sample-match?start=1",
+  );
   await likes
     .getByTestId("liker")
     .filter({ hasText: "Kemi" })

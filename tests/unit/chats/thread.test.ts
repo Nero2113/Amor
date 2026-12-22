@@ -102,3 +102,12 @@ describe("the chat list's last-message line", () => {
     expect(listPreview({ kind: "video", deleted: true })).toBe("This message was deleted");
   });
 });
+
+describe("where a match leads", () => {
+  it("straight into the new chat, ready to reply to a prompt", async () => {
+    const { matchChatPath } = await import("@/lib/chats/thread");
+    expect(matchChatPath("11111111-1111-4111-8111-111111111111")).toBe(
+      "/chats/11111111-1111-4111-8111-111111111111?start=1",
+    );
+  });
+});

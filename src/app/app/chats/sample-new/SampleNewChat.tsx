@@ -6,7 +6,7 @@ import { openers } from "@/lib/chats/openers";
 import type { ChatActions } from "@/lib/chats/types";
 
 /** Design preview: nothing is sent anywhere. */
-export function SampleNewChat({ now }: { now?: string } = {}) {
+export function SampleNewChat({ now, start = false }: { now?: string; start?: boolean } = {}) {
   const actions = useMemo<ChatActions>(
     () => ({
       sendText: async (_m, body) => ({
@@ -23,19 +23,14 @@ export function SampleNewChat({ now }: { now?: string } = {}) {
     }),
     [],
   );
-  const ideas = openers({
-    name: "Chioma",
-    area: "Yaba",
-    sameArea: true,
-    hasVoice: true,
-    prompts: [
-      {
-        question: "My perfect Lagos Saturday looks like…",
-        answer: "Beach in the morning, owambe at night.",
-      },
-      { question: "Jollof, fried rice or ofada?", answer: "Party jollof. No contest." },
-    ],
-  });
+  const prompts = [
+    {
+      question: "My perfect Lagos Saturday looks like…",
+      answer: "Beach in the morning, owambe at night.",
+    },
+    { question: "Jollof, fried rice or ofada?", answer: "Party jollof. No contest." },
+  ];
+  const ideas = openers({ name: "Chioma", area: "Yaba", sameArea: true, hasVoice: true, prompts });
   return (
     <ChatThread
       matchId="sample-new"
@@ -55,6 +50,8 @@ export function SampleNewChat({ now }: { now?: string } = {}) {
       live={false}
       ideas={ideas}
       now={now}
+      prompts={prompts}
+      startWithPrompts={start}
     />
   );
 }

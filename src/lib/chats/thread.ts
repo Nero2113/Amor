@@ -76,3 +76,7 @@ export function listPreview(last: {
     ...(last.body ? { body: last.body } : {}),
   });
 }
+
+/** Where a new match leads (the match moment, the match notification): straight into the
+ *  chat, with their prompts open to reply to. */
+export const matchChatPath = (matchId: string) => `/chats/${matchId}?start=1`;

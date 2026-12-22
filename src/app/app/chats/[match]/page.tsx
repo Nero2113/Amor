@@ -18,9 +18,11 @@ async function Thread({
   searchParams,
 }: {
   params: Promise<{ match: string }>;
-  searchParams: Promise<{ plan?: string }>;
+  searchParams: Promise<{ plan?: string; start?: string }>;
 }) {
-  const openPlan = (await searchParams).plan === "1";
+  const q = await searchParams;
+  const openPlan = q.plan === "1";
+  const startWithPrompts = q.start === "1";
   await connection();
   const { match } = await params;
   if (!UUID.test(match)) notFound();
@@ -103,6 +105,7 @@ async function Thread({
       apart={apart}
       openPlan={openPlan}
       prompts={prompts}
+      startWithPrompts={startWithPrompts}
       initialExtras={extras}
     />
   );
@@ -111,7 +114,10 @@ async function Thread({
 export default function Page({ params, searchParams }: PageProps<"/app/chats/[match]">) {
   return (
     <Suspense>
-      <Thread params={params} searchParams={searchParams as Promise<{ plan?: string }>} />
+      <Thread
+        params={params}
+        searchParams={searchParams as Promise<{ plan?: string; start?: string }>}
+      />
     </Suspense>
   );
 }

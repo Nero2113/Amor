@@ -1,5 +1,6 @@
 "use server";
 
+import { matchChatPath } from "@/lib/chats/thread";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
@@ -71,7 +72,8 @@ async function sendLike(
     await notify(id, "match", {
       title: app.push.match.title,
       body: app.push.match.body.replace("{name}", me?.first_name ?? "Someone"),
-      url: "/discover",
+      // Straight into the new chat, with the liker's prompts ready to reply to.
+      url: matchChatPath(r.match_id),
     });
     return { matched: { matchId: r.match_id } };
   }

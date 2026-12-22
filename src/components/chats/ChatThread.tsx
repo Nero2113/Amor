@@ -103,6 +103,7 @@ export function ChatThread({
   openPlan = false,
   initialExtras,
   prompts = [],
+  startWithPrompts = false,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -136,6 +137,8 @@ export function ChatThread({
   initialExtras?: { reactions: Reaction[]; theirs: Ticks };
   /** Their prompts, to reply to one in the chat. */
   prompts?: PromptQuote[];
+  /** Just matched: open their prompts at once (if nobody has written yet). */
+  startWithPrompts?: boolean;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -148,7 +151,9 @@ export function ChatThread({
   const [recording, setRecording] = useState(false);
   const [replyTo, setReplyToMessage] = useState<ChatMessage | null>(null);
   const [replyPrompt, setReplyPromptState] = useState<PromptQuote | null>(null);
-  const [showPrompts, setShowPrompts] = useState(false);
+  const [showPrompts, setShowPrompts] = useState(
+    startWithPrompts && initial.length === 0 && prompts.length > 0,
+  );
   // A reply is to one message or to one of their prompts, never both.
   const setReplyTo = (m: ChatMessage | null) => {
     setReplyToMessage(m);
