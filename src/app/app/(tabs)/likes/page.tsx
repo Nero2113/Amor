@@ -15,6 +15,9 @@ import { loadLikesYou } from "@/lib/discover/deck";
 import { likeBackAction, passLikerAction } from "@/lib/plus/actions";
 import { loadLikesCount, loadPlus } from "@/lib/plus/data";
 import type { Liker } from "@/lib/plus/types";
+import { LikesTabs } from "@/components/likes/LikesTabs";
+import { SentLikes } from "@/components/likes/SentLikes";
+import { loadSentLikes, type SentLike } from "@/lib/likes/sent";
 import { createServerClient } from "@/lib/supabase/server";
 
 const tab = NAV_ITEMS.find((t) => t.href === "/likes")!;
@@ -46,6 +49,21 @@ async function LikesYouSection() {
       actions={{ likeBack: likeBackAction, pass: passLikerAction }}
     />
   );
+}
+
+/** Sent: people you've liked who haven't liked you back yet (free for everyone). */
+async function SentSection() {
+  await connection();
+  let people: SentLike[] = [];
+  let failed = false;
+  try {
+    people = await loadSentLikes(await createServerClient());
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e);
+    failed = true;
+  }
+  return <SentLikes people={people} failed={failed} />;
 }
 
 async function Matches() {
@@ -125,11 +143,20 @@ export default function Page() {
         <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{L.title}</h1>
         <p className="mt-1 text-body-m text-ink-muted">{L.body}</p>
       </div>
-      <Suspense>
-        <CityGate compact>
-          <LikesYouSection />
-        </CityGate>
-      </Suspense>
+      <LikesTabs
+        you={
+          <Suspense>
+            <CityGate compact>
+              <LikesYouSection />
+            </CityGate>
+          </Suspense>
+        }
+        sent={
+          <Suspense>
+            <SentSection />
+          </Suspense>
+        }
+      />
       <section aria-labelledby="matches-title" className="flex flex-col gap-4">
         <h2 id="matches-title" className="text-heading-m text-ink">
           {L.matchesTitle}

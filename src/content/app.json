@@ -503,7 +503,14 @@
     "matched": "Matched {when}",
     "open": "Open {name}'s profile",
     "left": "{time} to say hi",
-    "matchesTitle": "Your matches"
+    "matchesTitle": "Your matches",
+    "tabYou": "Likes you",
+    "tabSent": "Sent",
+    "sentLead": "People you've liked who haven't liked you back yet.",
+    "sentEmpty": "No likes waiting. Head to Discover and like someone you'd want to meet.",
+    "sentSuper": "⭐ Super Like",
+    "sentNote": "Your note: {note}",
+    "sentFailed": "We couldn't load this just now. Try again in a moment."
   },
   "safety": {
     "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
