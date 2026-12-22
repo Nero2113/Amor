@@ -94,6 +94,43 @@ const SAMPLE_PICKS: DeckCard[] = [
 
 /** `?night=140` shows the date-night banner as on a Friday evening (`?night=0`: a quiet one). */
 /** `?plus=1`: an Amor Plus member's strip (Super Likes left this week, Boost). */
+/** `?matched=Tolu`: a match Tolu completed while you were away (the quiet strip). */
+async function Deck({ searchParams }: { searchParams: Promise<{ matched?: string }> }) {
+  const { matched } = await searchParams;
+  const name = matched?.replace(/[^\p{L} '-]/gu, "").slice(0, 20);
+  return (
+    <SampleDeck
+      cards={SAMPLE_CARDS}
+      picks={SAMPLE_PICKS}
+      me={{
+        url: "/samples/lagoon-wide.jpg",
+        width: 1600,
+        height: 900,
+        crop: { x: 0.5, y: 0.5, zoom: 1 },
+      }}
+      waiting={
+        name
+          ? [
+              {
+                matchId: "sample-new",
+                person: {
+                  id: "sample",
+                  name,
+                  photo: {
+                    url: "/samples/palm-tall.jpg",
+                    width: 800,
+                    height: 1400,
+                    crop: { x: 0.5, y: 0.4, zoom: 1 },
+                  },
+                },
+              },
+            ]
+          : []
+      }
+    />
+  );
+}
+
 async function Lowered({ searchParams }: { searchParams: Promise<{ lowered?: string }> }) {
   const { lowered } = await searchParams;
   return <DealbreakerNote count={Number(lowered ?? 0) || 0} />;
@@ -165,16 +202,9 @@ export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/di
           <Suspense>
             <Lowered searchParams={searchParams} />
           </Suspense>
-          <SampleDeck
-            cards={SAMPLE_CARDS}
-            picks={SAMPLE_PICKS}
-            me={{
-              url: "/samples/lagoon-wide.jpg",
-              width: 1600,
-              height: 900,
-              crop: { x: 0.5, y: 0.5, zoom: 1 },
-            }}
-          />
+          <Suspense>
+            <Deck searchParams={searchParams} />
+          </Suspense>
         </Body>
       </Suspense>
     </div>

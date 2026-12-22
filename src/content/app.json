@@ -465,6 +465,12 @@
       "one": "Your dealbreakers moved 1 person to the back of your deck.",
       "many": "Your dealbreakers moved {n} people to the back of your deck.",
       "edit": "Review dealbreakers"
+    },
+    "newMatches": {
+      "title": "New matches",
+      "one": "You matched with {name} 💞",
+      "sayHi": "Say hi to {name}",
+      "later": "Hide {name} for now"
     }
   },
   "photos": {
@@ -1492,6 +1498,7 @@
     "pause": "Pause clip"
   },
   "nav": {
-    "back": "Back"
+    "back": "Back",
+    "newInChats": "(new)"
   }
 }

@@ -2,14 +2,39 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import app from "@/content/app.json";
 import { usePathname } from "next/navigation";
 import { toPublicAppPath } from "@/lib/routing/host";
 import { cn } from "./cn";
 import { NAV_ITEMS } from "./nav-items";
+import { setChatsDot, useChatsDot } from "./chats-dot";
+import { useEffect } from "react";
+
+/** The dot on Chats: on for a new match, cleared once you open Chats. */
+function useDot(pathname: string) {
+  const inChats = pathname === "/chats" || pathname.startsWith("/chats/");
+  const dot = useChatsDot();
+  useEffect(() => {
+    if (inChats) setChatsDot(false);
+  }, [inChats]);
+  return dot && !inChats;
+}
+
+function Dot() {
+  return (
+    <span
+      data-testid="chats-dot"
+      className="absolute top-0 right-0 size-2.5 rounded-full bg-brand ring-2 ring-surface"
+    >
+      <span className="sr-only">{app.nav.newInChats}</span>
+    </span>
+  );
+}
 
 /** Design: NavItem (Layout = Bottom). Phones and tablets below 1024px. */
 export function BottomNav() {
   const pathname = toPublicAppPath(usePathname());
+  const dot = useDot(pathname);
   return (
     <nav
       aria-label="Main"
@@ -27,7 +52,10 @@ export function BottomNav() {
               active ? "text-ink-brand" : "text-ink-muted",
             )}
           >
-            <Icon active={active} className={active ? "animate-tab-bounce" : undefined} />
+            <span className="relative">
+              <Icon active={active} className={active ? "animate-tab-bounce" : undefined} />
+              {dot && href === "/chats" && <Dot />}
+            </span>
             {label}
           </Link>
         );
@@ -39,6 +67,7 @@ export function BottomNav() {
 /** Design: Sidebar. Desktop, 1024px and up. */
 export function Sidebar() {
   const pathname = toPublicAppPath(usePathname());
+  const dot = useDot(pathname);
   return (
     <nav
       aria-label="Main"
@@ -59,7 +88,10 @@ export function Sidebar() {
               active ? "bg-app text-ink-brand" : "text-ink-muted hover:bg-app",
             )}
           >
-            <Icon active={active} className={active ? "animate-tab-bounce" : undefined} />
+            <span className="relative">
+              <Icon active={active} className={active ? "animate-tab-bounce" : undefined} />
+              {dot && href === "/chats" && <Dot />}
+            </span>
             {label}
           </Link>
         );

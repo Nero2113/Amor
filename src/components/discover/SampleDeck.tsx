@@ -7,6 +7,7 @@ import type { MatchPhoto } from "@/lib/matches/data";
 import { sampleTastes } from "@/lib/tastes/sample";
 import type { DeckActions } from "./Deck";
 import { DiscoverDeck } from "./DiscoverDeck";
+import type { NewMatch } from "./NewMatches";
 
 /** Full profiles for the preview's made-up people (scenery photos, never real people). */
 const SAMPLE_PROFILES: Record<string, ScrapbookProfile> = {
@@ -45,10 +46,12 @@ export function SampleDeck({
   cards,
   picks = [],
   me,
+  waiting = [],
 }: {
   cards: DeckCard[];
   picks?: DeckCard[];
   me?: MatchPhoto | null;
+  waiting?: NewMatch[];
 }) {
   const passed = useRef<DeckCard[]>([]);
   const superUsed = useRef(false);
@@ -86,5 +89,14 @@ export function SampleDeck({
     }),
     [cards, picks],
   );
-  return <DiscoverDeck initial={cards} picks={picks} me={me} actions={actions} onSeen={() => {}} />;
+  return (
+    <DiscoverDeck
+      initial={cards}
+      picks={picks}
+      me={me}
+      actions={actions}
+      waiting={waiting}
+      onSeen={() => {}}
+    />
+  );
 }

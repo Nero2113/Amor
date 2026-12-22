@@ -37,7 +37,7 @@ async function likeInDeck(page: import("@playwright/test").Page, name: string) {
   await page.getByRole("button", { name: D.likeName.replace("{name}", name), exact: true }).click();
 }
 
-test("a like back is a match: the second liker sees it now, the first next time, once", async ({
+test("a like back is a match: the second liker sees it now; the first gets a quiet strip, gone once the chat is opened", async ({
   browser,
 }, testInfo) => {
   const tag = Math.random().toString(36).slice(2, 6);
@@ -54,17 +54,22 @@ test("a like back is a match: the second liker sees it now, the first next time,
   await moment.getByRole("button", { name: M.keepSwiping }).click();
   await expect(moment).toBeHidden();
 
-  // A sees it the next time they open the app, once.
+  // A wasn't swiping when it happened: no takeover, just a quiet strip on Discover (once)
+  // and a dot on Chats. Opening the chat counts as seeing it.
   await a.page.goto(`${APP}/discover`);
-  await expect(a.page.getByRole("dialog", { name: M.title })).toContainText(
-    M.body.replace("{name}", b.name),
-  );
-  await a.page.getByRole("button", { name: M.keepSwiping }).click();
-  await a.page.reload();
+  const strip = a.page.getByRole("region", { name: app.discover.newMatches.title });
+  await expect(strip).toContainText(app.discover.newMatches.one.replace("{name}", b.name));
+  await expect(a.page.getByRole("dialog", { name: M.title })).toBeHidden();
+  await expect(a.page.getByTestId("chats-dot").first()).toBeAttached();
+  await strip
+    .getByRole("link", { name: app.discover.newMatches.sayHi.replace("{name}", b.name) })
+    .click();
+  await expect(a.page).toHaveURL(/\/chats\/[0-9a-f-]+\?start=1/);
+  await a.page.goto(`${APP}/discover`);
   await expect(
     a.page.getByTestId("deck-card").or(a.page.getByTestId("deck-empty")).first(),
   ).toBeVisible();
-  await expect(a.page.getByRole("dialog", { name: M.title })).toBeHidden();
+  await expect(a.page.getByRole("region", { name: app.discover.newMatches.title })).toBeHidden();
 
   // Both see each other in Likes (your matches).
   for (const [me, them] of [

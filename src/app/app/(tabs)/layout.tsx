@@ -1,4 +1,8 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { ChatsDotSeed } from "@/components/ui/ChatsDotSeed";
+import { loadUnseenMatchIds } from "@/lib/matches/data";
+import { createServerClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui/Logo";
 import { HomeSafeBanner } from "@/components/dates/HomeSafeBanner";
 import { StandingGate } from "@/components/standing/StandingGate";
@@ -7,6 +11,20 @@ import { PageBack } from "@/components/ui/PageBack";
 import { PageTransition } from "@/components/ui/PageTransition";
 
 /** Design: "Discover — Mobile 390" / "Discover — Desktop 1440". */
+/** A match you haven't opened yet puts a dot on Chats. */
+async function NewMatchesSeed() {
+  await connection();
+  let on = false;
+  try {
+    const supabase = await createServerClient();
+    const { data } = await supabase.auth.getUser();
+    if (data.user) on = (await loadUnseenMatchIds(supabase)).length > 0;
+  } catch {
+    // no dot is fine
+  }
+  return <ChatsDotSeed on={on} />;
+}
+
 export default function TabsLayout({ children }: LayoutProps<"/app">) {
   return (
     <div className="flex min-h-dvh bg-app">
@@ -29,6 +47,9 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
         <StandingGate />
       </Suspense>
       <BottomNav />
+      <Suspense>
+        <NewMatchesSeed />
+      </Suspense>
     </div>
   );
 }
