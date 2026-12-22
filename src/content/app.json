@@ -1405,5 +1405,8 @@
     "sound": "Sound",
     "play": "Play clip",
     "pause": "Pause clip"
+  },
+  "nav": {
+    "back": "Back"
   }
 }
