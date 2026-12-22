@@ -28,29 +28,29 @@ scheduler runs only once a day, so Amor's timed jobs run from Supabase instead (
 
 One Vercel project serves both the website and the app (they're told apart by address, like on Netlify).
 
-1. [ ] **vercel.com → Add New → Project → Import** `Nero2113/Amor`. Framework: Next.js (found automatically;
+1. [x] (done by Claude 2026-12-22 through the Vercel connector: project `amor`, Node 22, functions in Dublin, Vercel login wall off) **vercel.com → Add New → Project → Import** `Nero2113/Amor`. Framework: Next.js (found automatically;
    `vercel.json` sets pnpm and the build). Don't deploy yet: open **Environment Variables** first.
-2. [ ] **Environment Variables** (Production and Preview): the same values as on Netlify (Netlify → the app
+2. [x] (public ones and addresses done by Claude; **owner: add the three secrets** `SUPABASE_SERVICE_ROLE_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` as Sensitive, Production + Preview, copied from Netlify, then Redeploy) **Environment Variables** (Production and Preview): the same values as on Netlify (Netlify → the app
    site → Site configuration → Environment variables shows them), except the four addresses:
-   - `SITE_HOST` = `amor-ng.vercel.app` · `APP_HOST` = `amor-app.vercel.app`
-   - `NEXT_PUBLIC_SITE_URL` = `https://amor-ng.vercel.app` · `NEXT_PUBLIC_APP_URL` = `https://amor-app.vercel.app`
+   - `SITE_HOST` = `amor-ng.vercel.app` · `APP_HOST` = `amor2113.vercel.app`
+   - `NEXT_PUBLIC_SITE_URL` = `https://amor-ng.vercel.app` · `NEXT_PUBLIC_APP_URL` = `https://amor2113.vercel.app`
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (sensitive)
    - `CRON_SECRET` (sensitive), `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
      (sensitive), `VAPID_SUBJECT`, `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (sensitive)
-   (If `amor-ng` / `amor-app` are taken on vercel.app, pick other names and use them everywhere here.)
-3. [ ] **Deploy.** Then **Settings → Git → Production Branch** = `launch-prep` (until the PRs are merged).
-4. [ ] **Settings → Domains → Add**: `amor-ng.vercel.app` and `amor-app.vercel.app` (both to Production).
-5. [ ] **Live database** (Claude, with your OK): apply every migration since 2026-12-21 (the January batch,
+   (If `amor-ng` / `amor2113` are taken on vercel.app, pick other names and use them everywhere here.)
+3. [x] Both addresses follow the `launch-prep` branch (set on each domain), so every push to it updates them.
+4. [x] **Settings → Domains → Add**: `amor-ng.vercel.app` and `amor2113.vercel.app` (both to Production).
+5. [x] (done 2026-12-22: 18 migrations applied and checked, sign-in pointed at amor2113.vercel.app) **Live database** (Claude, with your OK): apply every migration since 2026-12-21 (the January batch,
    `20261221000002` … `20261222000015`), then point Supabase's sign-in settings at the new app address
-   (`scripts/supabase-cloud.mjs auth` with `NEXT_PUBLIC_APP_URL=https://amor-app.vercel.app`).
+   (`scripts/supabase-cloud.mjs auth` with `NEXT_PUBLIC_APP_URL=https://amor2113.vercel.app`).
 6. [ ] **Timed jobs** (owner, Supabase → SQL Editor, once; paste your own CRON_SECRET, never in chat):
-   `select vault.create_secret('https://amor-app.vercel.app', 'amor_app_url');`
+   `select vault.create_secret('https://amor2113.vercel.app', 'amor_app_url');`
    `select vault.create_secret('<the CRON_SECRET value>', 'amor_cron_secret');`
    Supabase → Integrations → Cron shows the seven `amor-…` jobs and each run.
 7. [ ] **Turn off Netlify's jobs** so they don't run twice: Netlify → the app site → Site configuration →
    Environment variables → delete `CRON_SECRET` (its jobs then stop with an error; or delete the Netlify
    sites once Vercel works).
-8. [ ] Paystack (when used): webhook URL `https://amor-app.vercel.app/api/paystack/webhook`.
+8. [ ] Paystack (when used): webhook URL `https://amor2113.vercel.app/api/paystack/webhook`.
 
 ## Hosting on Netlify (previous host) (owner, with Claude's help)
 
@@ -73,7 +73,7 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
 - [ ] `PAYSTACK_SECRET_KEY` on both sites (owner: Paystack → Settings → API Keys & Webhooks; test key first).
 - [ ] **Add new site → Import an existing project → GitHub → Nero2113/Amor**, the branch Claude names. Netlify reads
   the build settings from `netlify.toml` (`pnpm build`, Node 22) and adds its Next.js support by itself.
-- [ ] **Site configuration → Change site name**: the app site (e.g. `amor-app`). Repeat both steps for the website
+- [ ] **Site configuration → Change site name**: the app site (e.g. `amor2113`). Repeat both steps for the website
   site (e.g. `amor-ng`).
 - [ ] **Site configuration → Environment variables**, the same on **both** sites (secret ones marked secret):
   - `SITE_HOST` = amor-ng.netlify.app · `APP_HOST` = amor2113.netlify.app
