@@ -117,7 +117,13 @@ grant execute on function public.discover_deck(int, uuid) to authenticated;
 
 create or replace function public.dealbreaker_lowered() returns int
 language sql stable security definer set search_path = public as $$
-  select count(*)::int from public.deck_rows(auth.uid()) d where d.clash
+  -- Light on purpose (Discover asks on every visit): no photos, compatibility or ordering.
+  select count(*)::int
+    from public.profiles me
+    join public.profiles c on c.city_id = me.city_id and c.id <> me.id
+   where me.id = auth.uid()
+     and public.dealbreaker_clash(me.id, c.id)
+     and public.is_deck_candidate(me.id, c.id)
 $$;
 revoke execute on function public.dealbreaker_lowered() from public, anon;
 grant execute on function public.dealbreaker_lowered() to authenticated;

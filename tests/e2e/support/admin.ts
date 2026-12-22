@@ -355,6 +355,8 @@ export async function makeMixer(name: string, vipWomen = 1) {
       area_id: await areaId("Ikoyi"),
       starts_at: starts.toISOString(),
       ends_at: new Date(starts.getTime() + 5 * 3600000).toISOString(),
+      // On sale to everyone at once (Amor Plus early access has its own tests).
+      general_sale_at: new Date().toISOString(),
     }),
   });
   const [mixer] = (await res.json()) as { id: string }[];

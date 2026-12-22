@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { SampleNewChat } from "./SampleNewChat";
 
 export const metadata: Metadata = { title: "New chat preview", robots: { index: false } };
@@ -13,6 +14,7 @@ async function Body({
   searchParams: Promise<{ start?: string; plus?: string }>;
 }) {
   const { start, plus } = await searchParams;
+  await connection(); // "now" for the 72-hour clock is per request
   // After awaiting the request: a real "now" for the 72-hour clock.
   return <SampleNewChat start={start === "1"} plus={plus === "1"} now={new Date().toISOString()} />;
 }

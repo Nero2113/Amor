@@ -21,9 +21,11 @@ language sql stable security definer set search_path = public as $$
       and not exists (select 1 from public.matches m
                        where m.user_a = least(viewer, target) and m.user_b = greatest(viewer, target))
       -- Incognito (Amor Plus): only people the target has liked see them.
-      and (not t.incognito or not public.is_plus(target)
-           or exists (select 1 from public.swipes s
-                       where s.from_id = target and s.to_id = viewer and s.kind = 'like' and s.rewound_at is null))
+      and case when not t.incognito then true
+               else not public.is_plus(target)
+                    or exists (select 1 from public.swipes s
+                                where s.from_id = target and s.to_id = viewer and s.kind = 'like' and s.rewound_at is null)
+          end
   )
 $$;
 

@@ -33,8 +33,8 @@ async function NewMatchesSeed() {
   let on = false;
   try {
     const supabase = await createServerClient();
-    const { data } = await supabase.auth.getUser();
-    if (data.user) on = (await loadUnseenMatchIds(supabase)).length > 0;
+    const { data } = await supabase.auth.getClaims();
+    if (data?.claims?.sub) on = (await loadUnseenMatchIds(supabase)).length > 0;
   } catch {
     // no dot is fine
   }

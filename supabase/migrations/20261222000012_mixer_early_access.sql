@@ -8,7 +8,8 @@ alter table public.mixers alter column general_sale_at set not null;
 create or replace function public.set_general_sale() returns trigger
 language plpgsql as $$
 begin
-  new.general_sale_at := coalesce(new.created_at, public.app_now()) + interval '24 hours';
+  -- Staff and test fixtures may set it; otherwise 24 hours after listing.
+  new.general_sale_at := coalesce(new.general_sale_at, coalesce(new.created_at, public.app_now()) + interval '24 hours');
   return new;
 end $$;
 create trigger mixers_general_sale before insert on public.mixers

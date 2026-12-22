@@ -53,6 +53,8 @@ language sql stable security definer set search_path = public as $$
       public.compatibility(me.id, c.id) as compat,
       public.fits_type(me.id, c.id) as your_type
     from me join public.profiles c on c.city_id = me.city_id
+    left join public.discovery_prefs pf on pf.user_id = me.id and public.is_plus(me.id)
+      and (pf.verified_only or pf.height_min_in is not null or pf.height_max_in is not null or pf.has_media or pf.close_values)
     left join lateral (
       select s.note, s.created_at, s.super from public.swipes s
        where s.from_id = c.id and s.to_id = me.id and s.kind = 'like' and s.rewound_at is null
@@ -63,8 +65,16 @@ language sql stable security definer set search_path = public as $$
        where s.from_id = c.id and s.to_id = me.id and s.kind = 'like' and s.rewound_at is null
     ) any_like on true
     where (p_only is null or c.id = p_only) and public.is_deck_candidate(me.id, c.id)
-      -- Amor Plus filters (2026-12-22); a single card asked for by id (rewind) always comes back.
-      and (p_only is not null or public.passes_plus_filters(me.id, c.id))
+      -- Amor Plus filters (2026-12-22), looked up once per call; a card asked for by id (rewind)
+      -- always comes back.
+      and (p_only is not null or pf.user_id is null or (
+            (not pf.verified_only or c.verification_status = 'verified')
+        and (pf.height_min_in is null or coalesce((select tr.height_in >= pf.height_min_in from public.profile_traits tr where tr.user_id = c.id), false))
+        and (pf.height_max_in is null or coalesce((select tr.height_in <= pf.height_max_in from public.profile_traits tr where tr.user_id = c.id), false))
+        and (not pf.has_media
+             or exists (select 1 from public.voice_intros v where v.user_id = c.id)
+             or exists (select 1 from public.photos ph where ph.user_id = c.id and ph.kind = 'video'))
+        and (not pf.close_values or coalesce(public.compatibility(me.id, c.id), 0) >= 70)))
   )
   select c.id, c.first_name,
     extract(year from age(public.lagos_today(), c.dob))::int,

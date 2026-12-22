@@ -72,7 +72,8 @@ test.describe("email-code sign-in", () => {
     // Hold the app's scripts back so we type into the page before React takes over.
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
-    await page.route("**/_next/static/chunks/**", async (route) => {
+    // Scripts only: stylesheets load first on any real connection (an inline script waits for them).
+    await page.route("**/_next/static/chunks/**/*.js", async (route) => {
       await gate;
       await route.continue();
     });
@@ -89,8 +90,9 @@ test.describe("email-code sign-in", () => {
     const code = await codeFor(email, since);
     let release2!: () => void;
     const gate2 = new Promise<void>((r) => (release2 = r));
-    await page.unroute("**/_next/static/chunks/**");
-    await page.route("**/_next/static/chunks/**", async (route) => {
+    await page.unroute("**/_next/static/chunks/**/*.js");
+    // Scripts only: stylesheets load first on any real connection (an inline script waits for them).
+    await page.route("**/_next/static/chunks/**/*.js", async (route) => {
       await gate2;
       await route.continue();
     });
