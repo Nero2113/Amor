@@ -1500,5 +1500,14 @@
   "nav": {
     "back": "Back",
     "newInChats": "(new)"
+  },
+  "pushPrompt": {
+    "title": "Don't miss a match",
+    "body": "Allow notifications and Amor will tell you when you match, when someone messages you, and before a match runs out of time.",
+    "allow": "Allow notifications",
+    "later": "Not now",
+    "done": "Notifications are on. You can change them any time in Settings.",
+    "iphone": "On iPhone, add Amor to your Home Screen first (tap Share, then Add to Home Screen), then open it from there to allow notifications.",
+    "blocked": "Notifications are blocked for Amor in this browser. Allow them in your browser's site settings."
   }
 }
