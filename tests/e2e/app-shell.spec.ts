@@ -88,9 +88,9 @@ test.describe("app shell", () => {
     const others = nav.locator("a:not([aria-current]) svg [data-accent]");
     await expect(others).toHaveCount(0);
     // Each tab has its own drawing (no shared generic outline).
-    // (The "Amor home" link carries the logo, not a tab icon.)
+    // (The "Amor home" link carries the logo, and Amor Plus / Settings are quick links, not tabs.)
     const shapes = await nav
-      .locator('a:not([aria-label="Amor home"]) svg')
+      .locator('a:not([aria-label="Amor home"]):not([data-quick]) svg')
       .evaluateAll((svgs) => svgs.map((s) => s.getAttribute("data-icon")));
     expect(shapes).toEqual(["sunrise", "cupid-heart", "date-calendar", "love-chat", "gele"]);
   });

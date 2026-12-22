@@ -109,6 +109,7 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
     return (
       <div className="flex items-center gap-1">
         <Link
+          data-quick
           href="/plus?from=nav"
           className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[linear-gradient(135deg,#FFD66B,#FFB547)] px-3 text-label-s text-[#2E0A14] shadow-[0_2px_6px_rgba(46,10,20,0.15)]"
         >
@@ -116,6 +117,7 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
           {app.nav.plus}
         </Link>
         <Link
+          data-quick
           href="/settings"
           aria-current={onSettings ? "page" : undefined}
           className="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-app focus-visible:outline-3 focus-visible:outline-focus aria-[current=page]:text-ink-brand"
@@ -128,6 +130,7 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
   return (
     <div className="mt-auto flex flex-col gap-2 pb-6">
       <Link
+        data-quick
         href="/plus?from=nav"
         className="flex min-h-12 items-center gap-3 rounded-md bg-[linear-gradient(135deg,#FFD66B,#FFB547)] px-4 text-label-s text-[#2E0A14]"
       >
@@ -135,6 +138,7 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
         {app.nav.plus}
       </Link>
       <Link
+        data-quick
         href="/settings"
         aria-current={onSettings ? "page" : undefined}
         className={cn(
