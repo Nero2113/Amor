@@ -21,11 +21,11 @@ test("the back arrow returns to where you came from (preview)", async ({ page })
   await expect(page).toHaveURL(`${APP}/profile/sample`);
 });
 
-test("the organiser and venue pages have a back arrow too (preview)", async ({ page }) => {
-  for (const path of ["/organise/sample", "/venues/sample"]) {
+test("Organiser Studio and the venue pages lead back to Amor (preview)", async ({ page }) => {
+  for (const path of ["/studio/sample", "/venues/sample"]) {
     await page.goto(`${APP}${path}`);
     await expect(
-      page.getByRole("banner").getByRole("link", { name: app.nav.back, exact: true }),
-    ).toHaveAttribute("href", "/settings");
+      page.getByRole("banner").getByRole("link", { name: app.nav.backToAmor }),
+    ).toHaveAttribute("href", "/discover");
   }
 });
