@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import app from "@/content/app.json";
 import { setReadReceipts } from "@/lib/chats/actions";
@@ -46,6 +47,12 @@ export function ReadReceiptsCard({
         />
       </label>
       <p className="mt-2 text-body-s text-ink-muted">{R.body}</p>
+      <p className="mt-2 text-body-s text-ink-muted">
+        ✨ {R.plusNote}{" "}
+        <Link href="/plus?from=ticks" className="text-label-s text-ink-brand underline">
+          {app.plus.open}
+        </Link>
+      </p>
       {error && (
         <p role="alert" className="mt-2 text-body-s text-danger">
           {error}

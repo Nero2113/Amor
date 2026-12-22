@@ -1,3 +1,4 @@
+import { PlusProfileCard } from "@/components/plus/PlusProfileCard";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
@@ -26,6 +27,7 @@ export default function ProfilePreviewPage() {
           </Button>
         }
       />
+      <PlusProfileCard />
     </div>
   );
 }

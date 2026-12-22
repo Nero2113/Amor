@@ -392,7 +392,8 @@
       "title": "Chats",
       "label": "Read receipts",
       "body": "Blue ✓✓ ticks show when someone has read your message. If you turn this off, you won't see theirs either.",
-      "failed": "We couldn't save that just now. Try again."
+      "failed": "We couldn't save that just now. Try again.",
+      "plusNote": "Seeing when your own messages were read is part of Amor Plus. Without it you see delivered ticks."
     },
     "appearance": {
       "title": "Appearance",
@@ -460,7 +461,8 @@
       "superLike": "Super Like",
       "superLikeName": "⭐ Super Like {name}",
       "superLimit": "Your free Super Like comes back at midnight.",
-      "sendSuper": "⭐ Send as a Super Like"
+      "sendSuper": "⭐ Send as a Super Like",
+      "seePlus": "See Amor Plus"
     },
     "match": {
       "title": "It's a match!",
@@ -1463,11 +1465,18 @@
       "used": "You've used this week's Boost.",
       "needPlus": "Boost comes with Amor Plus."
     },
-    "lead": "See who already likes you, stand out more, and never miss a match.",
+    "lead": "Everything in Amor, without limits: see who likes you, match faster and never lose a match to the clock.",
     "perks": [
       "See everyone who liked you",
+      "Unlimited likes and rewinds",
+      "Read ticks: see when your message was read",
+      "Add 24 hours to a match, once per match",
+      "Incognito: only people you've liked see you",
+      "Filters: verified only, height, voice or video, close values",
+      "10 Top Picks a day (15 on Friday date night)",
       "5 Super Likes a week, on top of your free one a day",
-      "A 30-minute Boost every week"
+      "A 30-minute Boost every week",
+      "Early access to mixer tickets (24 hours before everyone)"
     ],
     "price": "{price} + {fee} fee a month",
     "auto": "Renew automatically (card)",
@@ -1489,7 +1498,7 @@
     "updateCard": "Update card",
     "payAgain": "Pay for another month",
     "settingsTitle": "Amor Plus",
-    "settingsBody": "See who likes you, 5 Super Likes a week and a weekly Boost.",
+    "settingsBody": "See who likes you, unlimited likes and rewinds, read ticks, incognito, filters and more.",
     "open": "Amor Plus",
     "back": "Back",
     "superLeft": "{n} Super Likes left this week",
@@ -1503,6 +1512,23 @@
       "likeBack": "Like {name} back",
       "pass": "Pass on {name}",
       "matched": "It's a match! Say hi in Chats."
+    },
+    "cameFor": {
+      "extend": "Add 24 hours to a match",
+      "incognito": "Incognito",
+      "filters": "Filters",
+      "mixers": "Early access to mixer tickets",
+      "rewind": "Unlimited rewinds",
+      "likes": "Unlimited likes",
+      "likesYou": "See who liked you",
+      "ticks": "Read ticks",
+      "profile": "Everything in Amor Plus",
+      "title": "You were looking at: {perk}"
+    },
+    "profileCard": {
+      "title": "Get more from Amor",
+      "body": "See who already likes you, never lose a match to the clock, and browse with filters or incognito.",
+      "cta": "See Amor Plus"
     }
   },
   "cities": {

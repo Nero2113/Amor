@@ -17,6 +17,7 @@ export function PlusPage({
   paidRef,
   actions,
   closedCity = null,
+  from = null,
 }: {
   status: PlusStatus;
   offer: PlusOffer;
@@ -25,7 +26,13 @@ export function PlusPage({
   actions: PlusActions;
   /** The member's city hasn't opened: no new Plus (an existing membership carries on). */
   closedCity?: string | null;
+  /** Where they tapped through from (e.g. "extend"): that perk is highlighted. */
+  from?: string | null;
 }) {
+  const cameFor =
+    from && from !== "title" && from in P.cameFor
+      ? P.cameFor[from as keyof typeof P.cameFor]
+      : null;
   const [status, setStatus] = useState(initial);
   const [waiting, setWaiting] = useState(!!paidRef);
   const [cancelled, setCancelled] = useState(false);
@@ -80,7 +87,15 @@ export function PlusPage({
         </span>
         <h1 className="text-heading-l lg:text-display-l">{P.title}</h1>
         <p className="mt-1 max-w-[30rem] text-body-m">{P.lead}</p>
-        <ul className="mt-3 flex flex-col gap-1 text-label-m">
+        {cameFor && (
+          <p
+            data-testid="plus-came-for"
+            className="mt-3 inline-block -rotate-1 rounded-[3px] bg-[#FFE7B8] px-3 py-1 text-label-m text-[#2E0A14]"
+          >
+            ✨ {P.cameFor.title.replace("{perk}", cameFor)}
+          </p>
+        )}
+        <ul data-testid="plus-perks" className="mt-3 flex flex-col gap-1 text-label-m">
           {P.perks.map((perk) => (
             <li key={perk}>
               <span aria-hidden="true">♥ </span>

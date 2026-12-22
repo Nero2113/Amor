@@ -1,3 +1,5 @@
+import { PlusProfileCard } from "@/components/plus/PlusProfileCard";
+import { loadPlus } from "@/lib/plus/data";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
@@ -66,6 +68,13 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
   );
 }
 
+/** What Amor Plus adds, for members without it. */
+async function PlusCard() {
+  await connection();
+  const plus = await loadPlus(await createServerClient()).catch(() => null);
+  return plus && !plus.active ? <PlusProfileCard /> : null;
+}
+
 /** Design: "Profile — Mobile 390" (Scrapbook). */
 export default function Page() {
   return (
@@ -75,6 +84,9 @@ export default function Page() {
       </h1>
       <Suspense>
         <MyScrapbook />
+      </Suspense>
+      <Suspense>
+        <PlusCard />
       </Suspense>
     </div>
   );

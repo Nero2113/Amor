@@ -15,9 +15,9 @@ import { createServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: app.plus.title };
 
-async function Body({ searchParams }: { searchParams: Promise<{ paid?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ paid?: string; from?: string }> }) {
   await connection();
-  const { paid } = await searchParams;
+  const { paid, from } = await searchParams;
   const supabase = await createServerClient();
   const [status, offer, city] = await Promise.all([
     loadPlus(supabase),
@@ -29,6 +29,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ paid?: string }>
       status={status}
       offer={offer}
       paidRef={typeof paid === "string" ? paid : null}
+      from={typeof from === "string" ? from : null}
       closedCity={
         city && !city.open ? (city.cityId === "elsewhere" ? "your city" : city.cityName) : null
       }
