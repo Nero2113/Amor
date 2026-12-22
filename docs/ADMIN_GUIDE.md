@@ -45,6 +45,13 @@ The person must have **signed in to Amor once** (at https://amor2113.vercel.app)
 
    Every staff page has **← Back to Amor** at the top left.
 
+## Checking event posters and trailers
+
+Admins and moderators: Settings → Staff → **Event media**. Each poster or trailer an organiser adds waits
+here; members see it only after you approve it. Decline anything with nudity, scams, phone numbers or other
+contact details, or people who don't look like they agreed to be shown, and say why: the organiser gets a
+notification with your reason and can upload a new one.
+
 ## Changing or removing a role
 
 - **Change a role:** run step 3 again with the new role.

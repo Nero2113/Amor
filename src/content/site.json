@@ -398,7 +398,7 @@
         },
         {
           "title": "What you do on Amor",
-          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); mixer tickets, waitlists and requests to move city; reports and blocks you make."
+          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); mixer tickets, waitlists and requests to move city; reports and blocks you make. **If you organise events**: your organiser application (name, organisation, phone, a link and a note), your events, and the posters and trailers you upload. We remove location and camera data from them, and our team checks each one before members see it."
         },
         {
           "title": "Payments",
@@ -434,7 +434,7 @@
         },
         {
           "title": "How long we keep it",
-          "body": "**While your account is open**: your profile, activity and messages. **Deleting your account**: your profile is hidden at once and, after 14 days (so you can change your mind), erased with your photos, clips, voice intro, messages, voice notes and chat media. **Date plans**: deleted 30 days after the date. **Messages you delete for everyone**: their text and media are removed at once. **Reports and their copies**: until resolved, and for as long as any ban lasts. **Banned email addresses**: kept so they can't sign up again. **Payment records**: as long as Nigerian tax and accounting law requires, without your name once your account is erased. **Notification addresses**: until you turn notifications off or delete your account. **Server logs**: kept briefly by our hosting providers under their own policies."
+          "body": "**While your account is open**: your profile, activity and messages. **Deleting your account**: your profile is hidden at once and, after 14 days (so you can change your mind), erased with your photos, clips, voice intro, messages, voice notes and chat media. **Date plans**: deleted 30 days after the date. **Event posters and trailers**: deleted 30 days after the event, or at once if it's cancelled. **Messages you delete for everyone**: their text and media are removed at once. **Reports and their copies**: until resolved, and for as long as any ban lasts. **Banned email addresses**: kept so they can't sign up again. **Payment records**: as long as Nigerian tax and accounting law requires, without your name once your account is erased. **Notification addresses**: until you turn notifications off or delete your account. **Server logs**: kept briefly by our hosting providers under their own policies."
         },
         {
           "title": "How we protect it",
