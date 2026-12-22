@@ -1,3 +1,4 @@
+import { SampleReadReceipts } from "./SampleReadReceipts";
 import type { Metadata } from "next";
 import { DataCard } from "@/components/settings/DataCard";
 import { SampleMoveCity } from "./SampleMoveCity";
@@ -37,6 +38,7 @@ export default function SettingsPreviewPage() {
           }}
           index={1}
         />
+        <SampleReadReceipts index={2} />
         <SampleMoveCity />
         <DeleteCard erasesOn={null} index={2} unusedTickets />
         <DataCard index={2} />

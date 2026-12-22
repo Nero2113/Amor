@@ -19,7 +19,12 @@ async function Chats() {
   await connection();
   let chats: ChatSummary[] | null = null;
   try {
-    chats = await loadChats(await createServerClient());
+    const supabase = await createServerClient();
+    chats = await loadChats(supabase);
+    // Opening the chat list means their messages reached this phone: ✓✓ delivered for the sender.
+    await Promise.all(
+      chats.map((c) => supabase.rpc("mark_chat", { p_match: c.matchId, p_read: false })),
+    ).catch(() => {});
   } catch (e) {
     unstable_rethrow(e);
     console.error(e);

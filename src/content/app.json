@@ -379,6 +379,12 @@
         "mismatch": "Being checked by Amor"
       },
       "open": "See purchases"
+    },
+    "readReceipts": {
+      "title": "Chats",
+      "label": "Read receipts",
+      "body": "Blue ✓✓ ticks show when someone has read your message. If you turn this off, you won't see theirs either.",
+      "failed": "We couldn't save that just now. Try again."
     }
   },
   "discover": {

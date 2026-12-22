@@ -1,3 +1,4 @@
+import { ReadReceiptsCard } from "@/components/settings/ReadReceiptsCard";
 import type { Metadata } from "next";
 import { DataCard } from "@/components/settings/DataCard";
 import { cityText } from "@/lib/cities/copy";
@@ -85,6 +86,7 @@ async function Body() {
           <PauseCard paused={settings.status === "paused"} index={0} />
           <PushCard />
           <NotificationsCard values={settings.notifications} index={1} />
+          <ReadReceiptsCard on={settings.readReceipts} index={2} />
           <BlockedCard people={blocked} index={2} />
           {place && (
             <MoveCity

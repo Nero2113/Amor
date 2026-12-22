@@ -85,3 +85,17 @@ describe("one-line previews", () => {
     expect(preview(msg({ body: "x".repeat(120) })).length).toBeLessThanOrEqual(80);
   });
 });
+
+describe("the chat list's last-message line", () => {
+  it("names photos, videos and voice notes, shows date cards, and deleted messages", async () => {
+    const { listPreview } = await import("@/lib/chats/thread");
+    expect(listPreview({ kind: "photo" })).toBe("📷 Photo");
+    expect(listPreview({ kind: "video", body: "Look!" })).toBe("🎥 Look!");
+    expect(listPreview({ kind: "voice" })).toMatch(/^🎙/);
+    expect(listPreview({ kind: "date", body: "✅ Date set: Terra Kulture" })).toBe(
+      "✅ Date set: Terra Kulture",
+    );
+    expect(listPreview({ kind: "text", body: "Hi" })).toBe("Hi");
+    expect(listPreview({ kind: "text" })).toBe("This message was deleted");
+  });
+});

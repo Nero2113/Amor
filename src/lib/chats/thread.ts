@@ -57,3 +57,17 @@ export function preview(m: ChatMessage): string {
       return cut(m.body ?? "");
   }
 }
+
+/** The chat list's last-message line (from my_chats: a kind and maybe a body; no body = deleted). */
+export function listPreview(last: { kind: ChatMessage["kind"]; body?: string }): string {
+  if (last.kind === "voice") return `🎙 ${C.voiceNote}`;
+  if (!last.body && last.kind !== "photo" && last.kind !== "video") return C.messageDeleted;
+  return preview({
+    id: "",
+    mine: false,
+    flags: [],
+    at: "",
+    kind: last.kind,
+    ...(last.body ? { body: last.body } : {}),
+  });
+}
