@@ -19,6 +19,8 @@ export function Composer({
   onCancelReply,
   onAttach,
   onTyping,
+  onPrompts,
+  promptsLabel,
 }: {
   name: string;
   /** Resolves true when sent (the box then empties). */
@@ -36,6 +38,9 @@ export function Composer({
   onAttach?: (file: File) => void;
   /** Each keystroke (the other person sees "typing…"). */
   onTyping?: () => void;
+  /** 💬: open their prompts to reply to one. */
+  onPrompts?: () => void;
+  promptsLabel?: string;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -79,6 +84,16 @@ export function Composer({
         </div>
       )}
       <div className="flex items-end gap-2">
+        {onPrompts && !textHidden && (
+          <button
+            type="button"
+            aria-label={promptsLabel}
+            onClick={onPrompts}
+            className="grid min-h-11 min-w-11 place-items-center rounded-full text-heading-s text-ink-muted hover:bg-ink/5 focus-visible:outline-3 focus-visible:outline-focus"
+          >
+            <span aria-hidden="true">💬</span>
+          </button>
+        )}
         {onAttach && !textHidden && (
           <>
             <button

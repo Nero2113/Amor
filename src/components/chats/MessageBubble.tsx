@@ -49,6 +49,7 @@ export function MessageBubble({
   onOpenMedia,
   onQuote,
   menu,
+  promptLabel,
 }: {
   message: ChatMessage;
   voice?: ReactNode;
@@ -61,6 +62,8 @@ export function MessageBubble({
   onQuote?: (id: string) => void;
   /** The options menu, when open (under the bubble). */
   menu?: ReactNode;
+  /** "Tolu's prompt" / "Your prompt", for a reply to a prompt. */
+  promptLabel?: string;
 }) {
   const { mine } = message;
   const swipe = useRef<{ x: number; id: number } | null>(null);
@@ -95,6 +98,21 @@ export function MessageBubble({
               : "rounded-bl-[4px] bg-surface text-ink",
           )}
         >
+          {message.promptQuote && !deleted && (
+            <div
+              data-testid="prompt-quote"
+              className={cn(
+                "mb-1.5 -rotate-[0.5deg] rounded-[6px] px-2.5 py-1.5 text-body-s text-ink shadow-[0_1px_4px_rgba(46,10,20,0.15)]",
+                mine ? "bg-[#FFE7B8]" : "bg-[#FFD9CC]",
+              )}
+            >
+              <span className="block text-label-s text-ink-brand">💬 {promptLabel}</span>
+              <span className="block text-label-s text-ink-muted">
+                {message.promptQuote.question}
+              </span>
+              <span className="line-clamp-3">{message.promptQuote.answer}</span>
+            </div>
+          )}
           {quote && !deleted && (
             <button
               type="button"

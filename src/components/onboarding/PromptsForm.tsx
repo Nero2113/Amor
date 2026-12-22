@@ -46,6 +46,19 @@ export function PromptsForm({
         action={action}
         className="flex flex-1 flex-col gap-4"
       >
+        <section
+          aria-labelledby="prompts-why"
+          className="-rotate-[0.4deg] rounded-[4px] bg-surface px-4 py-3 shadow-[0_2px_8px_rgba(46,10,20,0.1)]"
+        >
+          <h2 id="prompts-why" className="text-label-m text-ink-brand">
+            💡 {P.why.title}
+          </h2>
+          <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 text-body-s text-ink">
+            {P.why.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </section>
         {[1, 2, 3].map((n) => (
           <div
             key={n}

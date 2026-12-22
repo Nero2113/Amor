@@ -97,5 +97,8 @@ describe("the chat list's last-message line", () => {
     );
     expect(listPreview({ kind: "text", body: "Hi" })).toBe("Hi");
     expect(listPreview({ kind: "text" })).toBe("This message was deleted");
+    // A photo or video deleted for everyone isn't "📷 Photo" any more.
+    expect(listPreview({ kind: "photo", deleted: true })).toBe("This message was deleted");
+    expect(listPreview({ kind: "video", deleted: true })).toBe("This message was deleted");
   });
 });

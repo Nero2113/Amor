@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChatThread } from "@/components/chats/ChatThread";
 import app from "@/content/app.json";
-import { loadIdeas, loadThread } from "@/lib/chats/data";
+import { loadChatExtras, loadIdeas, loadTheirPrompts, loadThread } from "@/lib/chats/data";
 import { loadDatePlan } from "@/lib/dates/data";
 import type { DatePlan } from "@/lib/dates/types";
 import { createServerClient } from "@/lib/supabase/server";
@@ -45,6 +45,13 @@ async function Thread({
       console.error(e); // no suggestions is fine
     }
   }
+  // Their prompts (to reply to one), and the reactions and ticks already on this chat.
+  const [prompts, extras] = await Promise.all([
+    thread.person.id && !thread.person.deleted
+      ? loadTheirPrompts(supabase, thread.person.id).catch(() => [])
+      : Promise.resolve([]),
+    loadChatExtras(supabase, match, me).catch(() => undefined),
+  ]);
   let plan: DatePlan | null = null;
   let daytimeFirst = false;
   let apart = false;
@@ -95,6 +102,8 @@ async function Thread({
       areas={areas}
       apart={apart}
       openPlan={openPlan}
+      prompts={prompts}
+      initialExtras={extras}
     />
   );
 }

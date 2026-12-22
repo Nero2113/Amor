@@ -23,7 +23,7 @@ import { isQuiet } from "@/lib/chats/games";
 import { groupByDay, preview, tickFor } from "@/lib/chats/thread";
 import { viewingChat } from "@/lib/push/actions";
 import { createBrowserClient } from "@/lib/supabase/browser";
-import type { ChatActions, ChatMessage, ChatPerson } from "@/lib/chats/types";
+import type { ChatActions, ChatMessage, ChatPerson, PromptQuote } from "@/lib/chats/types";
 import { BackButton } from "@/components/ui/BackButton";
 import { AttachSheet } from "./AttachSheet";
 import { Avatar } from "./Avatar";
@@ -37,6 +37,7 @@ import { DateBar } from "@/components/dates/DateBar";
 import { DateCard } from "@/components/dates/DateCard";
 import { PlanSheet } from "@/components/dates/PlanSheet";
 import { PhotoViewer } from "@/components/photos/PhotoViewer";
+import { PromptNote, PromptsSheet } from "./PromptsSheet";
 import {
   cancelDateAction,
   flagSpotAction,
@@ -101,6 +102,7 @@ export function ChatThread({
   apart = false,
   openPlan = false,
   initialExtras,
+  prompts = [],
 }: {
   matchId: string;
   person: ChatPerson;
@@ -132,6 +134,8 @@ export function ChatThread({
   openPlan?: boolean;
   /** Reactions and ticks known when the page was made. */
   initialExtras?: { reactions: Reaction[]; theirs: Ticks };
+  /** Their prompts, to reply to one in the chat. */
+  prompts?: PromptQuote[];
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -142,7 +146,22 @@ export function ChatThread({
   const [error, setError] = useState<string>();
   const [draft, setDraft] = useState(initialDraft);
   const [recording, setRecording] = useState(false);
-  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [replyTo, setReplyToMessage] = useState<ChatMessage | null>(null);
+  const [replyPrompt, setReplyPromptState] = useState<PromptQuote | null>(null);
+  const [showPrompts, setShowPrompts] = useState(false);
+  // A reply is to one message or to one of their prompts, never both.
+  const setReplyTo = (m: ChatMessage | null) => {
+    setReplyToMessage(m);
+    if (m) setReplyPromptState(null);
+  };
+  const replyToPrompt = (p: PromptQuote | null) => {
+    setReplyPromptState(p);
+    setShowPrompts(false);
+    if (p) {
+      setReplyToMessage(null);
+      requestAnimationFrame(() => document.getElementById("chat-message")?.focus());
+    }
+  };
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [attach, setAttachFile] = useState<File | null>(null);
   const [attachUrl, setAttachUrl] = useState<string>();
@@ -251,10 +270,11 @@ export function ChatThread({
   const send = async (text: string) => {
     setError(undefined);
     try {
-      const r = await actions.sendText(matchId, text, replyTo?.id);
+      const r = await actions.sendText(matchId, text, replyTo?.id, replyPrompt ?? undefined);
       if (r.message) {
         add([r.message]);
         setReplyTo(null);
+        setReplyPromptState(null);
       } else setError(r.error ?? C.sendFailed);
       return !!r.message;
     } catch {
@@ -504,6 +524,11 @@ export function ChatThread({
                         )
                       }
                       quote={quoteOf(m.replyTo)}
+                      promptLabel={
+                        m.mine
+                          ? app.chats.prompts.theirs.replace("{name}", name)
+                          : app.chats.prompts.yours
+                      }
                       tick={tickFor(m, theirs)}
                       reactions={r.list}
                       onOptions={person.deleted ? undefined : () => setMenuFor(m.id)}
@@ -537,6 +562,20 @@ export function ChatThread({
             <li ref={end} aria-hidden="true" />
           </ol>
         </div>
+        {messages.length === 0 && !person.deleted && prompts.length > 0 && (
+          <div className="flex flex-col gap-2 px-4 pb-3 lg:px-16">
+            <p className="text-label-s text-ink-muted">
+              {app.chats.prompts.start.replace("{name}", name)}
+            </p>
+            <div className="flex gap-3 overflow-x-auto pb-1">
+              {prompts.map((p, i) => (
+                <div key={p.question} className="w-64 shrink-0">
+                  <PromptNote prompt={p} tilt={i} onReply={() => replyToPrompt(p)} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {messages.length === 0 && !person.deleted && <Openers ideas={ideas} onPick={setDraft} />}
         {now &&
           !night &&
@@ -561,9 +600,21 @@ export function ChatThread({
             onSend={send}
             textHidden={recording}
             replying={
-              replyTo ? { name: replyTo.mine ? C.you : name, text: preview(replyTo) } : null
+              replyPrompt
+                ? {
+                    name: app.chats.prompts.theirs.replace("{name}", name),
+                    text: replyPrompt.question,
+                  }
+                : replyTo
+                  ? { name: replyTo.mine ? C.you : name, text: preview(replyTo) }
+                  : null
             }
-            onCancelReply={() => setReplyTo(null)}
+            onCancelReply={() => {
+              setReplyTo(null);
+              setReplyPromptState(null);
+            }}
+            onPrompts={prompts.length ? () => setShowPrompts(true) : undefined}
+            promptsLabel={app.chats.prompts.open.replace("{name}", name)}
             onAttach={actions.sendPhoto || actions.startVideo ? setAttach : undefined}
             onTyping={live ? sendTyping : undefined}
             extra={
@@ -584,6 +635,13 @@ export function ChatThread({
           />
         )}
       </main>
+      <PromptsSheet
+        open={showPrompts}
+        name={name}
+        prompts={prompts}
+        onPick={(p) => replyToPrompt(p)}
+        onClose={() => setShowPrompts(false)}
+      />
       <AttachSheet
         key={attach ? `${attach.name}-${attach.lastModified}` : "none"}
         file={attach}

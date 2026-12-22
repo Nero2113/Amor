@@ -20,13 +20,14 @@ export function SampleThread({
 }) {
   const actions = useMemo<ChatActions>(
     () => ({
-      sendText: async (_m, body, replyTo) => ({
+      sendText: async (_m, body, replyTo, quote) => ({
         message: {
           id: crypto.randomUUID(),
           mine: true,
           kind: "text",
           body,
           ...(replyTo ? { replyTo } : {}),
+          ...(quote ? { promptQuote: quote } : {}),
           flags: safetyFlags(body),
           at: new Date().toISOString(),
         },
@@ -66,6 +67,13 @@ export function SampleThread({
       dateActions={sampleDateActions("Tolu")}
       actions={actions}
       live={false}
+      prompts={[
+        { question: "My toxic trait is…", answer: "I'll say 5 minutes and mean 25." },
+        {
+          question: "Best suya spot, fight me:",
+          answer: "Glover Court. I will not be taking questions.",
+        },
+      ]}
       initialExtras={{ reactions: [], theirs: { deliveredUpTo: now, readUpTo: now } }}
       openPlan={openPlan}
       safety={{

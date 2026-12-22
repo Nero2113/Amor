@@ -193,7 +193,15 @@
         "writeOwnHint": "One of your 3 can be your own (10 to 80 characters).",
         "ownLabel": "Your own question for prompt {n}",
         "ownPlaceholder": "e.g. Best place for small chops?",
-        "ownTaken": "you already have one"
+        "ownTaken": "you already have one",
+        "why": {
+          "title": "Why prompts?",
+          "points": [
+            "They show who you are in a way photos can't.",
+            "They give your matches an easy way to start: people can reply to one of your prompts right in the chat, and the prompt shows above their message.",
+            "The best answers are specific: a real story or opinion beats a list."
+          ]
+        }
       },
       "tastes": {
         "title": "What you love (and can't stand)",
@@ -649,7 +657,17 @@
     "menu": "More",
     "viewProfile": "View profile",
     "react": "React with {emoji}",
-    "messageDeleted": "This message was deleted"
+    "messageDeleted": "This message was deleted",
+    "prompts": {
+      "open": "Reply to {name}'s prompts",
+      "title": "{name}'s prompts",
+      "lead": "Tap one to answer it. Your message will show the prompt you're replying to.",
+      "reply": "Reply to: {question}",
+      "theirs": "{name}'s prompt",
+      "yours": "Your prompt",
+      "replying": "Replying to {name}'s prompt",
+      "start": "Start with one of {name}'s prompts"
+    }
   },
   "push": {
     "cityOpen": {

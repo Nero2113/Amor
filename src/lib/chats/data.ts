@@ -80,8 +80,9 @@ type ChatRow = {
   match_id: string;
   person_id: string | null;
   first_name: string | null;
-  last_kind: "text" | "voice" | null;
+  last_kind: ChatMessage["kind"] | null;
   last_body: string | null;
+  last_deleted: boolean | null;
   last_at: string;
   expires_at: string | null;
   deleted: boolean;
@@ -105,7 +106,13 @@ export async function loadChats(supabase: Client): Promise<ChatSummary[]> {
       ...(r.person_id && photos.get(r.person_id) ? { photo: photos.get(r.person_id) } : {}),
     },
     ...(r.last_kind
-      ? { last: { kind: r.last_kind, ...(r.last_body ? { body: r.last_body } : {}) } }
+      ? {
+          last: {
+            kind: r.last_kind,
+            ...(r.last_body ? { body: r.last_body } : {}),
+            ...(r.last_deleted ? { deleted: true } : {}),
+          },
+        }
       : {}),
     lastAt: r.last_at,
     expiresAt: r.expires_at,
@@ -197,4 +204,20 @@ export async function loadChatExtras(
       readUpTo: (other?.read_up_to as string | null) ?? null,
     },
   };
+}
+
+/** The other person's prompts (as shown on their profile), to reply to one in the chat. */
+export async function loadTheirPrompts(
+  supabase: Client,
+  personId: string,
+): Promise<{ question: string; answer: string }[]> {
+  const { data } = await supabase
+    .from("prompt_answers")
+    .select("position, answer, prompts(text)")
+    .eq("user_id", personId)
+    .order("position");
+  return (data ?? []).flatMap((a) => {
+    const question = (a.prompts as unknown as { text: string } | null)?.text;
+    return question ? [{ question, answer: a.answer as string }] : [];
+  });
 }

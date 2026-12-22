@@ -19,9 +19,11 @@ export type MessageRow = {
   deleted_at: string | null;
   date_plan_id: string | null;
   date_event: string | null;
+  quote_question: string | null;
+  quote_answer: string | null;
 };
 export const MESSAGE_COLUMNS =
-  "id, sender, kind, body, voice_path, voice_seconds, flags, created_at, media_path, media_width, media_height, media_seconds, reply_to, deleted_at, date_plan_id, date_event";
+  "id, sender, kind, body, voice_path, voice_seconds, flags, created_at, media_path, media_width, media_height, media_seconds, reply_to, deleted_at, date_plan_id, date_event, quote_question, quote_answer";
 
 /** A database row as the viewer sees it: tips only on messages they received; links for files. */
 export function toMessage(
@@ -45,6 +47,9 @@ export function toMessage(
     ...(r.reply_to ? { replyTo: r.reply_to } : {}),
     ...(r.date_plan_id ? { datePlanId: r.date_plan_id } : {}),
     ...(r.date_event ? { dateEvent: r.date_event as DateEvent } : {}),
+    ...(r.quote_question && r.quote_answer
+      ? { promptQuote: { question: r.quote_question, answer: r.quote_answer } }
+      : {}),
     flags: mine ? [] : ((r.flags ?? []) as SafetyFlag[]),
     at: r.created_at,
   };

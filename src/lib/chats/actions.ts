@@ -59,6 +59,7 @@ export async function sendText(
   matchId: string,
   body: string,
   replyTo?: string,
+  quote?: { question: string; answer: string },
 ): Promise<{ message?: ChatMessage; error?: string }> {
   const text = body.trim();
   if (!UUID.test(matchId)) return { error: C.gone };
@@ -80,6 +81,9 @@ export async function sendText(
     p_voice_seconds: null,
     p_flags: safetyFlags(text),
     p_reply_to: replyTo && UUID.test(replyTo) ? replyTo : null,
+    // The database checks this really is one of the other person's prompts.
+    p_quote_question: quote?.question.slice(0, 120) ?? null,
+    p_quote_answer: quote?.answer.slice(0, 300) ?? null,
   });
   if (error) {
     if (error.code === "P0002") return { error: C.gone };

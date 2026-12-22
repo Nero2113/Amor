@@ -18,6 +18,8 @@ const base: MessageRow = {
   deleted_at: null,
   date_plan_id: null,
   date_event: null,
+  quote_question: null,
+  quote_answer: null,
 };
 
 describe("a stored message as the chat shows it", () => {
@@ -72,6 +74,14 @@ describe("a stored message as the chat shows it", () => {
       dateEvent: "set",
       datePlanId: "p1",
     });
+  });
+  it("a reply to their prompt carries the prompt it answers", () => {
+    expect(
+      toMessage(
+        { ...base, quote_question: "My toxic trait is…", quote_answer: "Suya at midnight" },
+        "me",
+      ).promptQuote,
+    ).toEqual({ question: "My toxic trait is…", answer: "Suya at midnight" });
   });
   it("safety tips only on messages you received", () => {
     expect(toMessage({ ...base, flags: ["money"] }, "me").flags).toEqual([]);
