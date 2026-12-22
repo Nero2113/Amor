@@ -1,4 +1,6 @@
 import { SampleReadReceipts } from "./SampleReadReceipts";
+import { SampleIncognito } from "./SampleIncognito";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DataCard } from "@/components/settings/DataCard";
 import { SampleMoveCity } from "./SampleMoveCity";
@@ -18,7 +20,16 @@ export const metadata: Metadata = { title: "Settings preview", robots: { index: 
 
 /** Settings with example values, for design reviews and the prototype (buttons don't save).
  *  Hidden in production unless SHOW_DESIGN=1. The last card shows the "deletion pending" state. */
-export default function SettingsPreviewPage() {
+async function SampleIncognitoSlot({ searchParams }: { searchParams: Promise<{ plus?: string }> }) {
+  const { plus } = await searchParams;
+  return <SampleIncognito plus={plus === "1"} />;
+}
+
+export default function SettingsPreviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plus?: string }>;
+}) {
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   const S = app.settings;
   return (
@@ -41,6 +52,9 @@ export default function SettingsPreviewPage() {
           index={1}
         />
         <SampleReadReceipts index={2} />
+        <Suspense>
+          <SampleIncognitoSlot searchParams={searchParams} />
+        </Suspense>
         <SampleMoveCity />
         <DeleteCard erasesOn={null} index={2} unusedTickets />
         <DataCard index={2} />

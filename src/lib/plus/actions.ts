@@ -87,3 +87,14 @@ export async function passLikerAction(id: string): Promise<Result> {
   const r = await passAction(id);
   return "error" in r && r.error ? { error: r.error } : {};
 }
+
+/** Incognito on or off (turning it on needs Amor Plus). */
+export async function setIncognitoAction(on: boolean): Promise<Result> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("set_incognito", { p_on: on === true });
+  if (error) {
+    console.error(`plus: could not set incognito (${error.code})`);
+    return { error: app.settings.incognito.failed };
+  }
+  return {};
+}

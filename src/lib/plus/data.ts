@@ -36,6 +36,7 @@ export async function loadPerks(supabase: Supabase): Promise<PlusPerks> {
     superLikesLeft: Number(r?.super_likes_left ?? 0),
     boostLeft: !!r?.boost_left,
     boostEndsAt: (r?.boost_ends_at as string | null) ?? null,
+    incognito: !!r?.incognito,
   };
 }
 

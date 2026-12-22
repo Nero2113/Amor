@@ -1,4 +1,6 @@
 import { ReadReceiptsCard } from "@/components/settings/ReadReceiptsCard";
+import { IncognitoCard } from "@/components/settings/IncognitoCard";
+import { NO_PLUS, loadPerks, loadPlus } from "@/lib/plus/data";
 import type { Metadata } from "next";
 import { DataCard } from "@/components/settings/DataCard";
 import { cityText } from "@/lib/cities/copy";
@@ -63,6 +65,8 @@ async function Body() {
     unusedTickets,
     place,
     move,
+    plus,
+    perks,
   ] = await Promise.all([
     loadSettings(supabase, uid),
     supabase.rpc("my_blocks"),
@@ -71,6 +75,8 @@ async function Body() {
     hasUnusedTickets(supabase),
     loadPlace(supabase, uid),
     loadMyMove().catch(() => null),
+    loadPlus(supabase).catch(() => NO_PLUS),
+    loadPerks(supabase).catch(() => null),
   ]);
 
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
@@ -89,6 +95,7 @@ async function Body() {
           <AppearanceCard />
           <NotificationsCard values={settings.notifications} index={1} />
           <ReadReceiptsCard on={settings.readReceipts} index={2} />
+          <IncognitoCard plus={plus.active} on={!!perks?.incognito} index={0} />
           <BlockedCard people={blocked} index={2} />
           {place && (
             <MoveCity

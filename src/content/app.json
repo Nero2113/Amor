@@ -400,6 +400,13 @@
       "light": "Light",
       "dark": "Dark",
       "system": "Match my phone"
+    },
+    "incognito": {
+      "title": "Incognito",
+      "body": "Only people you've liked see you in Discover. You still see everyone.",
+      "label": "Incognito",
+      "getPlus": "Part of Amor Plus",
+      "failed": "That didn't save. Try again."
     }
   },
   "discover": {
