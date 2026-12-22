@@ -8,7 +8,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui/Logo";
 import { HomeSafeBanner } from "@/components/dates/HomeSafeBanner";
 import { StandingGate } from "@/components/standing/StandingGate";
-import { BottomNav, Sidebar } from "@/components/ui/AppNav";
+import { BottomNav, QuickLinks, Sidebar } from "@/components/ui/AppNav";
 import { PageBack } from "@/components/ui/PageBack";
 import { PushPrompt } from "@/components/ui/PushPrompt";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -48,6 +48,7 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="relative z-10 flex items-center justify-between bg-surface px-4 py-3 [view-transition-class:chrome] [view-transition-name:amor-app-header] lg:hidden">
           <Logo className="text-heading-l" />
+          <QuickLinks layout="bar" />
         </header>
         <PageTransition>
           <main className="bg-doodle-light flex flex-1 bg-app flex-col items-center justify-center px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:px-16 lg:py-12">

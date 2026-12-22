@@ -96,6 +96,73 @@ export function Sidebar() {
           </Link>
         );
       })}
+      <QuickLinks layout="side" />
     </nav>
+  );
+}
+
+/** Amor Plus and Settings, one tap away: in the phone's top bar and the PC's side menu. */
+export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
+  const pathname = toPublicAppPath(usePathname());
+  const onSettings = pathname === "/settings" || pathname.startsWith("/settings/");
+  if (layout === "bar")
+    return (
+      <div className="flex items-center gap-1">
+        <Link
+          href="/plus?from=nav"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[linear-gradient(135deg,#FFD66B,#FFB547)] px-3 text-label-s text-[#2E0A14] shadow-[0_2px_6px_rgba(46,10,20,0.15)]"
+        >
+          <span aria-hidden="true">✨</span>
+          {app.nav.plus}
+        </Link>
+        <Link
+          href="/settings"
+          aria-current={onSettings ? "page" : undefined}
+          className="grid size-11 place-items-center rounded-full text-ink-muted hover:bg-app focus-visible:outline-3 focus-visible:outline-focus aria-[current=page]:text-ink-brand"
+        >
+          <GearIcon />
+          <span className="sr-only">{app.nav.settings}</span>
+        </Link>
+      </div>
+    );
+  return (
+    <div className="mt-auto flex flex-col gap-2 pb-6">
+      <Link
+        href="/plus?from=nav"
+        className="flex min-h-12 items-center gap-3 rounded-md bg-[linear-gradient(135deg,#FFD66B,#FFB547)] px-4 text-label-s text-[#2E0A14]"
+      >
+        <span aria-hidden="true">✨</span>
+        {app.nav.plus}
+      </Link>
+      <Link
+        href="/settings"
+        aria-current={onSettings ? "page" : undefined}
+        className={cn(
+          "flex min-h-12 items-center gap-3 rounded-md px-4 text-label-s transition-colors",
+          onSettings ? "bg-app text-ink-brand" : "text-ink-muted hover:bg-app",
+        )}
+      >
+        <GearIcon />
+        {app.nav.settings}
+      </Link>
+    </div>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+    </svg>
   );
 }

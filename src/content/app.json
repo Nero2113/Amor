@@ -1204,8 +1204,18 @@
       "help": "I need help",
       "helpTitle": "Get help now",
       "helpBody": "If you're in danger or don't feel safe, call for help now:",
-      "numbers": [["112", "Emergency (police, fire, ambulance)"]],
-      "lagosNumbers": [["767", "Lagos State emergency"]],
+      "numbers": [
+        [
+          "112",
+          "Emergency (police, fire, ambulance)"
+        ]
+      ],
+      "lagosNumbers": [
+        [
+          "767",
+          "Lagos State emergency"
+        ]
+      ],
       "tips": [
         "Go somewhere public and well lit, and stay with people.",
         "Call or message someone you trust and tell them where you are.",
@@ -1570,7 +1580,9 @@
   },
   "nav": {
     "back": "Back",
-    "newInChats": "(new)"
+    "newInChats": "(new)",
+    "plus": "Amor Plus",
+    "settings": "Settings"
   },
   "pushPrompt": {
     "title": "Don't miss a match",
