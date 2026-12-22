@@ -410,6 +410,18 @@
       "label": "Incognito",
       "getPlus": "Part of Amor Plus",
       "failed": "That didn't save. Try again."
+    },
+    "staff": {
+      "title": "Staff",
+      "body": "The pages you look after.",
+      "reports": "Reports",
+      "appeals": "Appeals",
+      "moves": "City moves",
+      "organisers": "Organisers",
+      "mixers": "Mixers",
+      "cities": "Cities",
+      "media": "Event media",
+      "spots": "Date spots"
     }
   },
   "discover": {
@@ -1204,18 +1216,8 @@
       "help": "I need help",
       "helpTitle": "Get help now",
       "helpBody": "If you're in danger or don't feel safe, call for help now:",
-      "numbers": [
-        [
-          "112",
-          "Emergency (police, fire, ambulance)"
-        ]
-      ],
-      "lagosNumbers": [
-        [
-          "767",
-          "Lagos State emergency"
-        ]
-      ],
+      "numbers": [["112", "Emergency (police, fire, ambulance)"]],
+      "lagosNumbers": [["767", "Lagos State emergency"]],
       "tips": [
         "Go somewhere public and well lit, and stay with people.",
         "Call or message someone you trust and tell them where you are.",
@@ -1582,7 +1584,8 @@
     "back": "Back",
     "newInChats": "(new)",
     "plus": "Amor Plus",
-    "settings": "Settings"
+    "settings": "Settings",
+    "backToAmor": "Back to Amor"
   },
   "pushPrompt": {
     "title": "Don't miss a match",

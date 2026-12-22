@@ -37,12 +37,13 @@ The person must have **signed in to Amor once** (at https://amor2113.vercel.app)
    ```
 
    You'll see everyone with a role.
-6. The person refreshes the app (or signs out and in). In **Settings** (the gear at the top) they now see:
-   - a **Moderation** card with a button to the reports queue (admins and moderators);
-   - a **Date spots** card (admins and venue admins).
+6. The person refreshes the app (or signs out and in). In **Settings** (the gear at the top) they now see a
+   **Staff** card with a button for each page they may open:
+   - admins and moderators: Reports, Appeals, City moves, Event media;
+   - admins also: Organisers, Mixers, Cities;
+   - admins and venue admins: Date spots.
 
-   Inside the moderation area, the menu at the top has Reports, Appeals and City moves; admins also get
-   **Organisers**, **Mixers** and **Cities** there.
+   Every staff page has **← Back to Amor** at the top left.
 
 ## Changing or removing a role
 

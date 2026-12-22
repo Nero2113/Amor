@@ -2,6 +2,7 @@ import { ReadReceiptsCard } from "@/components/settings/ReadReceiptsCard";
 import { IncognitoCard } from "@/components/settings/IncognitoCard";
 import { NO_PLUS, loadPerks, loadPlus } from "@/lib/plus/data";
 import type { Metadata } from "next";
+import { StaffCard } from "@/components/settings/StaffCard";
 import { DataCard } from "@/components/settings/DataCard";
 import { cityText } from "@/lib/cities/copy";
 import { MoveCity } from "@/components/settings/MoveCity";
@@ -62,6 +63,7 @@ async function Body() {
     { data: blocks },
     { data: staff },
     { data: venues },
+    { data: admin },
     unusedTickets,
     place,
     move,
@@ -72,6 +74,7 @@ async function Body() {
     supabase.rpc("my_blocks"),
     supabase.rpc("i_am_staff"),
     supabase.rpc("i_manage_spots"),
+    supabase.rpc("i_am_admin"),
     hasUnusedTickets(supabase),
     loadPlace(supabase, uid),
     loadMyMove().catch(() => null),
@@ -110,13 +113,7 @@ async function Body() {
           <DeleteCard erasesOn={null} index={3} unusedTickets={unusedTickets} />
         </>
       )}
-      {staff === true && (
-        <Card title={app.moderation.title} index={4}>
-          <Button href="/moderation" variant="secondary">
-            {app.moderation.queue}
-          </Button>
-        </Card>
-      )}
+      <StaffCard staff={staff === true} admin={admin === true} venues={venues === true} index={4} />
       <Card title={app.plus.settingsTitle} index={4} tone="bg-[#FFE7B8]">
         <p className="text-body-m text-ink-muted">{app.plus.settingsBody}</p>
         <Button href="/plus" variant="gold">
@@ -145,14 +142,6 @@ async function Body() {
           {app.settings.organise.open}
         </Button>
       </Card>
-      {venues === true && (
-        <Card title={app.settings.venues.title} index={5}>
-          <p className="text-body-m text-ink-muted">{app.settings.venues.body}</p>
-          <Button href="/venues" variant="secondary">
-            {app.settings.venues.open}
-          </Button>
-        </Card>
-      )}
       <DataCard index={2} />
       <Card title={S.account} index={3}>
         <form action={signOut}>
