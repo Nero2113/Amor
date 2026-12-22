@@ -136,7 +136,7 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
 
 ## People (owner)
 
-- [ ] Choose the first moderators. Each signs in to Amor once, then is added with `node scripts/add-staff.mjs their@email moderator`.
+- [ ] Choose the first moderators. Each signs in to Amor once, then is added (steps in `docs/ADMIN_GUIDE.md`).
 - [ ] Agree who covers urgent reports (the target is 1 hour) and how they get pushes (notifications on in Settings).
 
 ## Product and legal (owner)
