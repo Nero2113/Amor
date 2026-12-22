@@ -83,7 +83,10 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
 
 - [ ] Replace the placeholders in `src/content/site.json` → `business`: registered company name, CAC number, registered address, and the contact emails (general, privacy/DPO, legal). They show in the footer and on every legal page.
 - [ ] Have a Nigerian lawyer review the Privacy policy, Terms, Refund policy and Cookie policy (all marked "Draft"), then remove the draft notes (`draft` in each page's content).
-- [ ] DPIA (data protection impact assessment) under the NDPA; register with the NDPC if Amor's size requires it.
+- [ ] DPIA (data protection impact assessment) under the NDPA; register with the NDPC if Amor's size requires it (a dating app processing sensitive data is likely a "data controller of major importance" once it grows).
+- [ ] Privacy policy rewritten 2026-12-22 from a data inventory (NDPA 2023 + GAID 2025): lawyer to review, especially the legal bases, the EU/US transfer safeguards (Supabase EU, Netlify US, Google), how long payment records are kept, and the 30-day reply time. Replace the company name, RC number and address placeholders once CAC registration is done.
+- [ ] DPO: the owner is the DPO (privacy email amor.nigeria@gmail.com for now; switch to privacy@amor.ng with the domain). The NDPC expects the DPO to be trained/certified for larger controllers.
+- [ ] Explicit consent for sensitive data (faith answer, who you're interested in): built 2026-12-22 (4th tick at sign-up; members who joined before are asked once). Lawyer to confirm the wording.
 
 ## People (owner)
 

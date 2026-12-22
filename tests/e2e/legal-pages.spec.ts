@@ -91,3 +91,21 @@ test("onboarding's consent step links to the terms and privacy policy, opening i
   await expect(privacy).toHaveAttribute("href", `${SITE}/privacy`);
   await expect(terms).toHaveAttribute("target", "_blank");
 });
+
+test("the privacy policy covers NDPA essentials, with bold key phrases and no stray markers", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/privacy`);
+  const main = page.getByRole("main");
+  for (const t of [
+    "Sensitive data, and your explicit consent",
+    "Why we use your data, and the legal basis",
+    "Automated matching",
+    "How we protect it",
+    "Where your data is stored",
+  ])
+    await expect(main.getByRole("heading", { name: t })).toBeVisible();
+  await expect(main).toContainText("amor.nigeria@gmail.com");
+  await expect(main.locator("strong").first()).toBeVisible();
+  expect(await main.innerText()).not.toContain("**");
+});

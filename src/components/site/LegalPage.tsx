@@ -1,3 +1,4 @@
+import { boldParts } from "@/lib/site/bold";
 import { Band, PageHero } from "@/components/site/blocks";
 import site from "@/content/site.json";
 import { withBusiness } from "@/lib/site/business";
@@ -33,7 +34,17 @@ export function LegalPage({ page }: { page: Legal }) {
         {page.legal.map((s) => (
           <section key={s.title} className="flex max-w-[47.5rem] flex-col gap-2">
             <h2 className="text-heading-m">{s.title}</h2>
-            <p className="text-body-m text-ink-muted">{withBusiness(s.body)}</p>
+            <p className="text-body-m text-ink-muted">
+              {boldParts(withBusiness(s.body)).map((part, i) =>
+                part.bold ? (
+                  <strong key={i} className="font-bold text-ink">
+                    {part.text}
+                  </strong>
+                ) : (
+                  part.text
+                ),
+              )}
+            </p>
           </section>
         ))}
         <section className="flex max-w-[47.5rem] flex-col gap-2">

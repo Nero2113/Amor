@@ -78,11 +78,12 @@
         "items": [
           "I'm 18 or older",
           "I agree to the Terms of use",
-          "I've read the Privacy policy and how Amor uses my data"
+          "I've read the Privacy policy and how Amor uses my data",
+          "I agree Amor can use my faith answer and who I'm interested in to find my matches"
         ],
         "cta": "I agree",
         "card": "The Amor promise",
-        "error": "Tick all three to continue.",
+        "error": "Tick all four to continue.",
         "readTerms": "Read the Terms of use",
         "readPrivacy": "Read the Privacy policy",
         "newTab": "(opens in a new tab)"
@@ -1578,5 +1579,12 @@
     "done": "Notifications are on. You can change them any time in Settings.",
     "iphone": "On iPhone, add Amor to your Home Screen first (tap Share, then Add to Home Screen), then open it from there to allow notifications.",
     "blocked": "Notifications are blocked for Amor in this browser. Allow them in your browser's site settings."
+  },
+  "consentUpdate": {
+    "title": "We've updated our privacy policy",
+    "body": "Your faith answer and who you're interested in are sensitive data under Nigeria's data protection law, so we need your clear OK to use them to find your matches.",
+    "read": "Read the Privacy policy",
+    "agree": "I agree",
+    "failed": "That didn't save. Try again."
   }
 }

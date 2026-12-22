@@ -22,7 +22,7 @@ const valuesOf = (form: FormData) =>
 const S = app.onboarding.steps;
 /** Versions of the documents people agree to (bump when the legal text changes). */
 const TERMS_VERSION = "2026-11-draft";
-const PRIVACY_VERSION = "2026-11-draft";
+const PRIVACY_VERSION = "2026-12-22";
 
 async function member() {
   const supabase = await createServerClient();
@@ -44,6 +44,8 @@ export async function acceptConsent(_prev: StepState, form: FormData): Promise<S
     terms_version: TERMS_VERSION,
     privacy_version: PRIVACY_VERSION,
     accepted_at: new Date().toISOString(),
+    // The 4th tick: explicit consent for faith and who they're interested in (NDPA s.30).
+    sensitive_at: new Date().toISOString(),
   });
   if (error) return fail("consent", error.code);
   redirect("/onboarding/about");
@@ -157,4 +159,17 @@ export async function finishOnboarding(): Promise<StepState> {
   // If that fails, the refresh route tries again (or asks them to sign in once more).
   const refreshed = await supabase.auth.refreshSession();
   redirect(refreshed.error ? "/auth/refresh?next=%2Fdiscover" : "/discover");
+}
+
+/** Members who joined before 2026-12-22: explicit consent for sensitive data, asked once. */
+export async function giveSensitiveConsent(): Promise<{ error?: string }> {
+  const { supabase } = await member();
+  const { error } = await supabase.rpc("give_sensitive_consent", {
+    p_privacy_version: PRIVACY_VERSION,
+  });
+  if (error) {
+    console.error("consent: sensitive", error.code);
+    return { error: app.consentUpdate.failed };
+  }
+  return {};
 }

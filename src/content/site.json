@@ -365,43 +365,75 @@
       "navLabel": "Privacy",
       "title": "Privacy policy",
       "draft": "Draft — needs a Nigerian lawyer's review before launch.",
-      "intro": "How Amor collects, uses and protects your personal data under the Nigeria Data Protection Act 2023 (NDPA).",
+      "intro": "How Amor collects, uses, shares and protects your personal data, and your rights over it, under the Nigeria Data Protection Act 2023 (NDPA) and the NDPC's General Application and Implementation Directive (GAID) 2025. Effective 22 December 2026.",
       "legal": [
         {
           "title": "Who we are",
-          "body": "{name} runs Amor, a dating service for adults living in Nigeria. We decide how your data is used (we're the \"data controller\"). Questions about privacy go to our Data Protection Officer at {privacyEmail}."
+          "body": "{name} runs Amor, a dating service for adults living in Nigeria. We decide how your data is used (we're the \"data controller\"). Our Data Protection Officer (DPO) answers every privacy question and request: email {privacyEmail}."
         },
         {
-          "title": "What we collect",
-          "body": "Your email address (to sign you in); your first name, birthday (others only see your age), gender and who you're interested in; your city and neighbourhood (never your exact location); your photos (we remove location and camera data from them), prompts, voice intro, loves and can't-stands, values answers and the optional \"About me\" and \"My Type\" details; your likes, passes, matches, messages and voice notes; date plans you make; events you check in to and mixer tickets you buy; your notification settings and the devices you turn push notifications on for; and, if you pay for anything, a record of each payment. We don't collect your NIN or a selfie: NIN verification isn't switched on yet. When it is, we'll update this policy and ask for your explicit consent first."
+          "title": "The short version",
+          "body": "We use your data to show you people, match you, and keep you safe. Other members only see what your profile shows. We never sell your data, never use it for advertising, and have no analytics or ad trackers. Your exact location never leaves your phone."
+        },
+        {
+          "title": "Account and sign-in",
+          "body": "Your email address, to sign you in with a one-time code and to contact you about your account. The codes are sent through Google's Gmail."
+        },
+        {
+          "title": "Your profile",
+          "body": "Your first name, birthday (others only see your age), gender, city and neighbourhood (never your exact location), photos and up to 2 short video clips (we remove location and camera data from them), prompts and answers (including a question you wrote yourself), voice intro, loves and can't-stands, \"About me\" details such as height, your \"My Type\" choices, your Discover filters and, if you have Amor Plus, whether incognito is on."
+        },
+        {
+          "title": "Sensitive data, and your explicit consent",
+          "body": "Two things you give us count as sensitive personal data under the NDPA: **who you're interested in** (which can show your sexual orientation) and **your answer about faith** (your religious beliefs). We use them only to find your matches and work out compatibility, and only with your explicit consent, which you give with a separate tick when you sign up (members who joined earlier are asked once). You can withdraw it at any time by deleting your account or emailing {privacyEmail}; without it Amor can't show you matches. We don't collect your NIN or a selfie: NIN verification isn't switched on yet. Before it is, we'll update this policy and ask for your explicit consent first."
+        },
+        {
+          "title": "What you do on Amor",
+          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); mixer tickets, waitlists and requests to move city; reports and blocks you make."
+        },
+        {
+          "title": "Payments",
+          "body": "When you buy a mixer ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token."
+        },
+        {
+          "title": "Devices and technical data",
+          "body": "If you turn notifications on, your browser's push address for that device. Our hosting providers (Netlify and Supabase) keep short-lived server logs with IP addresses and browser details to run and protect the service. A few settings stay only on your device (see our cookie policy)."
         },
         {
           "title": "\"Use my location\"",
           "body": "If you tap \"Use my location\" when choosing your area, your phone works out the nearest neighbourhood itself. The location never leaves your phone and is never stored."
         },
         {
+          "title": "Why we use your data, and the legal basis",
+          "body": "**To run Amor for you** (your account, profile, Discover, matching, chats, dates, events, mixers and Amor Plus): needed for our contract with you (NDPA s.25(1)(b)). **To match you using sensitive data**: your explicit consent (s.30). **To keep members safe** (moderation, scam and money warnings, suspensions and bans, keeping banned emails out): our legitimate interest and yours in a safe service (s.25(1)(e)), and protecting vital interests when someone is at risk. **To send push notifications you turned on**: your consent, which you can withdraw in Settings at any time. **To keep payment and tax records**: our legal obligations (s.25(1)(c))."
+        },
+        {
+          "title": "Automated matching",
+          "body": "Amor uses automated rules to decide the order you see people in (closeness, shared values and loves, your type, who already liked you), to pick Top Picks, to work out compatibility percentages, and to spot messages that look like scams so we can show a safety tip. None of this has legal or similarly significant effects on you: it never bans, suspends or charges anyone. Those decisions are always made by a person on our moderation team, and you can ask for any decision to be reviewed."
+        },
+        {
           "title": "Reports and safety",
-          "body": "If you report someone, we keep a copy of the last 30 messages of that chat (and any voice notes or date plan) so a moderator can review it, even if one of you later deletes your account. Messages that ask for money or try to move the chat off Amor are marked so we can show the person receiving them a safety tip; nobody is punished automatically."
+          "body": "If you report someone, we keep a copy of the last 30 messages of that chat (and any voice notes, media or date plan) so a moderator can review it, even if one of you later deletes your account. Messages that ask for money or try to move the chat off Amor are marked so the person receiving them sees a safety tip; nobody is punished automatically."
         },
         {
-          "title": "Why we use your data",
-          "body": "To run Amor for you (showing you people, matching, chats, planning dates, events and mixers): this is needed for our contract with you. To keep members safe (moderation, warnings, suspensions and bans): our legitimate interest and yours. To send push notifications you turned on: your consent, which you can withdraw in Settings at any time. To handle payments and keep records the law requires: our legal obligations."
-        },
-        {
-          "title": "Who we share it with",
-          "body": "Other members see only what the app shows (your first name, age, area, photos, prompts, voice intro, loves and the like), and never your birthday, email or exact location. We use: Supabase, which hosts our database and files; Paystack, which takes payments (they handle your card or bank details; we never see them); your browser's push service (from Google, Apple or Mozilla) to deliver notifications; and OpenFreeMap, which supplies the map pictures on Plan a Date (your device asks it for map tiles, so it sees your IP address, not who you are). \"Tell a friend\" opens WhatsApp with a message you send yourself; Amor never contacts your friend. We never sell your data or use it for advertising."
+          "title": "Who sees your data",
+          "body": "**Other members** see only what the app shows: your first name, age, area and travel time, photos and clips, prompts, voice intro, loves and the like; never your birthday, email or exact location. With Amor Plus incognito on, only people you've liked see you. **Our moderators** see what's needed to handle a report. **Our service providers** (data processors) handle data for us under contract: Supabase (database and file storage), Netlify (hosting the app and website, and running scheduled jobs), Google (sending sign-in emails; delivering notifications on Chrome and Android), Apple and Mozilla (delivering notifications on their browsers), Paystack (payments) and OpenFreeMap (map pictures on Plan a Date: your device asks it for map tiles, so it sees your IP address, not who you are). **\"Tell a friend\"** and share-my-date open WhatsApp with a message you send yourself. We may share data with the police or a court only when Nigerian law requires it. We never sell your data or use it for advertising."
         },
         {
           "title": "Where your data is stored",
-          "body": "With our hosting provider, Supabase, in the European Union, protected by the safeguards the NDPA requires for transfers outside Nigeria."
+          "body": "Our database and files are with Supabase in the European Union (Ireland). The app and website are served by Netlify, and Google, Apple and Mozilla may process notification data, in the United States and elsewhere. These transfers are protected as the NDPA requires (ss.41–43): the providers' data processing agreements with contractual safeguards, and the EU's data protection law where it applies. Ask {privacyEmail} for details of the safeguards."
         },
         {
           "title": "How long we keep it",
-          "body": "For as long as your account is open. When you delete your account, your profile is hidden at once and, after 14 days (so you can change your mind), erased with your photos, voice intro, messages and voice notes. Date plans are deleted 30 days after the date. Reports and their copies are kept until they're resolved, and for as long as any ban lasts. Banned email addresses are kept so they can't sign up again. Payment records are kept as long as the law requires, without your name once your account is erased."
+          "body": "**While your account is open**: your profile, activity and messages. **Deleting your account**: your profile is hidden at once and, after 14 days (so you can change your mind), erased with your photos, clips, voice intro, messages, voice notes and chat media. **Date plans**: deleted 30 days after the date. **Messages you delete for everyone**: their text and media are removed at once. **Reports and their copies**: until resolved, and for as long as any ban lasts. **Banned email addresses**: kept so they can't sign up again. **Payment records**: as long as Nigerian tax and accounting law requires, without your name once your account is erased. **Notification addresses**: until you turn notifications off or delete your account. **Server logs**: kept briefly by our hosting providers under their own policies."
+        },
+        {
+          "title": "How we protect it",
+          "body": "Everything travels encrypted (HTTPS). Our database enforces who can see what row by row, so members can only ever read what the app shows them. Photos, clips, voice notes and chat media are stored privately and shared through short-lived links. Staff access is limited to the people who need it for moderation. If a personal data breach puts you at risk, we'll tell the NDPC within 72 hours and tell you without delay, as the NDPA requires (s.40)."
         },
         {
           "title": "Your rights",
-          "body": "You can see and correct your data in the app, download a copy of it (Settings → Download my data), delete your account (Settings → Delete account), withdraw consent for notifications (Settings), object to how we use your data, and complain to the Nigeria Data Protection Commission (NDPC). For anything else, email {privacyEmail}; we'll answer within 30 days."
+          "body": "Under the NDPA you can: **see** your data (in the app, or Settings → Download my data for a copy); **correct** it (edit your profile); **delete** it (Settings → Delete account); **move** it (the download is a standard JSON file); **restrict or object** to how we use it; **withdraw consent** (notifications in Settings; sensitive data by deleting your account or emailing us), without affecting what we did before; and ask for a person to review any decision about you. Email {privacyEmail} for anything else; we'll reply within 30 days. You can also complain to the Nigeria Data Protection Commission (NDPC) at ndpc.gov.ng."
         },
         {
           "title": "Cookies",
@@ -409,11 +441,11 @@
         },
         {
           "title": "Age",
-          "body": "Amor is for adults only. You must be 18 or older. If you think someone under 18 is using Amor, report them from their profile (\"Might be under 18\" is treated as urgent)."
+          "body": "Amor is for adults only. You must be 18 or older. If you think someone under 18 is using Amor, report them from their profile (\"Might be under 18\" is treated as urgent) and we'll remove their data."
         },
         {
           "title": "Changes",
-          "body": "If we change this policy in a way that matters, we'll tell you in the app before it takes effect."
+          "body": "If we change this policy in a way that matters, we'll tell you in the app before it takes effect and, where the change needs it, ask for your consent again. Effective date: 22 December 2026."
         }
       ]
     },
@@ -513,7 +545,7 @@
         },
         {
           "title": "Saved on your device",
-          "body": "A few small settings stay in your browser's own storage, such as that you hid the Friday game or a tip. They never leave your device."
+          "body": "A few small settings stay in your browser's own storage and never leave your device: your appearance choice (Light, Dark or Match my phone), that you tapped \"Not now\" on notifications (for a week), and that you hid the Friday game or a tip."
         },
         {
           "title": "No tracking",
@@ -531,7 +563,7 @@
     "cac": "[placeholder: CAC RC number]",
     "address": "[placeholder: registered office address], Lagos, Nigeria",
     "email": "[placeholder: hello email]",
-    "privacyEmail": "[placeholder: privacy / DPO email]",
+    "privacyEmail": "amor.nigeria@gmail.com",
     "legalEmail": "[placeholder: legal email]",
     "label": "Who runs Amor",
     "line": "Amor is run by {name} (CAC {cac}), {address}. Email {email}."
