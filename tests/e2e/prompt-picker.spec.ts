@@ -49,3 +49,30 @@ test("prompts are picked from a sheet of sticky notes, not a dropdown (preview)"
   await expect(page.locator('input[name="prompt2"]')).not.toHaveValue("");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("one prompt can be a question you write yourself (preview)", async ({ page }) => {
+  await page.goto(`${APP}/design/prompts`);
+  await page
+    .getByTestId("sticky-note")
+    .nth(0)
+    .getByRole("button", { name: new RegExp(P.numbered.replace("{n}", "1")) })
+    .click();
+  const sheet = page.getByRole("dialog", { name: P.pickTitle.replace("{n}", "1") });
+  await sheet.getByRole("button", { name: new RegExp(P.writeOwn) }).click();
+  await expect(sheet).toBeHidden();
+  const question = page.getByLabel(P.ownLabel.replace("{n}", "1"));
+  await expect(question).toBeFocused();
+  await question.fill("Best place for small chops?");
+  await expect(page.locator('input[name="prompt1"]')).toHaveValue("own");
+  // Only one of your own: note 2's sheet greys it out.
+  await page
+    .getByTestId("sticky-note")
+    .nth(1)
+    .getByRole("button", { name: new RegExp(P.numbered.replace("{n}", "2")) })
+    .click();
+  await expect(
+    page
+      .getByRole("dialog", { name: P.pickTitle.replace("{n}", "2") })
+      .getByRole("button", { name: new RegExp(P.writeOwn) }),
+  ).toBeDisabled();
+});

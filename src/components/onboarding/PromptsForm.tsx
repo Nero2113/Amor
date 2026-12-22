@@ -20,11 +20,14 @@ export function PromptsForm({
   initial,
 }: {
   prompts: { id: number; text: string }[];
-  initial: { prompt_id: number; answer: string }[];
+  /** A note's saved prompt: a list id, or the member's own question. */
+  initial: { prompt_id: number; answer: string; own_question?: string }[];
 }) {
   const [state, action] = useActionState(savePrompts, {});
   const pick = (n: number) =>
-    state.values?.[`prompt${n}`] ?? String(initial[n - 1]?.prompt_id ?? "");
+    state.values?.[`prompt${n}`] ??
+    (initial[n - 1]?.own_question ? "own" : String(initial[n - 1]?.prompt_id ?? ""));
+  const ownText = (n: number) => state.values?.[`own${n}`] ?? initial[n - 1]?.own_question ?? "";
   const said = (n: number) => state.values?.[`answer${n}`] ?? initial[n - 1]?.answer ?? "";
   const [chosen, setChosen] = useState<string[]>(() => [pick(1), pick(2), pick(3)]);
   const [open, setOpen] = useState<number | null>(null);
@@ -32,8 +35,10 @@ export function PromptsForm({
   const choose = (n: number, id: string) => {
     setChosen((c) => c.map((x, i) => (i === n - 1 ? id : x)));
     setOpen(null);
-    requestAnimationFrame(() => document.getElementById(`answer${n}`)?.focus());
+    const next = id === "own" ? `own${n}` : `answer${n}`;
+    requestAnimationFrame(() => document.getElementById(next)?.focus());
   };
+  const ownElsewhere = chosen.some((c, k) => c === "own" && k !== (open ?? 1) - 1);
   return (
     <>
       <form
@@ -58,7 +63,9 @@ export function PromptsForm({
               className="flex min-h-11 w-full items-center justify-between gap-2 rounded-sm text-left focus-visible:outline-3 focus-visible:outline-focus"
             >
               <span className="sr-only">{P.numbered.replace("{n}", String(n))}: </span>
-              {textOf(chosen[n - 1]!) ? (
+              {chosen[n - 1] === "own" ? (
+                <span className="text-label-m text-ink">{P.writeOwn}</span>
+              ) : textOf(chosen[n - 1]!) ? (
                 <span className="text-label-m text-ink">{textOf(chosen[n - 1]!)}</span>
               ) : (
                 <span className="text-label-m text-ink-brand underline decoration-dashed underline-offset-4">
@@ -66,9 +73,25 @@ export function PromptsForm({
                 </span>
               )}
               <span aria-hidden="true" className="shrink-0 text-label-s text-ink-muted">
-                {textOf(chosen[n - 1]!) ? P.change : "＋"}
+                {chosen[n - 1] ? P.change : "＋"}
               </span>
             </button>
+            {chosen[n - 1] === "own" && (
+              <>
+                <label htmlFor={`own${n}`} className="sr-only">
+                  {P.ownLabel.replace("{n}", String(n))}
+                </label>
+                <input
+                  id={`own${n}`}
+                  name={`own${n}`}
+                  defaultValue={ownText(n)}
+                  minLength={10}
+                  maxLength={80}
+                  placeholder={P.ownPlaceholder}
+                  className="min-h-11 w-full rounded-sm border-0 border-b-2 border-dashed border-ink/30 bg-transparent text-label-m text-ink placeholder:text-ink-muted/70 focus-visible:outline-3 focus-visible:outline-focus"
+                />
+              </>
+            )}
             <label htmlFor={`answer${n}`} className="sr-only">
               {`${P.answer} ${n}`}
             </label>
@@ -98,6 +121,20 @@ export function PromptsForm({
             {P.pickTitle.replace("{n}", String(open ?? 1))}
           </h2>
           <p className="text-body-s text-ink-muted">{P.pickLead}</p>
+        </div>
+        <div className="px-4 pb-3">
+          <button
+            type="button"
+            disabled={ownElsewhere}
+            aria-pressed={chosen[(open ?? 1) - 1] === "own"}
+            onClick={() => open && choose(open, "own")}
+            className="flex min-h-14 w-full flex-col items-start justify-center rounded-[3px] border-2 border-dashed border-brand bg-surface px-3 py-2 text-left text-label-m text-ink-brand transition-transform hover:-rotate-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:rotate-0"
+          >
+            <span>{P.writeOwn}</span>
+            <span className="text-body-s text-ink-muted">
+              {ownElsewhere ? P.ownTaken : P.writeOwnHint}
+            </span>
+          </button>
         </div>
         <ul className="grid min-h-0 gap-2 overflow-y-auto px-4 pb-4 sm:grid-cols-2">
           {prompts.map((p, i) => {

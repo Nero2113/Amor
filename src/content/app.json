@@ -188,7 +188,12 @@
         "pickTitle": "Pick prompt {n}",
         "pickLead": "Tap one. You can change it any time.",
         "used": "used",
-        "change": "Change"
+        "change": "Change",
+        "writeOwn": "✏️ Write your own question",
+        "writeOwnHint": "One of your 3 can be your own (10 to 80 characters).",
+        "ownLabel": "Your own question for prompt {n}",
+        "ownPlaceholder": "e.g. Best place for small chops?",
+        "ownTaken": "you already have one"
       },
       "tastes": {
         "title": "What you love (and can't stand)",

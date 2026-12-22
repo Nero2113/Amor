@@ -24,3 +24,13 @@ describe("which prompts a member can pick", () => {
     expect(offeredPrompts([P(1)], [], "lagos")).toEqual([{ id: 1, text: "Prompt 1" }]);
   });
 });
+
+describe("own questions", () => {
+  it("are never offered in the list, not even your own (yours comes back as your question)", () => {
+    const list = [
+      { id: 1, text: "Prompt 1", active: true, city_scope: null, owner: null },
+      { id: 2, text: "Ada's own", active: false, city_scope: null, owner: "ada" },
+    ];
+    expect(offeredPrompts(list, [2], "lagos").map((p) => p.id)).toEqual([1]);
+  });
+});

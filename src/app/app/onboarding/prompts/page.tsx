@@ -13,7 +13,11 @@ async function Body() {
   const { position, profile, supabase, uid } = await loadOnboarding();
   guard(position, "prompts");
   const [prompts, answers] = await Promise.all([
-    supabase.from("prompts").select("id, text, active, city_scope").order("id"),
+    supabase
+      .from("prompts")
+      .select("id, text, active, city_scope, owner")
+      .or(`owner.is.null,owner.eq.${uid}`)
+      .order("id"),
     supabase
       .from("prompt_answers")
       .select("position, prompt_id, answer")
@@ -26,7 +30,12 @@ async function Body() {
     (answers.data ?? []).map((a) => a.prompt_id),
     profile?.city_id,
   );
-  return <PromptsForm prompts={offered} initial={answers.data ?? []} />;
+  // Their own question comes back as their question, not as a pick from the list.
+  const own = new Map((prompts.data ?? []).filter((p) => p.owner).map((p) => [p.id, p.text]));
+  const initial = (answers.data ?? []).map((a) =>
+    own.has(a.prompt_id) ? { ...a, own_question: own.get(a.prompt_id)! } : a,
+  );
+  return <PromptsForm prompts={offered} initial={initial} />;
 }
 export default function Page() {
   return (

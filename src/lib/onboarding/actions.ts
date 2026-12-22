@@ -123,16 +123,19 @@ export async function continueFromVoice(_prev: StepState): Promise<StepState> {
 }
 
 export async function savePrompts(_prev: StepState, form: FormData): Promise<StepState> {
-  const items = [1, 2, 3].map((n) => ({
-    promptId: Number(form.get(`prompt${n}`)),
-    answer: String(form.get(`answer${n}`) ?? ""),
-  }));
+  // A note's prompt is a list id, or "own" with the member's question in own{n}.
+  const items = [1, 2, 3].map((n) => {
+    const answer = String(form.get(`answer${n}`) ?? "");
+    return form.get(`prompt${n}`) === "own"
+      ? { ownQuestion: String(form.get(`own${n}`) ?? ""), answer }
+      : { promptId: Number(form.get(`prompt${n}`)), answer };
+  });
   const r = validatePrompts(items);
   if (!r.ok) return { errors: r.errors, values: valuesOf(form) };
   const { supabase, uid } = await member();
   // All three answers are replaced in one database step, or nothing changes.
   const { error } = await supabase.rpc("save_prompt_answers", {
-    answers: r.value.map(({ prompt_id, answer }) => ({ prompt_id, answer })),
+    answers: r.value.map(({ position: _, ...row }) => row),
   });
   if (error) return { ...fail("prompts", error.code), values: valuesOf(form) };
   if (!(await advance(supabase, uid, "prompts")))
