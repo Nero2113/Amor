@@ -10,6 +10,7 @@ import {
   finishChatVideo,
   hideMessage,
   markChat,
+  extendMatch,
   newerThan,
   reactTo,
   sendPhoto,
@@ -38,6 +39,7 @@ import { DateCard } from "@/components/dates/DateCard";
 import { PlanSheet } from "@/components/dates/PlanSheet";
 import { PhotoViewer } from "@/components/photos/PhotoViewer";
 import { PromptNote, PromptsSheet } from "./PromptsSheet";
+import { MatchClock } from "./MatchClock";
 import {
   cancelDateAction,
   flagSpotAction,
@@ -66,6 +68,7 @@ const SERVER: ChatActions = {
   unsend: unsendMessage,
   mark: markChat,
   extras: chatExtras,
+  extend: extendMatch,
 };
 const DATES: DateActions = {
   suggest: suggestSpotsAction,
@@ -104,6 +107,7 @@ export function ChatThread({
   initialExtras,
   prompts = [],
   startWithPrompts = false,
+  clock,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -139,6 +143,8 @@ export function ChatThread({
   prompts?: PromptQuote[];
   /** Just matched: open their prompts at once (if nobody has written yet). */
   startWithPrompts?: boolean;
+  /** A new match's 72-hour clock (until someone writes); Amor Plus can add 24 hours once. */
+  clock?: { expiresAt: string; extended: boolean; plus: boolean };
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
@@ -567,6 +573,15 @@ export function ChatThread({
             <li ref={end} aria-hidden="true" />
           </ol>
         </div>
+        {messages.length === 0 && !person.deleted && clock && (
+          <MatchClock
+            expiresAt={clock.expiresAt}
+            now={nowDate}
+            extended={clock.extended}
+            plus={clock.plus}
+            onExtend={actions.extend ? () => actions.extend!(matchId) : undefined}
+          />
+        )}
         {messages.length === 0 && !person.deleted && prompts.length > 0 && (
           <div className="flex flex-col gap-2 px-4 pb-3 lg:px-16">
             <p className="text-label-s text-ink-muted">

@@ -7,16 +7,21 @@ export const metadata: Metadata = { title: "New chat preview", robots: { index: 
 
 /** A brand-new match's chat (made-up person), with suggested openers. Hidden in production
  *  unless SHOW_DESIGN=1. */
-async function Body({ searchParams }: { searchParams: Promise<{ start?: string }> }) {
-  const { start } = await searchParams;
-  return <SampleNewChat start={start === "1"} />;
+async function Body({
+  searchParams,
+}: {
+  searchParams: Promise<{ start?: string; plus?: string }>;
+}) {
+  const { start, plus } = await searchParams;
+  // After awaiting the request: a real "now" for the 72-hour clock.
+  return <SampleNewChat start={start === "1"} plus={plus === "1"} now={new Date().toISOString()} />;
 }
 
 export default function NewChatPreviewPage({ searchParams }: PageProps<"/app/chats/sample-new">) {
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   return (
     <Suspense>
-      <Body searchParams={searchParams as Promise<{ start?: string }>} />
+      <Body searchParams={searchParams as Promise<{ start?: string; plus?: string }>} />
     </Suspense>
   );
 }

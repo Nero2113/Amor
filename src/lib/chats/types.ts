@@ -46,6 +46,8 @@ type Done = Promise<{ error?: string }>;
 export type ChatActions = {
   sendText: (matchId: string, body: string, replyTo?: string, quote?: PromptQuote) => Sent;
   newerThan: (matchId: string, after: string) => Promise<ChatMessage[]>;
+  /** Amor Plus: add 24 hours to a new match's clock (once). The new deadline, or null. */
+  extend?: (matchId: string) => Promise<string | null>;
   /** Voice notes (form: match, voice file, seconds). Left out in previews without a mic. */
   sendVoice?: (form: FormData) => Promise<{ message?: ChatMessage; error?: string }>;
   /** Photos (form: match, photo, caption, replyTo). */

@@ -353,6 +353,18 @@ export async function unsendMessage(messageId: string): Promise<{ error?: string
   return {};
 }
 
+/** Amor Plus: 24 more hours on a new match's 72-hour clock, once per match. */
+export async function extendMatch(matchId: string): Promise<string | null> {
+  if (!UUID.test(matchId)) return null;
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("extend_match", { p_match: matchId });
+  if (error) {
+    console.error(`chats: could not extend (${error.code})`);
+    return null;
+  }
+  return (data as string | null) ?? null;
+}
+
 /** The chat reached this phone (delivered), and, if it's open, was read. */
 export async function markChat(matchId: string, read: boolean): Promise<void> {
   if (!UUID.test(matchId)) return;

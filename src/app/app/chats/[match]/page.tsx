@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChatThread } from "@/components/chats/ChatThread";
 import app from "@/content/app.json";
+import { NO_PLUS, loadPlus } from "@/lib/plus/data";
 import { loadChatExtras, loadIdeas, loadTheirPrompts, loadThread } from "@/lib/chats/data";
 import { loadDatePlan } from "@/lib/dates/data";
 import type { DatePlan } from "@/lib/dates/types";
@@ -54,6 +55,16 @@ async function Thread({
       : Promise.resolve([]),
     loadChatExtras(supabase, match, me).catch(() => undefined),
   ]);
+  // A new match's clock: deadline, whether it was already extended, and whether I have Plus.
+  let clock: { expiresAt: string; extended: boolean; plus: boolean } | undefined;
+  if (thread.expiresAt && !thread.messages.length) {
+    const [row, plus] = await Promise.all([
+      supabase.from("matches").select("extra_time").eq("id", match).maybeSingle(),
+      loadPlus(supabase).catch(() => NO_PLUS),
+    ]);
+    const extra = (row.data as { extra_time?: string } | null)?.extra_time ?? "00:00:00";
+    clock = { expiresAt: thread.expiresAt, extended: !/^0+(:0+)*$/.test(extra), plus: plus.active };
+  }
   let plan: DatePlan | null = null;
   let daytimeFirst = false;
   let apart = false;
@@ -106,6 +117,7 @@ async function Thread({
       openPlan={openPlan}
       prompts={prompts}
       startWithPrompts={startWithPrompts}
+      clock={clock}
       initialExtras={extras}
     />
   );

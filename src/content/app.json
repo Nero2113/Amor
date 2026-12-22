@@ -685,6 +685,13 @@
       "yours": "Your prompt",
       "replying": "Replying to {name}'s prompt",
       "start": "Start with one of {name}'s prompts"
+    },
+    "clock": {
+      "left": "⏳ {left} to say hi",
+      "extend": "Add 24 hours",
+      "withPlus": "Add 24 hours with Amor Plus",
+      "extended": "24 more hours added. Say hi!",
+      "failed": "That didn't work. Try again."
     }
   },
   "push": {
