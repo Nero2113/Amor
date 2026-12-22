@@ -38,7 +38,7 @@ One Vercel project serves both the website and the app (they're told apart by ad
    - `CRON_SECRET` (sensitive), `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
      (sensitive), `VAPID_SUBJECT`, `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (sensitive)
    (If `amor-ng` / `amor2113` are taken on vercel.app, pick other names and use them everywhere here.)
-3. [x] Both addresses follow the `launch-prep` branch (set on each domain), so every push to it updates them.
+3. [x] Builds come from `launch-prep` (Vercel treats it as production). The two addresses were pointed at the first build by hand. **Owner, once:** Vercel → amor → Settings → Domains → for `amor-ng.vercel.app` and `amor2113.vercel.app` choose Edit → Connect to an environment → **Production** (remove the Git branch), so every later push updates them by itself.
 4. [x] **Settings → Domains → Add**: `amor-ng.vercel.app` and `amor2113.vercel.app` (both to Production).
 5. [x] (done 2026-12-22: 18 migrations applied and checked, sign-in pointed at amor2113.vercel.app) **Live database** (Claude, with your OK): apply every migration since 2026-12-21 (the January batch,
    `20261221000002` … `20261222000015`), then point Supabase's sign-in settings at the new app address
