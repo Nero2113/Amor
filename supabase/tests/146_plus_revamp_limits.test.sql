@@ -1,7 +1,7 @@
 -- Amor Plus revamp (owner, 2026-12-22): ₦20,000 a month; rewinds, likes, Top Picks and read ticks
 -- move into Plus. Free: 1 rewind, 50 likes, 5 picks, delivered ticks only.
 begin;
-select plan(13);
+select plan(15);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-22 12:00:00+01', true);   -- a Tuesday
@@ -49,6 +49,19 @@ select is((select count(*)::int from public.my_top_picks()), 5, 'free: 5 Top Pic
 reset role;
 select pg_temp.as_user(pg_temp.u(1));
 select is((select count(*)::int from public.my_top_picks()), 10, 'Plus: 10 Top Picks a day');
+reset role;
+-- Picks are chosen once a day: someone who joins later stays in the deck, so a small pool doesn't
+-- empty into Top Picks. (Women interested in women: only these three.)
+insert into auth.users (id, email) select pg_temp.u(n), 'w' || n || '@test.amor' from generate_series(91, 93) n;
+insert into public.profiles (id, first_name, dob, gender, interested_in, city_id, status)
+  select pg_temp.u(n), 'W' || n, '1995-01-01', 'woman', '{women}', 'lagos', 'active' from generate_series(91, 92) n;
+select pg_temp.as_user(pg_temp.u(91));
+select is((select count(*)::int from public.my_top_picks()), 1, 'a small pool: one pick today');
+reset role;
+insert into public.profiles (id, first_name, dob, gender, interested_in, city_id, status)
+  values (pg_temp.u(93), 'W93', '1995-01-01', 'woman', '{women}', 'lagos', 'active');
+select pg_temp.as_user(pg_temp.u(91));
+select ok(not exists (select 1 from public.my_top_picks() where id = pg_temp.u(93)), 'someone who joins later stays in the deck, not today''s picks');
 reset role;
 select set_config('amor.now', '2026-12-25 20:00:00+01', true);   -- a Friday
 select pg_temp.as_user(pg_temp.u(0));

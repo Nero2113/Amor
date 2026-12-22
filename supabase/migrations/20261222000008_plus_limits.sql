@@ -89,12 +89,13 @@ begin
   if me is null then raise exception 'not signed in' using errcode = '42501'; end if;
   -- Two first visits at the same moment choose once.
   perform pg_advisory_xact_lock(hashtextextended('top_picks' || me::text, 0));
-  -- 5 a day free; with Amor Plus 10, and 15 on Friday date night (2026-12-22). Joining Plus
-  -- mid-day tops today's picks up.
+  -- 5 a day free; with Amor Plus 10, and 15 on Friday date night (2026-12-22). Chosen once a day,
+  -- on the first visit: people who join later stay in the deck (a small pool mustn't empty into
+  -- Top Picks). Someone who joins Plus mid-day gets the bigger set from tomorrow.
   want := case when not public.is_plus(me) then 5
                when extract(isodow from today) = 5 then 15 else 10 end;
   have := (select count(*) from public.top_picks tp where tp.viewer = me and tp.day = today);
-  if have < want then
+  if have = 0 then
     insert into public.top_picks (viewer, day, target, position)
     select me, today, d.id, have + row_number() over (order by coalesce(d.compat, -1) desc, d.minutes nulls last, d.shuffle, d.id)
     from public.deck_rows(me) d
