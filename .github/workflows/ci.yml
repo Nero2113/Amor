@@ -81,6 +81,14 @@ jobs:
           echo "::add-mask::${SERVICE_ROLE_KEY:-$SECRET_KEY}"
           echo "SUPABASE_SERVICE_ROLE_KEY=${SERVICE_ROLE_KEY:-$SECRET_KEY}" >> "$GITHUB_ENV"
       - run: pnpm test:e2e
+      # What each failing page showed, readable in the log (artifacts aren't always reachable).
+      - name: Failing pages
+        if: failure()
+        run: |
+          for f in $(find test-results -name error-context.md | head -12); do
+            echo "=== $f"
+            sed -n '/Page snapshot/,$p' "$f" | head -90
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
