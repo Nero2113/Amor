@@ -108,6 +108,7 @@ Ten steps, each adding a piece to your scrapbook: consent (an index card of prom
   - **Friendly quality check:** if the photo looks blurry, dark or very small (under 600px), a sticky note says so. "Choose another" reopens the picker; "Use it anyway" keeps it. It's advice only (`src/lib/photos/quality.ts`, checked on the device).
   - **Tape it in** puts it in the frame. Tap a filled frame to reopen the darkroom: adjust the crop, **Make main** (swaps with frame 1) or **Remove** (the frame becomes empty). Picking several photos at once goes through them one by one, filling the next empty frames.
   - You need at least 2 photos, one of them in frame 1.
+- **Rotate (2026-12-22):** the darkroom has a ↻ Rotate button that turns a photo a quarter clockwise on the phone (`rotateQuarter` in `src/lib/photos/shrink.ts`). A photo already in a frame is fetched, turned, and taped back into the same frame as a replacement.
 - **Full-screen viewer:** tapping a polaroid on a profile opens the photo full screen, uncropped, with zoom and previous / next (`src/components/photos/PhotoViewer.tsx`).
 - How a photo is handled:
   1. The device shrinks it (longest side 2000px) so it uploads quickly on mobile data (`src/lib/photos/shrink.ts`).

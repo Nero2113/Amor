@@ -175,7 +175,8 @@
         "removeClipLabel": "Remove clip, frame {n}",
         "clipAlt": "Your clip {n}",
         "uploadingClip": "Uploading your clip…",
-        "clipFailed": "We couldn't add that clip. Check your connection and try again."
+        "clipFailed": "We couldn't add that clip. Check your connection and try again.",
+        "rotateFailed": "We couldn't turn that photo. Try again, or pick it again."
       },
       "prompts": {
         "title": "Give them something to talk about",
@@ -467,7 +468,8 @@
           "title": "This photo is very small.",
           "body": "It may look pixelated on bigger screens. The original from your gallery works best."
         }
-      }
+      },
+      "rotate": "Rotate"
     },
     "viewer": {
       "open": "Open {name} full screen",

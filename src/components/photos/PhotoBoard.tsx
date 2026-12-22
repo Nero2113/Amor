@@ -19,7 +19,7 @@ import { createBrowserClient } from "@/lib/supabase/browser";
 import { Clip } from "./Clip";
 import { DEFAULT_CROP, type Crop } from "@/lib/photos/crop";
 import type { MemberPhoto } from "@/lib/photos/data";
-import { preparePhoto, type PreparedPhoto } from "@/lib/photos/shrink";
+import { preparePhoto, rotateQuarter, type PreparedPhoto } from "@/lib/photos/shrink";
 import { CroppedPhoto } from "./CroppedPhoto";
 import { PhotoEditor } from "./PhotoEditor";
 
@@ -196,6 +196,29 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const pickClip = (frame: number) => {
     target.current = frame;
     clipInput.current?.click();
+  };
+  /** Turn the photo in the darkroom a quarter clockwise. A photo already in a frame becomes a
+   *  replacement that's taped back into the same frame. */
+  const rotate = async () => {
+    if (!editing) return;
+    try {
+      const source =
+        editing.mode === "new"
+          ? editing.prepared.blob
+          : await (await fetch(editing.photo.url)).blob();
+      const turned = await rotateQuarter(source);
+      if (editing.mode === "new") URL.revokeObjectURL(editing.src);
+      setEditing({
+        mode: "new",
+        frame: editing.frame,
+        prepared: { blob: turned.blob, width: turned.width, height: turned.height, issues: [] },
+        src: URL.createObjectURL(turned.blob),
+        queue: editing.mode === "new" ? editing.queue : { i: 1, total: 1 },
+        rest: editing.mode === "new" ? editing.rest : [],
+      });
+    } catch {
+      setError(P.rotateFailed);
+    }
   };
   const closeEditor = () => {
     if (editing?.mode === "new") URL.revokeObjectURL(editing.src);
@@ -440,6 +463,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
             run(() => setPhotoCrop(photo.id, crop));
           }
         }}
+        onRotate={() => void rotate()}
         onChooseAnother={() => {
           const frame = editing?.frame ?? 1;
           closeEditor();
