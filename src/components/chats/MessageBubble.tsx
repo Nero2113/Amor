@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { REPLY_AT, swipeIntent, swipeOffset } from "./swipe";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { Tick } from "@/lib/chats/thread";
@@ -66,7 +67,18 @@ export function MessageBubble({
   promptLabel?: string;
 }) {
   const { mine } = message;
-  const swipe = useRef<{ x: number; id: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number; intent: "undecided" | "swipe" | "scroll" } | null>(
+    null,
+  );
+  const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const ready = offset >= REPLY_AT;
+  const end = () => {
+    if (swipe.current?.intent === "swipe" && offset >= REPLY_AT) onSwipeReply?.();
+    swipe.current = null;
+    setDragging(false);
+    setOffset(0);
+  };
   const deleted = !!message.deleted;
   const media = !deleted && (message.kind === "photo" || message.kind === "video");
   const aspect = message.width && message.height ? message.width / message.height : 4 / 5;
@@ -78,12 +90,55 @@ export function MessageBubble({
         mine ? "self-end items-end" : "self-start items-start",
       )}
     >
-      <div className={cn("flex items-start gap-1", mine && "flex-row-reverse")}>
+      <div className={cn("relative flex items-start gap-1", mine && "flex-row-reverse")}>
+        {onSwipeReply && (
+          <span
+            aria-hidden="true"
+            data-testid="swipe-arrow"
+            data-ready={ready}
+            className={cn(
+              "pointer-events-none absolute top-1/2 left-0 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-surface text-ink-brand shadow-[0_2px_6px_rgba(46,10,20,0.15)] transition-transform",
+              ready ? "scale-110" : "scale-75",
+            )}
+            style={{ opacity: Math.min(1, offset / REPLY_AT) }}
+          >
+            ↩
+          </span>
+        )}
         <div
-          onPointerDown={(e) => (swipe.current = { x: e.clientX, id: e.pointerId })}
-          onPointerUp={(e) => {
-            if (swipe.current && e.clientX - swipe.current.x > 60) onSwipeReply?.();
+          data-swipe
+          style={{
+            transform: `translateX(${offset}px)`,
+            transition: dragging ? "none" : "transform 200ms ease-out",
+          }}
+          onPointerDown={(e) => {
+            if (!onSwipeReply || (e.pointerType === "mouse" && e.button !== 0)) return;
+            swipe.current = { x: e.clientX, y: e.clientY, intent: "undecided" };
+          }}
+          onPointerMove={(e) => {
+            const s = swipe.current;
+            if (!s) return;
+            const dx = e.clientX - s.x;
+            const dy = e.clientY - s.y;
+            if (s.intent === "undecided") {
+              s.intent = swipeIntent(dx, dy);
+              if (s.intent === "swipe") {
+                e.currentTarget.setPointerCapture?.(e.pointerId);
+                window.getSelection()?.removeAllRanges();
+                setDragging(true);
+              }
+              if (s.intent === "scroll") return void (swipe.current = null);
+            }
+            if (s.intent !== "swipe") return;
+            const next = swipeOffset(dx);
+            if (next >= REPLY_AT && offset < REPLY_AT) navigator.vibrate?.(10);
+            setOffset(next);
+          }}
+          onPointerUp={end}
+          onPointerCancel={() => {
             swipe.current = null;
+            setDragging(false);
+            setOffset(0);
           }}
           onContextMenu={(e) => {
             if (!onOptions) return;
@@ -91,7 +146,8 @@ export function MessageBubble({
             onOptions();
           }}
           className={cn(
-            "relative overflow-hidden rounded-[14px] text-body-m break-words whitespace-pre-wrap shadow-[0_2px_6px_rgba(46,10,20,0.1)]",
+            dragging && "select-none",
+            "relative touch-pan-y overflow-hidden rounded-[14px] text-body-m break-words whitespace-pre-wrap shadow-[0_2px_6px_rgba(46,10,20,0.1)]",
             media ? "p-1" : "px-3 py-2",
             mine
               ? "rounded-br-[4px] bg-[#6B1D2F] text-white"

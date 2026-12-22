@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { MAX_MESSAGE } from "@/lib/chats/types";
@@ -43,6 +43,12 @@ export function Composer({
   promptsLabel?: string;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
+  // Starting a reply (swipe, menu or prompt) puts the cursor straight in the box.
+  const replyKey = replying ? `${replying.name}:${replying.text}` : "";
+  useEffect(() => {
+    if (replyKey) box.current?.focus();
+  }, [replyKey]);
   const [busy, setBusy] = useState(false);
   const length = value.trim().length;
   const tooLong = value.length > MAX_MESSAGE;
@@ -125,6 +131,7 @@ export function Composer({
               {C.messageLabel.replace("{name}", name)}
             </label>
             <textarea
+              ref={box}
               id="chat-message"
               rows={1}
               value={value}
