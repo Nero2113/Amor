@@ -18,6 +18,10 @@
       "label": "Pricing"
     },
     {
+      "path": "/plus",
+      "label": "Amor Plus"
+    },
+    {
       "path": "/faq",
       "label": "FAQ"
     }
@@ -152,11 +156,11 @@
       "title": "Free forever",
       "price": "₦0",
       "items": [
-        "Discover and like",
+        "Discover, like and match (50 likes a day)",
         "Chat with your matches",
+        "1 Super Like, 1 rewind and 5 Top Picks a day",
         "NIN verification (coming soon)",
-        "Every safety tool",
-        "1 Super Like a day"
+        "Every safety tool"
       ]
     },
     "plus": {
@@ -173,7 +177,8 @@
         "Early access to mixer tickets",
         "Cancel anytime"
       ]
-    }
+    },
+    "more": "See everything in Amor Plus →"
   },
   "pages": {
     "how-it-works": {
@@ -334,6 +339,10 @@
         {
           "q": "Is Amor free?",
           "a": "Yes. Discovering, liking, chatting, verification and every safety tool are free. Amor Plus (₦20,000/month) adds extras like seeing everyone who liked you."
+        },
+        {
+          "q": "What do I get with Amor Plus?",
+          "a": "See who liked you, unlimited likes and rewinds, read ticks, an extra 24 hours on a match, incognito, filters, 10 Top Picks a day, extra Super Likes and a weekly Boost, and mixer tickets 24 hours early. ₦20,000 a month; cancel anytime. See the Amor Plus page."
         },
         {
           "q": "Which cities is Amor in?",
@@ -556,6 +565,108 @@
           "body": "When you pay, you're on Paystack's own checkout page, which may set its own cookies under Paystack's policy."
         }
       ]
+    },
+    "plus": {
+      "navLabel": "Amor Plus",
+      "title": "Amor Plus",
+      "intro": "Everything in Amor, without limits. See who already likes you, never lose a match to the clock, and find your person faster.",
+      "priceNote": "a month, plus Paystack's fee shown before you pay. Cancel anytime.",
+      "cta": "Get Amor Plus",
+      "perksTitle": "What you get",
+      "perks": [
+        {
+          "emoji": "💌",
+          "title": "See who liked you",
+          "body": "Everyone who already likes you, in one place. Like back and it's a match."
+        },
+        {
+          "emoji": "♾️",
+          "title": "Unlimited likes and rewinds",
+          "body": "No daily cap, and undo any pass you didn't mean."
+        },
+        {
+          "emoji": "⏳",
+          "title": "Add 24 hours to a match",
+          "body": "Busy week? Give a new match an extra day before the 72-hour clock runs out."
+        },
+        {
+          "emoji": "✓✓",
+          "title": "Read ticks",
+          "body": "See when your message was read."
+        },
+        {
+          "emoji": "🕶️",
+          "title": "Incognito",
+          "body": "Only people you've liked can see you in Discover."
+        },
+        {
+          "emoji": "🎚",
+          "title": "Filters",
+          "body": "Verified only, height, voice intro or video, close values match."
+        },
+        {
+          "emoji": "✨",
+          "title": "10 Top Picks a day",
+          "body": "Twice the daily picks, and 15 on Friday date night."
+        },
+        {
+          "emoji": "⭐",
+          "title": "Super Likes and a weekly Boost",
+          "body": "5 extra Super Likes a week, and 30 minutes near the top of Discover."
+        },
+        {
+          "emoji": "🎟️",
+          "title": "Mixer tickets first",
+          "body": "Buy tickets for new Amor Mixers 24 hours before everyone else."
+        }
+      ],
+      "compare": {
+        "title": "Free and Plus, side by side",
+        "free": "Free",
+        "plus": "Amor Plus",
+        "rows": [
+          ["Discover, match and chat", "✓", "✓"],
+          ["Every safety tool", "✓", "✓"],
+          ["Likes", "50 a day", "Unlimited"],
+          ["Rewinds", "1 a day", "Unlimited"],
+          ["Super Likes", "1 a day", "1 a day + 5 a week"],
+          ["Top Picks", "5 a day", "10 a day (15 on Fridays)"],
+          ["See who liked you", "Just the number", "Everyone"],
+          ["Read ticks", "Delivered", "Delivered and read"],
+          ["Add 24 hours to a match", "–", "Once per match"],
+          ["Incognito", "–", "✓"],
+          ["Filters", "Age and area", "+ verified, height, voice or video, values"],
+          ["Weekly Boost", "–", "✓"],
+          ["Mixer tickets", "When sales open", "24 hours early"]
+        ]
+      },
+      "questionsTitle": "Good to know",
+      "questions": [
+        {
+          "q": "How do I pay?",
+          "a": "Card, bank transfer or USSD, through Paystack. Choose to renew automatically by card, or pay for one month at a time."
+        },
+        {
+          "q": "Can I cancel?",
+          "a": "Anytime, in the app. Plus lasts until the end of the month you paid for. We don't refund part months."
+        },
+        {
+          "q": "Does Plus make me safer?",
+          "a": "Safety isn't for sale: reporting, blocking, verification and every safety tool are free for everyone, always."
+        },
+        {
+          "q": "Do other people know I have Plus?",
+          "a": "No. There's no Plus badge, and incognito keeps you out of view of anyone you haven't liked."
+        }
+      ],
+      "closing": {
+        "title": "Ready to find your person faster?",
+        "body": "Join free, then add Amor Plus whenever you want."
+      },
+      "faq": {
+        "q": "What do I get with Amor Plus?",
+        "a": "See who liked you, unlimited likes and rewinds, read ticks, an extra 24 hours on a match, incognito, filters, 10 Top Picks a day, extra Super Likes and a weekly Boost, and mixer tickets 24 hours early. ₦20,000 a month; cancel anytime. See the Amor Plus page."
+      }
     }
   },
   "business": {
