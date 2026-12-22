@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import app from "../../src/content/app.json";
+import { hasDataApi } from "./support/admin";
 import { codeFor, newEmail } from "./support/mailbox";
 import { APP, signIn } from "./support/sign-in";
 
@@ -44,6 +45,36 @@ test.describe("email-code sign-in", () => {
     await page.getByLabel(app.code.codeLabel).fill(await codeFor(email, since));
     await page.getByRole("button", { name: app.code.submit }).click();
     await expect(page).toHaveURL(/\/onboarding/); // brand-new members start onboarding
+  });
+
+  test("after 5 wrong codes Amor stops checking until a new code is sent (no guessing)", async ({
+    page,
+  }) => {
+    test.skip(!(await hasDataApi()), "needs the Supabase data API (runs in CI on real Supabase)");
+    const email = newEmail("guess");
+    await page.goto(`${APP}/sign-in`);
+    await page.getByLabel(app.signIn.emailLabel).fill(email);
+    let since = Date.now();
+    await page.getByRole("button", { name: app.signIn.submit }).click();
+    const real = await codeFor(email, since);
+    const wrong = real === "000000" ? "111111" : "000000";
+    for (let i = 0; i < 5; i++) {
+      await page.getByLabel(app.code.codeLabel).fill(wrong);
+      await page.getByRole("button", { name: app.code.submit }).click();
+      await expect(page.getByText(app.code.errors.invalid)).toBeVisible();
+    }
+    // Even the right code is refused now.
+    await page.getByLabel(app.code.codeLabel).fill(real);
+    await page.getByRole("button", { name: app.code.submit }).click();
+    await expect(page.getByText(app.code.errors.tooMany)).toBeVisible();
+    await expect(page).toHaveURL(/\/sign-in\/code$/);
+    // A new code starts again.
+    since = Date.now();
+    await page.getByRole("button", { name: app.code.resend }).click();
+    await expect(page.getByText(app.code.resent)).toBeVisible();
+    await page.getByLabel(app.code.codeLabel).fill(await codeFor(email, since));
+    await page.getByRole("button", { name: app.code.submit }).click();
+    await expect(page).toHaveURL(/\/onboarding/);
   });
 
   test("a wrong code shows a clear error and keeps the person on the code screen", async ({
