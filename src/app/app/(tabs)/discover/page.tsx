@@ -7,10 +7,12 @@ import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
+import { FiltersButton, NO_FILTERS } from "@/components/discover/FiltersButton";
+import { NO_PLUS, loadPerks, loadPlus, loadPlusFilters } from "@/lib/plus/data";
+import { savePlusFiltersAction } from "@/lib/plus/actions";
 import { DealbreakerNote } from "@/components/discover/DealbreakerNote";
 import { PlusBar } from "@/components/plus/PlusBar";
 import { boostAction } from "@/lib/plus/actions";
-import { loadPerks, loadPlus } from "@/lib/plus/data";
 import { Button } from "@/components/ui/Button";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
@@ -117,15 +119,31 @@ async function Cards() {
   return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
+/** Filters (Amor Plus): locked for free members. */
+async function Filters() {
+  await connection();
+  const supabase = await createServerClient();
+  const [plus, filters] = await Promise.all([
+    loadPlus(supabase).catch(() => NO_PLUS),
+    loadPlusFilters(supabase).catch(() => NO_FILTERS),
+  ]);
+  return <FiltersButton plus={plus.active} initial={filters} save={savePlusFiltersAction} />;
+}
+
 /** Design: Discover (scrapbook deck). People close to you come up more often. */
 export default function Page() {
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <div className="flex items-center justify-between gap-4">
         <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{tab.label}</h1>
-        <Button href="/profile/traits?from=discover" variant="ghost">
-          {app.traits.myType}
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Suspense>
+            <Filters />
+          </Suspense>
+          <Button href="/profile/traits?from=discover" variant="ghost">
+            {app.traits.myType}
+          </Button>
+        </div>
       </div>
       <Suspense>
         <CityGate>

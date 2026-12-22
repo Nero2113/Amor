@@ -485,6 +485,21 @@
       "one": "You matched with {name} 💞",
       "sayHi": "Say hi to {name}",
       "later": "Hide {name} for now"
+    },
+    "filters": {
+      "open": "Filters",
+      "title": "Filters",
+      "lead": "Narrow Discover down to who you're really looking for.",
+      "verified": "Verified only",
+      "heightMin": "Shortest",
+      "heightMax": "Tallest",
+      "any": "Any",
+      "media": "Has a voice intro or video clip",
+      "values": "Close values match (70%+)",
+      "save": "Save filters",
+      "unlock": "Unlock filters with Amor Plus",
+      "plusNote": "Filters are part of Amor Plus. Age and area are always free (in My Type).",
+      "failed": "That didn't save. Try again."
     }
   },
   "photos": {

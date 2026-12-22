@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { DateNight } from "@/components/discover/DateNight";
 import { SamplePlusBar } from "./SamplePlusBar";
 import { Nudge } from "@/components/discover/Nudge";
+import { SampleFilters } from "./SampleFilters";
 import { DealbreakerNote } from "@/components/discover/DealbreakerNote";
 import { SampleDeck } from "@/components/discover/SampleDeck";
 import type { DeckCard } from "@/lib/discover/deck";
@@ -131,6 +132,11 @@ async function Deck({ searchParams }: { searchParams: Promise<{ matched?: string
   );
 }
 
+async function Filters({ searchParams }: { searchParams: Promise<{ plus?: string }> }) {
+  const { plus } = await searchParams;
+  return <SampleFilters plus={plus === "1"} />;
+}
+
 async function Lowered({ searchParams }: { searchParams: Promise<{ lowered?: string }> }) {
   const { lowered } = await searchParams;
   return <DealbreakerNote count={Number(lowered ?? 0) || 0} />;
@@ -189,7 +195,12 @@ export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/di
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
-      <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+        <Suspense>
+          <Filters searchParams={searchParams} />
+        </Suspense>
+      </div>
       <Suspense>
         <Body searchParams={searchParams}>
           <Suspense>
