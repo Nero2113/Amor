@@ -1628,6 +1628,68 @@
       "trailerTooBig": "That trailer is over 40 MB. Try a shorter one, or export it at a lower quality.",
       "trailerTooLong": "Trailers can be up to 30 seconds. Trim it and try again.",
       "failed": "That didn't upload. Check your connection and try again."
-    }
+    },
+    "title": "Organiser Studio",
+    "short": "Studio",
+    "categories": {
+      "party": "Party",
+      "games": "Games night",
+      "brunch": "Brunch",
+      "talk": "Talk",
+      "speed_dating": "Speed dating",
+      "outdoors": "Outdoors",
+      "other": "Other"
+    },
+    "steps": {
+      "basics": "Basics",
+      "look": "Look",
+      "details": "Details",
+      "preview": "Preview"
+    },
+    "stepOf": "Step {n} of 4",
+    "next": "Next",
+    "back": "Back",
+    "publish": "Publish",
+    "saveChanges": "Save changes",
+    "form": {
+      "category": "Category",
+      "poster": "Poster",
+      "posterHint": "A photo or design, cropped to 4:5 (portrait). Up to 10 MB.",
+      "trailer": "Trailer (optional)",
+      "trailerHint": "An MP4 or MOV up to 30 seconds and 40 MB.",
+      "checkNote": "Amor's team checks posters and trailers before members see them, usually within a day. Your event goes live straight away.",
+      "remove": "Remove",
+      "price": "Price",
+      "free": "Free",
+      "paid": "Paid",
+      "amount": "Price in naira",
+      "dressCode": "Dress code (optional)",
+      "ageMin": "Youngest age (optional)",
+      "ageMax": "Oldest age (optional)",
+      "capacity": "How many people (optional)",
+      "capacityHint": "Shown to members; Amor doesn't stop people coming.",
+      "descriptionHint": "Up to 1,000 characters."
+    },
+    "show": {
+      "free": "Free",
+      "price": "₦{amount}",
+      "ages": "Ages {min}–{max}",
+      "agesFrom": "Ages {min}+",
+      "agesTo": "Up to {max}",
+      "capacity": "{n} places",
+      "dress": "Dress code: {dress}"
+    },
+    "chips": {
+      "live": "Live",
+      "cancelled": "Cancelled",
+      "waiting": "{kind}: waiting for a check",
+      "approved": "{kind}: showing",
+      "declined": "{kind} not approved: {reason}",
+      "poster": "Poster",
+      "trailer": "Trailer"
+    },
+    "uploading": "Uploading…",
+    "upcoming": "Upcoming",
+    "past": "Past and cancelled"
   }
 }

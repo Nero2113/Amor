@@ -140,6 +140,10 @@ describe("events and organisers (Phase 6B)", () => {
       redirect: `/sign-in?next=${encodeURIComponent("/organise")}`,
     });
     expect(appAccess({ ...inn, path: "/organise", search: "", onboarded: false })).toBe("allow");
+    expect(appAccess({ ...inn, path: "/studio", search: "", onboarded: false })).toBe("allow");
+    expect(appAccess({ ...out, path: "/studio", search: "" })).toEqual({
+      redirect: `/sign-in?next=${encodeURIComponent("/studio")}`,
+    });
     expect(appAccess({ ...inn, path: "/venues", search: "", onboarded: false })).toBe("allow");
     expect(appAccess({ ...out, path: "/venues", search: "" })).toEqual({
       redirect: `/sign-in?next=${encodeURIComponent("/venues")}`,

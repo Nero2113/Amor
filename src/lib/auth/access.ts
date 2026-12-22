@@ -24,6 +24,7 @@ const MEMBERS_ONLY = [
   "/moderation",
   "/venues",
   "/organise",
+  "/studio",
   "/banned",
   "/suspended",
 ];

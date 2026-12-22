@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { Organise } from "@/components/organise/Organise";
+import { Studio } from "@/components/studio/Studio";
+import type { MediaActions, StudioMedia } from "@/lib/studio/types";
 import { applicationProblem, cleanApplication } from "@/lib/organise/application";
 import type { OrgEvent, OrganiseActions, OrganiserStatus } from "@/lib/organise/types";
 
@@ -14,10 +15,29 @@ const newCode = () =>
   Array.from({ length: 6 }, () => ALPHABET[Math.floor(Math.random() * 32)]).join("");
 
 /** Design preview: applying, events, codes and the poster work on screen; nothing is saved. */
-export function SampleOrganise({ now }: { now: string }) {
-  const { actions, approve } = useMemo(() => {
-    const db: { status: OrganiserStatus; events: OrgEvent[] } = {
-      status: null,
+type As = "applicant" | "pending" | "approved" | "declined" | "removed";
+const STATUS: Record<As, OrganiserStatus> = {
+  applicant: null,
+  pending: { status: "pending", reason: null },
+  approved: { status: "approved", reason: null, unseen: true },
+  declined: { status: "declined", reason: "We couldn't check your page", unseen: true },
+  removed: { status: "removed", reason: "Fake events", unseen: true },
+};
+
+export function SampleStudio({ now, as }: { now: string; as: As }) {
+  const { db, actions, media, approve, seen } = useMemo(() => {
+    const db: { status: OrganiserStatus; events: OrgEvent[]; media: StudioMedia[] } = {
+      status: STATUS[as],
+      media: [
+        {
+          id: "00000000-0000-4000-8000-000000000801",
+          eventId: "00000000-0000-4000-8000-000000000701",
+          kind: "trailer",
+          status: "declined",
+          reason: "Shows people who didn't agree to be filmed",
+          url: null,
+        },
+      ],
       events: [
         {
           id: "00000000-0000-4000-8000-000000000701",
@@ -36,6 +56,12 @@ export function SampleOrganise({ now }: { now: string }) {
           code: "K7MQ3P",
           status: "live",
           checkins: null,
+          category: "party",
+          priceNaira: 3000,
+          dressCode: null,
+          ageMin: null,
+          ageMax: null,
+          capacity: null,
         },
         {
           id: "00000000-0000-4000-8000-000000000702",
@@ -54,6 +80,12 @@ export function SampleOrganise({ now }: { now: string }) {
           code: "GALN24",
           status: "live",
           checkins: 23,
+          category: "other",
+          priceNaira: null,
+          dressCode: null,
+          ageMin: null,
+          ageMax: null,
+          capacity: null,
         },
       ],
     };
@@ -68,11 +100,12 @@ export function SampleOrganise({ now }: { now: string }) {
       },
       save: async (id, f) => {
         const area = AREAS.find((x) => x.id === f.areaId)?.name ?? "";
+        const newId = id ?? crypto.randomUUID();
         if (id) db.events = db.events.map((e) => (e.id === id ? { ...e, ...f, area } : e));
         else
           db.events = [
             {
-              id: crypto.randomUUID(),
+              id: newId,
               ...f,
               area,
               description: f.description || null,
@@ -82,7 +115,7 @@ export function SampleOrganise({ now }: { now: string }) {
             },
             ...db.events,
           ];
-        return { ok: true };
+        return { id: newId };
       },
       cancel: async (id) => {
         db.events = db.events.map((e) => (e.id === id ? { ...e, status: "cancelled" } : e));
@@ -94,16 +127,46 @@ export function SampleOrganise({ now }: { now: string }) {
         return { code };
       },
     };
-    return { actions: a, approve: () => (db.status = { status: "approved", reason: null }) };
-  }, [now]);
+    const put = (eventId: string, kind: "poster" | "trailer", url: string) => {
+      db.media = [
+        ...db.media.filter((m) => !(m.eventId === eventId && m.kind === kind)),
+        { id: crypto.randomUUID(), eventId, kind, status: "waiting", reason: null, url },
+      ];
+      return { media: db.media };
+    };
+    const m: MediaActions & { list: () => Promise<StudioMedia[]> } = {
+      list: async () => db.media,
+      uploadPoster: async (eventId, form) =>
+        put(eventId, "poster", URL.createObjectURL(form.get("poster") as File)),
+      startTrailer: async () => ({ path: "preview", token: "preview" }),
+      finishTrailer: async (eventId) => put(eventId, "trailer", ""),
+      remove: async (eventId, kind) => {
+        db.media = db.media.filter((x) => !(x.eventId === eventId && x.kind === kind));
+        return { media: db.media };
+      },
+    };
+    return {
+      db,
+      actions: a,
+      media: m,
+      approve: () => (db.status = { status: "approved", reason: null }),
+      seen: async () => {
+        if (db.status) db.status = { ...db.status, unseen: false };
+      },
+    };
+  }, [now, as]);
   return (
-    <Organise
-      initialStatus={null}
-      initialEvents={[]}
+    <Studio
+      initialStatus={STATUS[as]}
+      initialEvents={as === "approved" ? db.events : []}
+      initialMedia={as === "approved" ? db.media : []}
       areas={AREAS}
       actions={actions}
+      media={media}
+      onSeen={seen}
       now={now}
       previewApprove={approve}
+      uploadTrailerOverride={(id, file) => media.finishTrailer(id, URL.createObjectURL(file))}
     />
   );
 }

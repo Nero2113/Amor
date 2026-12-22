@@ -64,6 +64,7 @@ async function Body() {
     { data: staff },
     { data: venues },
     { data: admin },
+    { data: org },
     unusedTickets,
     place,
     move,
@@ -75,6 +76,7 @@ async function Body() {
     supabase.rpc("i_am_staff"),
     supabase.rpc("i_manage_spots"),
     supabase.rpc("i_am_admin"),
+    supabase.rpc("my_organiser"),
     hasUnusedTickets(supabase),
     loadPlace(supabase, uid),
     loadMyMove().catch(() => null),
@@ -134,14 +136,23 @@ async function Body() {
           {app.settings.events.open}
         </Button>
       </Card>
-      <Card title={app.settings.organise.title} index={7}>
-        <p className="text-body-m text-ink-muted">
-          {cityText(app.settings.organise.body, place?.city.name ?? "Lagos")}
-        </p>
-        <Button href="/organise" variant="secondary">
-          {app.settings.organise.open}
-        </Button>
-      </Card>
+      {(org as { status: string }[] | null)?.[0]?.status === "approved" ? (
+        <Card title={app.studio.title} index={7}>
+          <p className="text-body-m text-ink-muted">{app.studio.notice.approvedBody}</p>
+          <Button href="/studio" variant="secondary">
+            {app.studio.notice.open}
+          </Button>
+        </Card>
+      ) : (
+        <Card title={app.settings.organise.title} index={7}>
+          <p className="text-body-m text-ink-muted">
+            {cityText(app.settings.organise.body, place?.city.name ?? "Lagos")}
+          </p>
+          <Button href="/studio" variant="secondary">
+            {app.settings.organise.open}
+          </Button>
+        </Card>
+      )}
       <DataCard index={2} />
       <Card title={S.account} index={3}>
         <form action={signOut}>
