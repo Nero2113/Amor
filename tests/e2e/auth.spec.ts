@@ -58,14 +58,22 @@ test.describe("email-code sign-in", () => {
     await page.getByRole("button", { name: app.signIn.submit }).click();
     const real = await codeFor(email, since);
     const wrong = real === "000000" ? "111111" : "000000";
+    // Each try waits for the server's answer (the error text stays on screen between tries).
+    const submit = async (code: string) => {
+      await page.getByLabel(app.code.codeLabel).fill(code);
+      await Promise.all([
+        page.waitForResponse(
+          (r) => r.request().method() === "POST" && r.url().includes("/sign-in/code"),
+        ),
+        page.getByRole("button", { name: app.code.submit }).click(),
+      ]);
+    };
     for (let i = 0; i < 5; i++) {
-      await page.getByLabel(app.code.codeLabel).fill(wrong);
-      await page.getByRole("button", { name: app.code.submit }).click();
+      await submit(wrong);
       await expect(page.getByText(app.code.errors.invalid)).toBeVisible();
     }
     // Even the right code is refused now.
-    await page.getByLabel(app.code.codeLabel).fill(real);
-    await page.getByRole("button", { name: app.code.submit }).click();
+    await submit(real);
     await expect(page.getByText(app.code.errors.tooMany)).toBeVisible();
     await expect(page).toHaveURL(/\/sign-in\/code$/);
     // A new code starts again.
