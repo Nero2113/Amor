@@ -69,6 +69,19 @@ from this repository with the same settings (`netlify.toml`); Amor tells them ap
   payments without a secret key) and, in Paystack, the webhook URL `https://amor2113.netlify.app/api/paystack/webhook`.
   Do one small real purchase and refund before announcing mixers.
 - [ ] Supabase Pro (backups, no pausing).
+- [ ] **CAPTCHA on sign-in** (from the 2026-12-22 attack review; Amor already stops checking an email's
+  codes after 5 wrong ones, and Supabase limits code checks): a free **Cloudflare Turnstile** check ("I'm not
+  a robot", usually invisible) so bots can't mass-request or mass-guess codes.
+  1. Owner: sign up at dash.cloudflare.com (free) → Turnstile → Add widget → name "Amor", hostnames
+     `amor2113.netlify.app` (and `amor.ng` / `app.amor.ng` later), mode **Managed**. Keep the **site key**
+     (public) and the **secret key** (private) for the next steps; never paste the secret key in chat.
+  2. Owner: Supabase → Authentication → Attack Protection → enable CAPTCHA protection → provider Turnstile →
+     paste the **secret key** there.
+  3. Owner: Netlify → the app site → Environment variables → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` = the **site
+     key** (public, safe to show).
+  4. Claude: add the Turnstile widget to the sign-in screen and send its token with each code request
+     (test-first, with Cloudflare's published test keys), then deploy. Do steps 2 and 4 together: once step 2 is
+     on, sign-in needs the widget.
 - [ ] Later, with a domain (e.g. amor.ng): add it to the website site and `app.` to the app site, change the four
   address variables and redeploy, send Brevo mail from the domain, update the Paystack webhook, rerun the Supabase
   login settings.
