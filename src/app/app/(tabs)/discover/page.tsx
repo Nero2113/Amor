@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
+import { DealbreakerNote } from "@/components/discover/DealbreakerNote";
 import { PlusBar } from "@/components/plus/PlusBar";
 import { boostAction } from "@/lib/plus/actions";
 import { loadPerks, loadPlus } from "@/lib/plus/data";
@@ -22,6 +23,13 @@ import { createServerClient } from "@/lib/supabase/server";
 
 const tab = NAV_ITEMS.find((t) => t.href === "/discover")!;
 export const metadata: Metadata = { title: tab.label };
+
+/** How many people your dealbreakers moved to the back of the deck (if any). */
+async function Lowered() {
+  await connection();
+  const { data } = await (await createServerClient()).rpc("dealbreaker_lowered");
+  return <DealbreakerNote count={typeof data === "number" ? data : 0} />;
+}
 
 /** Values not answered, or no type yet: a gentle note above the deck. */
 async function MatchingNudge() {
@@ -129,6 +137,9 @@ export default function Page() {
           </Suspense>
           <Suspense>
             <MatchingNudge />
+          </Suspense>
+          <Suspense>
+            <Lowered />
           </Suspense>
           <Suspense>
             <Cards />

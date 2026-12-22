@@ -216,9 +216,9 @@
       },
       "values": {
         "title": "What matters to you",
-        "body": "Five quick questions. They work out how compatible you are with people, and a dealbreaker keeps you apart from someone who clashes with you on it.",
+        "body": "Five quick questions. They work out how compatible you are with people, and a dealbreaker moves people who clash with you on it to the back of your Discover.",
         "dealbreaker": "This is a dealbreaker for me",
-        "dealbreakerHint": "You'll never see people whose answer clashes with yours.",
+        "dealbreakerHint": "People whose answer clashes with yours come last in Discover.",
         "error": "Answer all five questions.",
         "save": "Save",
         "answered": "{n} of 5 answered",
@@ -460,6 +460,11 @@
       "title": "Top Picks for you",
       "hint": "Today's most compatible people. New picks at midnight.",
       "open": "See {name}'s profile, Top Pick"
+    },
+    "dealbreakerNote": {
+      "one": "Your dealbreakers moved 1 person to the back of your deck.",
+      "many": "Your dealbreakers moved {n} people to the back of your deck.",
+      "edit": "Review dealbreakers"
     }
   },
   "photos": {
