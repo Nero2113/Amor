@@ -33,6 +33,9 @@ test("prompts are picked from a sheet of sticky notes, not a dropdown (preview)"
   await expect(sheet).toBeHidden();
   await expect(note1).toContainText("My toxic trait is…");
   await expect(page.getByLabel(`${P.answer} 1`)).toBeFocused();
+  // With a prompt chosen, each button's name still matches what it shows (voice control).
+  const named = await new AxeBuilder({ page }).withRules(["label-content-name-mismatch"]).analyze();
+  expect(named.violations).toEqual([]);
 
   // A prompt used on one note is greyed out for the others.
   await page

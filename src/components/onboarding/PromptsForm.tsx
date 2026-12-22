@@ -55,9 +55,9 @@ export function PromptsForm({
             <button
               type="button"
               onClick={() => setOpen(n)}
-              aria-label={`${P.numbered.replace("{n}", String(n))}: ${textOf(chosen[n - 1]!) ?? P.choose}`}
               className="flex min-h-11 w-full items-center justify-between gap-2 rounded-sm text-left focus-visible:outline-3 focus-visible:outline-focus"
             >
+              <span className="sr-only">{P.numbered.replace("{n}", String(n))}: </span>
               {textOf(chosen[n - 1]!) ? (
                 <span className="text-label-m text-ink">{textOf(chosen[n - 1]!)}</span>
               ) : (
