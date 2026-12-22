@@ -20,7 +20,39 @@ changes the live project without the owner's go-ahead.
 - [x] Applied 2026-12-21 (all 71 migrations live). The project had paused (free plan, a week idle) and was restored first. Checked after: Lagos open, Abuja and Port Harcourt closed, row security on all 73 tables, no owner-run function callable by signed-out visitors, 5 storage buckets, Realtime on `messages`, 1,427 date spots, verification switch off.
 - [ ] Upgrade the project to Supabase Pro so it never pauses again (a paused project takes the whole app offline).
 
-## Hosting on Netlify (owner, with Claude's help)
+## Hosting on Vercel (owner chose it 2026-12-22, free Hobby plan for testing)
+
+**Vercel's free plan is for non-commercial use only.** Fine for testing; before Amor takes real payments,
+upgrade to Vercel Pro (US$20/month) or move back to Netlify (free plan allows commercial use). Its own
+scheduler runs only once a day, so Amor's timed jobs run from Supabase instead (below).
+
+One Vercel project serves both the website and the app (they're told apart by address, like on Netlify).
+
+1. [ ] **vercel.com → Add New → Project → Import** `Nero2113/Amor`. Framework: Next.js (found automatically;
+   `vercel.json` sets pnpm and the build). Don't deploy yet: open **Environment Variables** first.
+2. [ ] **Environment Variables** (Production and Preview): the same values as on Netlify (Netlify → the app
+   site → Site configuration → Environment variables shows them), except the four addresses:
+   - `SITE_HOST` = `amor-ng.vercel.app` · `APP_HOST` = `amor-app.vercel.app`
+   - `NEXT_PUBLIC_SITE_URL` = `https://amor-ng.vercel.app` · `NEXT_PUBLIC_APP_URL` = `https://amor-app.vercel.app`
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (sensitive)
+   - `CRON_SECRET` (sensitive), `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`
+     (sensitive), `VAPID_SUBJECT`, `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (sensitive)
+   (If `amor-ng` / `amor-app` are taken on vercel.app, pick other names and use them everywhere here.)
+3. [ ] **Deploy.** Then **Settings → Git → Production Branch** = `launch-prep` (until the PRs are merged).
+4. [ ] **Settings → Domains → Add**: `amor-ng.vercel.app` and `amor-app.vercel.app` (both to Production).
+5. [ ] **Live database** (Claude, with your OK): apply every migration since 2026-12-21 (the January batch,
+   `20261221000002` … `20261222000015`), then point Supabase's sign-in settings at the new app address
+   (`scripts/supabase-cloud.mjs auth` with `NEXT_PUBLIC_APP_URL=https://amor-app.vercel.app`).
+6. [ ] **Timed jobs** (owner, Supabase → SQL Editor, once; paste your own CRON_SECRET, never in chat):
+   `select vault.create_secret('https://amor-app.vercel.app', 'amor_app_url');`
+   `select vault.create_secret('<the CRON_SECRET value>', 'amor_cron_secret');`
+   Supabase → Integrations → Cron shows the seven `amor-…` jobs and each run.
+7. [ ] **Turn off Netlify's jobs** so they don't run twice: Netlify → the app site → Site configuration →
+   Environment variables → delete `CRON_SECRET` (its jobs then stop with an error; or delete the Netlify
+   sites once Vercel works).
+8. [ ] Paystack (when used): webhook URL `https://amor-app.vercel.app/api/paystack/webhook`.
+
+## Hosting on Netlify (previous host) (owner, with Claude's help)
 
 No domain yet, so Amor launches on two free Netlify addresses: the website at **amor-ng.netlify.app** and the
 app at **amor2113.netlify.app** (both live since 2026-12-21, account `tamilore-omoniyi`, branch `launch-prep`). Both are Netlify sites built
