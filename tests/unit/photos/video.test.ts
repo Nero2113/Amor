@@ -39,6 +39,9 @@ describe("checking a clip", () => {
     expect(() => inspectVideo(fixture("long.mp4"))).toThrow(VideoError);
     expect(() => inspectVideo(fixture("long.mp4"))).toThrow(/15 seconds/);
   });
+  it("chat videos can be longer (up to 30 seconds)", () => {
+    expect(inspectVideo(fixture("long.mp4"), { maxSeconds: 30 }).seconds).toBeCloseTo(17, 0);
+  });
   it("refuses files that aren't videos, and sound with no picture", () => {
     expect(() => inspectVideo(fixture("not-video.mp4"))).toThrow(VideoError);
     expect(() => inspectVideo(fixture("audio-only.mp4"))).toThrow(VideoError);

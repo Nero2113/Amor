@@ -4,36 +4,11 @@ import type { SafetyFlag } from "@/lib/safety/patterns";
 import type { createServerClient } from "@/lib/supabase/server";
 import { openers } from "./openers";
 import type { ChatMessage, ChatPerson, ChatSummary } from "./types";
+import { MESSAGE_COLUMNS, toMessage, type MessageRow } from "./rows";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
 
-export type MessageRow = {
-  id: string;
-  sender: string;
-  kind: "text" | "voice";
-  body: string | null;
-  voice_path: string | null;
-  voice_seconds: number | null;
-  flags: string[] | null;
-  created_at: string;
-};
-export const MESSAGE_COLUMNS =
-  "id, sender, kind, body, voice_path, voice_seconds, flags, created_at";
-
-/** A database row as the viewer sees it: tips only on messages they received. */
-export function toMessage(r: MessageRow, me: string, voiceUrl?: string): ChatMessage {
-  const mine = r.sender === me;
-  return {
-    id: r.id,
-    mine,
-    kind: r.kind,
-    ...(r.body ? { body: r.body } : {}),
-    ...(voiceUrl ? { voiceUrl } : {}),
-    ...(r.voice_seconds ? { seconds: r.voice_seconds } : {}),
-    flags: mine ? [] : ((r.flags ?? []) as SafetyFlag[]),
-    at: r.created_at,
-  };
-}
+export { MESSAGE_COLUMNS, toMessage, type MessageRow } from "./rows";
 
 /** 1-hour links for voice notes in these rows (path → url). */
 export async function signVoice(supabase: Client, rows: MessageRow[]) {
@@ -44,6 +19,28 @@ export async function signVoice(supabase: Client, rows: MessageRow[]) {
     for (const s of data ?? []) if (s.path && s.signedUrl) links.set(s.path, s.signedUrl);
   }
   return links;
+}
+
+/** 1-hour links for chat photos and videos in these rows (path → url). */
+export async function signMedia(supabase: Client, rows: MessageRow[]) {
+  const paths = rows.flatMap((r) => (r.media_path ? [r.media_path] : []));
+  const links = new Map<string, string>();
+  if (paths.length) {
+    const { data } = await supabase.storage.from("chat-media").createSignedUrls(paths, 60 * 60);
+    for (const s of data ?? []) if (s.path && s.signedUrl) links.set(s.path, s.signedUrl);
+  }
+  return links;
+}
+
+/** Rows as the viewer sees them, with links for their voice notes, photos and videos. */
+export async function toMessages(supabase: Client, rows: MessageRow[], me: string) {
+  const [voice, media] = await Promise.all([signVoice(supabase, rows), signMedia(supabase, rows)]);
+  return rows.map((r) =>
+    toMessage(r, me, {
+      ...(r.voice_path && voice.get(r.voice_path) ? { voice: voice.get(r.voice_path) } : {}),
+      ...(r.media_path && media.get(r.media_path) ? { media: media.get(r.media_path) } : {}),
+    }),
+  );
 }
 
 /** Main photos (1-hour links) for these people. */
@@ -133,8 +130,8 @@ export async function loadThread(
     .limit(50);
   if (msgError) throw new Error(`chats: could not load messages (${msgError.code})`);
   const list = ((rows ?? []) as MessageRow[]).reverse();
-  const [voice, photos] = await Promise.all([
-    signVoice(supabase, list),
+  const [messages, photos] = await Promise.all([
+    toMessages(supabase, list, me),
     mainPhotos(supabase, chat.person_id ? [chat.person_id] : []),
   ]);
   return {
@@ -147,7 +144,7 @@ export async function loadThread(
         : {}),
     },
     expiresAt: chat.expires_at,
-    messages: list.map((r) => toMessage(r, me, r.voice_path ? voice.get(r.voice_path) : undefined)),
+    messages,
   };
 }
 
@@ -170,4 +167,34 @@ export async function loadIdeas(supabase: Client, me: string, personId: string):
     hasVoice: !!them.voiceUrl,
     prompts: them.prompts ?? [],
   });
+}
+
+export type Reaction = { messageId: string; emoji: string; mine: boolean };
+export type Ticks = { deliveredUpTo: string | null; readUpTo: string | null };
+
+/** A chat's reactions, and how far the other person has received and read it (for ticks). */
+export async function loadChatExtras(
+  supabase: Client,
+  matchId: string,
+  me: string,
+): Promise<{ reactions: Reaction[]; theirs: Ticks }> {
+  const [{ data: reacts }, { data: reads }] = await Promise.all([
+    supabase.from("message_reactions").select("message_id, user_id, emoji").eq("match_id", matchId),
+    supabase
+      .from("chat_reads")
+      .select("user_id, delivered_up_to, read_up_to")
+      .eq("match_id", matchId),
+  ]);
+  const other = (reads ?? []).find((r) => r.user_id !== me);
+  return {
+    reactions: (reacts ?? []).map((r) => ({
+      messageId: r.message_id as string,
+      emoji: r.emoji as string,
+      mine: r.user_id === me,
+    })),
+    theirs: {
+      deliveredUpTo: (other?.delivered_up_to as string | null) ?? null,
+      readUpTo: (other?.read_up_to as string | null) ?? null,
+    },
+  };
 }

@@ -613,7 +613,12 @@
         "What's something your parents got right about love?",
         "Two truths and a lie: take turns."
       ]
-    }
+    },
+    "photoFailed": "We couldn't send that photo. Try again.",
+    "videoFailed": "We couldn't send that video. Try again.",
+    "deleteFailed": "We couldn't delete that just now.",
+    "tooLateToUnsend": "You can only delete for everyone within an hour.",
+    "reactFailed": "That didn't go through. Try again."
   },
   "push": {
     "cityOpen": {
@@ -637,7 +642,9 @@
     },
     "message": {
       "title": "{name}",
-      "voice": "🎙 Voice note"
+      "voice": "🎙 Voice note",
+      "photo": "📷 Photo",
+      "video": "🎥 Video"
     },
     "urgent": {
       "title": "Urgent report",
