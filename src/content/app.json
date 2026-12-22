@@ -184,7 +184,11 @@
         "choose": "Choose a prompt",
         "answer": "Your answer",
         "limit": "Up to 300 characters",
-        "numbered": "Prompt {n}"
+        "numbered": "Prompt {n}",
+        "pickTitle": "Pick prompt {n}",
+        "pickLead": "Tap one. You can change it any time.",
+        "used": "used",
+        "change": "Change"
       },
       "tastes": {
         "title": "What you love (and can't stand)",

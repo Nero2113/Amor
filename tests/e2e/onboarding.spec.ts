@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { hasDataApi } from "./support/admin";
 import { newEmail } from "./support/mailbox";
 import { sceneryJpeg } from "./support/scenery";
+import { choosePrompt } from "./support/prompts";
 import { APP, signIn } from "./support/sign-in";
 
 const S = app.onboarding.steps;
@@ -118,7 +119,7 @@ const toVoice = async (page: Page, tag: string) => {
   await page.getByRole("button", { name: app.onboarding.next }).click();
   await expect(page).toHaveURL(`${APP}/onboarding/prompts`);
   for (const i of [1, 2, 3]) {
-    await page.getByLabel(S.prompts.numbered.replace("{n}", String(i))).selectOption({ index: i });
+    await choosePrompt(page, i, i);
     await page.getByLabel(`${S.prompts.answer} ${i}`).fill(`Answer number ${i}.`);
   }
   await page.getByRole("button", { name: app.onboarding.next }).click();
@@ -185,9 +186,7 @@ test.describe("onboarding: build your scrapbook", () => {
       "Words of affirmation.",
     ];
     for (const [i, a] of answers.entries()) {
-      await page
-        .getByLabel(S.prompts.numbered.replace("{n}", String(i + 1)))
-        .selectOption({ index: i + 1 });
+      await choosePrompt(page, i + 1, i + 1);
       await page.getByLabel(`${S.prompts.answer} ${i + 1}`).fill(a);
     }
     await noSerious(page);
