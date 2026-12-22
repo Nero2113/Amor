@@ -28,7 +28,10 @@ test("one header with their name; day separators; ticks on your messages (previe
   await expect(header.getByRole("heading", { name: "Tolu" })).toBeVisible();
   await expect(header.getByRole("button", { name: T.planButton })).toBeVisible();
   const log = page.getByRole("log");
-  await expect(log.getByRole("separator", { name: C.today })).toBeVisible();
+  // The preview's messages are from the last 2 hours: just after midnight in Lagos they're "Yesterday".
+  await expect(
+    log.getByRole("separator", { name: new RegExp(`^(${C.today}|${C.yesterday})$`) }).first(),
+  ).toBeVisible();
   await expect(log.getByLabel(C.ticks.read).first()).toBeVisible();
   expect(await serious(page)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
