@@ -13,6 +13,7 @@ wavy pixies, okrika (thrift) layering, deconstructed ankara, tiny sunglasses, sa
 - **Kunle** is the hub: everyone sits in his chair, so he hears everything first.
 - **Zee and Bisi** are the commentary: ratings, advice, roasting.
 - **Seun × Ife**: loud meets quiet. **Amara × Femi**: two planners. **Emeka × Bisi**: she flirts, he panics.
+- **Jide** styles everyone and roasts everyone; he and Dez are old fashion-school rivals.
 - **Chuka × Kemi**: spreadsheets vs chaos. **David × Chioma**: the sweet one the group protects.
 
 Paste one prompt per image. Keep the best, then ask for a head-and-shoulders close-up of the same
@@ -130,4 +131,12 @@ Med student. Hopeless romantic who reads too many romance novels; the others pro
 
 ```
 A character render from a retro 3D video game cutscene, mid-2000s PS3 / GTA-era game graphics: a mid-poly 3D game model with visible polygon edges and slightly angular, faceted features, smooth waxy game skin, chunky textured hair made of polygon strands, baked warm golden lighting with soft ambient occlusion, slightly glossy plasticky materials, attractive game-character features. NOT a photo, NOT a drawing, NOT a cartoon, NOT Pixar, NOT modern photoreal. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral background with a gentle floor shadow. Vertical 9:16. No text, no logos, no user interface, no watermark. A young Nigerian woman, 20, brown skin, slim, long knotless braids styled in a high half-up ponytail with a white ribbon bow, thin gold round glasses, small pearl earrings, a fitted pastel-pink cardigan over a white tank top, a short pleated cream skirt, white sneakers with frilly socks, a romance novel in hand. Sweet, shy, excited smile. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
+```
+
+## 15. Jide, 23: the designer
+
+Runs his own small fashion label from a studio in Yaba. The group's stylist: dresses everyone before their dates and roasts their outfits without mercy. His own love life is a mess. He and Dez went to fashion school together and still compete.
+
+```
+A character render from a retro 3D video game cutscene, mid-2000s PS3 / GTA-era game graphics: a mid-poly 3D game model with visible polygon edges and slightly angular, faceted features, smooth waxy game skin, chunky textured hair made of polygon strands, baked warm golden lighting with soft ambient occlusion, slightly glossy plasticky materials, attractive game-character features. NOT a photo, NOT a drawing, NOT a cartoon, NOT Pixar, NOT modern photoreal. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral background with a gentle floor shadow. Vertical 9:16. No text, no logos, no user interface, no watermark. A young Nigerian man, 23, deep brown skin, slim and tall, chest-length burgundy-dyed locs worn loose with a few twisted into a small top knot, tiny silver rectangle sunglasses, a layered pearl necklace and silver rings, a deconstructed two-piece in patchwork Akwete cloth (an asymmetric cropped boxy jacket with raw edges over a sheer black mesh top, and wide pleated trousers), a tape measure draped around his neck, black leather loafers with white socks, a small sketchbook in one hand. Chin up, one hand on his hip, a sharp, judging, amused look.
 ```
