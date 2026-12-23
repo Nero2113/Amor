@@ -51,6 +51,21 @@ export function SampleThread({
           },
         };
       },
+      // The real chat has voice notes, so the preview shows the mic too (kept on screen only).
+      sendVoice: async (form) => {
+        const file = form.get("voice") as File;
+        return {
+          message: {
+            id: crypto.randomUUID(),
+            mine: true,
+            kind: "voice",
+            voiceUrl: URL.createObjectURL(file),
+            seconds: Number(form.get("seconds")) || 1,
+            flags: [],
+            at: new Date().toISOString(),
+          },
+        };
+      },
       react: async () => ({}),
       hide: async () => ({}),
       unsend: async () => ({}),
