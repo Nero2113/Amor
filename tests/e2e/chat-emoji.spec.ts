@@ -15,10 +15,10 @@ test("an emoji panel in chats: pick several, they go where the cursor is (previe
   await page.getByRole("button", { name: E.open }).click();
   const panel = page.getByRole("dialog", { name: E.panel });
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole("tab", { name: E.groups.love })).toBeVisible();
-  await panel.getByRole("button", { name: E.pick.replace("{emoji}", "😂") }).click();
-  await panel.getByRole("tab", { name: E.groups.love }).click();
-  await panel.getByRole("button", { name: E.pick.replace("{emoji}", "❤️") }).click();
+  await expect(panel.getByRole("tab", { name: E.groups.food_drink })).toBeVisible();
+  await panel.getByRole("button", { name: "face with tears of joy" }).click();
+  await panel.getByRole("searchbox", { name: E.search }).fill("red heart");
+  await panel.getByRole("button", { name: "red heart", exact: true }).click();
   await expect(box).toHaveValue("See you😂❤️ there");
   const r = await new AxeBuilder({ page }).analyze();
   expect(

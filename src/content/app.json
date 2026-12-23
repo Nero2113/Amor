@@ -737,15 +737,20 @@
       "close": "Close emoji",
       "panel": "Emoji",
       "recent": "Recently used",
+      "search": "Search emoji",
+      "noMatch": "No emoji called that.",
+      "loading": "Loading emoji…",
       "groups": {
-        "smileys": "Smileys",
-        "love": "Love",
-        "hands": "Hands",
-        "food": "Food and drink",
-        "party": "Party",
-        "nature": "Nature"
-      },
-      "pick": "Add {emoji}"
+        "smileys_emotion": "Smileys and feelings",
+        "people_body": "People",
+        "animals_nature": "Animals and nature",
+        "food_drink": "Food and drink",
+        "travel_places": "Travel and places",
+        "activities": "Activities",
+        "objects": "Objects",
+        "symbols": "Symbols",
+        "flags": "Flags"
+      }
     }
   },
   "push": {

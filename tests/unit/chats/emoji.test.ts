@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { EMOJI_GROUPS, insertAt, rememberEmoji } from "@/components/chats/emoji";
+import data from "unicode-emoji-json/data-by-group.json";
+import { insertAt, rememberEmoji, searchEmoji, supportedGroups } from "@/components/chats/emoji";
+
+const groups = supportedGroups(data);
 
 describe("emoji in chats", () => {
   it("goes where the cursor is, replacing any selected text", () => {
@@ -13,15 +16,29 @@ describe("emoji in chats", () => {
     expect(rememberEmoji(many, "🔥")).toHaveLength(24);
     expect(rememberEmoji(many, "🔥")[0]).toBe("🔥");
   });
-  it("has the groups people expect, with no duplicates inside a group", () => {
-    expect(EMOJI_GROUPS.map((g) => g.id)).toEqual([
-      "smileys",
-      "love",
-      "hands",
-      "food",
-      "party",
-      "nature",
+  it("uses the official Unicode list, in its groups", () => {
+    expect(groups.map((g) => g.id)).toEqual([
+      "smileys_emotion",
+      "people_body",
+      "animals_nature",
+      "food_drink",
+      "travel_places",
+      "activities",
+      "objects",
+      "symbols",
+      "flags",
     ]);
-    for (const g of EMOJI_GROUPS) expect(new Set(g.emoji).size).toBe(g.emoji.length);
+    const all = groups.flatMap((g) => g.emoji.map((e) => e.char));
+    expect(all.length).toBeGreaterThan(1500);
+    for (const e of ["😂", "❤️", "🙏", "🍗", "🇳🇬", "🎉"]) expect(all, e).toContain(e);
+  });
+  it("leaves out emoji too new for many phones (they'd show as empty boxes)", () => {
+    const all = groups.flatMap((g) => g.emoji.map((e) => e.char));
+    for (const e of ["🫠", "🫶", "🥹", "🫡"]) expect(all, e).not.toContain(e);
+  });
+  it("finds emoji by name", () => {
+    expect(searchEmoji(groups, "red heart").map((e) => e.char)).toContain("❤️");
+    expect(searchEmoji(groups, "NIGERIA").map((e) => e.char)).toEqual(["🇳🇬"]);
+    expect(searchEmoji(groups, "  ")).toEqual([]);
   });
 });
