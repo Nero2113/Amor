@@ -1,3 +1,4 @@
+import app from "@/content/app.json";
 import { cn } from "./cn";
 
 /** The heart pin: a coral map pin with a heart cut out ("someone near you, somewhere to meet"). */
@@ -20,7 +21,16 @@ export function LogoPin({ className, heart = "#FFFFFF" }: { className?: string; 
 
 /** Amor's logo: the heart pin beside "amor". Sized by the surrounding text (text-heading-l and so on);
  *  `onBrand` for dark wine backgrounds. Screen readers read "Amor". */
-export function Logo({ className, onBrand = false }: { className?: string; onBrand?: boolean }) {
+export function Logo({
+  className,
+  onBrand = false,
+  plus = false,
+}: {
+  className?: string;
+  onBrand?: boolean;
+  /** Amor Plus members get a little gold star beside the name. */
+  plus?: boolean;
+}) {
   return (
     <span
       className={cn(
@@ -31,6 +41,16 @@ export function Logo({ className, onBrand = false }: { className?: string; onBra
     >
       <LogoPin heart={onBrand ? "#6B1D2F" : "#FFFFFF"} />
       <span>amor</span>
+      {plus && (
+        <span
+          role="img"
+          aria-label={app.nav.plusStar}
+          title={app.nav.plusStar}
+          className="-ml-[0.15em] self-start text-[0.5em] leading-none text-[#FFB547] drop-shadow-[0_1px_1px_rgba(46,10,20,0.25)]"
+        >
+          ★
+        </span>
+      )}
     </span>
   );
 }

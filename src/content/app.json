@@ -1626,7 +1626,8 @@
     "newInChats": "(new)",
     "plus": "Amor Plus",
     "settings": "Settings",
-    "backToAmor": "Back to Amor"
+    "backToAmor": "Back to Amor",
+    "plusStar": "Amor Plus member"
   },
   "pushPrompt": {
     "title": "Don't miss a match",

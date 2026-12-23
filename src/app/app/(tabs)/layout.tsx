@@ -6,6 +6,7 @@ import { giveSensitiveConsent } from "@/lib/onboarding/actions";
 import { loadUnseenMatchIds } from "@/lib/matches/data";
 import { createServerClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui/Logo";
+import { AppLogo } from "@/components/app/AppLogo";
 import { HomeSafeBanner } from "@/components/dates/HomeSafeBanner";
 import { StandingGate } from "@/components/standing/StandingGate";
 import { BottomNav, QuickLinks, Sidebar } from "@/components/ui/AppNav";
@@ -44,10 +45,18 @@ async function NewMatchesSeed() {
 export default function TabsLayout({ children }: LayoutProps<"/app">) {
   return (
     <div className="flex min-h-dvh bg-app">
-      <Sidebar />
+      <Sidebar
+        logo={
+          <Suspense fallback={<Logo />}>
+            <AppLogo />
+          </Suspense>
+        }
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="relative z-10 flex items-center justify-between bg-surface px-4 py-3 [view-transition-class:chrome] [view-transition-name:amor-app-header] lg:hidden">
-          <Logo className="text-heading-l" />
+          <Suspense fallback={<Logo className="text-heading-l" />}>
+            <AppLogo className="text-heading-l" />
+          </Suspense>
           <QuickLinks layout="bar" />
         </header>
         <PageTransition>

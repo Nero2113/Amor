@@ -402,3 +402,14 @@ export async function makeLike(fromId: string, toId: string) {
     body: JSON.stringify({ from_id: fromId, to_id: toId, kind: "like" }),
   });
 }
+
+/** Give a member Amor Plus for 30 days (no card, no renewal), as a paid month would. */
+export async function givePlus(id: string) {
+  await rest("plus_memberships", {
+    method: "POST",
+    body: JSON.stringify({
+      user_id: id,
+      ends_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+    }),
+  });
+}

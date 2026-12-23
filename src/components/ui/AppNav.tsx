@@ -8,7 +8,7 @@ import { toPublicAppPath } from "@/lib/routing/host";
 import { cn } from "./cn";
 import { NAV_ITEMS } from "./nav-items";
 import { setChatsDot, useChatsDot } from "./chats-dot";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 
 /** The dot on Chats: on for a new match, cleared once you open Chats. */
 function useDot(pathname: string) {
@@ -65,7 +65,7 @@ export function BottomNav() {
 }
 
 /** Design: Sidebar. Desktop, 1024px and up. */
-export function Sidebar() {
+export function Sidebar({ logo }: { logo?: ReactNode }) {
   const pathname = toPublicAppPath(usePathname());
   const dot = useDot(pathname);
   return (
@@ -74,7 +74,7 @@ export function Sidebar() {
       className="[view-transition-name:amor-sidebar] [view-transition-class:chrome] sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 border-r border-line-subtle bg-surface px-4 pt-6 lg:flex"
     >
       <Link href="/discover" className="mb-4 min-h-11 text-heading-l" aria-label="Amor home">
-        <Logo />
+        {logo ?? <Logo />}
       </Link>
       {NAV_ITEMS.map(({ href, label, Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
