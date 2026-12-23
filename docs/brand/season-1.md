@@ -634,3 +634,21 @@ Animate this still as an early-2000s PS2-era game cutscene. Keep the exact chara
 ```
 
 ---
+
+---
+
+## Episode 1, one-project version (Flow › Extend, after the first test)
+
+The first test came out landscape and rushed (3 parts in 12 s). Fixes: start from a **vertical** still, set
+**every part to 8 seconds**, slightly shorter lines, a visible new cut, and a big phone at the end.
+
+```
+PART 1 (Generate):
+An early-2000s PS2-era game cutscene with a polished 3D look. Keep the exact characters, outfits, set and lighting from the image; never live action. Vertical framing. The barbershop door swings open and Tobi rushes in, out of breath, pointing at his messy hair, and says: "Kunle! I matched with Dez on Amor. The date is in one hour." Cut to a medium close-up of Kunle, who smiles slowly, spins the red barber chair with one hand and says: "Then sit down. I've got you." Tobi drops into the chair with a sigh of relief. Speakers: Tobi (low, laid-back young man's voice, light Nigerian accent, panicked and rushed here); Kunle (bright, quick, teasing young man's voice, Nigerian accent, always half-laughing). Plain English, natural lip-sync, one at a time, with a short pause between lines. Audio: their voices plus clippers buzzing faintly and street noise; no music. No subtitles or on-screen text.
+
+PART 2 (Extend 8 seconds):
+Same game cutscene, same barbershop, same characters and voices. Close-up in the mirror: Tobi under a grey barber cape, Kunle behind him with clippers. Kunle leans down to his ear with a sly smirk and says: "Funny thing. She matched with me first." Tobi's eyes go wide; he spins round and says: "She WHAT?" Kunle throws his head back laughing and says: "Relax. I swiped left. She only talks about you." Tobi breaks into a relieved grin. Speakers: Kunle (bright, quick, teasing young man's voice, Nigerian accent); Tobi (low, laid-back young man's voice, light Nigerian accent). Plain English, natural lip-sync, one at a time. Audio: their voices plus clipper buzz; no music. No subtitles or on-screen text.
+
+PART 3 (Extend 8 seconds):
+Same game cutscene, same barbershop, same characters and voices. Kunle whips the grey cape away. Tobi stands up with a crisp fresh bleached cut, sharp line-up and a thin design shaved into the side, and checks himself in the mirror. The door opens: Dez walks in (waist-length boho braids with gold cuffs, sunglasses on her head, red-coral corset top, baggy jeans), stops, lowers her sunglasses and says: "Okay... you clean up nice." Tobi turns, cool, and says: "This? It was nothing." Kunle steps toward the camera, holds a phone right up to the lens so its bright solid green screen fills a big part of the frame, winks and says: "Fresh cut, fresh match. Get on Amor." Hold on Kunle and the phone for one second. Speakers: Dez (smooth, confident young woman's voice, soft Nigerian accent, dry and witty); Tobi (low, laid-back young man's voice, light Nigerian accent); Kunle (bright, quick, teasing young man's voice, Nigerian accent). Plain English, natural lip-sync, one at a time. Audio: voices plus a door bell; no music. No subtitles or on-screen text.
+```
