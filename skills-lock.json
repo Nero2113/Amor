@@ -1,0 +1,68 @@
+{
+  "skills": {
+    "aicut-explainer": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "cf525e7c6d13a53dc19c2ba67d4ad88b4685307fe9d527e98e2670f379c2a7e4",
+      "skillPath": "skills/aicut-explainer/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-explainer-studio": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "87b30ae8cd3416614621c5deb44904c373a310d61ff3c360b0b205f537758c1e",
+      "skillPath": "skills/aicut-explainer-studio/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-fake-text": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "9be4fa268f7f2a1fb0ddf8bc93ecf3298b88c650a9c276c7e57e68ceaaf89e4c",
+      "skillPath": "skills/aicut-fake-text/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-generate": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "a74c95932ac3018079b3951dd68eb1c03d5220e2e4903111ba2fca7d45cb3c1a",
+      "skillPath": "skills/aicut-generate/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-image-story": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "707dfc48366570a48e5c996618fdd3fdd65b0f8702268351913ba51ad1ef4a9f",
+      "skillPath": "skills/aicut-image-story/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-motion-control": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "e66925aad4416a31f3c37c540fef0115dc3ba49668deba0d90f22c3372530995",
+      "skillPath": "skills/aicut-motion-control/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-niche-run": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "6b929ea83e3b909b6592a62542cb9cd5273eb8225fa7e9d375d14e7b56f792a9",
+      "skillPath": "skills/aicut-niche-run/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-story-episode": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "ddba5cd48fc7aeb367476cb83da25b48b2ed76550ec3594762ec021720fa2736",
+      "skillPath": "skills/aicut-story-episode/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    },
+    "aicut-talking-avatar": {
+      "commit": "10081b4bd1697c49943b0f374451b7b0e7250774",
+      "computedHash": "79ac4e3ea5235b484b60e7de3209bd6d0a0c9b0e009e3963cf55e7ae13ae6eda",
+      "skillPath": "skills/aicut-talking-avatar/SKILL.md",
+      "source": "aicut-pro/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
