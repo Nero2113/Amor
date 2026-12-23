@@ -12,6 +12,7 @@ for (const width of [360, 390, 1440]) {
     // Someone still onboarding (finished members are sent to Discover from onboarding pages).
     await page.context().clearCookies();
     await signIn(page, newEmail("skip"), undefined, { onboarded: false });
+    await page.waitForLoadState("networkidle"); // let sign-in's own redirect finish first
     for (const step of ["tastes", "values"]) {
       await page.goto(`${APP}/onboarding/${step}/sample`);
       await expect(page.getByRole("button", { name: app.onboarding.skip })).toBeVisible();
