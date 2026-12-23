@@ -4,8 +4,8 @@
 style. It's entertainment first: friendships, crushes, gossip, glow-ups. Amor shows up naturally (someone's
 phone, a match, a date they planned on it), never as the main message.
 
-**Look:** a retro 3D game cutscene, like the inspiration videos: mid-2000s PS3 / GTA-era polygon models
-(angular, faceted, waxy skin, warm baked lighting), styled from 2026 Lagos Gen Z fashion: boho / French-curl / knotless braids, Betty Boop bobs,
+**Look:** an early-2000s PS2 / Tekken 5-era game render (chosen by the owner; prompts in
+`gemini-cast-prompts.md`), styled from 2026 Lagos Gen Z fashion: boho / French-curl / knotless braids, Betty Boop bobs,
 wavy pixies, okrika (thrift) layering, deconstructed ankara, tiny sunglasses, sage / cream / cocoa / dusty-blue.
 
 **Dynamics:**
