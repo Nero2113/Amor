@@ -21,5 +21,9 @@ test("a little star beside the Amor logo, only for Plus members", async ({ page,
   await expect(logoArea.getByRole("img", { name: app.nav.plusStar })).toHaveCount(0);
   await givePlus(id);
   await page.reload();
-  await expect(logoArea.getByRole("img", { name: app.nav.plusStar })).toBeVisible();
+  // The pin's heart turns gold with two little sparkles (owner, 2026-12-23), not a plain star.
+  const pin = logoArea.getByRole("img", { name: app.nav.plusStar });
+  await expect(pin).toBeVisible();
+  await expect(pin).toHaveAttribute("data-plus", "true");
+  await expect(logoArea.getByText("★")).toHaveCount(0);
 });
