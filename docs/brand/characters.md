@@ -14,6 +14,8 @@ wavy pixies, okrika (thrift) layering, deconstructed ankara, tiny sunglasses, sa
 - **Zee and Bisi** are the commentary: ratings, advice, roasting.
 - **Seun × Ife**: loud meets quiet. **Amara × Femi**: two planners. **Emeka × Bisi**: she flirts, he panics.
 - **Jide** styles everyone and roasts everyone; he and Dez are old fashion-school rivals.
+- **Yinka × Jide**: they bicker constantly; everyone knows where it's going.
+- **Nkem** is the twist: the new girl everyone has a crush on, and Tobi's ex.
 - **Chuka × Kemi**: spreadsheets vs chaos. **David × Chioma**: the sweet one the group protects.
 
 Paste one prompt per image. Keep the best, then ask for a head-and-shoulders close-up of the same
@@ -139,4 +141,20 @@ Runs his own small fashion label from a studio in Yaba. The group's stylist: dre
 
 ```
 A character render from a retro 3D video game cutscene, mid-2000s PS3 / GTA-era game graphics: a mid-poly 3D game model with visible polygon edges and slightly angular, faceted features, smooth waxy game skin, chunky textured hair made of polygon strands, baked warm golden lighting with soft ambient occlusion, slightly glossy plasticky materials, attractive game-character features. NOT a photo, NOT a drawing, NOT a cartoon, NOT Pixar, NOT modern photoreal. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral background with a gentle floor shadow. Vertical 9:16. No text, no logos, no user interface, no watermark. A young Nigerian man, 23, deep brown skin, slim and tall, chest-length burgundy-dyed locs worn loose with a few twisted into a small top knot, tiny silver rectangle sunglasses, a layered pearl necklace and silver rings, a deconstructed two-piece in patchwork Akwete cloth (an asymmetric cropped boxy jacket with raw edges over a sheer black mesh top, and wide pleated trousers), a tape measure draped around his neck, black leather loafers with white socks, a small sketchbook in one hand. Chin up, one hand on his hip, a sharp, judging, amused look.
+```
+
+## 16. Yinka, 24: the nail tech
+
+Runs a nail studio in Lekki and the loudest group FaceTime. Flirts with everyone, falls for no one, and lives for drama. Can't stand Jide, which everyone knows means the opposite.
+
+```
+A character render from a retro 3D video game cutscene, mid-2000s PS3 / GTA-era game graphics: a mid-poly 3D game model with visible polygon edges and slightly angular, faceted features, smooth waxy game skin, chunky textured hair made of polygon strands, baked warm golden lighting with soft ambient occlusion, slightly glossy plasticky materials, attractive game-character features. NOT a photo, NOT a drawing, NOT a cartoon, NOT Pixar, NOT modern photoreal. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral background with a gentle floor shadow. Vertical 9:16. No text, no logos, no user interface, no watermark. A very pretty young Nigerian woman, 24, warm brown skin, slim and curvy, a sleek high ponytail of long bone-straight jet-black hair down to her waist, rhinestone hair clips, long chrome-silver almond nails, a baby-blue Y2K baby tee with rhinestone details (no words), a low-rise grey cargo mini skirt, a chrome belt chain, chunky white platform sneakers, sparkly hoop earrings, a tiny shoulder bag, phone in hand. Glossy lips, soft glam makeup. Mid-laugh, one hip popped, posing for a selfie.
+```
+
+## 17. Nkem, 25: the new girl
+
+Afro-soul singer who just moved back from London and starts performing at the group's favourite lounge. Calm, mysterious, everybody's new crush. Also Tobi's ex, which Dez finds out in episode 7.
+
+```
+A character render from a retro 3D video game cutscene, mid-2000s PS3 / GTA-era game graphics: a mid-poly 3D game model with visible polygon edges and slightly angular, faceted features, smooth waxy game skin, chunky textured hair made of polygon strands, baked warm golden lighting with soft ambient occlusion, slightly glossy plasticky materials, attractive game-character features. NOT a photo, NOT a drawing, NOT a cartoon, NOT Pixar, NOT modern photoreal. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral background with a gentle floor shadow. Vertical 9:16. No text, no logos, no user interface, no watermark. A very pretty young Nigerian woman, 25, deep dark-brown skin, a bleached platinum-blonde buzz cut, big gold sculptural earrings, a gold septum ring, a silky champagne slip dress, an oversized cropped black leather jacket off one shoulder, black strappy heeled sandals, thin gold anklets, a vintage microphone in one hand. Soft glam makeup with glossy lips. A calm, knowing half-smile.
 ```
