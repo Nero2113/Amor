@@ -730,6 +730,21 @@
       "withPlus": "Add 24 hours with Amor Plus",
       "extended": "24 more hours added. Say hi!",
       "failed": "That didn't work. Try again."
+    },
+    "emoji": {
+      "open": "Emoji",
+      "close": "Close emoji",
+      "panel": "Emoji",
+      "recent": "Recently used",
+      "groups": {
+        "smileys": "Smileys",
+        "love": "Love",
+        "hands": "Hands",
+        "food": "Food and drink",
+        "party": "Party",
+        "nature": "Nature"
+      },
+      "pick": "Add {emoji}"
     }
   },
   "push": {

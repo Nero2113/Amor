@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
+import { EmojiPanel } from "./EmojiPanel";
+import { insertAt } from "./emoji";
 import app from "@/content/app.json";
 import { MAX_MESSAGE } from "@/lib/chats/types";
 
@@ -50,6 +53,16 @@ export function Composer({
     if (replyKey) box.current?.focus();
   }, [replyKey]);
   const [busy, setBusy] = useState(false);
+  const [emoji, setEmoji] = useState(false);
+  // A text box keeps its cursor after losing focus to the panel: the emoji goes there.
+  const pick = (e: string) => {
+    const el = box.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const next = insertAt(value, start, end, e);
+    onChange(next.text);
+    requestAnimationFrame(() => el?.setSelectionRange(next.caret, next.caret));
+  };
   const length = value.trim().length;
   const tooLong = value.length > MAX_MESSAGE;
   const ready = length > 0 && !tooLong && !busy;
@@ -89,7 +102,22 @@ export function Composer({
           </button>
         </div>
       )}
+      {emoji && !textHidden && <EmojiPanel onPick={pick} onClose={() => setEmoji(false)} />}
       <div className="flex items-end gap-2">
+        {!textHidden && (
+          <button
+            type="button"
+            aria-label={emoji ? C.emoji.close : C.emoji.open}
+            aria-expanded={emoji}
+            onClick={() => setEmoji((x) => !x)}
+            className={cn(
+              "grid min-h-11 min-w-11 place-items-center rounded-full text-heading-s text-ink-muted hover:bg-ink/5 focus-visible:outline-3 focus-visible:outline-focus",
+              emoji && "bg-[#FFE7B8]",
+            )}
+          >
+            <span aria-hidden="true">😊</span>
+          </button>
+        )}
         {onPrompts && !textHidden && (
           <button
             type="button"
