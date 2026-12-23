@@ -22,8 +22,9 @@ Character sheets: `cast/` (one image per character, plus `cast/_all.jpg`).
 ## Making each episode
 
 1. Make each shot's still (A), check faces and outfits match the sheets, then animate it (B).
-2. Clips come out silent with moving lips. Record the lines with real people (plain English, Lagos
-   accents welcome, no pidgin), one file per line, e.g. `E1-2-Kunle.m4a`.
+2. **Voices come from Veo:** each animate prompt has the exact lines in quotes and each speaker's voice
+   description from the Voices table. Always 8 seconds, audio on. (Episodes 2–8 are being converted to
+   this format; Episode 1 is ready.)
 3. CapCut: drop the clips in order, trim each beat to 2–3 seconds, line up the voices, **Auto captions**
    in bold yellow (like the examples), and key out the green phone with **Chroma key**, putting the
    listed Amor screen recording behind it.
@@ -31,6 +32,31 @@ Character sheets: `cast/` (one image per character, plus `cast/_all.jpg`).
 
 If a shot drifts: too real → regenerate with "lower-poly, more like a PS2 game cutscene"; wrong face →
 re-attach that character's sheet; voices appear anyway → mute the clip (you're adding real voices).
+
+## Voices (paste the same wording every time, so each character keeps their voice)
+
+Veo makes the characters speak, lip-synced, when the line is in quotes and the voice is described.
+Use these exact descriptions in every clip. All plain English; a light Nigerian accent, never pidgin.
+
+| Character | Voice |
+|---|---|
+| Tobi | a calm, low, laid-back young man's voice, light Nigerian accent, unbothered and dry |
+| Kunle | a bright, quick, teasing young man's voice, Nigerian accent, always half-laughing |
+| Dez | a smooth, confident young woman's voice, soft Nigerian accent, dry and witty |
+| Zee | a crisp, fast, expressive young woman's voice, Nigerian accent, dramatic reactions |
+| Amara | a polished, precise young woman's voice, Nigerian accent, sceptical and measured |
+| Bisi | a rich, loud, warm young woman's voice, Nigerian accent, big confident laugh |
+| Femi | a deep, gentle, calm man's voice, Nigerian accent, slow and kind |
+| Seun | an energetic, loud, cheerful young man's voice, Nigerian accent, hyped |
+| Ife | a soft, light, dreamy young woman's voice, Nigerian accent, few words |
+| Kemi | a raspy, playful, high-energy young woman's voice, Nigerian accent, cheeky |
+| Chuka | a nerdy, fast-talking young man's voice, Nigerian accent, excited and earnest |
+| Emeka | a deep, friendly, slightly nervous young man's voice, Nigerian accent, sweet |
+| David | a soft-spoken, warm young man's voice, Nigerian accent, shy but funny |
+| Chioma | a sweet, bright, girlish young woman's voice, Nigerian accent, excitable |
+| Jide | a sharp, theatrical young man's voice, Nigerian accent, cutting and stylish |
+| Yinka | a bubbly, sassy young woman's voice, Nigerian accent, sing-song and teasing |
+| Nkem | a low, smoky, calm young woman's voice, slight British-Nigerian accent, unhurried |
 
 ## Season at a glance
 
@@ -49,83 +75,65 @@ re-attach that character's sheet; voices appear anyway → mute the clip (you're
 
 ## Episode 1: "The Chair"
 
-**Cast:** Kunle, Tobi, Dez (attach their sheets from `cast/`).  
-**Story:** Tobi has a date with Dez in an hour and needs a cut. Kunle the barber knows everyone's business, and he's in no rush.  
-**Phone screen:** Kunle's phone shows the real "It's a match" screen. Recording: `3-its-a-match.mp4`.
+**Cast:** Kunle, Tobi, Dez.  
+**Story:** Tobi matched with Dez on Amor and has a date in an hour. Kunle cuts his hair, and teases him the whole way.  
+**Length:** 3 clips × 8 seconds = about 24 seconds, with spoken dialogue throughout.  
+**Phone screen (Clip 3):** key out the green in CapCut and put `3-its-a-match.mp4` behind it.
 
-### Script
+**Flow settings for every clip:** Frames to video · Veo 3.1 (Fast to try, Quality for the final) · **9:16** · **8 seconds** · audio on.
+
+### The dialogue
 
 | Clip | Who | Line |
 |---|---|---|
-| 1 | Tobi | "Kunle! Date with Dez in one hour. Do something." |
-| 1 | Kunle | "Sit down. I've got you." |
-| 2 | Kunle | "Dez? From Amor? She matched with me first." |
-| 2 | Tobi | "She WHAT?" |
-| 3 | Kunle | "Relax. I swiped left. She only talks about you." |
-| 4 | Dez | "Okay… you clean up nice." |
-| 4 | Tobi | "This? It was nothing." |
-| 4 | Kunle | "It was forty minutes." |
-| 5 | Kunle | "Fresh cut, fresh match. Get on Amor." |
+| 1 | Tobi | "Kunle, I matched with Dez on Amor. The date is in one hour." |
+| 1 | Kunle | "Dez? From Amor? Sit down. I've got you." |
+| 2 | Kunle | "Funny thing... she matched with me first." |
+| 2 | Tobi | "She what?" |
+| 2 | Kunle | "Relax. I swiped left. She only talks about you." |
+| 3 | Dez | "Okay... you clean up nice." |
+| 3 | Tobi | "This? It was nothing." |
+| 3 | Kunle | "Fresh cut, fresh match. Get on Amor." |
 
-### Shots
+### Clip 1 (8 s): "Date in one hour"
 
-**Clip 1. Rush in**
+**Attach in Gemini:** kunle.jpg, tobi.jpg. (You already have this still: use the one you made.)
 
-A. Still (Gemini, attach the sheets):
+B. Animate (Flow › Frames to video, 9:16, 8 s, audio on):
 ```
-Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached character sheets (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Scene: A small Lagos barbershop at golden hour: round mirror, red leather barber chair, checked floor, hair products on shelves, sunlight through blinds. Tobi (bleached blonde cut, black paint-splash hoodie, headphones round his neck, silver chains) bursts through the door, pointing at his own hair, panicking. Kunle (honey-tipped dreads tied half-up, comb tucked by his ear, olive print shirt, white vest, black barber apron) stands by the chair, calmly spinning it toward him with a grin. No text, captions, logos or watermark anywhere.
-```
-B. Animate (Flow › Frames to video, 9:16, 8 s):
-```
-Animate this still as an early-2000s PS2-era game cutscene. Keep the exact characters, outfits, lighting and low-poly game look; it must never turn into live action. Camera: medium shot, steady. Action: Tobi rushes in and says one line, pointing at his hair. Kunle spins the chair and answers with a big grin, patting the seat. Tobi drops into the chair. Whenever someone speaks, their lips move but there is NO voice and no speech in the audio. Audio: only clippers buzzing faintly, street noise outside; no voices, no music. No captions or on-screen text.
+An early-2000s PS2-era game cutscene (Tekken 5 / Def Jam: Fight for NY look). Keep the exact characters, outfits, set and lighting from the image; it must stay a video game cutscene, never live action. Medium shot, steady camera, barbershop at golden hour. Tobi rushes in through the door, pointing at his hair, panicking, and says: "Kunle, I matched with Dez on Amor. The date is in one hour." Kunle grins, spins the red barber chair toward him and says: "Dez? From Amor? Sit down. I've got you." Tobi drops into the chair. Speakers: Tobi (calm, low, laid-back young man's voice, light Nigerian accent, unbothered and dry); Kunle (bright, quick, teasing young man's voice, Nigerian accent, always half-laughing). The characters speak clearly in plain English with natural lip-sync, one at a time, no talking over each other. Audio: their voices plus clippers buzzing faintly and street noise outside; no background music. No subtitles, captions or on-screen text.
 ```
 
-**Clip 2. The twist**
+### Clip 2 (8 s): "She matched with me first"
 
-A. Still (Gemini, attach the sheets):
-```
-Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached character sheets (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Scene: Close-up in the barbershop: Kunle (honey-tipped dreads tied half-up, comb tucked by his ear, olive print shirt, white vest, black barber apron) stands behind Tobi (bleached blonde cut, black paint-splash hoodie, headphones round his neck, silver chains), who sits under a grey barber cape. Kunle holds clippers and leans in with a sly smirk. No text, captions, logos or watermark anywhere.
-```
-B. Animate (Flow › Frames to video, 9:16, 8 s):
-```
-Animate this still as an early-2000s PS2-era game cutscene. Keep the exact characters, outfits, lighting and low-poly game look; it must never turn into live action. Camera: slow push-in on both faces. Action: Kunle leans down and says one line with a sly smirk. Tobi's eyes go wide and he turns his head sharply to look up at him, saying one short shocked line. Whenever someone speaks, their lips move but there is NO voice and no speech in the audio. Audio: only clipper buzz; no voices, no music. No captions or on-screen text.
-```
+**Attach in Gemini:** kunle.jpg, tobi.jpg, and your Clip 1 still (for the barbershop).
 
-**Clip 3. Kunle laughs**
-
-A. Still (Gemini, attach the sheets):
+A. Still (Gemini):
 ```
-Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached character sheets (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Scene: The same barbershop close-up: Kunle (honey-tipped dreads tied half-up, comb tucked by his ear, olive print shirt, white vest, black barber apron) laughing, one hand on Tobi (bleached blonde cut, black paint-splash hoodie, headphones round his neck, silver chains)'s shoulder, while Tobi slowly breaks into a relieved smile in the mirror. No text, captions, logos or watermark anywhere.
+Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached images (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Same barbershop as the attached barbershop image. Scene: Close-up in the barbershop at golden hour: Tobi sits in the red barber chair under a grey barber cape, looking at himself in the round mirror. Kunle stands behind him holding clippers, leaning down toward his ear with a sly smirk. No text, captions, logos or watermark anywhere.
 ```
-B. Animate (Flow › Frames to video, 9:16, 8 s):
+B. Animate (Flow › Frames to video, 9:16, 8 s, audio on):
 ```
-Animate this still as an early-2000s PS2-era game cutscene. Keep the exact characters, outfits, lighting and low-poly game look; it must never turn into live action. Camera: steady close-up. Action: Kunle laughs and says one line, shaking his head. Tobi relaxes and smiles at himself in the mirror. Kunle goes back to cutting carefully. Whenever someone speaks, their lips move but there is NO voice and no speech in the audio. Audio: only clipper buzz, a soft laugh in the room tone; no voices, no music. No captions or on-screen text.
+An early-2000s PS2-era game cutscene (Tekken 5 / Def Jam: Fight for NY look). Keep the exact characters, outfits, set and lighting from the image; it must stay a video game cutscene, never live action. Steady close-up, slow push-in. Kunle leans down with a sly smirk and says: "Funny thing... she matched with me first." Tobi spins his head round, shocked, and says: "She what?" Kunle bursts out laughing and says: "Relax. I swiped left. She only talks about you." Tobi smiles, relieved. Speakers: Kunle (bright, quick, teasing young man's voice, Nigerian accent, always half-laughing); Tobi (calm, low, laid-back young man's voice, light Nigerian accent, unbothered and dry). The characters speak clearly in plain English with natural lip-sync, one at a time, no talking over each other. Audio: their voices plus clipper buzz; no background music. No subtitles, captions or on-screen text.
 ```
 
-**Clip 4. The reveal**
+### Clip 3 (8 s): "Fresh cut, fresh match" (the Amor ending)
 
-A. Still (Gemini, attach the sheets):
+**Attach in Gemini:** kunle.jpg, tobi.jpg, dez.jpg, and your Clip 1 still.
+
+A. Still (Gemini):
 ```
-Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached character sheets (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Scene: Wide shot of the barbershop: Kunle (honey-tipped dreads tied half-up, comb tucked by his ear, olive print shirt, white vest, black barber apron) whips the grey cape off Tobi (bleached blonde cut, black paint-splash hoodie, headphones round his neck, silver chains), who now has a crisp fresh bleached cut; hair clippings on the checked floor. In the open doorway, Dez (waist-length boho braids with gold cuffs, sunglasses on her head, red-coral corset top, baggy jeans) has just stopped, surprised, one hand on her chest. No text, captions, logos or watermark anywhere.
+Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached images (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Same barbershop as the attached barbershop image. Scene: Wide shot of the barbershop at golden hour: Kunle has just whipped the grey cape off Tobi, who stands with a crisp fresh bleached cut; hair clippings on the checked floor. Dez stands in the open doorway, one hand on her chest, impressed. Kunle holds up a phone whose screen is solid bright chroma-key green. No text, captions, logos or watermark anywhere.
 ```
-B. Animate (Flow › Frames to video, 9:16, 8 s):
+B. Animate (Flow › Frames to video, 9:16, 8 s, audio on):
 ```
-Animate this still as an early-2000s PS2-era game cutscene. Keep the exact characters, outfits, lighting and low-poly game look; it must never turn into live action. Camera: steady wide shot. Action: Kunle whips the cape away with a flourish. Tobi stands and turns. Dez, in the doorway, says one line, impressed. Tobi says one cool line back. Kunle, behind him, says one short line and rolls his eyes. Whenever someone speaks, their lips move but there is NO voice and no speech in the audio. Audio: only a cape swoosh, the door bell, room tone; no voices, no music. No captions or on-screen text.
+An early-2000s PS2-era game cutscene (Tekken 5 / Def Jam: Fight for NY look). Keep the exact characters, outfits, set and lighting from the image; it must stay a video game cutscene, never live action. Steady wide shot. Dez, in the doorway, looks Tobi up and down and says: "Okay... you clean up nice." Tobi shrugs, cool, and says: "This? It was nothing." Kunle turns to the camera, holds up the phone with its green screen toward the camera, winks and says: "Fresh cut, fresh match. Get on Amor." The phone screen stays solid green. Speakers: Dez (smooth, confident young woman's voice, soft Nigerian accent, dry and witty); Tobi (calm, low, laid-back young man's voice, light Nigerian accent, unbothered and dry); Kunle (bright, quick, teasing young man's voice, Nigerian accent, always half-laughing). The characters speak clearly in plain English with natural lip-sync, one at a time, no talking over each other. Audio: their voices plus a door bell and soft room tone; no background music. No subtitles, captions or on-screen text.
 ```
 
-**Clip 5. The plug**
-
-A. Still (Gemini, attach the sheets):
-```
-Create a single vertical 9:16 still frame from the same early-2000s PS2-era game cutscene as the attached character sheets (the Tekken 5 / Def Jam: Fight for NY look: polygonal 3D models, airbrushed game skin, chunky polygon hair, satin-sheen clothes, soft bloom on lights). Keep every character exactly as in their sheet: same face, skin tone, hair and outfit. Scene: Close-up in the barbershop, golden light: Kunle (honey-tipped dreads tied half-up, comb tucked by his ear, olive print shirt, white vest, black barber apron) faces the camera with a proud grin, holding a phone whose screen is solid bright chroma-key green, holding it up toward the camera. Behind him, slightly out of focus, Tobi and Dez leave together. No text, captions, logos or watermark anywhere.
-```
-B. Animate (Flow › Frames to video, 9:16, 8 s):
-```
-Animate this still as an early-2000s PS2-era game cutscene. Keep the exact characters, outfits, lighting and low-poly game look; it must never turn into live action. Camera: steady, very slow push-in. Action: Kunle holds the phone up to the camera and says one line with a wink. The phone screen stays solid green. Whenever someone speaks, their lips move but there is NO voice and no speech in the audio. Audio: only room tone, the door closing; no voices, no music. No captions or on-screen text.
-```
+**CapCut:** put the 3 clips in order, trim any dead air between lines, add **Auto captions** in bold yellow,
+chroma-key the green phone, then 1 second of the Amor logo. Turn on the **AI-generated** label.
 
 ---
-
 ## Episode 2: "Rate Him"
 
 **Cast:** Amara, Zee, Bisi, Femi (attach their sheets from `cast/`).  
