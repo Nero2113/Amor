@@ -68,7 +68,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000077e5');
 select is((select count(*) from public.profile_tastes where user_id <> auth.uid()), 0::bigint, 'someone on the waitlist sees nobody''s');
 reset role;
 
--- ---------- Finishing onboarding needs 3 loves; un-pausing never does ----------
+-- ---------- Loves can be skipped at sign-up (2026-12-23); un-pausing never needs them ----------
 insert into public.consents (user_id, terms_version, privacy_version) values ('00000000-0000-0000-0000-0000000077c3', 'v', 'v');
 insert into public.prompt_answers (user_id, position, prompt_id, answer)
   select '00000000-0000-0000-0000-0000000077c3', n, n, 'Answer ' || n from generate_series(1, 3) n;
@@ -78,8 +78,8 @@ insert into public.photos (user_id, position, storage_path) values
   ('00000000-0000-0000-0000-0000000077c3', 1, '00000000-0000-0000-0000-0000000077c3/1.webp'),
   ('00000000-0000-0000-0000-0000000077c3', 2, '00000000-0000-0000-0000-0000000077c3/2.webp');
 select pg_temp.as_user('00000000-0000-0000-0000-0000000077c3');
-select throws_ok($$update public.profiles set status = 'active' where id = auth.uid()$$, '23514',
-  'pick at least 3 things you love before finishing onboarding', 'finishing needs 3 loves');
+select lives_ok($$update public.profiles set status = 'active' where id = auth.uid()$$,
+  'finishing works with no loves (they can be added later)');
 select public.save_tastes('{jollof,suya,owambe}', '{}');
 select public.save_values((select jsonb_agg(jsonb_build_object('question_id', id, 'answer', 'A')) from public.values_questions));
 update public.profiles set status = 'active' where id = auth.uid();

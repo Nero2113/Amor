@@ -251,7 +251,8 @@
         "body": "This is how people will see you. You can change anything later in your profile.",
         "cta": "Start meeting people"
       }
-    }
+    },
+    "skipNote": "You can add this later from Edit profile."
   },
   "profile": {
     "title": "Your profile",
@@ -312,6 +313,16 @@
         "photos": "{n} of 6 photos",
         "noVoice": "Not recorded yet",
         "voice": "Recorded"
+      }
+    },
+    "finish": {
+      "title": "Finish your profile",
+      "body": "Full profiles get more likes and better matches. Add these whenever you're ready:",
+      "parts": {
+        "prompts": "Answer 3 prompts",
+        "tastes": "Pick what you love",
+        "values": "Say what matters to you",
+        "voice": "Record a voice intro"
       }
     }
   },

@@ -6,7 +6,7 @@ import { matchCity } from "@/lib/cities/match";
 import { isCityId, type CityId } from "@/lib/cities/types";
 import { createServerClient } from "@/lib/supabase/server";
 import { advance } from "./progress";
-import { stepToFix } from "./steps";
+import { isSkippable, STEPS, stepToFix, type Step } from "./steps";
 import { validateAbout, validateCity, validatePrompts } from "./validate";
 
 export type StepState = {
@@ -116,6 +116,16 @@ export async function continueFromVerify(_prev: StepState): Promise<StepState> {
   const { supabase, uid } = await member();
   if (!(await advance(supabase, uid, "verify"))) return fail("verify progress");
   redirect("/onboarding/photos");
+}
+
+/** "Skip for now" on a step that isn't part of the bare minimum (see isSkippable). Nothing is
+ *  saved for the step; the member can fill it in later from Edit profile. */
+export async function skipStep(form: FormData): Promise<void> {
+  const step = String(form.get("step") ?? "") as Step;
+  if (!(STEPS as readonly string[]).includes(step) || !isSkippable(step)) return;
+  const { supabase, uid } = await member();
+  const to = await advance(supabase, uid, step);
+  if (to) redirect(to === "done" ? "/onboarding/review" : `/onboarding/${to}`);
 }
 
 /** "Done" on Edit profile › Voice intro (recording and removing save as they happen). */

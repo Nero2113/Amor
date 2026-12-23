@@ -1,4 +1,6 @@
 import { PlusProfileCard } from "@/components/plus/PlusProfileCard";
+import { FinishProfileCard } from "@/components/profile/FinishProfileCard";
+import { loadMissingParts } from "@/lib/profile/editor";
 import { loadPlus } from "@/lib/plus/data";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
@@ -54,6 +56,22 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
   );
 }
 
+/** What was skipped at sign-up, for finished members. */
+async function FinishCard() {
+  await connection();
+  let missing: Awaited<ReturnType<typeof loadMissingParts>> = [];
+  try {
+    const supabase = await createServerClient();
+    const { data } = await supabase.auth.getClaims();
+    const uid = data?.claims?.sub;
+    if (uid) missing = await loadMissingParts(supabase, uid);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // a reminder card is never worth an error page
+  }
+  return <FinishProfileCard missing={missing} />;
+}
+
 /** What Amor Plus adds, for members without it. */
 async function PlusCard() {
   await connection();
@@ -83,6 +101,9 @@ export default function Page({ searchParams }: { searchParams: Promise<{ saved?:
       </h1>
       <Suspense>
         <SavedNote searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <FinishCard />
       </Suspense>
       <Suspense>
         <MyScrapbook />
