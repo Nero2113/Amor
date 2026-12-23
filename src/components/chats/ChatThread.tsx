@@ -412,7 +412,7 @@ export function ChatThread({
 
   return (
     <div className="flex h-dvh min-h-0 w-full flex-col">
-      <header className="relative z-10 flex items-center gap-2 bg-surface px-2 py-1.5 shadow-[0_2px_8px_rgba(46,10,20,0.08)] [view-transition-class:chrome] [view-transition-name:amor-app-header] lg:px-6">
+      <header className="relative z-10 flex items-center gap-2 bg-surface px-[max(0.5rem,calc((100%-48rem)/2))] py-1.5 shadow-[0_2px_8px_rgba(46,10,20,0.08)] [view-transition-class:chrome] [view-transition-name:amor-app-header]">
         <BackButton fallback="/chats" label={C.back}>
           <span aria-hidden="true">‹</span>
         </BackButton>

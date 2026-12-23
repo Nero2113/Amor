@@ -79,7 +79,7 @@ export function Composer({
         e.preventDefault();
         void send();
       }}
-      className="flex flex-col gap-1.5 border-t border-dashed border-line bg-surface/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="flex flex-col gap-1.5 border-t border-dashed border-line bg-surface/95 px-[max(0.75rem,calc((100%-48rem)/2))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       {replying && (
         <div
