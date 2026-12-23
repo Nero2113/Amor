@@ -31,7 +31,9 @@ select throws_ok($$ select public.send_message(p_sender => pg_temp.u('b1'), p_ma
   p_body => 'Hm', p_quote_question => 'My toxic trait is…', p_quote_answer => 'Suya in Yaba, then live music.') $$,
   '23514', null, 'and not your own prompt (it''s the other person''s you reply to)');
 
--- The chat list knows a deleted photo is deleted.
+-- The chat list knows a deleted photo is deleted. (A second later than the texts: in one test
+-- transaction every message would otherwise share a timestamp, and "the last" would be a coin toss.)
+select set_config('amor.now', (now() + interval '1 second')::text, true);
 select public.send_message(p_sender => pg_temp.u('a1'), p_match => pg_temp.u('f1'), p_kind => 'photo',
   p_media_path => pg_temp.u('f1') || '/p.webp', p_media_width => 800, p_media_height => 1000);
 select pg_temp.as_user(pg_temp.u('a1'));
