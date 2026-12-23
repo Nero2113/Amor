@@ -223,6 +223,14 @@ export function Deck({
           ✨ {D.seePlus}
         </Link>
       )}
+      {message === D.superLimit && (
+        <Link
+          href="/plus?from=super#super-likes"
+          className="-mt-2 inline-flex min-h-11 items-center text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+        >
+          ⭐ {D.getMoreSuper}
+        </Link>
+      )}
       <p className="hidden text-body-s text-ink-muted pointer-fine:block">{D.keysHint}</p>
       <ProfileSheet
         card={profileOpen && !noting ? (subject ?? null) : null}

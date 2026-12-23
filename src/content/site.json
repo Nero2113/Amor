@@ -314,6 +314,10 @@
           "body": "Priced per mixer and paid separately, plus Paystack's fee shown as its own line. Refunds: see our refund policy."
         },
         {
+          "title": "Extra Super Likes",
+          "body": "₦5,000 for 10 more Super Likes this week, for anyone, plus Paystack's fee shown as its own line. They're used after your free one a day (and Plus's 5 a week) and end on Sunday at midnight, Lagos time. Not refundable once added."
+        },
+        {
           "title": "How you pay",
           "body": "Card, bank transfer or USSD, through Paystack. Cancel Amor Plus anytime; it lasts until the end of the month you paid for."
         },
@@ -657,6 +661,10 @@
         {
           "q": "Do other people know I have Plus?",
           "a": "No. There's no Plus badge, and incognito keeps you out of view of anyone you haven't liked."
+        },
+        {
+          "q": "Can I get more Super Likes?",
+          "a": "Yes, with or without Plus: ₦5,000 adds 10 Super Likes for the rest of the week (Monday to Sunday, Lagos time), on the Amor Plus page in the app. Unused ones end with the week."
         }
       ],
       "closing": {

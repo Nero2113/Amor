@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
@@ -18,6 +18,7 @@ export function PlusPage({
   actions,
   closedCity = null,
   from = null,
+  extra,
 }: {
   status: PlusStatus;
   offer: PlusOffer;
@@ -28,6 +29,8 @@ export function PlusPage({
   closedCity?: string | null;
   /** Where they tapped through from (e.g. "extend"): that perk is highlighted. */
   from?: string | null;
+  /** Extra Super Likes (for everyone), shown under Plus. */
+  extra?: ReactNode;
 }) {
   const cameFor =
     from && from !== "title" && from in P.cameFor
@@ -215,6 +218,7 @@ export function PlusPage({
         </section>
       )}
       <p className="text-body-s text-ink-muted">{P.staysFree}</p>
+      {extra}
     </div>
   );
 }
