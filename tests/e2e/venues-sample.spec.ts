@@ -15,7 +15,7 @@ test("venue admin: search, edit and hide spots; see members' flags (preview, no 
   await page.goto(`${APP}/venues/sample`);
   await expect(page.getByRole("heading", { level: 1, name: V.title })).toBeVisible();
   const rows = page.getByTestId("venue-row");
-  await expect(rows).toHaveCount(7);
+  await expect(rows).toHaveCount(8);
   await page.getByLabel(V.search).fill("lagoon");
   await expect(rows).toHaveCount(1);
   await page.getByLabel(V.search).fill("");

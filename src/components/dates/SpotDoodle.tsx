@@ -15,6 +15,7 @@ const TINT: Record<string, string> = {
   park: "bg-[#DDEBDD]",
   beach: "bg-[#D6ECF0]",
   mall: "bg-[#FFE7B8]",
+  hotel: "bg-[#E8DDF3]",
 };
 
 /** Design: a spot's kind as a taped-on stamp with its own doodle (decorative; the kind is also

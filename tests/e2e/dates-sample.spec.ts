@@ -28,6 +28,10 @@ test("plan a date from a chat: suggested spots and up to 3 times (preview, no se
     "data-doodle",
     "beach-umbrella",
   );
+  // Hotels too, with their own doodle (owner, 2026-12-23).
+  const hotel = sheet.getByTestId("spot").filter({ hasText: "Marina View Hotel" });
+  await expect(hotel).toContainText(app.dates.kinds.hotel);
+  await expect(hotel.getByTestId("spot-doodle")).toHaveAttribute("data-doodle", "hotel-stay");
   const look = first.getByRole("link", { name: new RegExp(T.lookUp) });
   await expect(look).toHaveAttribute(
     "href",
@@ -117,13 +121,13 @@ test("the map shows date spots only, and your neighbourhoods (preview)", async (
     await page.getByRole("button", { name: T.planButton }).click();
     await expect(sheet).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await expect(sheet.getByTestId("spot")).toHaveCount(7);
+  await expect(sheet.getByTestId("spot")).toHaveCount(8);
   await sheet.getByRole("tab", { name: T.tabs.map }).click();
   const pins = sheet.getByTestId("spot-pin");
-  await expect(pins).toHaveCount(7);
+  await expect(pins).toHaveCount(8);
   await expect(sheet.getByTestId("area-label")).toHaveText(["Yaba", "Lekki Phase 1"]);
   // Only spots carry a position: never a person.
-  expect(await page.locator("[data-lat]").count()).toBe(7);
+  expect(await page.locator("[data-lat]").count()).toBe(8);
   await expect(sheet.getByText(/OpenStreetMap/)).toBeVisible();
   await page.screenshot({ path: `screenshots/spot-map-${testInfo.project.name}.png` });
   // Tapping a pin picks that spot and moves on to the times (step by step).

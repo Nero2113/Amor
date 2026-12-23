@@ -1228,7 +1228,8 @@
       "theatre": "Theatre",
       "park": "Park",
       "beach": "Beach",
-      "mall": "Mall"
+      "mall": "Mall",
+      "hotel": "Hotel"
     },
     "card": {
       "title": "Date plan",

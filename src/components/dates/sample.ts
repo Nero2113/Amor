@@ -29,6 +29,17 @@ export const SAMPLE_SPOTS: Spot[] = [
   ["Palm Cinema", "cinema", "Yaba", "1 Herbert Macaulay Way", 6.509, 3.378, 0, 40, null],
   ["Freedom Park", "park", "Lagos Island", "1 Hospital Rd", 6.451, 3.397, 19, 24, null],
   ["Rooftop Lounge", "lounge", "Victoria Island", "22 Adeola Odeku St", 6.43, 3.42, 25, 18, null],
+  [
+    "Marina View Hotel",
+    "hotel",
+    "Victoria Island",
+    "3 Ozumba Mbadiwe Ave",
+    6.436,
+    3.428,
+    26,
+    17,
+    null,
+  ],
 ].map(([name, kind, area, address, lat, lng, mine, theirs, reason], i) => ({
   id: `00000000-0000-4000-8000-0000000005${String(i + 1).padStart(2, "0")}`,
   name: name as string,

@@ -16,6 +16,7 @@ const KINDS = [
   "park",
   "beach",
   "mall",
+  "hotel",
 ];
 
 describe("spot doodles", () => {
