@@ -1,5 +1,7 @@
 # The Group Chat: Season 1 episodes (PS2 style)
 
+> **Superseded by `season-1.md`** (final scripts with the finished character sheets).
+
 A short-form series about a Lagos friend group, in the early-2000s PS2 game-cutscene look the owner chose.
 Entertainment first. Amor is only ever *inside* the story (a match, a voice intro, a phone screen, the Mixer
 they're at) and a small logo on the end card. No sales line at the end of every episode.
