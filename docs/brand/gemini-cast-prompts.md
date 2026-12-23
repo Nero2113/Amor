@@ -123,3 +123,14 @@ Same art style as the attached image: retro mid-2000s 3D game cutscene, faceted 
 ```
 Same art style as the attached image: retro mid-2000s 3D game cutscene, faceted polygon model, waxy skin, warm baked lighting. Vertical 9:16, full body head to feet, facing the camera, plain warm-coral background, no text. Character: A young Nigerian woman, 20, brown skin, slim, long knotless braids styled in a high half-up ponytail with a white ribbon bow, thin gold round glasses, small pearl earrings, a fitted pastel-pink cardigan over a white tank top, a short pleated cream skirt, white sneakers with frilly socks, a romance novel in hand. Sweet, shy, excited smile. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
+
+---
+
+## PS2 character-sheet style (the owner's preferred look)
+
+Matches the reference the owner liked: an early-2000s PS2 / Tekken 5-era fighting-game render, shown as a
+three-panel character sheet on an empty street at dusk. Swap the `Character:` part for anyone in the cast.
+
+```
+Create an image laid out as a three-panel character sheet with thin black borders: one wide panel across the top showing the full body from head to boots, shot from a low angle; below it, two panels side by side: a waist-up medium shot on the left and a head-and-shoulders close-up on the right. Art style: an early-2000s PlayStation 2 era fighting-game character render, like Tekken 5 or Def Jam: Fight for NY. A polygonal 3D game model with angular, slightly blocky features, smooth airbrushed game skin, hair made of chunky polygon strands, clothes with a soft satin sheen and painted-on folds, gentle bloom and glow on the lights. The character stands stiffly in the middle of an empty Lagos street at dusk: low-poly shop buildings with roller shutters and awnings, tall street lamps glowing warm yellow, a purple-blue twilight sky, an empty road with a white centre line. It must look like an old video game character select screen, not a real photo and not a drawing. No readable text anywhere: no words on clothes or signs, no logos, no watermark. Character: Kunle, a young Nigerian man, 24, dark brown skin, lean, shoulder-length freeform dreadlocks dyed honey-blonde at the tips and tied half-up, with silver and gold loc jewellery, a thin moustache, a small silver nose ring, a wide-tooth comb tucked behind his ear, an open short-sleeve olive-and-cream vintage print shirt over a white tank top, a black barber apron tied loosely at the waist with silver clippers in the pocket, wide khaki cargo trousers, chunky retro sneakers, a chain hanging from his belt. A cocky, playful half-smile.
+```
