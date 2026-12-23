@@ -1,98 +1,133 @@
-# Amor cast: character images
+# The Group Chat: Amor cast
 
-One image per character, same style so they all belong to the same film. Make each in Gemini (or Seedream)
-as an image, keep the best one, and use it later as the start image to animate that character.
+**The series:** *The Group Chat*, a Lagos friend group in their 20s, filmed in a polished Sims 4 machinima
+style. It's entertainment first: friendships, crushes, gossip, glow-ups. Amor shows up naturally (someone's
+phone, a match, a date they planned on it), never as the main message.
 
-**How to use:**
-- Paste one prompt at a time. Generate 2–4 and keep the one that's most clearly 3D (not a photo).
-- If a skin tone comes out lighter than written, reply: *"Same image, make their skin a deeper [the tone in
-  the prompt]."*
-- After you pick the full-body image, ask for a close-up from it: *"Same character, same outfit, head and
-  shoulders close-up, same background."* Faces stay more consistent when you animate from the close-up.
-- Plain coral background on purpose: easy to animate, and easy to cut out and place in any scene later.
+**Look:** high-end Sims 4 machinima with alpha custom content (the detailed hair and clothes trending
+creators use), styled from 2026 Lagos Gen Z fashion: boho / French-curl / knotless braids, Betty Boop bobs,
+wavy pixies, okrika (thrift) layering, deconstructed ankara, tiny sunglasses, sage / cream / cocoa / dusty-blue.
+
+**Dynamics:**
+- **Tobi × Dez**: the slow burn everyone is waiting for (Kunle and Zee keep pushing them together).
+- **Kunle** is the hub: everyone sits in his chair, so he hears everything first.
+- **Zee and Bisi** are the commentary: ratings, advice, roasting.
+- **Seun × Ife**: loud meets quiet. **Amara × Femi**: two planners. **Emeka × Bisi**: she flirts, he panics.
+- **Chuka × Kemi**: spreadsheets vs chaos. **David × Chioma**: the sweet one the group protects.
+
+Paste one prompt per image. Keep the best, then ask for a head-and-shoulders close-up of the same
+character; animate from those so faces stay consistent.
 
 ---
 
-## 1. Tobi: the alté guy (the lead of the cinema story)
+## 1. Dez (Adaeze), 23: the it-girl
+
+Fashion student everyone has a crush on. Swore off dating apps. Picky, funny, secretly a romantic.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A stylish young Nigerian man, 25, deep dark-brown skin, slim build, bleached platinum-blonde low cut with a sharp fade, small gold stud earrings, oversized black hoodie with abstract white-and-coral paint splashes (no letters), stacked silver chains, silver rings, baggy light-wash ripped jeans, chunky white sneakers. Calm, confident, a slight smirk.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 23, deep brown skin, slim, waist-length boho braids with loose curly strands and small gold cuffs, gold hoop earrings, tiny oval black sunglasses pushed up on her head, a deconstructed coral-and-wine ankara corset top, low-rise baggy dark jeans, black Mary Jane platform shoes, stacked thin gold bracelets. Playful smirk, one eyebrow raised. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
 
-## 2. Dez (Adaeze): Afro-chic (the lead of the cinema story)
+## 2. Tobi, 24: the alté producer
+
+Makes beats in his room, too cool to text back first. Has liked Dez for two years.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A stylish young Nigerian woman, 24, deep brown skin, slim build, shoulder-length soft locs with gold cuffs, gold hoop earrings, layered thin gold necklaces, a cropped coral-and-wine ankara-print bustier top, dark baggy cargo trousers, platform sandals. Unimpressed on the outside, amused underneath: one eyebrow raised.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 24, deep dark-brown skin, slim, bleached platinum-blonde textured low cut with a sharp fade, small gold studs, an oversized vintage washed-black hoodie with abstract white-and-coral paint splashes (no letters), stacked silver chains, silver rings, baggy light-wash carpenter jeans, chunky white sneakers, wired headphones around his neck. Calm, slight smirk.
 ```
 
-## 3. Kunle: the hair-obsessed barber (Video 4)
+## 3. Kunle, 24: the hair-obsessed barber
+
+Cuts hair from his room and changes his own hairstyle every episode. The group's gossip and unofficial matchmaker: everyone's business passes through his chair.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A stylish modern Nigerian barber, 28, dark brown skin, lean build, shoulder-length neat dreadlocks tied half-up with gold cuffs, a thin groomed beard, a fitted black tee, a sleek black barber waistcoat-apron with silver clippers and combs in its pockets, tapered black trousers, clean white sneakers, a small gold nose ring, obsessed with hair: running his fingers through his locs, admiring them, a comb tucked behind his ear. Proud, playful grin.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 24, dark brown skin, lean, shoulder-length freeform dreadlocks dyed honey-blonde at the tips, tied half-up, with silver and gold loc jewellery, a thin groomed moustache, a small silver nose ring, an open short-sleeve vintage print shirt in olive and cream over a white tank top, a black barber apron tied loosely at the waist with a comb and clippers in the pocket, wide cargo trousers, clean retro sneakers. Mid-laugh, running a hand through his locs, a wide-tooth comb tucked behind his ear.
 ```
 
-## 4. Zee (Zainab): Northern modest-chic (Abuja/Kano energy)
+## 4. Zee (Zainab), 22: the beauty creator
+
+Runs a makeup page with 80k followers. Says what everyone is thinking. Rates every guy out of ten.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A graceful young Nigerian woman from the North, 23, warm brown skin, slender build, a satin dusty-rose hijab neatly wrapped, a flowing sage-green abaya with fine gold embroidery at the cuffs, clean white sneakers, delicate gold rings, a small crossbody bag, phone in hand. Soft, knowing smile.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 22, warm brown skin, slim, a stylish printed silk hijab in dusty pink and cream, draped loosely and elegantly, a fitted long-sleeve cream ribbed top, an oversized cocoa-brown blazer, wide-leg sage-green trousers, white retro sneakers, delicate gold rings and layered gold necklaces over the top, a mini shoulder bag, phone in hand. Confident, knowing smile, striking winged liner. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
 
-## 5. Chuka: the Lagos tech bro (startup energy)
+## 5. Amara, 25: the overthinker
+
+Lawyer. Plans dates like court cases. Keeps a notes app of red flags.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 27, medium brown skin, tall and lean, short twists, thin rectangular glasses, oversized plain sand-coloured T-shirt, black cargo shorts, crew socks, slide sandals, wireless earbuds, a laptop tote on one shoulder. Excited, mid-idea expression.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 25, rich dark-brown skin, curvy, a sleek glossy jet-black Betty Boop bob with a curled fringe, a matching sage-green co-ord (cropped tailored blazer and wide trousers), a white fitted top, gold square earrings, pointed cream heels, a structured mini bag, a tablet tucked under her arm. Arms crossed, amused but sceptical look. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
 
-## 6. Amara: the corporate baddie (VI office to rooftop)
+## 6. Seun, 23: the life of the party
+
+Dancer. Knows every DJ in Lagos. Loud at parties, quiet at sunsets.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A polished young Nigerian woman, 28, rich dark-brown skin, curvy build, long waist-length knotless braids, a tailored cream blazer and wide-leg trousers suit, a fitted black top, pointed nude heels, gold watch, structured tote bag. Confident, chin slightly raised.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 23, dark brown skin, athletic, short twists under a black bucket hat, a small diamond stud, an oversized vintage green-and-white striped football-style jersey with no logos, baggy black jorts, white crew socks, chunky sneakers, a thick gold chain, a beaded bracelet. Laughing, caught mid-dance.
 ```
 
-## 7. Seun: Afrobeats street style (the life of the party)
+## 7. Ife, 21: the soft creative
+
+Film photographer. Notices everything, says little. Gets the best lines.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A playful young Nigerian man, 24, dark brown skin, athletic build, black bucket hat, oversized green-and-white football-style jersey with no logos, baggy black shorts, chunky sneakers, a thick gold chain, a small diamond stud earring. Laughing, mid-dance pose.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 21, light-brown skin with freckles, petite, shoulder-length French curl braids with soft curls at the ends, a handmade cream crochet halter top, a flowy dusty-blue maxi skirt, beaded anklets, strappy sandals, a vintage film camera on a strap around her neck, tiny gold nose stud. Gentle, dreamy smile. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
 
-## 8. Ife: the soft creative (art girl)
+## 8. Chuka, 25: the tech bro
+
+Building a startup nobody understands. Tries to optimise his love life with spreadsheets.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A dreamy young Nigerian woman, 22, light-brown skin with freckles, petite build, bantu knots, a handmade cream crochet top, wide-leg blue jeans, beaded bracelets, a vintage film camera on a strap around her neck. Gentle, curious smile.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 25, medium brown skin, tall and lean, short sponge twists, thin silver rectangular glasses, an oversized plain sand-coloured T-shirt, a dark utility vest, black cargo shorts, crew socks, slide sandals, wireless earbuds, a laptop under his arm. Excited, mid-idea expression, pointing up.
 ```
 
-## 9. Emeka: the gym guy (Lekki run club)
+## 9. Emeka, 24: the golden retriever
+
+Runs the Lekki run club. Endlessly kind, terrible at flirting.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A fit young Nigerian man, 26, deep dark-brown skin, muscular build, low fade with 360 waves, a fitted charcoal sleeveless top, grey joggers, running shoes, a sports watch, a water bottle in hand. Big, friendly, bright smile.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 24, deep dark-brown skin, muscular, low fade with 360 waves, a fitted charcoal sleeveless running top, short black running tights under grey shorts, running shoes, a sports watch, a small towel over one shoulder. Big, friendly, bright smile.
 ```
 
-## 10. Bisi: plus-size fashion queen (owns every room)
+## 10. Bisi, 24: the thrift queen
+
+Runs an okrika (thrift) shop on Instagram. Owns every room. Gives the best and worst advice.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A glamorous young Nigerian woman, 27, warm dark-brown skin, plus-size curvy build, a modern sculpted gele-inspired headwrap in mustard and coral, a bold wide-leg ankara jumpsuit in mustard, coral and teal, statement gold earrings, gold block heels. Radiant, confident, hand on hip.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 24, warm dark-brown skin, plus-size curvy, a honey-blonde wavy pixie cut, oversized statement gold earrings, a thrifted cropped denim jacket over a bold mustard, coral and teal ankara corset top, jumbo wide-leg ankara palazzo trousers, gold block heels, stacked bangles, oversized retro sunglasses. Radiant, confident, hand on hip. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
 
-## 11. David: the church boy (Sunday best)
+## 11. David, 25: the sweet keys player
+
+Plays keys at events. Soft-spoken, unexpectedly hilarious. Everyone's mum's favourite.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A gentle young Nigerian man, 29, dark brown skin, medium build, neat full beard, low haircut, a crisp navy modern kaftan with subtle white embroidery, slim matching trousers, clean white sneakers, a simple silver watch. Warm, shy smile.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian man, 25, dark brown skin, medium build, a neat short beard, a low cut with a soft taper, a relaxed cream linen shirt half-tucked, brown pleated trousers, brown suede loafers, a simple silver chain and a silver watch. Warm, slightly shy smile, hands in pockets.
 ```
 
-## 12. Kemi: the alté skater girl (Yaba skatepark)
+## 12. Kemi, 22: the DJ
+
+Spins at rooftop parties, skates to every gig. Chaotic, loyal, the group's hype woman.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. An edgy young Nigerian woman, 23, medium brown skin, slim build, shaved sides with bright pink curly hair on top, several ear piercings, an oversized graphic-free black tee, a red plaid mini skirt over black shorts, chunky combat boots, a skateboard under one arm. Cheeky grin.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 22, medium brown skin, slim, a voluminous bright pink curly afro with shaved sides, several ear piercings, a cropped black baby tee with no print, a red plaid mini skirt over black bike shorts, chunky combat boots, big over-ear DJ headphones around her neck, a skateboard under one arm. Cheeky grin, tongue slightly out. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
 
-## 13. Femi: the calm older one (32, knows what he wants)
+## 13. Femi, 27: the big brother
+
+Architect. Hosts the group's Sunday lunches. Knows what he wants; the others come to him for advice.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A composed Nigerian man, 32, dark brown skin, medium build, short neat haircut with a sprinkle of grey in his beard, round tortoiseshell glasses, a fitted knit polo in deep green, beige chinos, brown leather loafers. Relaxed, kind, slightly amused.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A composed young Nigerian man, 27, dark brown skin, medium build, a short neat haircut and a well-kept beard, round tortoiseshell glasses, a fitted knit polo in deep green, beige pleated trousers, brown leather loafers, a rolled blueprint under one arm. Relaxed, kind, slightly amused.
 ```
 
-## 14. Chioma: the bookish student (UNILAG library to first date)
+## 14. Chioma, 20: the baby of the group
+
+Med student. Hopeless romantic who reads too many romance novels; the others protect her.
 
 ```
-A single character design image for a 3D animated film, polished Sims-style machinima render, stylised CG character (not a photo, not a real person): smooth stylised skin, expressive face, glossy hair, detailed modern clothing. Full body, standing in a relaxed, confident pose, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow, soft even lighting. Vertical 9:16. No text, no logos, no brand names, no watermark. A sweet young Nigerian woman, 21, brown skin, slim build, long braids in a high bun, round wire glasses, an oversized cream cardigan over a white tee, a pleated brown skirt, loafers, a tote bag full of books. Shy smile, holding a book to her chest.
+A character from a high-end Sims 4 machinima series made with alpha custom content: realistic, highly detailed alpha hair, glossy soft skin, defined attractive features, detailed modern fashion, cinematic ReShade lighting with a soft rim light. Semi-realistic game render with natural young-adult proportions: NOT a cartoon, NOT Pixar, NOT a photo of a real person. Full body, standing in a natural, confident pose with personality, facing the camera, centred, head to feet visible. Plain soft warm-coral studio background with a gentle floor shadow. Vertical 9:16. No text, no logos, no brand names, no watermark. A young Nigerian woman, 20, brown skin, slim, long knotless braids styled in a high half-up ponytail with a white ribbon bow, thin gold round glasses, small pearl earrings, a fitted pastel-pink cardigan over a white tank top, a short pleated cream skirt, white sneakers with frilly socks, a romance novel in hand. Sweet, shy, excited smile. She is very pretty: glowing skin, soft glam makeup, glossy lips, full lashes.
 ```
