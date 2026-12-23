@@ -66,7 +66,7 @@ test("photos can be added and changed after sign-up, and need at least two", asy
     timeout: 20_000,
   });
   await page.getByRole("button", { name: ED.save }).click();
-  await expect(page).toHaveURL(`${APP}/profile`);
+  await expect(page).toHaveURL(`${APP}/profile?saved=1`);
   await expect(page.getByText(ED.saved)).toBeVisible();
 });
 
@@ -76,7 +76,7 @@ test("prompt answers can be changed and save back to the profile", async ({ page
   const answer = page.locator("#answer1");
   await answer.fill("Suya at midnight, then a long walk.");
   await page.getByRole("button", { name: ED.save }).click();
-  await expect(page).toHaveURL(`${APP}/profile`);
+  await expect(page).toHaveURL(`${APP}/profile?saved=1`);
   await expect(page.getByText("Suya at midnight, then a long walk.")).toBeVisible();
 });
 
