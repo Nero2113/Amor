@@ -495,6 +495,14 @@ export const SCREENS: Screen[] = [
     anim: 3000,
   },
   {
+    id: "profile-edit",
+    name: "Edit profile",
+    group: "Profile",
+    who: "member",
+    url: "/profile/edit/sample",
+    anim: 1800,
+  },
+  {
     id: "traits",
     name: "About me & My Type",
     group: "Profile",

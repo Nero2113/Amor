@@ -61,7 +61,7 @@ export function MoveCity({
   }
 
   return (
-    <Card title={M.title} index={index}>
+    <Card id="move-city" title={M.title} index={index}>
       <p className="text-body-m text-ink">
         {area ? M.current.replace("{area}", area).replace("{city}", city.name) : M.lead}
       </p>

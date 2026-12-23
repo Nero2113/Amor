@@ -272,7 +272,48 @@
     "addTastes": "Add what you love",
     "editTastes": "Edit loves",
     "editValues": "Edit what matters to you",
-    "editTraits": "About me & My Type"
+    "editTraits": "About me & My Type",
+    "editor": {
+      "title": "Edit profile",
+      "lead": "Change anything on your scrapbook. Changes show to people straight away.",
+      "save": "Save changes",
+      "done": "Done",
+      "saved": "Saved. Your profile is up to date.",
+      "back": "Back to Edit profile",
+      "preview": "See how others see you",
+      "sections": {
+        "photos": {
+          "title": "Photos & clips",
+          "body": "Add, swap, crop or reorder. Frame 1 is your main photo."
+        },
+        "prompts": {
+          "title": "Prompts",
+          "body": "Change your questions or rewrite your answers."
+        },
+        "voice": {
+          "title": "Voice intro",
+          "body": "Record a new one, or remove it."
+        },
+        "traits": {
+          "title": "About me & My type",
+          "body": "Height, work, habits and who you're looking for."
+        },
+        "values": {
+          "title": "What matters to you",
+          "body": "Faith, family, kids and dealbreakers."
+        },
+        "tastes": {
+          "title": "Loves & can't stand",
+          "body": "Food, music, places and pet hates."
+        }
+      },
+      "city": "Moved to a new city? Change it in Settings.",
+      "status": {
+        "photos": "{n} of 6 photos",
+        "noVoice": "Not recorded yet",
+        "voice": "Recorded"
+      }
+    }
   },
   "settings": {
     "data": {

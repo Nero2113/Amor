@@ -18,8 +18,11 @@ const NOTES = [
 export function PromptsForm({
   prompts,
   initial,
+  next = "onboarding",
 }: {
   prompts: { id: number; text: string }[];
+  /** Where saving goes: the next onboarding step, or back to the profile (Edit profile). */
+  next?: "onboarding" | "profile";
   /** A note's saved prompt: a list id, or the member's own question. */
   initial: { prompt_id: number; answer: string; own_question?: string }[];
 }) {
@@ -46,6 +49,7 @@ export function PromptsForm({
         action={action}
         className="flex flex-1 flex-col gap-4"
       >
+        <input type="hidden" name="next" value={next} />
         <section
           aria-labelledby="prompts-why"
           className="-rotate-[0.4deg] rounded-[4px] bg-surface px-4 py-3 shadow-[0_2px_8px_rgba(46,10,20,0.1)]"
@@ -122,7 +126,9 @@ export function PromptsForm({
         <p className="text-body-s text-ink-muted">{P.limit}</p>
         <FormError message={state.errors?.prompts ?? state.error} />
         <div className="flex-1" />
-        <SubmitButton>{app.onboarding.next}</SubmitButton>
+        <SubmitButton>
+          {next === "profile" ? app.profile.editor.save : app.onboarding.next}
+        </SubmitButton>
       </form>
       <Sheet
         open={open !== null}

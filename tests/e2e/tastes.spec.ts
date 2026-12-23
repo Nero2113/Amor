@@ -17,7 +17,10 @@ test("you can change what you love and can't stand from your profile", async ({ 
   const book = page.getByTestId("scrapbook");
   const loves = book.getByRole("list", { name: app.profile.loves });
   await expect(loves.getByRole("listitem")).toHaveText(["🍛 Jollof", "🍢 Suya", "🏖️ Beach days"]);
-  await page.getByRole("link", { name: app.profile.editTastes }).click();
+  await page.getByRole("link", { name: app.profile.edit }).click(); // Edit profile › Loves
+  await page
+    .getByRole("link", { name: new RegExp(app.profile.editor.sections.tastes.title) })
+    .click();
   await expect(page).toHaveURL(`${APP}/profile/tastes`);
   const tap = (where: string, name: string) =>
     page.getByTestId(where).getByRole("button", { name, exact: true }).click();

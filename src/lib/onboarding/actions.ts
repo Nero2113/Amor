@@ -117,6 +117,12 @@ export async function continueFromVerify(_prev: StepState): Promise<StepState> {
   if (!(await advance(supabase, uid, "verify"))) return fail("verify progress");
   redirect("/onboarding/photos");
 }
+
+/** "Done" on Edit profile › Voice intro (recording and removing save as they happen). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
+export async function doneWithVoice(_prev: StepState): Promise<StepState> {
+  redirect("/profile/edit");
+}
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
 export async function continueFromVoice(_prev: StepState): Promise<StepState> {
   const { supabase, uid } = await member();
@@ -140,6 +146,7 @@ export async function savePrompts(_prev: StepState, form: FormData): Promise<Ste
     answers: r.value.map(({ position: _, ...row }) => row),
   });
   if (error) return { ...fail("prompts", error.code), values: valuesOf(form) };
+  if (form.get("next") === "profile") redirect("/profile?saved=1"); // Edit profile: no step to move on
   if (!(await advance(supabase, uid, "prompts")))
     return { ...fail("prompts progress"), values: valuesOf(form) };
   redirect("/onboarding/tastes");

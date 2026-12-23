@@ -74,7 +74,16 @@ type Editing =
  * computer) and the photo opens full screen in the "darkroom": choose the crop, get a friendly
  * note if it looks blurry or dark, then tape it in. Tap a filled frame to edit it.
  */
-export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
+export function PhotoBoard({
+  initial,
+  save = finishPhotos,
+  saveLabel = app.onboarding.next,
+}: {
+  initial: MemberPhoto[];
+  /** What the bottom button does: the onboarding "Next", or "Save changes" on Edit profile. */
+  save?: typeof finishPhotos;
+  saveLabel?: string;
+}) {
   const [photos, setPhotos] = useState(initial);
   const [pending, setPending] = useState<Record<number, Pending>>({}); // uploading, by frame
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -85,7 +94,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const clipInput = useRef<HTMLInputElement>(null);
   const target = useRef(1);
   const uploads = useRef<Promise<void>>(Promise.resolve());
-  const [next, finish] = useActionState(finishPhotos, {});
+  const [next, finish] = useActionState(save, {});
 
   const byFrame = new Map(photos.map((p) => [p.position, p]));
   const clips =
@@ -433,7 +442,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
       <div className="flex-1" />
       <form action={finish} className="flex flex-col gap-3">
         <FormError message={next.error} />
-        <SubmitButton>{app.onboarding.next}</SubmitButton>
+        <SubmitButton>{saveLabel}</SubmitButton>
       </form>
 
       <PhotoEditor

@@ -243,14 +243,32 @@ export async function makeMainPhoto(id: string): Promise<PhotosState> {
   return { photos: await loadPhotos(supabase, uid) };
 }
 
-/** "Next" on the photos step: needs at least 2 photos, one of them in the Main frame. */
+/** The board is ready to leave: at least 2 photos, one of them in the Main frame. */
+async function boardError(
+  supabase: Awaited<ReturnType<typeof createServerClient>>,
+  uid: string,
+): Promise<string | null> {
+  const { data } = await supabase.from("photos").select("position, kind").eq("user_id", uid);
+  if ((data?.filter((p) => p.kind !== "video").length ?? 0) < MIN_PHOTOS) return P.minError; // clips are extra
+  if (!data?.some((p) => p.position === 1)) return P.mainError;
+  return null;
+}
+
+/** "Next" on the photos step. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
 export async function finishPhotos(_prev: { error?: string }): Promise<{ error?: string }> {
   const { supabase, uid } = await member();
-  const { data } = await supabase.from("photos").select("position, kind").eq("user_id", uid);
-  if ((data?.filter((p) => p.kind !== "video").length ?? 0) < MIN_PHOTOS)
-    return { error: P.minError }; // clips are extra: 2 photos are still needed
-  if (!data?.some((p) => p.position === 1)) return { error: P.mainError };
+  const error = await boardError(supabase, uid);
+  if (error) return { error };
   if (!(await advance(supabase, uid, "photos"))) return { error: TRY_AGAIN };
   redirect("/onboarding/prompts");
+}
+
+/** "Save changes" on Edit profile › Photos: the same checks, then back to the profile. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
+export async function saveProfilePhotos(_prev: { error?: string }): Promise<{ error?: string }> {
+  const { supabase, uid } = await member();
+  const error = await boardError(supabase, uid);
+  if (error) return { error };
+  redirect("/profile?saved=1");
 }

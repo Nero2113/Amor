@@ -4,6 +4,13 @@ const SPECIAL: Record<string, string> = {
   "/settings": "/profile",
   "/events": "/dates",
   "/check-in": "/events",
+  // Each part of the profile is changed from Edit profile, so back goes there.
+  ...Object.fromEntries(
+    ["photos", "prompts", "voice", "traits", "values", "tastes"].map((s) => [
+      `/profile/${s}`,
+      "/profile/edit",
+    ]),
+  ),
 };
 
 /** Where the in-app back arrow leads from `path` when there's no history to go back to
