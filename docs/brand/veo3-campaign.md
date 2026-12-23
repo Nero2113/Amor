@@ -181,6 +181,76 @@ cut; Dez walks in and can't hide that she's impressed.
 
 **Caption:** "fresh cut for the Amor date 💈🧡 #Amor #LagosBarber #GlowUp #alte"
 
+---
+
+## Video 5: "Too loud, too quiet" (Seun × Ife, ~29 s)
+
+Story: Ife thinks Seun is just the loud party guy, until she hears his Amor voice intro. Feature: the
+**voice intro**. Characters from `characters.md`.
+
+Each shot has **A: a still image** (make it now, in Gemini) and **B: the animation** (later: attach the
+still as the start image). Keep the images you like; they're your references for the next shots.
+
+**Shot 1 (6 s): the party**
+
+A. Image:
+```
+A single still frame from a 3D animated film, polished Sims-style machinima render, stylised CG characters (not a photo, not a real person): smooth stylised skin, expressive faces, glossy hair, detailed modern clothing. Vertical 9:16. No text, no captions, no logos, no brand names, no watermark. A lively Lagos house party at night: purple and coral party lights, a living room full of people dancing, warm soft glow. In the foreground Seun, a playful young Nigerian man, 24, dark brown skin, athletic build, black bucket hat, oversized green-and-white football-style jersey with no logos, baggy black shorts, chunky sneakers, a thick gold chain, a small stud earring, dances on top of a sturdy chair, arms up, laughing, the crowd cheering. Across the room, sitting calmly on a sofa arm, Ife, a dreamy young Nigerian woman, 22, light-brown skin with freckles, petite build, bantu knots, a handmade cream crochet top, wide-leg blue jeans, beaded bracelets, a vintage film camera on a strap around her neck, watches him with one eyebrow raised, unimpressed. Medium-wide shot.
+```
+B. Animate (attach the image above):
+```
+Animate this 3D-animated scene, keeping its exact style, characters, outfits and lighting; it must stay 3D animation, not live action. Seun keeps dancing on the chair, the crowd cheers. Across the room Ife rolls her eyes and says one short line to herself (her lips move, but no voice is heard). Steady camera. Audio: no voices and no dialogue at all, only party music muffled as if through a wall, crowd cheering. Avoid: photorealism, live-action footage, real actors, on-screen text, subtitles, logos, watermarks.
+```
+
+**Shot 2 (6 s): the voice intro**
+
+A. Image:
+```
+A single still frame from a 3D animated film, polished Sims-style machinima render, stylised CG characters (not a photo, not a real person): smooth stylised skin, expressive faces, glossy hair, detailed modern clothing. Vertical 9:16. No text, no captions, no logos, no brand names, no watermark. Ife's cosy bedroom at night: fairy lights, plants, photos pinned on the wall. Ife, a dreamy young Nigerian woman, 22, light-brown skin with freckles, petite build, bantu knots, a handmade cream crochet top, wide-leg blue jeans, beaded bracelets, a vintage film camera on a strap around her neck, lies on her bed holding her phone above her face, its screen solid bright chroma-key green, listening, her expression starting to soften. Close-up.
+```
+B. Animate (attach the image above):
+```
+Animate this 3D-animated scene, keeping its exact style, characters, outfits and lighting; it must stay 3D animation, not live action. Ife listens to the phone; her unimpressed face slowly softens into a small, surprised smile she tries to hide. The phone screen stays solid green. Steady camera, very slow push-in. Audio: no voices and no dialogue at all, only fairy-light hum, distant night crickets (his voice intro is added in the edit). Avoid: photorealism, live-action footage, real actors, on-screen text, subtitles, logos, watermarks.
+```
+
+**Shot 3 (7 s): the sunset**
+
+A. Image:
+```
+A single still frame from a 3D animated film, polished Sims-style machinima render, stylised CG characters (not a photo, not a real person): smooth stylised skin, expressive faces, glossy hair, detailed modern clothing. Vertical 9:16. No text, no captions, no logos, no brand names, no watermark. A Lagos beach at golden-hour sunset: soft orange sky, gentle waves, palm trees. Seun, a playful young Nigerian man, 24, dark brown skin, athletic build, black bucket hat, oversized green-and-white football-style jersey with no logos, baggy black shorts, chunky sneakers, a thick gold chain, a small stud earring, sits very still on the sand, knees up, quietly watching the sea, peaceful. Just behind him, Ife, a dreamy young Nigerian woman, 22, light-brown skin with freckles, petite build, bantu knots, a handmade cream crochet top, wide-leg blue jeans, beaded bracelets, a vintage film camera on a strap around her neck, kneels and raises her film camera to photograph him. Medium shot from the side.
+```
+B. Animate (attach the image above):
+```
+Animate this 3D-animated scene, keeping its exact style, characters, outfits and lighting; it must stay 3D animation, not live action. Ife takes a photo with her film camera (a small click). Seun, still looking at the sea, says one short line with a calm smile (his lips move, but no voice is heard). Gentle breeze moves Ife's top. Steady camera. Audio: no voices and no dialogue at all, only soft waves, a light breeze, the click of a film camera. Avoid: photorealism, live-action footage, real actors, on-screen text, subtitles, logos, watermarks.
+```
+
+**Shot 4 (5 s): the turn**
+
+A. Image:
+```
+A single still frame from a 3D animated film, polished Sims-style machinima render, stylised CG characters (not a photo, not a real person): smooth stylised skin, expressive faces, glossy hair, detailed modern clothing. Vertical 9:16. No text, no captions, no logos, no brand names, no watermark. The same Lagos beach at sunset, golden light. Close-up of Ife, a dreamy young Nigerian woman, 22, light-brown skin with freckles, petite build, bantu knots, a handmade cream crochet top, wide-leg blue jeans, beaded bracelets, a vintage film camera on a strap around her neck, lowering her film camera from her face and smiling at someone off screen, warm and a little shy.
+```
+B. Animate (attach the image above):
+```
+Animate this 3D-animated scene, keeping its exact style, characters, outfits and lighting; it must stay 3D animation, not live action. Ife lowers the camera slowly and says one short line, smiling (her lips move, but no voice is heard). Steady camera. Audio: no voices and no dialogue at all, only soft waves. Avoid: photorealism, live-action footage, real actors, on-screen text, subtitles, logos, watermarks.
+```
+
+**Final shot (5 s): the Amor ending**
+
+A. Image:
+```
+A single still frame from a 3D animated film, polished Sims-style machinima render, stylised CG characters (not a photo, not a real person): smooth stylised skin, expressive faces, glossy hair, detailed modern clothing. Vertical 9:16. No text, no captions, no logos, no brand names, no watermark. The same beach at sunset, golden light behind her. Ife, a dreamy young Nigerian woman, 22, light-brown skin with freckles, petite build, bantu knots, a handmade cream crochet top, wide-leg blue jeans, beaded bracelets, a vintage film camera on a strap around her neck, faces the camera with a warm, confident smile and holds a phone up toward the camera, its screen solid bright chroma-key green. Medium close-up.
+```
+B. Animate (attach the image above):
+```
+Animate this 3D-animated scene, keeping its exact style, characters, outfits and lighting; it must stay 3D animation, not live action. Ife holds the phone toward the camera and says one short line (her lips move, but no voice is heard). The phone screen stays solid green. Steady camera, slow gentle push-in. Audio: no voices and no dialogue at all, only soft waves, soft room tone. Avoid: photorealism, live-action footage, real actors, on-screen text, subtitles, logos, watermarks.
+```
+
+*(In CapCut: key out the green phone screens. Shot 2: put the real Amor profile recording on the phone
+while Seun's recorded voice intro plays. Final shot: the Amor logo card or "It's a match".)*
+
+**Caption:** "he's loud at parties, quiet at sunsets 🌅 #Amor #LagosLove #VoiceIntro #alte"
+
 ## Voice lines (record these with real people)
 
 Plain English, relaxed and playful; Lagos accents are welcome, pidgin isn't. Each line is short enough
@@ -225,6 +295,15 @@ to fit its shot. Name the files like `V1-S1-Dez.m4a` so they're easy to place.
 | 2 | Kunle (concentrating) | "Hold still. Perfection takes time." |
 | 4 | Dez (hand on chest) | "Wow… okay. You clean up nice." |
 | Final | Tobi (to camera) | "Met her on Amor. Your turn." |
+
+**Video 5: "Too loud, too quiet"**
+| Shot | Who | Line |
+|---|---|---|
+| 1 | Ife (to herself, unimpressed) | "Not my type." |
+| 2 | Seun (as his Amor voice intro, warm and calm) | "I'm loud at parties. I'm quiet at sunsets." |
+| 3 | Seun (calm smile, eyes on the sea) | "See? Quiet." |
+| 4 | Ife (smiling, a little shy) | "Okay. Maybe a bit my type." |
+| Final | Ife (to camera) | "Hear them before you meet them. Amor." |
 
 ## If a shot comes out wrong
 
