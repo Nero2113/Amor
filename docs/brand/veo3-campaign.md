@@ -1,5 +1,9 @@
 # Amor × Veo 3: "Not a date" campaign
 
+> **Superseded:** the episode prompts now live in `episodes.md` (The Group Chat, PS2 style). This file is kept
+> for the CapCut steps and history.
+
+
 Short AI love stories for TikTok, Instagram Reels and YouTube Shorts, in the style of the trending
 "3D machinima" videos (polished Sims-style 3D animation, expressive faces, warm golden-hour sets),
 about 25 seconds, short playful lines in yellow subtitles, ending on a character holding a phone up to
