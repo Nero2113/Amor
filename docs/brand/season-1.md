@@ -684,3 +684,9 @@ trousers instead of sage when Amara is in the scene).
 Background people get cloned from the cast (a second Seun appeared jogging behind the bench). Every story
 now says "only these people appear; no extras anywhere", keeps to 2 characters where possible, about 30
 spoken words, and at most two short lines per scene with a pause between them.
+
+## Rule from Episode 7: simple words, exact lines
+
+Lines were getting mixed up between characters. From Episode 7 on: very simple everyday words, about 25
+words per episode, one line per scene, and a "Dialogue rules" block saying to use exactly these words, each
+line spoken only by the named character, only once, one at a time with pauses.
