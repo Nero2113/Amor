@@ -43,8 +43,14 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.1.0 # pinned: "latest" asks GitHub's API and can hit its rate limit
-      # GitHub machines sometimes hold a port for a moment ("address already in use"): retry once.
-      - run: supabase start || (supabase stop --no-backup; sleep 10; supabase start)
+      # Same port problem as in the browser tests: free it by restarting Docker, then start again.
+      - run: |
+          supabase start && exit 0
+          sudo ss -ltnp | grep -E ':5432[0-9]' || true
+          supabase stop --no-backup || true
+          sudo systemctl restart docker
+          sleep 5
+          supabase start
       - run: supabase test db
       # The same tests on plain Postgres too: this is where the two-connection race test
       # (075, two likes at the same moment) can run.
@@ -73,8 +79,15 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.1.0 # pinned: "latest" asks GitHub's API and can hit its rate limit
-      # GitHub machines sometimes hold a port for a moment ("address already in use"): retry once.
-      - run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta || (supabase stop --no-backup; sleep 10; supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta)
+      # GitHub machines sometimes leave Docker's port forwarder holding a port after a failed start
+      # ("address already in use"): show who holds it, restart Docker to free it, then start again.
+      - run: |
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta && exit 0
+          sudo ss -ltnp | grep -E ':5432[0-9]' || true
+          supabase stop --no-backup || true
+          sudo systemctl restart docker
+          sleep 5
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Use the local Supabase key
         run: |
           eval "$(supabase status -o env)"
