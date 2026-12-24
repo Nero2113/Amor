@@ -271,3 +271,14 @@ Stage (`poster-talkingstage`), "Met on Amor. Fed on suya." (`poster-suya`), "in 
 (`poster-economy`), the Amor Mixer silhouette (`poster-mixer`), "Say hello!!!" halftone circle
 (`poster-sayhello`), Before / After Amor (`poster-beforeafter`), magazine cover "Lagos' most eligible" (`poster-cover`). The editable sources are in `model-templates/source/`: send the photos and they get
 dropped in.
+
+## Poster series 4: features (made 24 Dec 2026)
+
+`docs/brand/posters-series4/`, each about one feature, worded like the app.
+
+**Type-only:** prompts worksheet (`poster-prompts`), Incognito redacted file (`poster-incognito`), "Add 24
+hours" countdown billboard (`poster-extend`), Super Like envelope (`poster-superlike`), What's on gig bill
+(`poster-whatson`), Tell a friend postcard (`poster-tellafriend`).
+
+**Model templates:** clips filmstrip (`poster-clips`), Rewind VHS (`poster-rewind`), "Off for exams" pause
+(`poster-pause`), "Someone already likes you" (`poster-likesyou`).
