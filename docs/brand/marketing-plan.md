@@ -255,3 +255,17 @@ editorial, receipt, wanted-poster and red-telephone references:
 | The receipt | "I can't stop talking to people I'll never meet", total: 1 real date | `poster-receipt` |
 | Wanted | "Wanted: one real date. Reward: suya on Saturday." (Kunle) | `poster-wanted` |
 | Hang up | "Hang up on the talking stage." 72-hour matches | `poster-hangup` |
+
+## Poster series 3 (made 24 Dec 2026)
+
+`docs/brand/posters-series3/`, Instagram 4:5 (PNG) and A3 print (JPG).
+
+**Type-only, no models:** the group chat (`poster-chat`), "stop texting. start dating." (`poster-grid`),
+boarding pass to your first real date (`poster-boarding`), "Now hiring" (`poster-hiring`), folded note
+"Can we skip the talking stage?" (`poster-note`), "New year. Real dates." on soapy glass (`poster-newyear`).
+
+**Model templates, photo spaces left blank** for real models, each space says what to shoot: The Talking
+Stage (`poster-talkingstage`), "Met on Amor. Fed on suya." (`poster-suya`), "in this economy…" mouth strips
+(`poster-economy`), the Amor Mixer silhouette (`poster-mixer`), "Say hello!!!" halftone circle
+(`poster-sayhello`). The editable sources are in `model-templates/source/`: send the photos and they get
+dropped in.
