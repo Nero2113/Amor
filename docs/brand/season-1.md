@@ -669,3 +669,12 @@ wearing sage trousers in their sheets. From Episode 3 on, every Dreamina story h
 - one set per episode, so seats and furniture stay put.
 For group episodes, give characters who share a colour a different one in that episode (e.g. Zee in cream
 trousers instead of sage when Amara is in the scene).
+
+## Two more rules (learned from Episode 3)
+
+- **15 seconds is the limit.** Dreamina stops at 15 s and drops whatever doesn't fit, which cut Episode 3's
+  Amor ending. Every story is now about 5 scenes of ~3 s, ~35 spoken words at most, one location, and the
+  Amor ending marked "must be included". If it's still cut, make the ending as its own 5-second generation.
+- **Natural voices.** Every line carries delivery direction in brackets (dry, teasing, whispered,
+  half-laughing), lines are short and casual, and the story says to talk "like real young friends, not a
+  voice-over", with any music kept faint so voices stay clear.
