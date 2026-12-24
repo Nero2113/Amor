@@ -1,73 +1,65 @@
 # Overview
 
-**Name:** Leg Day (The Group Chat, Episode 6)
+**Name:** Leg Day (The Group Chat, Episode 6), v2
 
 **Genre:** Comedy
 
-**Length:** 15 seconds in total, five short scenes of about 3 seconds each. Every scene must be included; the last scene (the Amor ending) is the most important and must not be cut.
+**Length:** 15 seconds in total, four short scenes. Every scene must be included; the last scene (the Amor ending) is the most important and must not be cut.
 
-**World Setting:** The Lekki seafront in Lagos on a bright morning: a paved promenade by the sea wall, palm trees, joggers in the distance, and a small café kiosk with a few outdoor tables. Every scene is 3D-animated with a polished Sims-style machinima look, like a high-end life-simulation game cutscene, with expressive faces, restrained camera movement and quick clean cuts. Vertical 9:16.
+**Cast:** ONLY two people appear in the whole video: Emeka and Bisi. There are NO other people anywhere: no joggers, no passers-by, no customers, no staff, no background extras, no crowd. The seafront and the café are completely empty apart from Emeka and Bisi.
 
-**How they talk:** Like real young friends: relaxed, natural and funny, with real reactions and small pauses, not like a voice-over or someone reading lines. Short, everyday plain English with a light Nigerian accent, never pidgin. Natural lip-sync, one person at a time. No background music; only waves, birds and footsteps. No subtitles, no on-screen text.
+**World Setting:** The Lekki seafront in Lagos on a bright sunny morning: an empty paved promenade by the sea wall, palm trees, blue sea, and a small empty café kiosk with outdoor tables and umbrellas. Every scene is 3D-animated with a polished Sims-style machinima look, like a high-end life-simulation game cutscene, with expressive faces, restrained camera movement and quick clean cuts. Vertical 9:16.
 
-**Wardrobe lock (applies to every scene):** Each character wears ONLY their own outfit below, exactly the same in every shot, head to toe. Never swap, share or blend clothing, colours, jewellery or hair between characters. Positions: Emeka is always in the centre of the frame, Seun is always on Emeka's RIGHT, Bisi always comes in from the LEFT.
+**How they talk:** Slowly and clearly, one short line at a time, with a natural pause before and after each line. Like real young friends: relaxed and natural, not like a voice-over. Plain English with a light Nigerian accent, never pidgin. Natural lip-sync. Only one person speaks at a time; never two lines at once. No background music; only soft waves and birds. No subtitles, no on-screen text.
 
-**Overview:** At the Lekki run club, Emeka shows off and trips just as Bisi walks past. Her Amor prompt says "brunch, not running", and Seun points out she's roasting him. Emeka turns up at her brunch table sweaty, holding flowers: she said no running, so he ran there. Bisi can't stop laughing, and tells the camera: read the profile, Amor does the rest.
+**Wardrobe lock (applies to every scene):** Each character wears ONLY their own outfit below, exactly the same in every shot, head to toe. Never swap, share or blend clothing between them.
+
+**Overview:** Emeka shows off his stretches at the seafront and trips just as Bisi walks past. Later he reads her Amor profile: "brunch, not running". So he runs to her brunch, sweaty, with flowers. Bisi laughs: at least he read her profile.
 
 # Key Character
 
-**Emeka (always in the CENTRE):** Young Black man, very muscular, deep dark-brown skin, a short fade with 360 waves. Outfit, always exactly this: a BLACK sleeveless running top, GREY running shorts over black compression tights, a black sports watch, grey-and-white running shoes, a white towel over one shoulder. Never wears denim, a hat, a jersey, sunglasses or jewellery. Voice: deep, friendly, slightly nervous young man's voice, sweet.
+**Emeka:** Young Black man, very muscular, deep dark-brown skin, a short fade with 360 waves. Outfit, always exactly this: a BLACK sleeveless running top, GREY running shorts over black compression tights, a black sports watch, grey-and-white running shoes, a white towel over one shoulder. Never wears denim, ankara or sunglasses. Voice: deep, friendly, slightly nervous young man's voice.
 
-**Bisi (always comes in from the LEFT):** Plus-size young Black woman with warm dark-brown skin, a honey-blonde wavy pixie cut, gold-rimmed tinted sunglasses, big gold square earrings. Outfit, always exactly this: a cropped DENIM jacket over a bold YELLOW, TEAL and RED ankara corset top with matching wide palazzo trousers, gold bangles, gold block heels, an iced coffee in her hand. Never wears sportswear, a hat or a jersey. Voice: rich, warm, confident young woman's voice with a big laugh.
-
-**Seun (always on Emeka's RIGHT):** Young Black man with dark brown skin and short twists. Outfit, always exactly this: a BLACK bucket hat, an oversized GREEN-AND-WHITE vertical-stripe jersey with no logos, a thick gold chain, black denim shorts, white socks, white sneakers. Never wears grey, a towel or ankara. Voice: energetic, cheerful young man's voice, always about to laugh.
+**Bisi:** Plus-size young Black woman with warm dark-brown skin, a honey-blonde wavy pixie cut, gold-rimmed tinted sunglasses, big gold square earrings. Outfit, always exactly this: a cropped DENIM jacket over a bold YELLOW, TEAL and RED ankara corset top with matching wide palazzo trousers, gold bangles, gold block heels. Never wears sportswear or a towel. Voice: rich, warm, confident young woman's voice with a big laugh.
 
 # Storyline
 
 ## EP06 — Leg Day
 
-### sc1: Showing off. (about 3 seconds)
+### sc1: Smooth. (about 4 seconds)
 
-Morning, Exterior, Lekki Seafront
+Morning, Exterior, Empty Lekki Seafront
 
-△ Wide: Emeka (black sleeveless top, grey shorts, towel) stretches dramatically in the centre, then trips over his own water bottle and lands on the ground. Bisi (blonde pixie, sunglasses, ankara two-piece, denim jacket) walks past from the left with an iced coffee, not stopping.
+△ Wide: on the empty promenade, Emeka flexes and stretches dramatically, then trips over his own water bottle and falls flat. Bisi walks past holding an iced coffee, glances down at him and keeps walking. No one else is around.
 
-Bisi (dry, amused, without looking back): Smooth.
+Bisi (amused, without stopping): Smooth.
 
 ### sc2: Her profile. (about 3 seconds)
 
-Morning, Exterior, Lekki Seafront
+Morning, Exterior, Empty Lekki Seafront
 
-△ Medium: Emeka sits on a bench in the centre holding his phone, grinning; Seun (bucket hat, striped jersey) on his right reads over his shoulder.
+△ Close-up: Emeka sits alone on a bench by the sea wall, reading his phone, a big hopeful grin spreading across his face.
 
-Emeka (dreamy): Her Amor prompt says "brunch, not running."
+Emeka (reading aloud, delighted): Her Amor profile says... brunch, not running.
 
-Seun (laughing): Bro, she's roasting you.
+### sc3: Brunch. (about 5 seconds)
 
-### sc3: Brunch. (about 3 seconds)
+Morning, Exterior, Empty Seafront Café
 
-Morning, Exterior, Seafront Café Kiosk
+△ Medium: Bisi sits alone at an outdoor café table. Emeka jogs up, sweaty and out of breath, holding out a bunch of flowers. No one else is at the café.
 
-△ Medium: Bisi sits at a café table on the left. Emeka arrives in the centre, sweaty and out of breath, holding out a bunch of flowers.
+Bisi (eyebrow raised): My profile said brunch, not running.
 
-Bisi (raising an eyebrow, teasing): You came straight from running?
+△ A short pause.
 
-### sc4: The punchline. (about 3 seconds)
+Emeka (proud, breathless, grinning): I know. I ran to brunch.
 
-Morning, Exterior, Seafront Café Kiosk
+### sc4: The Amor ending. (about 3 seconds; must be included)
 
-△ Close-up on Emeka, proud and out of breath, still holding out the flowers.
+Morning, Exterior, Empty Seafront Café
 
-Emeka (proud, a bit breathless): You said no running. So I ran here.
+△ Close-up on Bisi facing the camera, laughing, flowers in one hand and a phone held up close to the lens in the other, its screen solid bright green. Emeka grins softly out of focus behind her.
 
-△ Bisi bursts out laughing, hand on her chest.
-
-### sc5: The Amor ending. (about 3 seconds; must be included)
-
-Morning, Exterior, Seafront Café Kiosk
-
-△ Close-up on Bisi (blonde pixie, sunglasses, big gold earrings) facing the camera, still laughing, holding the flowers in one hand and a phone up close to the lens in the other, its screen solid bright green. Behind her, softly out of focus, Emeka grins.
-
-Bisi (warm, laughing, like telling a friend): Read the profile. Amor does the rest.
+Bisi (laughing, warm): At least he read my profile. Get on Amor.
 
 △ Hold on Bisi and the phone for one second.

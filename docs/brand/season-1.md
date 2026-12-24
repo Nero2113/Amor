@@ -678,3 +678,9 @@ trousers instead of sage when Amara is in the scene).
 - **Natural voices.** Every line carries delivery direction in brackets (dry, teasing, whispered,
   half-laughing), lines are short and casual, and the story says to talk "like real young friends, not a
   voice-over", with any music kept faint so voices stay clear.
+
+## Rule from Episode 6: no extras, fewer words
+
+Background people get cloned from the cast (a second Seun appeared jogging behind the bench). Every story
+now says "only these people appear; no extras anywhere", keeps to 2 characters where possible, about 30
+spoken words, and at most two short lines per scene with a pause between them.
