@@ -243,3 +243,15 @@ For printed flyers in different places, ask for a copy with a different tag per 
 `docs/brand/flyers/` (and `amor-campus-flyers.zip`): poster A with a "made for" campus sticker, A4 at 300 dpi
 (prints sharp at A5 too). Each QR has its own tag: `flyer-unilag`, `flyer-yabatech`, `flyer-lasu`,
 `flyer-pau`. Check Settings → Staff → Sign-up sources to see which campus brings the most members.
+
+## Poster series 2 (made 24 Dec 2026)
+
+`docs/brand/posters-series2/` (and `amor-posters-series2.zip`), Instagram 4:5 and A3 print, inspired by
+editorial, receipt, wanted-poster and red-telephone references:
+
+| Poster | Idea | QR tag |
+|---|---|---|
+| The Amor Times | Newspaper: "Breaking news: Lagos singles are actually meeting." | `poster-news` |
+| The receipt | "I can't stop talking to people I'll never meet", total: 1 real date | `poster-receipt` |
+| Wanted | "Wanted: one real date. Reward: suya on Saturday." (Kunle) | `poster-wanted` |
+| Hang up | "Hang up on the talking stage." 72-hour matches | `poster-hangup` |
