@@ -473,7 +473,8 @@
       "mixers": "Mixers",
       "cities": "Cities",
       "media": "Event media",
-      "spots": "Date spots"
+      "spots": "Date spots",
+      "sources": "Sign-up sources"
     }
   },
   "discover": {
@@ -1160,6 +1161,22 @@
       "gone": "Someone already checked this one.",
       "failed": "That didn't save. Try again.",
       "byLine": "{organisation} · {when}"
+    },
+    "sources": {
+      "nav": "Sign-up sources",
+      "title": "Sign-up sources",
+      "lead": "Which posts, creators and flyers bring new members. Add ?from= and a short name to any link you share, e.g. amor2113.vercel.app/?from=tiktok-ep3.",
+      "periods": {
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "all": "All time"
+      },
+      "source": "Tag",
+      "signups": "Sign-ups",
+      "finished": "Finished profile",
+      "last": "Latest",
+      "empty": "No tagged sign-ups yet. Share a link with ?from= on it and they'll show up here.",
+      "total": "{n} tagged sign-ups"
     }
   },
   "standing": {

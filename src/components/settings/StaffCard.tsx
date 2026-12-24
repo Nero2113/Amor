@@ -31,6 +31,7 @@ export function StaffCard({
           [S.organisers, "/moderation/organisers"],
           [S.mixers, "/moderation/mixers"],
           [S.cities, "/moderation/cities"],
+          [S.sources, "/moderation/sources"],
         ] as [string, string][])
       : []),
     ...(venues ? ([[S.spots, "/venues"]] as [string, string][]) : []),

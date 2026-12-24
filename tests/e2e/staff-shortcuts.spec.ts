@@ -22,6 +22,7 @@ test("an admin's staff card in Settings links every staff page (preview)", async
     [S.organisers, "/moderation/organisers"],
     [S.mixers, "/moderation/mixers"],
     [S.cities, "/moderation/cities"],
+    [S.sources, "/moderation/sources"],
     [S.media, "/moderation/media"],
     [S.spots, "/venues"],
   ];

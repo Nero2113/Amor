@@ -413,3 +413,14 @@ export async function givePlus(id: string) {
     }),
   });
 }
+
+/** The sign-up source tag saved for a member (test-only read with the admin key). */
+export async function signupSourceOf(email: string): Promise<string | null> {
+  const id = await userIdFor(email);
+  const res = await rest(`signup_sources?user_id=eq.${id}&select=source`, {
+    method: "GET",
+    prefer: "return=representation",
+  });
+  const rows = (await res.json()) as { source: string }[];
+  return rows[0]?.source ?? null;
+}

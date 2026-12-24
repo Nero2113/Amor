@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cleanSource, SOURCE_COOKIE } from "@/lib/marketing/source";
 import app from "@/content/app.json";
 import { matchCity } from "@/lib/cities/match";
 import { isCityId, type CityId } from "@/lib/cities/types";
@@ -36,6 +38,14 @@ const fail = (what: string, code?: string): StepState => {
   return { error: "We couldn't save that just now. Try again in a moment." };
 };
 
+/** Credit the sign-up to the tagged link that brought them, if any (never blocks sign-up). */
+async function recordSource(supabase: Awaited<ReturnType<typeof createServerClient>>) {
+  const source = cleanSource((await cookies()).get(SOURCE_COOKIE)?.value);
+  if (!source) return;
+  const { error } = await supabase.rpc("record_signup_source", { src: source });
+  if (error) console.error("onboarding: sign-up source", error.code);
+}
+
 export async function acceptConsent(_prev: StepState, form: FormData): Promise<StepState> {
   if (form.getAll("agree").length !== S.consent.items.length) return { error: S.consent.error };
   const { supabase, uid } = await member();
@@ -48,6 +58,7 @@ export async function acceptConsent(_prev: StepState, form: FormData): Promise<S
     sensitive_at: new Date().toISOString(),
   });
   if (error) return fail("consent", error.code);
+  await recordSource(supabase);
   redirect("/onboarding/about");
 }
 
