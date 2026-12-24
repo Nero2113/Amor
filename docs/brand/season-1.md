@@ -654,3 +654,18 @@ Continue seamlessly from the last frame, same continuous shot, no cuts, same cha
 PART 3 (Extend, 8 seconds):
 Continue seamlessly from the last frame, same continuous shot, no cuts, same characters, voices, set and lighting: Kunle cutting, Tobi smiling in the mirror. Kunle makes one last pass with the clippers, blows the hair away, and whips the grey cape off with a flourish. Tobi stands up with a crisp fresh bleached cut and a sharp line-up, and turns to check himself. Behind them the door opens and Dez walks in (waist-length boho braids with gold cuffs, sunglasses on her head, red-coral corset top, baggy jeans); she stops, lowers her sunglasses and says: "Okay... you clean up nice." Tobi turns to her, cool, and says: "This? It was nothing." The camera glides to Kunle, who steps toward the lens, holds a phone up close so its bright solid green screen fills a big part of the frame, winks and says: "Fresh cut, fresh match. Get on Amor." Hold on Kunle and the phone for one second. Speakers: Dez (smooth, confident young woman's voice, soft Nigerian accent, dry and witty); Tobi (low, laid-back young man's voice, light Nigerian accent); Kunle (bright, quick, teasing young man's voice, Nigerian accent). Plain English, natural lip-sync, one at a time. Audio: voices plus a door bell; no music. No subtitles or on-screen text.
 ```
+
+---
+
+## Stopping clothes from mixing between characters (learned from Episode 2)
+
+In Episode 2, Seedance put Bisi's ankara trousers on Zee in group shots, helped by Zee and Amara both
+wearing sage trousers in their sheets. From Episode 3 on, every Dreamina story has:
+- a **Wardrobe lock** line in the overview (each wears only their own outfit; never swap, share or blend);
+- each character's outfit written **head to toe** with the key colour in capitals, plus what they **never**
+  wear (the other character's signature items);
+- **fixed positions** (who is left and right) repeated in group shots;
+- mostly **one person per close-up**, with a short outfit reminder in brackets in every shot description;
+- one set per episode, so seats and furniture stay put.
+For group episodes, give characters who share a colour a different one in that episode (e.g. Zee in cream
+trousers instead of sage when Amara is in the scene).
