@@ -1329,6 +1329,7 @@
       "body": "Let us know you got home okay.",
       "yes": "Yes, I'm home",
       "help": "I need help",
+      "notSaved": "That didn't save. Check your connection and tap again.",
       "helpTitle": "Get help now",
       "helpBody": "If you're in danger or don't feel safe, call for help now:",
       "numbers": [["112", "Emergency (police, fire, ambulance)"]],

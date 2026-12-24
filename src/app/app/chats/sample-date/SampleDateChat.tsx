@@ -25,7 +25,7 @@ export function SampleDateChat({ now }: { now: string }) {
             spotName: "Lagoon Café",
           },
         ]}
-        answer={async () => ({})}
+        answer={async () => ({ ok: true })}
       />
       <ChatThread
         matchId="sample-date"

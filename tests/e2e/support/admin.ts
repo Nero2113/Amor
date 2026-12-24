@@ -424,3 +424,45 @@ export async function signupSourceOf(email: string): Promise<string | null> {
   const rows = (await res.json()) as { source: string }[];
   return rows[0]?.source ?? null;
 }
+
+/** Test-only: a date between a and b that was set and ended `hoursAgo` hours ago (for "Home safe?"). */
+export async function makePastDate(
+  matchId: string,
+  proposer: string,
+  spotId: string,
+  hoursAgo = 2,
+) {
+  const ends = new Date(Date.now() - hoursAgo * 3600_000);
+  const starts = new Date(ends.getTime() - 2 * 3600_000);
+  const res = await rest("date_plans", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      match_id: matchId,
+      proposer,
+      spot_id: spotId,
+      status: "set",
+      chosen: 1,
+      decided_at: new Date(starts.getTime() - 24 * 3600_000).toISOString(),
+      ends_at: ends.toISOString(),
+    }),
+  });
+  const [row] = (await res.json()) as { id: string }[];
+  await rest("date_plan_times", {
+    method: "POST",
+    body: JSON.stringify({
+      plan_id: row!.id,
+      position: 1,
+      starts_at: starts.toISOString(),
+      ends_at: ends.toISOString(),
+    }),
+  });
+  return row!.id;
+}
+
+/** Test-only: what a member answered to "Home safe?" for a date. */
+export async function checkinOf(planId: string, userId: string): Promise<string | null> {
+  const res = await rest(`date_checkins?plan_id=eq.${planId}&user_id=eq.${userId}&select=answer`);
+  const rows = (await res.json()) as { answer: string }[];
+  return rows[0]?.answer ?? null;
+}
