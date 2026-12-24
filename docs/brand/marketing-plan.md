@@ -237,3 +237,9 @@ e.g. `tiktok-ep3`, `ig-detty-1`, `creator-tolu`, `flyer-unilag`.
 
 For printed flyers in different places, ask for a copy with a different tag per location
 (e.g. `flyer-unilag`, `flyer-yabatech`) so you can see which spot works.
+
+## Campus flyers (made 24 Dec 2026)
+
+`docs/brand/flyers/` (and `amor-campus-flyers.zip`): poster A with a "made for" campus sticker, A4 at 300 dpi
+(prints sharp at A5 too). Each QR has its own tag: `flyer-unilag`, `flyer-yabatech`, `flyer-lasu`,
+`flyer-pau`. Check Settings → Staff → Sign-up sources to see which campus brings the most members.
