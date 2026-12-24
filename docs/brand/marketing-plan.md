@@ -262,10 +262,12 @@ editorial, receipt, wanted-poster and red-telephone references:
 
 **Type-only, no models:** the group chat (`poster-chat`), "stop texting. start dating." (`poster-grid`),
 boarding pass to your first real date (`poster-boarding`), "Now hiring" (`poster-hiring`), folded note
-"Can we skip the talking stage?" (`poster-note`), "New year. Real dates." on soapy glass (`poster-newyear`).
+"Can we skip the talking stage?" (`poster-note`), "New year. Real dates." on soapy glass (`poster-newyear`), "How to cook a first date" recipe card
+(`poster-recipe`), campus "Dating Exam" (`poster-exam`), danfo "Next stop: a real date." (`poster-danfo`),
+lock-screen notifications (`poster-lockscreen`).
 
 **Model templates, photo spaces left blank** for real models, each space says what to shoot: The Talking
 Stage (`poster-talkingstage`), "Met on Amor. Fed on suya." (`poster-suya`), "in this economy…" mouth strips
 (`poster-economy`), the Amor Mixer silhouette (`poster-mixer`), "Say hello!!!" halftone circle
-(`poster-sayhello`). The editable sources are in `model-templates/source/`: send the photos and they get
+(`poster-sayhello`), Before / After Amor (`poster-beforeafter`), magazine cover "Lagos' most eligible" (`poster-cover`). The editable sources are in `model-templates/source/`: send the photos and they get
 dropped in.
