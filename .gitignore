@@ -62,3 +62,4 @@ design/prototype/site/
 # Python test cache (scripts/spots)
 .pytest_cache/
 __pycache__/
+docs/brand/amor-posters-series2.zip
