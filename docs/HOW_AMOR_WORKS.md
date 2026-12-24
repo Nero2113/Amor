@@ -85,6 +85,7 @@ docs/                         spec, architecture, threat model, plans, this guid
 
 - **Manifest** (`/manifest.webmanifest`, app address only) tells phones the app's name, colours and icons, so it can be added to the home screen.
 - **Service worker** (`public/sw.js`) is a small script the browser keeps running for the app. Right now it does one job: if you open a page with no connection, it shows the Amor offline page instead of the browser's error. It deliberately caches nothing else, so nobody ever sees stale profiles or messages.
+- **Title splash** (`components/app/Splash.tsx`): when the app opens, the wine title screen (the heart pin and "amor") shows for about a second, then fades by itself. Once per visit (a tab), not on every reload; taps go straight through it; it never appears on the website. Its HTML is in the page itself, so it shows before anything else loads. It uses the page's own colours, so it follows **light and dark mode**, and **Amor Plus** members see the gold-heart pin: the tabs remember Plus on the device (`amor-plus` in localStorage, nothing private), and the signed-out welcome and sign-in pages forget it, so a shared phone doesn't show someone else's gold heart.
 
 ## 5b. Signing in (email code)
 

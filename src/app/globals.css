@@ -596,3 +596,22 @@
     box-shadow: none;
   }
 }
+
+/* The app's title splash (components/app/Splash.tsx): shows, then fades away by itself. */
+.app-splash {
+  animation: splash-out 0.45s ease-in 0.9s forwards;
+}
+html[data-splash-seen] .app-splash,
+.app-splash .splash-plus,
+html[data-plus] .app-splash .splash-std {
+  display: none;
+}
+html[data-plus] .app-splash .splash-plus {
+  display: inline-flex;
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

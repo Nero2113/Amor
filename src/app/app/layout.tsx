@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { RegisterSW } from "@/components/app/RegisterSW";
+import { Splash } from "@/components/app/Splash";
 
 // Everything under app.amor.example: installable PWA.
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function AppLayout({ children }: LayoutProps<"/app">) {
   return (
     <>
+      <Splash />
       {children}
       <RegisterSW />
     </>
