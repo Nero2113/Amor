@@ -53,7 +53,9 @@ export function Sources({
         <>
           <p className="text-label-m text-ink-muted">{S.total.replace("{n}", String(total))}</p>
           <div
-            // Scrolls sideways on small phones; focusable so keyboard users can scroll it too.
+            // Scrolls sideways on narrow screens; focusable so keyboard users can scroll it too
+            // (the recommended pattern for a scrollable region, which axe checks for).
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
             tabIndex={0}
             role="region"
             aria-label={S.title}
