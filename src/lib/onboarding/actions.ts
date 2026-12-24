@@ -24,7 +24,7 @@ const valuesOf = (form: FormData) =>
 const S = app.onboarding.steps;
 /** Versions of the documents people agree to (bump when the legal text changes). */
 const TERMS_VERSION = "2026-11-draft";
-const PRIVACY_VERSION = "2026-12-22";
+const PRIVACY_VERSION = "2026-12-24";
 
 async function member() {
   const supabase = await createServerClient();

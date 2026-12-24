@@ -56,12 +56,18 @@ test("terms and the refund policy describe the refunds Amor actually gives", asy
   await expect(page.locator("main")).not.toContainText("Mixer tickets are not refundable");
 });
 
-test("the cookie policy lists only sign-in cookies and says there's no tracking", async ({
+test("the cookie policy lists every cookie, including the sign-up link tag, and no third-party trackers", async ({
   page,
 }) => {
   await page.goto(`${SITE}/cookies`);
-  await expect(page.locator("main")).toContainText("amor_signin");
-  await expect(page.locator("main")).toContainText("no analytics");
+  const main = page.locator("main");
+  await expect(main).toContainText("amor_signin");
+  await expect(main).toContainText("amor_src");
+  await expect(main).toContainText("90 days");
+  await expect(main).toContainText("no advertising cookies");
+  await expect(main).toContainText("no third-party trackers");
+  await page.goto(`${SITE}/privacy`);
+  await expect(page.locator("main")).toContainText("amor_src");
 });
 
 test("signing up says what you agree to, with links to the terms and privacy policy", async ({

@@ -410,7 +410,7 @@
         },
         {
           "title": "Devices and technical data",
-          "body": "If you turn notifications on, your browser's push address for that device. Our hosting providers (Netlify and Supabase) keep short-lived server logs with IP addresses and browser details to run and protect the service. A few settings stay only on your device (see our cookie policy)."
+          "body": "If you turn notifications on, your browser's push address for that device. Our hosting providers (Netlify and Supabase) keep short-lived server logs with IP addresses and browser details to run and protect the service. A few settings stay only on your device (see our cookie policy). If you joined from one of our tagged links, the tag (for example \"tiktok-ep3\") is saved with your account."
         },
         {
           "title": "\"Use my location\"",
@@ -450,7 +450,7 @@
         },
         {
           "title": "Cookies",
-          "body": "We only use the cookies needed to keep you signed in, and no analytics or advertising cookies. See our cookie policy."
+          "body": "We use cookies to keep you signed in, and one (amor_src) that remembers which of our tagged links brought you to Amor, for 90 days, so we can see which posts work. No advertising cookies and no third-party trackers. See our cookie policy."
         },
         {
           "title": "Age",
@@ -550,7 +550,7 @@
       "navLabel": "Cookies",
       "title": "Cookie policy",
       "draft": "Draft — needs a Nigerian lawyer's review before launch.",
-      "intro": "The few cookies Amor uses, and why there's no cookie banner.",
+      "intro": "The few cookies Amor uses, and what each one is for.",
       "legal": [
         {
           "title": "Cookies that keep you signed in",
@@ -561,8 +561,12 @@
           "body": "A few small settings stay in your browser's own storage and never leave your device: your appearance choice (Light, Dark or Match my phone), that you tapped \"Not now\" on notifications (for a week), and that you hid the Friday game or a tip."
         },
         {
-          "title": "No tracking",
-          "body": "There are no analytics, advertising or tracking cookies on Amor, and no third-party trackers. That's why you don't see a cookie banner."
+          "title": "Which link brought you",
+          "body": "If you open Amor from a link we've tagged (for example a TikTok post or a flyer, with ?from= on the end), amor_src remembers that tag for 90 days. When you sign up, we save it with your account so we can see which posts bring people to Amor. It holds only the tag, like \"tiktok-ep3\", nothing about you, and only Amor uses it. It's in your data download and is deleted with your account. You can delete it any time by clearing your browser's cookies."
+        },
+        {
+          "title": "No advertising or third-party tracking",
+          "body": "There are no advertising cookies on Amor, and no third-party trackers: nothing follows you to other sites, and nothing is shared with advertisers."
         },
         {
           "title": "Other sites",

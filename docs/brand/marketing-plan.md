@@ -185,8 +185,8 @@ Save this for Saturday
 ## 10. Measuring it
 
 Track each stage of the funnel weekly. Use a tracking tag on every link (e.g. `?from=tiktok-ep3`) so
-sign-ups can be traced to the post that brought them. *(Amor doesn't record where sign-ups come from yet;
-that's a small build worth doing before spending on ads.)*
+sign-ups can be traced to the post that brought them. Admins see the results in **Settings → Staff → Sign-up sources**. Name tags by channel and post,
+e.g. `tiktok-ep3`, `ig-detty-1`, `creator-tolu`, `flyer-unilag`.
 
 | Stage | Measure | Starting target *(assumption)* |
 |---|---|---|
