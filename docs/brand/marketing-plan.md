@@ -221,3 +221,19 @@ e.g. `tiktok-ep3`, `ig-detty-1`, `creator-tolu`, `flyer-unilag`.
 - **NDPA:** ask for clear consent when collecting emails or WhatsApp numbers; link the privacy policy.
 - **Honesty:** no "verified members" until NIN verification is live; no promised outcomes.
 - **Real people:** only with written permission; no AI-generated "couples" in ads.
+
+---
+
+## Poster series (made 24 Dec 2026)
+
+`docs/brand/posters/` (and `amor-posters.zip`): three posters, each in Instagram 4:5, Story 9:16 and A3 print
+(3510 × 4963 px, 300 dpi). Each QR code carries its own tag, so results show in Sign-up sources:
+
+| Poster | Headline | Character | QR tag |
+|---|---|---|---|
+| A (wine) | Leave the group chat. Go on the date. | Dez | `poster-groupchat` |
+| B (coral) | Less "hey". More suya. | Bisi | `poster-suya` |
+| C (peach) | Hear them before you meet them. | Seun | `poster-voice` |
+
+For printed flyers in different places, ask for a copy with a different tag per location
+(e.g. `flyer-unilag`, `flyer-yabatech`) so you can see which spot works.
