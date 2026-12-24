@@ -1,0 +1,18 @@
+# Netlify: two sites from this repository, both with these settings. One serves the website, the other the app;
+# they tell themselves apart by SITE_HOST / APP_HOST (see docs/LAUNCH_CHECKLIST.md → Netlify).
+# Netlify's Next.js support (OpenNext) is added automatically when it sees Next.js.
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Background jobs: netlify/functions/job-*.mts, on schedules; only the app's site actually runs them.
+[functions]
+  directory = "netlify/functions"
+
+# Netlify's Next.js support, declared here so every site built from this repository gets it (a site created
+# through Netlify's API doesn't add it by itself).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

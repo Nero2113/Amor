@@ -1,0 +1,119 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import site from "../../src/content/site.json";
+
+const SITE = "http://localhost:3000";
+const B = site.business;
+const serious = async (page: Page) =>
+  (await new AxeBuilder({ page }).analyze()).violations
+    .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
+    .map((v) => v.id);
+const noSideways = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+test.use({ storageState: { cookies: [], origins: [] } });
+
+for (const path of ["/privacy", "/terms", "/refunds", "/cookies"]) {
+  test(`${path} loads, names who runs Amor and how to reach us, and is reachable from the footer`, async ({
+    page,
+  }) => {
+    await page.goto(`${SITE}${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const who = page.getByTestId("business-details");
+    await expect(who).toContainText(B.name);
+    await expect(who).toContainText(B.address);
+    await expect(
+      page.locator("footer").getByRole("link", {
+        name: new RegExp(`^${site.footer.find((l) => l.path === path)!.label}$`),
+      }),
+    ).toHaveAttribute("href", path);
+    expect(await serious(page)).toEqual([]);
+    await noSideways(page);
+  });
+}
+
+test("the privacy policy matches what the app does", async ({ page }) => {
+  await page.goto(`${SITE}/privacy`);
+  const body = page.locator("main");
+  for (const fact of [
+    "email address",
+    "Paystack",
+    "Brevo",
+    "push",
+    "copy of the last 30 messages",
+    "Download my data",
+  ])
+    await expect(body).toContainText(fact);
+  await expect(body).not.toContainText("phone number;");
+  // Plan a Date has no map any more, so no map-tile service sees anyone's IP address.
+  await expect(body).not.toContainText("OpenFreeMap");
+});
+
+test("terms and the refund policy describe the refunds Amor actually gives", async ({ page }) => {
+  await page.goto(`${SITE}/refunds`);
+  await expect(page.locator("main")).toContainText("48 hours");
+  await expect(page.locator("main")).toContainText("Amor cancels");
+  await page.goto(`${SITE}/terms`);
+  await expect(page.locator("main")).not.toContainText("passport");
+  await expect(page.locator("main")).not.toContainText("Mixer tickets are not refundable");
+});
+
+test("the cookie policy lists every cookie, including the sign-up link tag, and no third-party trackers", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/cookies`);
+  const main = page.locator("main");
+  await expect(main).toContainText("amor_signin");
+  await expect(main).toContainText("amor_src");
+  await expect(main).toContainText("90 days");
+  await expect(main).toContainText("no advertising cookies");
+  await expect(main).toContainText("no third-party trackers");
+  await page.goto(`${SITE}/privacy`);
+  await expect(page.locator("main")).toContainText("amor_src");
+});
+
+test("signing up says what you agree to, with links to the terms and privacy policy", async ({
+  page,
+}) => {
+  await page.goto("http://app.localhost:3000/sign-in");
+  await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute("href", `${SITE}/terms`);
+  await expect(page.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+    "href",
+    `${SITE}/privacy`,
+  );
+});
+
+test("every picture on the homepage says what it shows", async ({ page }) => {
+  await page.goto(`${SITE}/`);
+  const missing = await page.locator("img:not([alt]), img[alt='']").count();
+  expect(missing).toBe(0);
+});
+
+test("onboarding's consent step links to the terms and privacy policy, opening in a new tab (preview)", async ({
+  page,
+}) => {
+  await page.goto("http://app.localhost:3000/design/consent");
+  const terms = page.getByRole("link", { name: /Read the Terms of use/ });
+  const privacy = page.getByRole("link", { name: /Read the Privacy policy/ });
+  await expect(terms).toHaveAttribute("href", `${SITE}/terms`);
+  await expect(privacy).toHaveAttribute("href", `${SITE}/privacy`);
+  await expect(terms).toHaveAttribute("target", "_blank");
+});
+
+test("the privacy policy covers NDPA essentials, with bold key phrases and no stray markers", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/privacy`);
+  const main = page.getByRole("main");
+  for (const t of [
+    "Sensitive data, and your explicit consent",
+    "Why we use your data, and the legal basis",
+    "Automated matching",
+    "How we protect it",
+    "Where your data is stored",
+  ])
+    await expect(main.getByRole("heading", { name: t })).toBeVisible();
+  await expect(main).toContainText("amor.nigeria@gmail.com");
+  await expect(main.locator("strong").first()).toBeVisible();
+  expect(await main.innerText()).not.toContain("**");
+});

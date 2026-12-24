@@ -7,6 +7,7 @@
  */
 @import "./tokens.css";
 @import "./wave.css";
+@import "./theme.css";
 
 /* Tailwind utilities that point at the tokens above, e.g. bg-app, text-ink, border-line. */
 @theme inline {
@@ -276,7 +277,7 @@
     inset: -480px 0 0 -480px;
     z-index: -1;
     pointer-events: none;
-    background-image: url("/patterns/doodles-light.svg");
+    background-image: var(--doodles, url("/patterns/doodles-light.svg"));
     background-size: 480px;
     animation: doodle-drift 48s linear infinite;
     will-change: transform;
@@ -593,5 +594,24 @@
     position: absolute;
     inset: 0 auto auto 0;
     box-shadow: none;
+  }
+}
+
+/* The app's title splash (components/app/Splash.tsx): shows, then fades away by itself. */
+.app-splash {
+  animation: splash-out 0.45s ease-in 0.9s forwards;
+}
+html[data-splash-seen] .app-splash,
+.app-splash .splash-plus,
+html[data-plus] .app-splash .splash-std {
+  display: none;
+}
+html[data-plus] .app-splash .splash-plus {
+  display: inline-flex;
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }

@@ -35,13 +35,19 @@ export function FullProfile({
   const { name = "", age, area, verified, prompts = [], voiceUrl, voiceIntroSeconds } = profile;
   const photos = (profile.photos ?? [])
     .filter((p): p is typeof p & { src: string } => !!p.src)
-    .map((p, n) => ({ src: p.src, alt: `${name}, photo ${n + 1}` }));
+    .map((p, n) => ({ src: p.src, alt: `${name}, photo ${n + 1}`, kind: p.kind }));
+  // Clips play in the carousel; only photos open full screen.
+  const stills = photos.filter((p) => p.kind !== "video");
   const Title = headingLevel === 1 ? "h1" : "h2";
   return (
     <div data-testid="full-profile" className="@container w-full">
       <div className="grid gap-6 @3xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] @3xl:items-start @3xl:gap-8">
         <div className="mx-auto w-full max-w-[30rem] @3xl:sticky @3xl:top-0 @3xl:max-w-none">
-          <PhotoCarousel photos={photos} name={name} onOpen={setViewing} />
+          <PhotoCarousel
+            photos={photos}
+            name={name}
+            onOpen={(n) => setViewing(stills.indexOf(photos[n]!))}
+          />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -97,7 +103,7 @@ export function FullProfile({
         </div>
       </div>
       <PhotoViewer
-        photos={photos}
+        photos={stills}
         index={viewing}
         onIndex={setViewing}
         onClose={() => setViewing(null)}

@@ -11,11 +11,12 @@ insert into public.profiles (id, first_name, dob, gender, interested_in, city_id
   (pg_temp.u('c3'), 'Chidi', '1994-04-04', 'man', '{women}', 'lagos', 'active');
 insert into public.matches (id, user_a, user_b) values ('00000000-0000-0000-0000-00000000850a', pg_temp.u('a1'), pg_temp.u('b2'));
 -- 50 messages, alternating.
-set local role service_role;
-select public.send_message(case when n % 2 = 0 then pg_temp.u('a1') else pg_temp.u('b2') end,
-  '00000000-0000-0000-0000-00000000850a', 'text', 'Message ' || n, null, null, '{}')
+-- (inserted directly: send_message allows 20 a minute per sender, which isn't what this test is about)
+insert into public.messages (match_id, sender, kind, body)
+select '00000000-0000-0000-0000-00000000850a', case when n % 2 = 0 then pg_temp.u('a1') else pg_temp.u('b2') end,
+  'text', 'Message ' || n
 from generate_series(1, 50) n;
-reset role;
+update public.matches set first_message_at = now() where id = '00000000-0000-0000-0000-00000000850a';
 update public.messages set created_at = created_at + (substring(body from 9)::int * interval '1 second');
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin

@@ -84,3 +84,23 @@ test.describe("on real Supabase", () => {
     await expect(page.getByText(`${R.yourArea}: Wuse 2`)).toBeVisible();
   });
 });
+
+test("someone joining from the waitlist only sees the cities they can join (preview)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/design/area?cities=lagos,abuja`);
+  await expect(page.getByText("Abuja", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Port Harcourt", { exact: true })).toHaveCount(0);
+});
+
+test("typing in the area search narrows the list to matching areas (preview)", async ({ page }) => {
+  await page.goto(`${APP}/design/area?city=abuja`);
+  const search = page.getByRole("searchbox", { name: R.search.replace("{city}", "Abuja") });
+  await search.fill("wu");
+  const areas = page.getByRole("group", { name: R.allAreas.replace("{city}", "Abuja") });
+  await expect(areas.getByText("Wuse", { exact: true })).toBeVisible();
+  await expect(areas.getByText("Wuse 2", { exact: true })).toBeVisible();
+  await expect(areas.getByText("Garki", { exact: true })).toHaveCount(0);
+  await search.fill("zzz");
+  await expect(page.getByText(R.noMatch)).toBeVisible();
+});

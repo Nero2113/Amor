@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { purgeExpiredMedia } from "@/lib/studio/storage";
 import { createServerClient } from "@/lib/supabase/server";
 import { applicationProblem, cleanApplication } from "./application";
 import type { Application, EventFields, OrgEvent, OrganiserStatus } from "./types";
@@ -12,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function signedIn() {
   const supabase = await createServerClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) redirect("/sign-in?next=%2Forganise");
+  if (!data?.claims?.sub) redirect("/sign-in?next=%2Fstudio");
   return supabase;
 }
 
@@ -20,9 +22,22 @@ export async function organiserStatusAction(): Promise<OrganiserStatus> {
   const supabase = await signedIn();
   const { data } = await supabase.rpc("my_organiser");
   const r = (
-    (data ?? []) as { status: NonNullable<OrganiserStatus>["status"]; reason: string | null }[]
+    (data ?? []) as {
+      status: NonNullable<OrganiserStatus>["status"];
+      reason: string | null;
+      decided_at: string | null;
+      notice_unseen: boolean;
+    }[]
   )[0];
-  return r ?? null;
+  return r
+    ? { status: r.status, reason: r.reason, decidedAt: r.decided_at, unseen: r.notice_unseen }
+    : null;
+}
+
+/** "Got it" on the decision card. */
+export async function seenNoticeAction(): Promise<void> {
+  const supabase = await signedIn();
+  await supabase.rpc("seen_organiser_notice");
 }
 
 export async function applyAction(a: Application): Promise<{ ok?: true; error?: string }> {
@@ -48,6 +63,12 @@ type Row = {
   code: string;
   status: "live" | "cancelled";
   checkins: number | null;
+  category?: string;
+  price_naira?: number | null;
+  dress_code?: string | null;
+  age_min?: number | null;
+  age_max?: number | null;
+  capacity?: number | null;
 };
 
 export async function organiserEventsAction(): Promise<OrgEvent[]> {
@@ -67,16 +88,23 @@ export async function organiserEventsAction(): Promise<OrgEvent[]> {
     code: r.code,
     status: r.status,
     checkins: r.checkins,
+    // Before the event-details update reaches the database these are missing: plain events.
+    category: r.category ?? "other",
+    priceNaira: r.price_naira ?? null,
+    dressCode: r.dress_code ?? null,
+    ageMin: r.age_min ?? null,
+    ageMax: r.age_max ?? null,
+    capacity: r.capacity ?? null,
   }));
 }
 
 export async function saveEventAction(
   id: string | null,
   f: EventFields,
-): Promise<{ ok?: true; error?: string }> {
+): Promise<{ id?: string; error?: string }> {
   if (id !== null && !UUID.test(id)) return { error: O.failed };
   const supabase = await signedIn();
-  const { error } = await supabase.rpc("organiser_save_event", {
+  const { data, error } = await supabase.rpc("organiser_save_event", {
     p_event: id,
     p: {
       name: f.name,
@@ -86,17 +114,27 @@ export async function saveEventAction(
       ends_at: f.endsAt,
       link: f.link,
       description: f.description,
+      category: f.category,
+      price_naira: f.priceNaira,
+      dress_code: f.dressCode,
+      age_min: f.ageMin,
+      age_max: f.ageMax,
+      capacity: f.capacity,
     },
   });
   if (error) return { error: error.code === "23514" ? O.form.invalid : O.failed };
-  return { ok: true };
+  return { id: data as string };
 }
 
 export async function cancelEventAction(id: string): Promise<{ ok?: true; error?: string }> {
   if (!UUID.test(id)) return { error: O.failed };
   const supabase = await signedIn();
   const { error } = await supabase.rpc("organiser_cancel_event", { p_event: id });
-  return error ? { error: O.failed } : { ok: true };
+  if (error) return { error: O.failed };
+  // A cancelled event's poster and trailer go at once.
+  const admin = createAdminClient();
+  if (admin) await purgeExpiredMedia(admin);
+  return { ok: true };
 }
 
 export async function newCodeAction(id: string): Promise<{ code?: string; error?: string }> {

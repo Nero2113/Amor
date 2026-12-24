@@ -53,12 +53,15 @@ select pg_temp.answer('c3', 'AABAB', 'faith');   -- Uche: Christian, faith centr
 select pg_temp.answer('d4', 'BABAB');            -- Bayo: Muslim, faith central (A–B fit 0)
 select pg_temp.answer('e5', 'CABAB');            -- Chidi: religious but flexible (A–C fit 0.5)
 select pg_temp.as_user(pg_temp.u('c3'));
-select ok(not exists (select 1 from public.discover_deck(100) where id = pg_temp.u('d4')), 'a dealbreaker clash never meets in the deck');
-select ok(exists (select 1 from public.discover_deck(100) where id = pg_temp.u('e5')), 'a workable answer still does');
-select throws_ok($$select public.like_user('00000000-0000-0000-0000-0000000090d4')$$, 'P0002', null, 'and can''t be liked');
+-- Softer dealbreakers (2026-12-22): a clash comes last in the deck instead of vanishing.
+select ok((select pos from (select id, row_number() over () as pos from public.discover_deck(100)) d where id = pg_temp.u('d4'))
+        > (select pos from (select id, row_number() over () as pos from public.discover_deck(100)) d where id = pg_temp.u('e5')),
+  'a dealbreaker clash comes after a workable answer');
+select ok(exists (select 1 from public.discover_deck(100) where id = pg_temp.u('e5')), 'a workable answer still shows');
+select lives_ok($$select public.like_user('00000000-0000-0000-0000-0000000090d4')$$, 'and someone who clashes can still be liked');
 reset role;
 select pg_temp.as_user(pg_temp.u('d4'));
-select ok(not exists (select 1 from public.discover_deck(100) where id = pg_temp.u('c3')), 'both ways');
+select ok(exists (select 1 from public.discover_deck(100) where id = pg_temp.u('c3')), 'they see her too (she liked them, so she comes first)');
 reset role;
 
 -- ---------- Saving and privacy ----------

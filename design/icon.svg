@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <!-- Amor app icon: the sunset mark (coral sun over a wine horizon) on peach. Full-bleed, so it also works as a maskable icon. -->
-  <rect width="512" height="512" fill="#FFEDE4"/>
-  <circle cx="256" cy="226" r="118" fill="#FF6B4A"/>
-  <rect x="120" y="318" width="272" height="78" rx="24" fill="#6B1D2F"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" data-mark="heart-pin">
+  <!-- Amor app icon: the heart pin (coral pin, blush heart) on wine. Full-bleed; the pin sits inside the 80% safe zone, so it also works as a maskable icon. -->
+  <rect width="512" height="512" fill="#6B1D2F"/>
+  <g transform="translate(145 106) scale(3)">
+    <path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/>
+    <path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#FFEDE4"/>
+  </g>
 </svg>

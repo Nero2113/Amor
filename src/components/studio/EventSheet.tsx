@@ -1,0 +1,453 @@
+"use client";
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Sheet } from "@/components/discover/Sheet";
+import { EventView } from "@/components/events/EventView";
+import { FormError } from "@/components/onboarding/SubmitButton";
+import { AreaOptions } from "@/components/ui/AreaOptions";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/components/ui/cn";
+import app from "@/content/app.json";
+import { lagosLabel } from "@/lib/dates/times";
+import { CATEGORIES, categoryLabel } from "@/lib/events/format";
+import type { EventFields, OrgEvent } from "@/lib/organise/types";
+import type { StudioMedia } from "@/lib/studio/types";
+
+const O = app.organise;
+const S = app.studio;
+type Area = { id: number; name: string; cityId?: string };
+export type PickedFiles = { poster: File | null; trailer: File | null };
+
+const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m";
+const HOUR = 60 * 60 * 1000;
+const lagosDate = (d: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(d);
+const timeLabel = (m: number) => {
+  const h = Math.floor(m / 60);
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m % 60).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
+};
+const num = (v: string) => (v.trim() === "" ? null : Number(v));
+
+/** A local preview link for a picked file, released when it changes. */
+function useObjectUrl(file: File | null) {
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  return url;
+}
+
+/**
+ * New or edited event, in 4 steps: Basics, Look (poster and trailer), Details, Preview. Media is
+ * uploaded after the event is saved, and waits for staff before members see it.
+ */
+export function EventSheet({
+  event,
+  areas,
+  now,
+  media,
+  onClose,
+  onPublish,
+}: {
+  event: OrgEvent | "new" | null;
+  areas: Area[];
+  now: string;
+  media: StudioMedia[];
+  onClose: () => void;
+  onPublish: (f: EventFields, files: PickedFiles) => Promise<{ error?: string }>;
+}) {
+  const existing = event && event !== "new" ? event : null;
+  const days = useMemo(() => {
+    const out: { value: string; label: string }[] = [];
+    for (let i = 0; i < 90; i++) {
+      const d = lagosDate(new Date(Date.parse(now) + i * 24 * HOUR));
+      out.push({
+        value: d,
+        label: lagosLabel(new Date(`${d}T12:00:00+01:00`).toISOString()).split(",")[0]!,
+      });
+    }
+    return out;
+  }, [now]);
+  const startOf = (iso: string) => {
+    const l = new Date(Date.parse(iso) + HOUR);
+    return { day: l.toISOString().slice(0, 10), minutes: l.getUTCHours() * 60 + l.getUTCMinutes() };
+  };
+  const first = existing
+    ? startOf(existing.startsAt)
+    : { day: days[1]?.value ?? "", minutes: 20 * 60 };
+  const [step, setStep] = useState(1);
+  const [f, setF] = useState({
+    name: existing?.name ?? "",
+    category: existing?.category ?? "party",
+    venue: existing?.venue ?? "",
+    areaId: existing?.areaId ?? areas[0]?.id ?? 0,
+    day: first.day,
+    minutes: first.minutes,
+    hours: existing
+      ? Math.round((Date.parse(existing.endsAt) - Date.parse(existing.startsAt)) / HOUR)
+      : 4,
+    link: existing?.link ?? "https://",
+    description: existing?.description ?? "",
+    paid: (existing?.priceNaira ?? 0) > 0,
+    amount: existing?.priceNaira ? String(existing.priceNaira) : "",
+    dressCode: existing?.dressCode ?? "",
+    ageMin: existing?.ageMin != null ? String(existing.ageMin) : "",
+    ageMax: existing?.ageMax != null ? String(existing.ageMax) : "",
+    capacity: existing?.capacity != null ? String(existing.capacity) : "",
+  });
+  const [files, setFiles] = useState<PickedFiles>({ poster: null, trailer: null });
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const posterUrl = useObjectUrl(files.poster);
+  const trailerUrl = useObjectUrl(files.trailer);
+  const current = (k: "poster" | "trailer") => media.find((m) => m.kind === k);
+  const set = (k: keyof typeof f, v: string | number | boolean) => setF((x) => ({ ...x, [k]: v }));
+
+  const fields = (): EventFields => {
+    const hh = String(Math.floor(f.minutes / 60)).padStart(2, "0");
+    const mm = String(f.minutes % 60).padStart(2, "0");
+    const start = new Date(`${f.day}T${hh}:${mm}:00+01:00`);
+    return {
+      name: f.name.trim(),
+      venue: f.venue.trim(),
+      areaId: Number(f.areaId),
+      startsAt: start.toISOString(),
+      endsAt: new Date(start.getTime() + f.hours * HOUR).toISOString(),
+      link: f.link.trim(),
+      description: f.description.trim(),
+      category: f.category,
+      priceNaira: f.paid ? num(f.amount) : 0,
+      dressCode: f.dressCode.trim() || null,
+      ageMin: num(f.ageMin),
+      ageMax: num(f.ageMax),
+      capacity: num(f.capacity),
+    };
+  };
+  const stepProblem = (): string | undefined => {
+    const x = fields();
+    if (step === 1 && (!x.name || !x.venue)) return O.form.invalid;
+    if (step === 3) {
+      const bad = (n: number | null, lo: number, hi: number) =>
+        n !== null && (!Number.isInteger(n) || n < lo || n > hi);
+      if (
+        !/^https:\/\//.test(x.link) ||
+        (f.paid && (x.priceNaira === null || bad(x.priceNaira, 1, 1_000_000)))
+      )
+        return O.form.invalid;
+      if (bad(x.ageMin, 18, 99) || bad(x.ageMax, 18, 99) || bad(x.capacity, 1, 10_000))
+        return O.form.invalid;
+      if (x.ageMin !== null && x.ageMax !== null && x.ageMin > x.ageMax) return O.form.invalid;
+    }
+  };
+  const area = areas.find((a) => a.id === Number(f.areaId))?.name ?? "";
+  const label = (text: string, control: ReactNode, hint?: string) => (
+    <div className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1 text-label-m text-ink">
+        {text}
+        {control}
+      </label>
+      {hint && <span className="text-body-s text-ink-muted">{hint}</span>}
+    </div>
+  );
+  return (
+    <Sheet open={!!event} onClose={onClose} label={O.form.title}>
+      <form
+        className="flex flex-col gap-3 px-5 pt-12 pb-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const problem = stepProblem();
+          if (problem) return setError(problem);
+          setError(undefined);
+          if (step < 4) return setStep(step + 1);
+          setBusy(true);
+          void onPublish(fields(), files).then((r) => {
+            setBusy(false);
+            if (r.error) setError(r.error);
+          });
+        }}
+      >
+        <h2 className="text-heading-m text-ink">{O.form.title}</h2>
+        <ol className="flex gap-1.5" aria-label={S.stepOf.replace("{n}", String(step))}>
+          {(["basics", "look", "details", "preview"] as const).map((k, i) => (
+            <li
+              key={k}
+              aria-current={i + 1 === step ? "step" : undefined}
+              className={cn(
+                "flex-1 rounded-full px-2 py-1 text-center text-label-s",
+                i + 1 === step
+                  ? "bg-brand text-on-brand"
+                  : i + 1 < step
+                    ? "bg-[#FFE7B8] text-ink"
+                    : "bg-app text-ink-muted",
+              )}
+            >
+              {S.steps[k]}
+            </li>
+          ))}
+        </ol>
+        <p className="text-body-s text-ink-muted">{S.stepOf.replace("{n}", String(step))}</p>
+
+        {step === 1 && (
+          <>
+            {label(
+              O.form.name,
+              <input
+                className={input}
+                maxLength={80}
+                value={f.name}
+                onChange={(e) => set("name", e.target.value)}
+              />,
+            )}
+            {label(
+              S.form.category,
+              <select
+                className={input}
+                value={f.category}
+                onChange={(e) => set("category", e.target.value)}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {categoryLabel(c)}
+                  </option>
+                ))}
+              </select>,
+            )}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {label(
+                O.form.venue,
+                <input
+                  className={input}
+                  maxLength={80}
+                  value={f.venue}
+                  onChange={(e) => set("venue", e.target.value)}
+                />,
+              )}
+              {label(
+                O.form.area,
+                <select
+                  className={input}
+                  value={f.areaId}
+                  onChange={(e) => set("areaId", Number(e.target.value))}
+                >
+                  <AreaOptions areas={areas} />
+                </select>,
+              )}
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {label(
+                O.form.date,
+                <select
+                  className={input}
+                  value={f.day}
+                  onChange={(e) => set("day", e.target.value)}
+                >
+                  {days.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>,
+              )}
+              {label(
+                O.form.start,
+                <select
+                  className={input}
+                  value={f.minutes}
+                  onChange={(e) => set("minutes", Number(e.target.value))}
+                >
+                  {Array.from({ length: 48 }, (_, i) => i * 30).map((m) => (
+                    <option key={m} value={m}>
+                      {timeLabel(m)}
+                    </option>
+                  ))}
+                </select>,
+              )}
+              {label(
+                O.form.length,
+                <select
+                  className={input}
+                  value={f.hours}
+                  onChange={(e) => set("hours", Number(e.target.value))}
+                >
+                  {Array.from({ length: 18 }, (_, i) => i + 1).map((h) => (
+                    <option key={h} value={h}>
+                      {O.form.hours.replace("{n}", String(h))}
+                    </option>
+                  ))}
+                </select>,
+              )}
+            </div>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <p className="-rotate-[0.4deg] rounded-[3px] bg-[#FFE7B8] px-3 py-2 text-body-s text-ink">
+              {S.form.checkNote}
+            </p>
+            {label(
+              S.form.poster,
+              <input
+                className="text-body-s"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                onChange={(e) => setFiles((x) => ({ ...x, poster: e.target.files?.[0] ?? null }))}
+              />,
+              S.form.posterHint,
+            )}
+            {(posterUrl || current("poster")?.url) && (
+              // eslint-disable-next-line @next/next/no-img-element -- a local preview of the picked file
+              <img
+                src={posterUrl ?? current("poster")!.url!}
+                alt={S.form.poster}
+                className="aspect-[4/5] w-40 rounded-[4px] object-cover shadow-[0_3px_10px_rgba(46,10,20,0.12)]"
+              />
+            )}
+            {label(
+              S.form.trailer,
+              <input
+                className="text-body-s"
+                type="file"
+                accept="video/mp4,video/quicktime"
+                onChange={(e) => setFiles((x) => ({ ...x, trailer: e.target.files?.[0] ?? null }))}
+              />,
+              S.form.trailerHint,
+            )}
+            {(trailerUrl || current("trailer")?.url) && (
+              // eslint-disable-next-line jsx-a11y/media-has-caption -- the organiser's own trailer, before publishing
+              <video
+                src={trailerUrl ?? current("trailer")!.url!}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label={S.chips.trailer}
+                className="w-56 rounded-[4px] bg-black"
+              />
+            )}
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            {label(
+              O.form.description,
+              <textarea
+                className={cn(input, "py-2")}
+                rows={4}
+                maxLength={1000}
+                value={f.description}
+                onChange={(e) => set("description", e.target.value)}
+              />,
+              S.form.descriptionHint,
+            )}
+            <fieldset className="flex flex-col gap-2">
+              <legend className="text-label-m text-ink">{S.form.price}</legend>
+              <div className="flex gap-4">
+                {([false, true] as const).map((paid) => (
+                  <label
+                    key={String(paid)}
+                    className="flex min-h-11 items-center gap-2 text-body-m text-ink"
+                  >
+                    <input
+                      type="radio"
+                      name="price"
+                      checked={f.paid === paid}
+                      onChange={() => set("paid", paid)}
+                      className="size-5 accent-[#6B1D2F]"
+                    />
+                    {paid ? S.form.paid : S.form.free}
+                  </label>
+                ))}
+              </div>
+              {f.paid &&
+                label(
+                  S.form.amount,
+                  <input
+                    className={input}
+                    inputMode="numeric"
+                    value={f.amount}
+                    onChange={(e) => set("amount", e.target.value.replace(/[^0-9]/g, ""))}
+                  />,
+                )}
+            </fieldset>
+            {label(
+              O.form.link,
+              <input
+                className={input}
+                type="url"
+                value={f.link}
+                onChange={(e) => set("link", e.target.value)}
+              />,
+            )}
+            {label(
+              S.form.dressCode,
+              <input
+                className={input}
+                maxLength={60}
+                value={f.dressCode}
+                onChange={(e) => set("dressCode", e.target.value)}
+              />,
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              {label(
+                S.form.ageMin,
+                <input
+                  className={input}
+                  inputMode="numeric"
+                  value={f.ageMin}
+                  onChange={(e) => set("ageMin", e.target.value.replace(/[^0-9]/g, ""))}
+                />,
+              )}
+              {label(
+                S.form.ageMax,
+                <input
+                  className={input}
+                  inputMode="numeric"
+                  value={f.ageMax}
+                  onChange={(e) => set("ageMax", e.target.value.replace(/[^0-9]/g, ""))}
+                />,
+              )}
+            </div>
+            {label(
+              S.form.capacity,
+              <input
+                className={input}
+                inputMode="numeric"
+                value={f.capacity}
+                onChange={(e) => set("capacity", e.target.value.replace(/[^0-9]/g, ""))}
+              />,
+              S.form.capacityHint,
+            )}
+          </>
+        )}
+
+        {step === 4 && (
+          <EventView
+            e={{
+              ...fields(),
+              area,
+              posterUrl: posterUrl ?? current("poster")?.url ?? null,
+              trailerUrl: trailerUrl ?? current("trailer")?.url ?? null,
+            }}
+          />
+        )}
+
+        <FormError message={error} />
+        <div className="flex justify-between gap-2">
+          {step > 1 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => (setError(undefined), setStep(step - 1))}
+            >
+              {S.back}
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button type="submit" disabled={busy}>
+            {busy ? S.uploading : step < 4 ? S.next : existing ? S.saveChanges : S.publish}
+          </Button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}

@@ -1,3 +1,4 @@
+import { listPreview } from "@/lib/chats/thread";
 import Link from "next/link";
 import app from "@/content/app.json";
 import { timeLeft } from "@/lib/chats/time";
@@ -45,7 +46,7 @@ export function ChatList({ chats, now }: { chats: ChatSummary[]; now: Date }) {
                   </span>
                 ) : (
                   <span className="truncate text-body-s text-ink-muted">
-                    {c.last?.kind === "voice" ? `🎙 ${C.voiceNote}` : c.last?.body}
+                    {c.last && listPreview(c.last)}
                   </span>
                 )}
               </span>

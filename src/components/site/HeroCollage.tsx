@@ -23,7 +23,7 @@ export function HeroCollage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- small static illustration */}
         <img
           src="/samples/lagoon-wide.jpg"
-          alt=""
+          alt="Illustration: a sunset over the lagoon, with the city skyline"
           className="aspect-[4/5] w-full rounded-[2px] object-cover object-[50%_35%]"
         />
         <p className="absolute right-3 bottom-2 left-3 flex items-baseline justify-between text-ink">
@@ -39,7 +39,7 @@ export function HeroCollage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- small static illustration */}
         <img
           src="/samples/palm-tall.jpg"
-          alt=""
+          alt="Illustration: a palm tree at sunset"
           className="aspect-[3/4] w-full rounded-[2px] object-cover"
         />
       </div>

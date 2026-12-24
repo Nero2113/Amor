@@ -1,5 +1,7 @@
 "use server";
 
+import { notify } from "@/lib/push/notify";
+import { decisionPush } from "@/lib/studio/notice";
 import { notFound } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
@@ -49,7 +51,13 @@ export async function decideOrganiserAction(
     p_approve: approve,
     p_reason: reason.trim() || null,
   });
-  return error ? { error: G.failed } : { ok: true };
+  if (error) return { error: G.failed };
+  await notify(
+    userId,
+    "organiser_decision",
+    decisionPush(approve ? "approved" : "declined", reason.trim() || null),
+  );
+  return { ok: true };
 }
 
 export async function removeOrganiserAction(
@@ -62,7 +70,9 @@ export async function removeOrganiserAction(
     p_user: userId,
     p_reason: reason.trim(),
   });
-  return error ? { error: G.failed } : { ok: true };
+  if (error) return { error: G.failed };
+  await notify(userId, "organiser_decision", decisionPush("removed", reason.trim()));
+  return { ok: true };
 }
 
 export async function organiserEventsAdminAction(userId: string): Promise<AdminOrgEvent[]> {

@@ -1,23 +1,25 @@
-import Link from "next/link";
 import { myCity } from "@/lib/cities/data";
-import { cityText } from "@/lib/cities/copy";
 import { CityGate } from "@/components/cities/CityGate";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { DecisionNotice } from "@/components/studio/DecisionNotice";
+import { organiserStatusAction, seenNoticeAction } from "@/lib/organise/actions";
 import { DiscoverDeck } from "@/components/discover/DiscoverDeck";
-import { FiltersSheet } from "@/components/discover/FiltersSheet";
 import { DateNight } from "@/components/discover/DateNight";
 import { Nudge } from "@/components/discover/Nudge";
+import { FiltersButton, NO_FILTERS } from "@/components/discover/FiltersButton";
+import { NO_PLUS, loadPerks, loadPlus, loadPlusFilters } from "@/lib/plus/data";
+import { savePlusFiltersAction } from "@/lib/plus/actions";
+import { DealbreakerNote } from "@/components/discover/DealbreakerNote";
 import { PlusBar } from "@/components/plus/PlusBar";
 import { boostAction } from "@/lib/plus/actions";
-import { loadPerks, loadPlus } from "@/lib/plus/data";
+import { Button } from "@/components/ui/Button";
 import { NAV_ITEMS } from "@/components/ui/nav-items";
 import app from "@/content/app.json";
 import { isDateNight } from "@/lib/dates/night";
 import { swipingNowAction } from "@/lib/dates/night-actions";
-import { loadPrefs } from "@/lib/discover/data";
 import { loadDeck, loadTopPicks, type DeckCard } from "@/lib/discover/deck";
 import { loadMatches, loadUnseenMatchIds, type Match, type MatchPhoto } from "@/lib/matches/data";
 import { loadPhotos } from "@/lib/photos/data";
@@ -26,21 +28,11 @@ import { createServerClient } from "@/lib/supabase/server";
 const tab = NAV_ITEMS.find((t) => t.href === "/discover")!;
 export const metadata: Metadata = { title: tab.label };
 
-async function Filters() {
+/** How many people your dealbreakers moved to the back of the deck (if any). */
+async function Lowered() {
   await connection();
-  const supabase = await createServerClient();
-  const { data } = await supabase.auth.getClaims();
-  const uid = data?.claims?.sub;
-  if (!uid) return null;
-  let prefs;
-  try {
-    prefs = await loadPrefs(supabase, uid);
-  } catch (e) {
-    unstable_rethrow(e);
-    console.error(e); // the deck still works without the filters button
-    return null;
-  }
-  return <FiltersSheet prefs={prefs} city={(await myCity(supabase)).name} />;
+  const { data } = await (await createServerClient()).rpc("dealbreaker_lowered");
+  return <DealbreakerNote count={typeof data === "number" ? data : 0} />;
 }
 
 /** Values not answered, or no type yet: a gentle note above the deck. */
@@ -129,19 +121,23 @@ async function Cards() {
   return <DiscoverDeck initial={cards} picks={picks} me={me} waiting={waiting} />;
 }
 
-/** "Events in {city}": a way into What's on. */
-async function EventsLink() {
+/** The answer to an organiser application, once (members who also organise). */
+async function OrganiserNotice() {
   await connection();
-  const city = await myCity(await createServerClient());
-  return (
-    <Link
-      href="/events"
-      className="flex w-fit items-center gap-2 rounded-[3px] bg-surface px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.12)] hover:bg-[#FFE7B8]"
-    >
-      <span aria-hidden="true">🎟️</span> {cityText(app.events.link, city.name)}
-      <span className="text-body-s text-ink-muted max-sm:hidden">· {app.events.linkBody}</span>
-    </Link>
-  );
+  const status = await organiserStatusAction();
+  if (!status?.unseen) return null;
+  return <DecisionNotice status={status} onSeen={seenNoticeAction} />;
+}
+
+/** Filters (Amor Plus): locked for free members. */
+async function Filters() {
+  await connection();
+  const supabase = await createServerClient();
+  const [plus, filters] = await Promise.all([
+    loadPlus(supabase).catch(() => NO_PLUS),
+    loadPlusFilters(supabase).catch(() => NO_FILTERS),
+  ]);
+  return <FiltersButton plus={plus.active} initial={filters} save={savePlusFiltersAction} />;
 }
 
 /** Design: Discover (scrapbook deck). People close to you come up more often. */
@@ -150,10 +146,18 @@ export default function Page() {
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
       <div className="flex items-center justify-between gap-4">
         <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">{tab.label}</h1>
-        <Suspense>
-          <Filters />
-        </Suspense>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Suspense>
+            <Filters />
+          </Suspense>
+          <Button href="/profile/traits?from=discover" variant="ghost">
+            {app.traits.myType}
+          </Button>
+        </div>
       </div>
+      <Suspense>
+        <OrganiserNotice />
+      </Suspense>
       <Suspense>
         <CityGate>
           <Suspense>
@@ -166,7 +170,7 @@ export default function Page() {
             <MatchingNudge />
           </Suspense>
           <Suspense>
-            <EventsLink />
+            <Lowered />
           </Suspense>
           <Suspense>
             <Cards />

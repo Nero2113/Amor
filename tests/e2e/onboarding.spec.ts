@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { hasDataApi } from "./support/admin";
 import { newEmail } from "./support/mailbox";
 import { sceneryJpeg } from "./support/scenery";
+import { choosePrompt } from "./support/prompts";
 import { APP, signIn } from "./support/sign-in";
 
 const S = app.onboarding.steps;
@@ -118,7 +119,7 @@ const toVoice = async (page: Page, tag: string) => {
   await page.getByRole("button", { name: app.onboarding.next }).click();
   await expect(page).toHaveURL(`${APP}/onboarding/prompts`);
   for (const i of [1, 2, 3]) {
-    await page.getByLabel(S.prompts.numbered.replace("{n}", String(i))).selectOption({ index: i });
+    await choosePrompt(page, i, i);
     await page.getByLabel(`${S.prompts.answer} ${i}`).fill(`Answer number ${i}.`);
   }
   await page.getByRole("button", { name: app.onboarding.next }).click();
@@ -185,9 +186,7 @@ test.describe("onboarding: build your scrapbook", () => {
       "Words of affirmation.",
     ];
     for (const [i, a] of answers.entries()) {
-      await page
-        .getByLabel(S.prompts.numbered.replace("{n}", String(i + 1)))
-        .selectOption({ index: i + 1 });
+      await choosePrompt(page, i + 1, i + 1);
       await page.getByLabel(`${S.prompts.answer} ${i + 1}`).fill(a);
     }
     await noSerious(page);
@@ -297,7 +296,10 @@ test.describe("onboarding: build your scrapbook", () => {
     await expect(page).toHaveURL(`${APP}/onboarding/area`);
     await page.goto(`${APP}/discover`);
     await expect(page).toHaveURL(/\/onboarding/);
-    await page.goto(`${APP}/onboarding`);
+    // A redirect can still be settling and abort the next visit: retry it.
+    await expect(async () => {
+      await page.goto(`${APP}/onboarding`);
+    }).toPass();
     await expect(page).toHaveURL(`${APP}/onboarding/area`);
   });
 
@@ -358,6 +360,28 @@ test.describe("onboarding: photos", () => {
     expect([meta.width, meta.height]).toEqual([1600, 1067]);
     expect(meta.exif, "no EXIF (camera, GPS) in the stored file").toBeUndefined();
     expect(stored.includes(Buffer.from("PhoneMaker"))).toBe(false);
+  });
+
+  test("a clip goes straight to storage, is checked and cleaned, and plays in its frame", async ({
+    page,
+  }) => {
+    await toPhotos(page, "clip");
+    await page.getByRole("button", { name: P.addClipLabel.replace("{n}", "3") }).click();
+    await page.getByTestId("clip-input").setInputFiles("tests/fixtures/video/short-faststart.mp4");
+    const clip = page.locator('[data-frame="3"] video');
+    await expect(clip).toBeVisible({ timeout: 30_000 });
+    const src = await clip.getAttribute("src");
+    expect(src).toMatch(/\/object\/sign\/photos\/.+\.mp4\?token=/);
+    const stored = Buffer.from(await (await page.request.get(src!)).body());
+    expect(stored.includes(Buffer.from("+06.4550")), "the made-up location is gone").toBe(false);
+    expect(stored.includes(Buffer.from("udta"))).toBe(false);
+    // Clips are extra: one clip doesn't count toward the 2 photos.
+    await page.getByRole("button", { name: app.onboarding.next }).click();
+    await expect(page.getByRole("alert").filter({ hasText: P.minError })).toBeVisible();
+    // Frame 1 never offers a clip.
+    await expect(
+      page.getByRole("button", { name: P.addClipLabel.replace("{n}", "1") }),
+    ).toHaveCount(0);
   });
 
   const photo = (page: Page, n: number) =>
@@ -573,5 +597,34 @@ test.describe("onboarding: voice intro", () => {
     await expect(page.getByRole("alert").filter({ hasText: VO.noMic })).toBeVisible();
     await page.getByRole("button", { name: VO.skip }).click();
     await expect(page).toHaveURL(`${APP}/onboarding/review`);
+  });
+
+  test("only the basics and 2 photos are required: everything else can be skipped", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await toPhotos(page, "skipper");
+    // Photos can't be skipped.
+    await expect(page.getByRole("button", { name: app.onboarding.skip })).toHaveCount(0);
+    await pickPhotos(page, [await sceneryJpeg(), await sceneryJpeg(1600, 1200, 30)]);
+    await photoCount(page, 2);
+    await page.getByRole("button", { name: app.onboarding.next }).click();
+    for (const step of ["prompts", "tastes", "values"]) {
+      await expect(page).toHaveURL(`${APP}/onboarding/${step}`);
+      await page.getByRole("button", { name: app.onboarding.skip }).click();
+    }
+    await expect(page).toHaveURL(`${APP}/onboarding/voice`);
+    await page.getByRole("button", { name: VO.skip }).click();
+    await expect(page).toHaveURL(`${APP}/onboarding/review`);
+    await page.getByRole("button", { name: S.review.cta }).click();
+    await expect(page).toHaveURL(`${APP}/discover`);
+    // The Profile tab says what's left, each linking straight to it.
+    await page.goto(`${APP}/profile`);
+    const card = page.getByTestId("finish-profile");
+    await expect(card).toBeVisible();
+    for (const part of ["prompts", "tastes", "values", "voice"] as const)
+      await expect(
+        card.getByRole("link", { name: app.profile.finish.parts[part] }),
+      ).toHaveAttribute("href", `/profile/${part}`);
   });
 });

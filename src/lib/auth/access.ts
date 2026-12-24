@@ -5,6 +5,7 @@ import { safeNextPath } from "./next-path";
 const TABS = [
   "/discover",
   "/likes",
+  "/dates",
   "/chats",
   "/profile",
   "/settings",
@@ -23,6 +24,7 @@ const MEMBERS_ONLY = [
   "/moderation",
   "/venues",
   "/organise",
+  "/studio",
   "/banned",
   "/suspended",
 ];

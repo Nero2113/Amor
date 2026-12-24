@@ -36,6 +36,7 @@ export async function loadPerks(supabase: Supabase): Promise<PlusPerks> {
     superLikesLeft: Number(r?.super_likes_left ?? 0),
     boostLeft: !!r?.boost_left,
     boostEndsAt: (r?.boost_ends_at as string | null) ?? null,
+    incognito: !!r?.incognito,
   };
 }
 
@@ -45,6 +46,21 @@ export async function loadLikesCount(supabase: Supabase): Promise<number> {
 }
 
 export async function loadOffer(supabase: Supabase): Promise<PlusOffer> {
-  const { data } = await supabase.rpc("checkout_amount", { p_price: 600000 });
-  return { priceKobo: 600000, amountKobo: Number(data ?? 0) };
+  const { data: price } = await supabase.rpc("plus_price");
+  const priceKobo = Number(price ?? 0);
+  const { data } = await supabase.rpc("checkout_amount", { p_price: priceKobo });
+  return { priceKobo, amountKobo: Number(data ?? 0) };
+}
+
+/** Discover's Amor Plus filters (kept even while Plus is off). */
+export async function loadPlusFilters(supabase: Supabase) {
+  const { data } = await supabase.rpc("my_plus_filters");
+  const r = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | null;
+  return {
+    verifiedOnly: !!r?.verified_only,
+    heightMin: (r?.height_min_in as number | null) ?? null,
+    heightMax: (r?.height_max_in as number | null) ?? null,
+    hasMedia: !!r?.has_media,
+    closeValues: !!r?.close_values,
+  };
 }

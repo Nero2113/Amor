@@ -1,6 +1,9 @@
 export type OrganiserStatus = {
   status: "pending" | "approved" | "declined" | "removed";
   reason: string | null;
+  decidedAt?: string | null;
+  /** The decision hasn't been acknowledged yet ("Got it"). */
+  unseen?: boolean;
 } | null;
 export type Application = {
   name: string;
@@ -23,6 +26,12 @@ export type OrgEvent = {
   status: "live" | "cancelled";
   /** Null until the event has ended. */
   checkins: number | null;
+  category: string;
+  priceNaira: number | null;
+  dressCode: string | null;
+  ageMin: number | null;
+  ageMax: number | null;
+  capacity: number | null;
 };
 export type EventFields = {
   name: string;
@@ -32,12 +41,18 @@ export type EventFields = {
   endsAt: string;
   link: string;
   description: string;
+  category: string;
+  priceNaira: number | null;
+  dressCode: string | null;
+  ageMin: number | null;
+  ageMax: number | null;
+  capacity: number | null;
 };
 
 /** What the organiser screen saves through (the design preview passes stand-ins). */
 export type OrganiseActions = {
   apply: (a: Application) => Promise<{ ok?: true; error?: string }>;
-  save: (id: string | null, f: EventFields) => Promise<{ ok?: true; error?: string }>;
+  save: (id: string | null, f: EventFields) => Promise<{ id?: string; error?: string }>;
   cancel: (id: string) => Promise<{ ok?: true; error?: string }>;
   newCode: (id: string) => Promise<{ code?: string; error?: string }>;
   events: () => Promise<OrgEvent[]>;

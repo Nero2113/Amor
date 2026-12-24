@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Logo } from "@/components/ui/Logo";
 import { StandingGate } from "@/components/standing/StandingGate";
 import { BackButton } from "@/components/ui/BackButton";
 import app from "@/content/app.json";
@@ -12,7 +13,7 @@ export default function PlusLayout({ children }: LayoutProps<"/app/plus">) {
           <span aria-hidden="true">‹</span>
           <span className="sr-only">{app.plus.back}</span>
         </BackButton>
-        <span className="text-heading-l text-ink-brand">amor</span>
+        <Logo className="text-heading-l" />
       </header>
       <Suspense>
         <StandingGate />

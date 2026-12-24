@@ -1,5 +1,6 @@
 "use client";
 
+import { Clip } from "@/components/photos/Clip";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
@@ -19,7 +20,7 @@ export function PhotoCarousel({
   name,
   onOpen,
 }: {
-  photos: { src: string; alt: string }[];
+  photos: { src: string; alt: string; kind?: "photo" | "video" }[];
   name: string;
   onOpen: (index: number) => void;
 }) {
@@ -76,7 +77,10 @@ export function PhotoCarousel({
         onPointerUp={up}
         onPointerCancel={() => (start.current = null)}
       >
-        {photo && (
+        {photo?.kind === "video" && (
+          <Clip key={photo.src} src={photo.src} label={photo.alt} sound />
+        )}
+        {photo && photo.kind !== "video" && (
           <button
             type="button"
             onClick={() => {

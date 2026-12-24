@@ -355,6 +355,8 @@ export async function makeMixer(name: string, vipWomen = 1) {
       area_id: await areaId("Ikoyi"),
       starts_at: starts.toISOString(),
       ends_at: new Date(starts.getTime() + 5 * 3600000).toISOString(),
+      // On sale to everyone at once (Amor Plus early access has its own tests).
+      general_sale_at: new Date().toISOString(),
     }),
   });
   const [mixer] = (await res.json()) as { id: string }[];
@@ -399,4 +401,68 @@ export async function makeLike(fromId: string, toId: string) {
     method: "POST",
     body: JSON.stringify({ from_id: fromId, to_id: toId, kind: "like" }),
   });
+}
+
+/** Give a member Amor Plus for 30 days (no card, no renewal), as a paid month would. */
+export async function givePlus(id: string) {
+  await rest("plus_memberships", {
+    method: "POST",
+    body: JSON.stringify({
+      user_id: id,
+      ends_at: new Date(Date.now() + 30 * 86400000).toISOString(),
+    }),
+  });
+}
+
+/** The sign-up source tag saved for a member (test-only read with the admin key). */
+export async function signupSourceOf(email: string): Promise<string | null> {
+  const id = await userIdFor(email);
+  const res = await rest(`signup_sources?user_id=eq.${id}&select=source`, {
+    method: "GET",
+    prefer: "return=representation",
+  });
+  const rows = (await res.json()) as { source: string }[];
+  return rows[0]?.source ?? null;
+}
+
+/** Test-only: a date between a and b that was set and ended `hoursAgo` hours ago (for "Home safe?"). */
+export async function makePastDate(
+  matchId: string,
+  proposer: string,
+  spotId: string,
+  hoursAgo = 2,
+) {
+  const ends = new Date(Date.now() - hoursAgo * 3600_000);
+  const starts = new Date(ends.getTime() - 2 * 3600_000);
+  const res = await rest("date_plans", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      match_id: matchId,
+      proposer,
+      spot_id: spotId,
+      status: "set",
+      chosen: 1,
+      decided_at: new Date(starts.getTime() - 24 * 3600_000).toISOString(),
+      ends_at: ends.toISOString(),
+    }),
+  });
+  const [row] = (await res.json()) as { id: string }[];
+  await rest("date_plan_times", {
+    method: "POST",
+    body: JSON.stringify({
+      plan_id: row!.id,
+      position: 1,
+      starts_at: starts.toISOString(),
+      ends_at: ends.toISOString(),
+    }),
+  });
+  return row!.id;
+}
+
+/** Test-only: what a member answered to "Home safe?" for a date. */
+export async function checkinOf(planId: string, userId: string): Promise<string | null> {
+  const res = await rest(`date_checkins?plan_id=eq.${planId}&user_id=eq.${userId}&select=answer`);
+  const rows = (await res.json()) as { answer: string }[];
+  return rows[0]?.answer ?? null;
 }

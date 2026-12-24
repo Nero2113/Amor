@@ -299,3 +299,15 @@ test("Top Picks: a board above the deck; decide on a pick from its profile", asy
   await page.waitForTimeout(300);
   expect(calls).toEqual([]);
 });
+
+test("Discover says when your dealbreakers moved people to the back (preview)", async ({
+  page,
+}) => {
+  await page.goto(`${APP}/discover/sample?lowered=3`);
+  const note = page.getByTestId("dealbreaker-note");
+  await expect(note).toContainText(app.discover.dealbreakerNote.many.replace("{n}", "3"));
+  await expect(note.getByRole("link", { name: app.discover.dealbreakerNote.edit })).toHaveAttribute(
+    "href",
+    "/profile/values?from=discover",
+  );
+});

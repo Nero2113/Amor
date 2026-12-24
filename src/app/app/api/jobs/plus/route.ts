@@ -26,7 +26,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "not allowed" }, { status: 401 });
   const admin = createAdminClient();
   if (!admin) return Response.json({ error: "not configured" }, { status: 503 });
-  const amount = naira(Number((await admin.rpc("checkout_amount", { p_price: 600000 })).data ?? 0));
+  const price = Number((await admin.rpc("plus_price")).data ?? 0);
+  const amount = naira(Number((await admin.rpc("checkout_amount", { p_price: price })).data ?? 0));
   try {
     const result = await runPlusJob({
       renewalsDue: async () => {

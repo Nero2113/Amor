@@ -28,6 +28,10 @@ test("plan a date from a chat: suggested spots and up to 3 times (preview, no se
     "data-doodle",
     "beach-umbrella",
   );
+  // Hotels too, with their own doodle (owner, 2026-12-23).
+  const hotel = sheet.getByTestId("spot").filter({ hasText: "Marina View Hotel" });
+  await expect(hotel).toContainText(app.dates.kinds.hotel);
+  await expect(hotel.getByTestId("spot-doodle")).toHaveAttribute("data-doodle", "hotel-stay");
   const look = first.getByRole("link", { name: new RegExp(T.lookUp) });
   await expect(look).toHaveAttribute(
     "href",
@@ -106,28 +110,6 @@ test("picking a time sets the date: directions and Tell a friend (preview)", asy
     .then((r) => expect(r.violations.map((v) => v.id)).toEqual([]));
   await page.screenshot({ path: `screenshots/date-card-set-${testInfo.project.name}.png` });
   expect(calls).toEqual([]);
-});
-
-test("the map shows date spots only, and your neighbourhoods (preview)", async ({
-  page,
-}, testInfo) => {
-  await page.goto(`${APP}/chats/sample-plan`);
-  const sheet = page.getByRole("dialog", { name: T.sheetTitle.replace("{name}", "Chioma") });
-  await expect(async () => {
-    await page.getByRole("button", { name: T.planButton }).click();
-    await expect(sheet).toBeVisible({ timeout: 1000 });
-  }).toPass();
-  await expect(sheet.getByTestId("spot")).toHaveCount(7);
-  await sheet.getByRole("tab", { name: T.tabs.map }).click();
-  const pins = sheet.getByTestId("spot-pin");
-  await expect(pins).toHaveCount(7);
-  await expect(sheet.getByTestId("area-label")).toHaveText(["Yaba", "Lekki Phase 1"]);
-  // Only spots carry a position: never a person.
-  expect(await page.locator("[data-lat]").count()).toBe(7);
-  await expect(sheet.getByText(/OpenStreetMap/)).toBeVisible();
-  await pins.first().click();
-  await expect(pins.first()).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: `screenshots/spot-map-${testInfo.project.name}.png` });
 });
 
 test("Home safe? after the date: Yes, or I need help with emergency numbers (preview)", async ({

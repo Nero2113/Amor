@@ -13,16 +13,18 @@ export const metadata: Metadata = { title: R.title, robots: { index: false } };
 async function Form({
   searchParams,
 }: {
-  searchParams: Promise<{ city?: string; elsewhere?: string }>;
+  searchParams: Promise<{ city?: string; elsewhere?: string; cities?: string }>;
 }) {
   const q = await searchParams;
   const city = isCityId(q.city) ? q.city : "lagos";
+  const cities = q.cities?.split(",").filter(isCityId);
   return (
     <AreaForm
       areas={SAMPLE_AREAS}
       initialCity={city}
       initialAreaId={null}
       startElsewhere={q.elsewhere === "1"}
+      cities={cities?.length ? cities : undefined}
     />
   );
 }
@@ -35,7 +37,11 @@ export default function Page({ searchParams }: PageProps<"/app/design/area">) {
     <main className="bg-doodle-light min-h-dvh bg-app px-4 pt-3 pb-8">
       <StepFrame step="area" title={R.title} lead={R.body}>
         <Suspense>
-          <Form searchParams={searchParams as Promise<{ city?: string; elsewhere?: string }>} />
+          <Form
+            searchParams={
+              searchParams as Promise<{ city?: string; elsewhere?: string; cities?: string }>
+            }
+          />
         </Suspense>
       </StepFrame>
     </main>

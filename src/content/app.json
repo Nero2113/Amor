@@ -22,6 +22,11 @@
       "body": "People who like you will appear here."
     },
     {
+      "href": "/dates",
+      "label": "Dates",
+      "body": "Plan dates with your matches, and find mixers and events in your city."
+    },
+    {
       "href": "/chats",
       "label": "Chats",
       "body": "Your matches and messages will appear here."
@@ -56,7 +61,8 @@
     "errors": {
       "invalid": "That code didn't work. Check it, or send a new code.",
       "expired": "That code has expired. Send a new code.",
-      "format": "Enter the 6 digits from the email."
+      "format": "Enter the 6 digits from the email.",
+      "tooMany": "Too many wrong codes. Tap \"Send a new code\" and use the new one."
     },
     "back": "Back",
     "resent": "We sent a new code. Check your email."
@@ -73,16 +79,20 @@
         "items": [
           "I'm 18 or older",
           "I agree to the Terms of use",
-          "I've read the Privacy policy and how Amor uses my data"
+          "I've read the Privacy policy and how Amor uses my data",
+          "I agree Amor can use my faith answer and who I'm interested in to find my matches"
         ],
         "cta": "I agree",
         "card": "The Amor promise",
-        "error": "Tick all three to continue."
+        "error": "Tick all four to continue.",
+        "readTerms": "Read the Terms of use",
+        "readPrivacy": "Read the Privacy policy",
+        "newTab": "(opens in a new tab)"
       },
       "about": {
         "title": "About you",
         "firstName": "First name",
-        "firstNameHint": "This is how you'll appear. Once you verify, it comes from your ID.",
+        "firstNameHint": "This is how you'll appear on Amor.",
         "dob": "Date of birth",
         "dobHint": "You must be 18 or older. Only your age is shown.",
         "dobError": "You must be 18 or older to join Amor.",
@@ -110,6 +120,9 @@
         "other": "Somewhere else",
         "yourArea": "Your area",
         "allAreas": "All areas in {city}",
+        "search": "Search areas in {city}",
+        "searchPlaceholder": "Type your area, e.g. Yaba",
+        "noMatch": "No area by that name yet. Try a nearby one, or pick \"(other)\".",
         "cityLabel": "Which city are you in?",
         "join": "Join the waitlist",
         "backToCities": "Back to the cities",
@@ -138,7 +151,7 @@
         "add": "Add photo",
         "main": "Main",
         "minError": "Add at least 2 photos to continue.",
-        "privacy": "We remove location data from every photo.",
+        "privacy": "We remove location data from every photo and clip. Clips: up to 2, 15 seconds each, never the main photo.",
         "pickError": "Choose a photo to add.",
         "uploading": "Adding your photo…",
         "makeMain": "Make main",
@@ -151,7 +164,21 @@
         "frame": "Frame {n}",
         "tapToEdit": "Tap to edit",
         "editLabel": "Edit photo {n}",
-        "tooBig": "That photo is too big. Try one under 15 MB."
+        "tooBig": "That photo is too big. Try one under 15 MB.",
+        "videoTooLong": "Clips can be up to 15 seconds. Trim it on your phone and try again.",
+        "videoTooBig": "That clip is over 25 MB. Try a shorter one, or record at a lower quality.",
+        "videoNotVideo": "That doesn't look like a video we can play. Use an MP4 or MOV from your phone's camera.",
+        "videoNoPicture": "That clip has no picture. Pick a video, not a sound recording.",
+        "videoFormat": "We can't play that clip's format yet. Use a video recorded with your phone's camera.",
+        "clipNotMain": "Your main photo has to be a photo. Clips can go in any other frame.",
+        "clipLimit": "You can have up to 2 clips. Remove one to add another.",
+        "addClip": "Add clip",
+        "addClipLabel": "Add clip, frame {n}",
+        "removeClipLabel": "Remove clip, frame {n}",
+        "clipAlt": "Your clip {n}",
+        "uploadingClip": "Uploading your clip…",
+        "clipFailed": "We couldn't add that clip. Check your connection and try again.",
+        "rotateFailed": "We couldn't turn that photo. Try again, or pick it again."
       },
       "prompts": {
         "title": "Give them something to talk about",
@@ -159,7 +186,24 @@
         "choose": "Choose a prompt",
         "answer": "Your answer",
         "limit": "Up to 300 characters",
-        "numbered": "Prompt {n}"
+        "numbered": "Prompt {n}",
+        "pickTitle": "Pick prompt {n}",
+        "pickLead": "Tap one. You can change it any time.",
+        "used": "used",
+        "change": "Change",
+        "writeOwn": "✏️ Write your own question",
+        "writeOwnHint": "One of your 3 can be your own (10 to 80 characters).",
+        "ownLabel": "Your own question for prompt {n}",
+        "ownPlaceholder": "e.g. Best place for small chops?",
+        "ownTaken": "you already have one",
+        "why": {
+          "title": "Why prompts?",
+          "points": [
+            "They show who you are in a way photos can't.",
+            "They give your matches an easy way to start: people can reply to one of your prompts right in the chat, and the prompt shows above their message.",
+            "The best answers are specific: a real story or opinion beats a list."
+          ]
+        }
       },
       "tastes": {
         "title": "What you love (and can't stand)",
@@ -174,9 +218,9 @@
       },
       "values": {
         "title": "What matters to you",
-        "body": "Five quick questions. They work out how compatible you are with people, and a dealbreaker keeps you apart from someone who clashes with you on it.",
+        "body": "Five quick questions. They work out how compatible you are with people, and a dealbreaker moves people who clash with you on it to the back of your Discover.",
         "dealbreaker": "This is a dealbreaker for me",
-        "dealbreakerHint": "You'll never see people whose answer clashes with yours.",
+        "dealbreakerHint": "People whose answer clashes with yours come last in Discover.",
         "error": "Answer all five questions.",
         "save": "Save",
         "answered": "{n} of 5 answered",
@@ -207,7 +251,8 @@
         "body": "This is how people will see you. You can change anything later in your profile.",
         "cta": "Start meeting people"
       }
-    }
+    },
+    "skipNote": "You can add this later from Edit profile."
   },
   "profile": {
     "title": "Your profile",
@@ -228,9 +273,65 @@
     "addTastes": "Add what you love",
     "editTastes": "Edit loves",
     "editValues": "Edit what matters to you",
-    "editTraits": "About me & My Type"
+    "editTraits": "About me & My Type",
+    "editor": {
+      "title": "Edit profile",
+      "lead": "Change anything on your scrapbook. Changes show to people straight away.",
+      "save": "Save changes",
+      "done": "Done",
+      "saved": "Saved. Your profile is up to date.",
+      "back": "Back to Edit profile",
+      "preview": "See how others see you",
+      "sections": {
+        "photos": {
+          "title": "Photos & clips",
+          "body": "Add, swap, crop or reorder. Frame 1 is your main photo."
+        },
+        "prompts": {
+          "title": "Prompts",
+          "body": "Change your questions or rewrite your answers."
+        },
+        "voice": {
+          "title": "Voice intro",
+          "body": "Record a new one, or remove it."
+        },
+        "traits": {
+          "title": "About me & My type",
+          "body": "Height, work, habits and who you're looking for."
+        },
+        "values": {
+          "title": "What matters to you",
+          "body": "Faith, family, kids and dealbreakers."
+        },
+        "tastes": {
+          "title": "Loves & can't stand",
+          "body": "Food, music, places and pet hates."
+        }
+      },
+      "city": "Moved to a new city? Change it in Settings.",
+      "status": {
+        "photos": "{n} of 6 photos",
+        "noVoice": "Not recorded yet",
+        "voice": "Recorded"
+      }
+    },
+    "finish": {
+      "title": "Finish your profile",
+      "body": "Full profiles get more likes and better matches. Add these whenever you're ready:",
+      "parts": {
+        "prompts": "Answer 3 prompts",
+        "tastes": "Pick what you love",
+        "values": "Say what matters to you",
+        "voice": "Record a voice intro"
+      }
+    }
   },
   "settings": {
+    "data": {
+      "title": "Your data",
+      "body": "Download a copy of everything Amor keeps about you: your profile, matches, the messages you sent, payments and more.",
+      "download": "Download my data"
+    },
     "move": {
       "title": "Move city",
       "current": "You're in {area}, {city}.",
@@ -247,6 +348,8 @@
       "declined": "We couldn't move you to {city}: {reason}",
       "approved": "Done: you're now in {city}.",
       "needArea": "Choose your new area.",
+      "alreadyAsked": "You already have a move waiting for us. Cancel it first to ask for a different one.",
+      "alreadyAnswered": "We've already answered this request. Refresh to see the result.",
       "failed": "That didn't go through. Try again in a moment.",
       "reasons": {
         "not_confirmed": "we couldn't confirm the move.",
@@ -338,6 +441,40 @@
         "mismatch": "Being checked by Amor"
       },
       "open": "See purchases"
+    },
+    "readReceipts": {
+      "title": "Chats",
+      "label": "Read receipts",
+      "body": "Blue ✓✓ ticks show when someone has read your message. If you turn this off, you won't see theirs either.",
+      "failed": "We couldn't save that just now. Try again.",
+      "plusNote": "Seeing when your own messages were read is part of Amor Plus. Without it you see delivered ticks."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "body": "Choose how Amor looks on this device.",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match my phone"
+    },
+    "incognito": {
+      "title": "Incognito",
+      "body": "Only people you've liked see you in Discover. You still see everyone.",
+      "label": "Incognito",
+      "getPlus": "Part of Amor Plus",
+      "failed": "That didn't save. Try again."
+    },
+    "staff": {
+      "title": "Staff",
+      "body": "The pages you look after.",
+      "reports": "Reports",
+      "appeals": "Appeals",
+      "moves": "City moves",
+      "organisers": "Organisers",
+      "mixers": "Mixers",
+      "cities": "Cities",
+      "media": "Event media",
+      "spots": "Date spots",
+      "sources": "Sign-up sources"
     }
   },
   "discover": {
@@ -348,15 +485,6 @@
     "deckLabel": "Preview of the swipe deck: a stack of taped polaroids, the top one swiping right with a like.",
     "topPick": "Top pick",
     "stamp": "LIKE",
-    "filters": {
-      "open": "Filters",
-      "age": "Ages",
-      "from": "From",
-      "to": "To",
-      "closeness": "People close to you come up more often. Everyone in {city} can still appear.",
-      "save": "Save",
-      "saved": "Saved. Your deck will follow these."
-    },
     "deck": {
       "label": "People to discover",
       "like": "Like",
@@ -368,11 +496,11 @@
       "stampPass": "NOPE",
       "likedYou": "{name} liked you",
       "keysHint": "Tip: use ← and → on your keyboard, and ↑ to Super Like.",
-      "limit": "You've used today's 50 likes. More at midnight. You can still pass.",
-      "rewindLimit": "You've used today's 3 rewinds. More at midnight.",
+      "limit": "You've used today's 50 likes. More at midnight, or like without limits with Amor Plus. You can still pass.",
+      "rewindLimit": "You've used today's free rewind. With Amor Plus you can rewind as often as you like.",
       "rewindNone": "Nothing to bring back today.",
       "emptyTitle": "You've seen everyone for now",
-      "emptyBody": "New people join every day. Check back soon, or widen your age range.",
+      "emptyBody": "New people join every day. Check back soon!",
       "loadError": "We couldn't load your deck just now. Pull down or come back in a moment.",
       "openProfile": "{name}'s profile",
       "close": "Close",
@@ -400,7 +528,9 @@
       "superLike": "Super Like",
       "superLikeName": "⭐ Super Like {name}",
       "superLimit": "Your free Super Like comes back at midnight.",
-      "sendSuper": "⭐ Send as a Super Like"
+      "sendSuper": "⭐ Send as a Super Like",
+      "seePlus": "See Amor Plus",
+      "getMoreSuper": "Get 10 more Super Likes"
     },
     "match": {
       "title": "It's a match!",
@@ -414,6 +544,32 @@
       "title": "Top Picks for you",
       "hint": "Today's most compatible people. New picks at midnight.",
       "open": "See {name}'s profile, Top Pick"
+    },
+    "dealbreakerNote": {
+      "one": "Your dealbreakers moved 1 person to the back of your deck.",
+      "many": "Your dealbreakers moved {n} people to the back of your deck.",
+      "edit": "Review dealbreakers"
+    },
+    "newMatches": {
+      "title": "New matches",
+      "one": "You matched with {name} 💞",
+      "sayHi": "Say hi to {name}",
+      "later": "Hide {name} for now"
+    },
+    "filters": {
+      "open": "Filters",
+      "title": "Filters",
+      "lead": "Narrow Discover down to who you're really looking for.",
+      "verified": "Verified only",
+      "heightMin": "Shortest",
+      "heightMax": "Tallest",
+      "any": "Any",
+      "media": "Has a voice intro or video clip",
+      "values": "Close values match (70%+)",
+      "save": "Save filters",
+      "unlock": "Unlock filters with Amor Plus",
+      "plusNote": "Filters are part of Amor Plus. Age and area are always free (in My Type).",
+      "failed": "That didn't save. Try again."
     }
   },
   "photos": {
@@ -445,7 +601,8 @@
           "title": "This photo is very small.",
           "body": "It may look pixelated on bigger screens. The original from your gallery works best."
         }
-      }
+      },
+      "rotate": "Rotate"
     },
     "viewer": {
       "open": "Open {name} full screen",
@@ -475,7 +632,14 @@
     "matched": "Matched {when}",
     "open": "Open {name}'s profile",
     "left": "{time} to say hi",
-    "matchesTitle": "Your matches"
+    "matchesTitle": "Your matches",
+    "tabYou": "Likes you",
+    "tabSent": "Sent",
+    "sentLead": "People you've liked who haven't liked you back yet.",
+    "sentEmpty": "No likes waiting. Head to Discover and like someone you'd want to meet.",
+    "sentSuper": "⭐ Super Like",
+    "sentNote": "Your note: {note}",
+    "sentFailed": "We couldn't load this just now. Try again in a moment."
   },
   "safety": {
     "moneyTip": "Safety tip: never send money to someone you haven't met. Amor will never ask you to pay a match.",
@@ -519,7 +683,7 @@
     "emptyBody": "When you match with someone, your chat starts here. Say hi within 72 hours or the match ends.",
     "sayHi": "Say hi",
     "voiceNote": "Voice note",
-    "you": "You: ",
+    "you": "You",
     "deleted": "Deleted member",
     "deletedNote": "This member has left Amor. You can still read your chat.",
     "messageLabel": "Message to {name}",
@@ -528,6 +692,7 @@
     "tooLong": "Messages can be up to 1,000 characters.",
     "count": "{n} / 1000",
     "sendFailed": "That didn't send. Check your connection and try again.",
+    "slowDown": "You're sending messages very fast. Wait a moment, then try again.",
     "gone": "This chat isn't available any more.",
     "back": "Back to chats",
     "openProfile": "See {name}'s profile",
@@ -544,6 +709,9 @@
     "pauseNote": "Pause voice note",
     "noMic": "We couldn't use your microphone. Check it's allowed for Amor in your browser settings.",
     "voiceFailed": "That voice note didn't send. Try again.",
+    "suggestions": {
+      "hide": "Hide suggestions"
+    },
     "openers": {
       "title": "Not sure what to say? Try one of these:",
       "answer": "You said \"{answer}\" for \"{prompt}\" Tell me more!",
@@ -572,6 +740,73 @@
         "What's something your parents got right about love?",
         "Two truths and a lie: take turns."
       ]
+    },
+    "photoFailed": "We couldn't send that photo. Try again.",
+    "videoFailed": "We couldn't send that video. Try again.",
+    "deleteFailed": "We couldn't delete that just now.",
+    "tooLateToUnsend": "You can only delete for everyone within an hour.",
+    "reactFailed": "That didn't go through. Try again.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "photo": "Photo",
+    "video": "Video",
+    "voice": "Voice note ({time})",
+    "ticks": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read"
+    },
+    "options": "Message options",
+    "reply": "Reply",
+    "deleteEveryone": "Delete for everyone",
+    "deleteMe": "Delete for me",
+    "attach": "Attach a photo or video",
+    "attachTitle": "Send a photo or video",
+    "caption": "Add a caption",
+    "cancelReply": "Cancel reply",
+    "replyingTo": "Replying to {name}",
+    "typing": "typing…",
+    "original": "Original message",
+    "menu": "More",
+    "viewProfile": "View profile",
+    "react": "React with {emoji}",
+    "messageDeleted": "This message was deleted",
+    "prompts": {
+      "open": "Reply to {name}'s prompts",
+      "title": "{name}'s prompts",
+      "lead": "Tap one to answer it. Your message will show the prompt you're replying to.",
+      "reply": "Reply to: {question}",
+      "theirs": "{name}'s prompt",
+      "yours": "Your prompt",
+      "replying": "Replying to {name}'s prompt",
+      "start": "Start with one of {name}'s prompts"
+    },
+    "clock": {
+      "left": "⏳ {left} to say hi",
+      "extend": "Add 24 hours",
+      "withPlus": "Add 24 hours with Amor Plus",
+      "extended": "24 more hours added. Say hi!",
+      "failed": "That didn't work. Try again."
+    },
+    "emoji": {
+      "open": "Emoji",
+      "close": "Close emoji",
+      "panel": "Emoji",
+      "recent": "Recently used",
+      "search": "Search emoji",
+      "noMatch": "No emoji called that.",
+      "loading": "Loading emoji…",
+      "groups": {
+        "smileys_emotion": "Smileys and feelings",
+        "people_body": "People",
+        "animals_nature": "Animals and nature",
+        "food_drink": "Food and drink",
+        "travel_places": "Travel and places",
+        "activities": "Activities",
+        "objects": "Objects",
+        "symbols": "Symbols",
+        "flags": "Flags"
+      }
     }
   },
   "push": {
@@ -596,7 +831,9 @@
     },
     "message": {
       "title": "{name}",
-      "voice": "🎙 Voice note"
+      "voice": "🎙 Voice note",
+      "photo": "📷 Photo",
+      "video": "🎥 Video"
     },
     "urgent": {
       "title": "Urgent report",
@@ -693,6 +930,14 @@
         "title": "Amor Plus ends soon",
         "body": "Your Plus ends on {date}. Pay for another month to keep it."
       }
+    },
+    "organiser": {
+      "approvedTitle": "You're approved to run events on Amor 🎉",
+      "approvedBody": "Open Organiser Studio to put your first event on What's on.",
+      "declinedTitle": "Your organiser application wasn't approved",
+      "removedTitle": "You can no longer run events on Amor",
+      "mediaDeclinedTitle": "Your {kind} for {event} wasn't approved",
+      "mediaApprovedTitle": "Your {kind} for {event} is live"
     }
   },
   "moderation": {
@@ -714,7 +959,8 @@
       "reasonLabel": "Reason",
       "confirmDecline": "Decline",
       "done": "Done.",
-      "failed": "That didn't work. Refresh and try again."
+      "failed": "That didn't work. Refresh and try again.",
+      "alreadyDecided": "Someone else already decided that one."
     },
     "cities": {
       "nav": "Cities",
@@ -902,6 +1148,38 @@
           "refund_sent": "Refund not confirmed after a day"
         }
       }
+    },
+    "media": {
+      "title": "Event media",
+      "lead": "Posters and trailers organisers added. Members see them only once approved. Check for nudity, scams, contact details, and people who don't look like they agreed to be shown.",
+      "empty": "Nothing waiting. 🎉",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reasonLabel": "Why (the organiser sees this)",
+      "confirmDecline": "Decline with this reason",
+      "cancel": "Cancel",
+      "needReason": "Add a reason the organiser can act on.",
+      "approved": "Approved. It now shows on What's on.",
+      "declined": "Declined. The organiser has been told why.",
+      "gone": "Someone already checked this one.",
+      "failed": "That didn't save. Try again.",
+      "byLine": "{organisation} · {when}"
+    },
+    "sources": {
+      "nav": "Sign-up sources",
+      "title": "Sign-up sources",
+      "lead": "Which posts, creators and flyers bring new members. Add ?from= and a short name to any link you share, e.g. amor2113.vercel.app/?from=tiktok-ep3.",
+      "periods": {
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "all": "All time"
+      },
+      "source": "Tag",
+      "signups": "Sign-ups",
+      "finished": "Finished profile",
+      "last": "Latest",
+      "empty": "No tagged sign-ups yet. Share a link with ?from= on it and they'll show up here.",
+      "total": "{n} tagged sign-ups"
     }
   },
   "standing": {
@@ -926,7 +1204,7 @@
     "aboutMe": "About me",
     "aboutMeHint": "Height, style and personality show on your profile. Build is only used for matching and is never shown.",
     "myType": "My type",
-    "myTypeHint": "Pick as many as you like in each. Leave a row empty if it doesn't matter to you. Only you see this.",
+    "myTypeHint": "Set a range or pick as many as you like. Leave anything open if it doesn't matter to you. Only you see this.",
     "height": "Height",
     "build": "Build",
     "style": "Style",
@@ -937,11 +1215,6 @@
     "saved": "Saved.",
     "failed": "We couldn't save that just now. Try again.",
     "labels": {
-      "h_under160": "Under 160 cm",
-      "h160_170": "160–170 cm",
-      "h170_180": "170–180 cm",
-      "h180_190": "180–190 cm",
-      "h190_plus": "190 cm +",
       "slim": "Slim",
       "athletic": "Athletic",
       "average": "Average",
@@ -968,14 +1241,29 @@
     "nudgeType": "Tell us your type, and people who fit it come up sooner.",
     "nudgeTypeCta": "Set my type",
     "dismiss": "Not now",
-    "tooOften": "You can change My Type 3 times a day. Try again tomorrow."
+    "tooOften": "You can change My Type 3 times a day. Try again tomorrow.",
+    "addHeight": "Add my height",
+    "removeHeight": "Remove",
+    "age": "Age",
+    "ageFrom": "Youngest",
+    "ageTo": "Oldest",
+    "heightFrom": "Shortest",
+    "heightTo": "Tallest",
+    "any": "Any",
+    "ageRange": "{from}–{to}",
+    "ageFromOnly": "{from} and older",
+    "ageToOnly": "Up to {to}",
+    "anyAge": "Any age",
+    "heightRange": "{from}–{to}",
+    "heightFromOnly": "{from} and taller",
+    "heightToOnly": "Up to {to}",
+    "anyHeight": "Any height"
   },
   "dates": {
     "planButton": "Plan a date",
     "sheetTitle": "Plan a date with {name}",
     "tabs": {
       "spots": "Spots",
-      "map": "Map",
       "times": "Times"
     },
     "spotsHint": "Spots that suit you both: a fair trip for each of you, and things you both love.",
@@ -1016,7 +1304,8 @@
       "theatre": "Theatre",
       "park": "Park",
       "beach": "Beach",
-      "mall": "Mall"
+      "mall": "Mall",
+      "hotel": "Hotel"
     },
     "card": {
       "title": "Date plan",
@@ -1042,6 +1331,7 @@
       "body": "Let us know you got home okay.",
       "yes": "Yes, I'm home",
       "help": "I need help",
+      "notSaved": "That didn't save. Check your connection and tap again.",
       "helpTitle": "Get help now",
       "helpBody": "If you're in danger or don't feel safe, call for help now:",
       "numbers": [["112", "Emergency (police, fire, ambulance)"]],
@@ -1054,7 +1344,7 @@
       "report": "Report or block {name}",
       "thanks": "Glad you're home."
     },
-    "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation",
+    "placesCredit": "Places: Overture Maps Foundation",
     "flagged": "Thanks. We'll check it.",
     "flagNote": "What's wrong? (optional)",
     "flagSend": "Send",
@@ -1096,6 +1386,18 @@
         }
       },
       "notNow": "Not now"
+    },
+    "bar": {
+      "label": "Your date",
+      "proposedMine": "Waiting for {name} to pick a time",
+      "proposedTheirs": "Your turn: pick a time",
+      "set": "✓ Set",
+      "show": "Show the date"
+    },
+    "summary": {
+      "noSpot": "Pick a spot",
+      "noTimes": "Pick up to 3 times",
+      "times": "{n} time(s)"
     }
   },
   "venues": {
@@ -1145,7 +1447,7 @@
   "organise": {
     "title": "Organise",
     "applyTitle": "Run events on Amor",
-    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in.",
+    "applyLead": "Put your events on Amor. Members see them in What's on and check in with your event's code, and two people who were both there can see it on each other's profiles. We never show anyone, you included, who checked in. We use these details only to review your application and contact you about it (see our Privacy policy).",
     "fields": {
       "name": "Your name",
       "organisation": "Organisation or brand",
@@ -1217,7 +1519,9 @@
     "link": "Events in {city}",
     "linkBody": "See what's on and meet people where you already go.",
     "bothAt": "You were both at {event}",
-    "mixerFrom": "Tickets from {price}"
+    "mixerFrom": "Tickets from {price}",
+    "more": "See details",
+    "moreLabel": "See details: {name}"
   },
   "mixers": {
     "badge": "Amor Mixer",
@@ -1274,7 +1578,14 @@
     "back": "Back to What's on",
     "lateRefund": "Your payment arrived after the place had gone, so it's on its way back to you, fee included. Nothing else to do.",
     "about": "About the night",
-    "picture": "Picture {n} of {mixer}"
+    "picture": "Picture {n} of {mixer}",
+    "early": {
+      "waitTitle": "On sale to everyone {when}",
+      "waitBody": "Amor Plus members get 24 hours' early access to every new mixer.",
+      "getPlus": "Get early access with Amor Plus",
+      "plusTitle": "✨ Amor Plus early access",
+      "plusBody": "You can buy now. Everyone else can from {when}."
+    }
   },
   "plus": {
     "title": "Amor Plus",
@@ -1288,11 +1599,18 @@
       "used": "You've used this week's Boost.",
       "needPlus": "Boost comes with Amor Plus."
     },
-    "lead": "See who already likes you, stand out more, and never miss a match.",
+    "lead": "Everything in Amor, without limits: see who likes you, match faster and never lose a match to the clock.",
     "perks": [
       "See everyone who liked you",
+      "Unlimited likes and rewinds",
+      "Read ticks: see when your message was read",
+      "Add 24 hours to a match, once per match",
+      "Incognito: only people you've liked see you",
+      "Filters: verified only, height, voice or video, close values",
+      "10 Top Picks a day (15 on Friday date night)",
       "5 Super Likes a week, on top of your free one a day",
-      "A 30-minute Boost every week"
+      "A 30-minute Boost every week",
+      "Early access to mixer tickets (24 hours before everyone)"
     ],
     "price": "{price} + {fee} fee a month",
     "auto": "Renew automatically (card)",
@@ -1314,7 +1632,7 @@
     "updateCard": "Update card",
     "payAgain": "Pay for another month",
     "settingsTitle": "Amor Plus",
-    "settingsBody": "See who likes you, 5 Super Likes a week and a weekly Boost.",
+    "settingsBody": "See who likes you, unlimited likes and rewinds, read ticks, incognito, filters and more.",
     "open": "Amor Plus",
     "back": "Back",
     "superLeft": "{n} Super Likes left this week",
@@ -1323,10 +1641,28 @@
       "count": "{n} people like you",
       "countOne": "1 person likes you",
       "none": "No new likes yet. Keep swiping!",
+      "loadError": "We couldn't load your likes just now. Try again in a moment.",
       "unlock": "See who with Amor Plus",
       "likeBack": "Like {name} back",
       "pass": "Pass on {name}",
       "matched": "It's a match! Say hi in Chats."
+    },
+    "cameFor": {
+      "extend": "Add 24 hours to a match",
+      "incognito": "Incognito",
+      "filters": "Filters",
+      "mixers": "Early access to mixer tickets",
+      "rewind": "Unlimited rewinds",
+      "likes": "Unlimited likes",
+      "likesYou": "See who liked you",
+      "ticks": "Read ticks",
+      "profile": "Everything in Amor Plus",
+      "title": "You were looking at: {perk}"
+    },
+    "profileCard": {
+      "title": "Get more from Amor",
+      "body": "See who already likes you, never lose a match to the clock, and browse with filters or incognito.",
+      "cta": "See Amor Plus"
     }
   },
   "cities": {
@@ -1344,5 +1680,147 @@
       "plus": "Amor Plus opens with Amor in {city}.",
       "tickets": "Your mixer tickets"
     }
+  },
+  "datesTab": {
+    "title": "Dates",
+    "lead": "Plan dates with your matches, and find mixers and events in your city.",
+    "yours": "Your dates",
+    "none": "No dates yet. Plan one with a match below.",
+    "waiting": "Waiting for a time",
+    "with": "Date with {name}",
+    "plan": "Plan a date",
+    "planWith": "Plan a date with {name}",
+    "noMatches": "Match with someone first, then plan your date here.",
+    "findPeople": "Go to Discover",
+    "mixers": "Mixers & events"
+  },
+  "clips": {
+    "label": "Clip",
+    "sound": "Sound",
+    "play": "Play clip",
+    "pause": "Pause clip"
+  },
+  "nav": {
+    "back": "Back",
+    "newInChats": "(new)",
+    "plus": "Amor Plus",
+    "settings": "Settings",
+    "backToAmor": "Back to Amor",
+    "plusStar": "Amor Plus member"
+  },
+  "pushPrompt": {
+    "title": "Don't miss a match",
+    "body": "Allow notifications and Amor will tell you when you match, when someone messages you, and before a match runs out of time.",
+    "allow": "Allow notifications",
+    "later": "Not now",
+    "done": "Notifications are on. You can change them any time in Settings.",
+    "iphone": "On iPhone, add Amor to your Home Screen first (tap Share, then Add to Home Screen), then open it from there to allow notifications.",
+    "blocked": "Notifications are blocked for Amor in this browser. Allow them in your browser's site settings."
+  },
+  "consentUpdate": {
+    "title": "We've updated our privacy policy",
+    "body": "Your faith answer and who you're interested in are sensitive data under Nigeria's data protection law, so we need your clear OK to use them to find your matches.",
+    "read": "Read the Privacy policy",
+    "agree": "I agree",
+    "failed": "That didn't save. Try again."
+  },
+  "studio": {
+    "notice": {
+      "approvedTitle": "You're an Amor organiser 🎉",
+      "approvedBody": "Put your events on What's on from Organiser Studio.",
+      "declinedTitle": "Your organiser application wasn't approved",
+      "removedTitle": "You can no longer run events on Amor",
+      "reason": "Reason: {reason}",
+      "open": "Open Organiser Studio",
+      "gotIt": "Got it"
+    },
+    "media": {
+      "posterTooBig": "That poster is over 10 MB. Try a smaller image.",
+      "posterNotPhoto": "That file isn't an image we can use. Try a JPG, PNG, HEIC or WebP.",
+      "posterTooSmall": "That poster is too small. Use one at least 600 pixels wide.",
+      "trailerTooBig": "That trailer is over 40 MB. Try a shorter one, or export it at a lower quality.",
+      "trailerTooLong": "Trailers can be up to 30 seconds. Trim it and try again.",
+      "failed": "That didn't upload. Check your connection and try again."
+    },
+    "title": "Organiser Studio",
+    "short": "Studio",
+    "categories": {
+      "party": "Party",
+      "games": "Games night",
+      "brunch": "Brunch",
+      "talk": "Talk",
+      "speed_dating": "Speed dating",
+      "outdoors": "Outdoors",
+      "other": "Other"
+    },
+    "steps": {
+      "basics": "Basics",
+      "look": "Look",
+      "details": "Details",
+      "preview": "Preview"
+    },
+    "stepOf": "Step {n} of 4",
+    "next": "Next",
+    "back": "Back",
+    "publish": "Publish",
+    "saveChanges": "Save changes",
+    "form": {
+      "category": "Category",
+      "poster": "Poster",
+      "posterHint": "A photo or design, cropped to 4:5 (portrait). Up to 10 MB.",
+      "trailer": "Trailer (optional)",
+      "trailerHint": "An MP4 or MOV up to 30 seconds and 40 MB.",
+      "checkNote": "Amor's team checks posters and trailers before members see them, usually within a day. Your event goes live straight away.",
+      "remove": "Remove",
+      "price": "Price",
+      "free": "Free",
+      "paid": "Paid",
+      "amount": "Price in naira",
+      "dressCode": "Dress code (optional)",
+      "ageMin": "Youngest age (optional)",
+      "ageMax": "Oldest age (optional)",
+      "capacity": "How many people (optional)",
+      "capacityHint": "Shown to members; Amor doesn't stop people coming.",
+      "descriptionHint": "Up to 1,000 characters."
+    },
+    "show": {
+      "free": "Free",
+      "price": "₦{amount}",
+      "ages": "Ages {min}–{max}",
+      "agesFrom": "Ages {min}+",
+      "agesTo": "Up to {max}",
+      "capacity": "{n} places",
+      "dress": "Dress code: {dress}"
+    },
+    "chips": {
+      "live": "Live",
+      "cancelled": "Cancelled",
+      "waiting": "{kind}: waiting for a check",
+      "approved": "{kind}: showing",
+      "declined": "{kind} not approved: {reason}",
+      "poster": "Poster",
+      "trailer": "Trailer"
+    },
+    "uploading": "Uploading…",
+    "upcoming": "Upcoming",
+    "past": "Past and cancelled"
+  },
+  "superPack": {
+    "title": "Extra Super Likes",
+    "lead": "10 more Super Likes for this week, on top of your free one a day{plus}.",
+    "plusPart": " and Plus's 5 a week",
+    "price": "₦5,000",
+    "priceLine": "{price} + {fee} card fee = {total}",
+    "until": "Use them by Sunday midnight (Lagos time). Unused ones end with the week, and payments aren't refundable.",
+    "left": "{n} extra Super Likes left this week",
+    "buy": "Get 10 Super Likes for ₦5,000",
+    "buyAgain": "Get 10 more for ₦5,000",
+    "opening": "Opening Paystack…",
+    "checking": "Checking your payment…",
+    "ready": "Your 10 extra Super Likes are ready. ⭐",
+    "notYet": "We haven't heard from Paystack yet. If you paid, your Super Likes will appear here shortly.",
+    "alreadyOpen": "You started paying a few minutes ago. Finish that payment, or wait 15 minutes to start again.",
+    "cantBuy": "Super Likes can be bought once your profile is live.",
+    "failed": "That didn't work. Try again."
   }
 }

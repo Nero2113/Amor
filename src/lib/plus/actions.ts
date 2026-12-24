@@ -87,3 +87,42 @@ export async function passLikerAction(id: string): Promise<Result> {
   const r = await passAction(id);
   return "error" in r && r.error ? { error: r.error } : {};
 }
+
+/** Incognito on or off (turning it on needs Amor Plus). */
+export async function setIncognitoAction(on: boolean): Promise<Result> {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("set_incognito", { p_on: on === true });
+  if (error) {
+    console.error(`plus: could not set incognito (${error.code})`);
+    return { error: app.settings.incognito.failed };
+  }
+  return {};
+}
+
+/** Discover's Amor Plus filters. */
+export async function savePlusFiltersAction(f: {
+  verifiedOnly: boolean;
+  heightMin: number | null;
+  heightMax: number | null;
+  hasMedia: boolean;
+  closeValues: boolean;
+}): Promise<Result> {
+  const h = (n: number | null) =>
+    typeof n === "number" && Number.isInteger(n) && n >= 54 && n <= 84 ? n : null;
+  let min = h(f.heightMin);
+  let max = h(f.heightMax);
+  if (min !== null && max !== null && min > max) [min, max] = [max, min];
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("save_plus_filters", {
+    p_verified: f.verifiedOnly === true,
+    p_height_min: min,
+    p_height_max: max,
+    p_has_media: f.hasMedia === true,
+    p_close_values: f.closeValues === true,
+  });
+  if (error) {
+    console.error(`plus: could not save filters (${error.code})`);
+    return { error: app.discover.filters.failed };
+  }
+  return {};
+}

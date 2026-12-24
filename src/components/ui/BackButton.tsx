@@ -4,11 +4,21 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 /** Goes back to where you came from (e.g. a Discover card), or to `fallback` when opened directly. */
-export function BackButton({ fallback, children }: { fallback: string; children: ReactNode }) {
+export function BackButton({
+  fallback,
+  label,
+  children,
+}: {
+  fallback: string;
+  /** Accessible name, when the children are only an arrow. */
+  label?: string;
+  children: ReactNode;
+}) {
   const router = useRouter();
   return (
     <a
       href={fallback}
+      aria-label={label}
       onClick={(e) => {
         if (window.history.length > 1) {
           e.preventDefault();

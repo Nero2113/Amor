@@ -8,11 +8,10 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { DateActions, DatePlan, DateTime, Spot } from "@/lib/dates/types";
 import { SpotList } from "./SpotList";
-import { SpotMap, type MapArea } from "./SpotMap";
 import { TimesPicker } from "./TimesPicker";
 
 const D = app.dates;
-type Tab = "spots" | "map" | "times";
+type Tab = "spots" | "times";
 
 /** Plan a date: choose a spot (suggested, or search), offer up to 3 times, send. */
 export function PlanSheet({
@@ -23,7 +22,6 @@ export function PlanSheet({
   now,
   actions,
   daytimeFirst,
-  areas = [],
   onSent,
 }: {
   open: boolean;
@@ -33,8 +31,6 @@ export function PlanSheet({
   now: string;
   actions: DateActions;
   daytimeFirst?: boolean;
-  /** Both people's neighbourhoods (already shown on their cards), shaded on the map. */
-  areas?: MapArea[];
   onSent: (plan: DatePlan | null) => void;
 }) {
   const [tab, setTab] = useState<Tab>("spots");
@@ -65,9 +61,11 @@ export function PlanSheet({
     return () => clearTimeout(t);
   }, [open, query, matchId, actions]);
 
+  // Picking a spot moves on to the times (step by step).
   const choose = (s: Spot) => {
     setSpot(s);
     setError(undefined);
+    setTab("times");
   };
   const send = async () => {
     if (!spot) return setError(D.needSpot);
@@ -93,7 +91,6 @@ export function PlanSheet({
   };
   const tabs: { id: Tab; label: string }[] = [
     { id: "spots", label: D.tabs.spots },
-    { id: "map", label: D.tabs.map },
     { id: "times", label: D.tabs.times },
   ];
 
@@ -107,7 +104,7 @@ export function PlanSheet({
             aria-label={D.sheetTitle.replace("{name}", name)}
             className="mt-3 flex gap-2"
           >
-            {tabs.map((t) => (
+            {tabs.map((t, i) => (
               <button
                 key={t.id}
                 type="button"
@@ -121,6 +118,14 @@ export function PlanSheet({
                   tab === t.id ? "bg-ink-brand text-app" : "bg-surface text-ink",
                 )}
               >
+                <span
+                  className={cn(
+                    "mr-1.5 inline-grid size-5 place-items-center rounded-full text-label-s",
+                    tab === t.id ? "bg-app text-ink-brand" : "bg-ink-brand text-app",
+                  )}
+                >
+                  {i + 1}
+                </span>
                 {t.label}
                 {t.id === "times" && times.length > 0 && ` (${times.length})`}
               </button>
@@ -168,10 +173,8 @@ export function PlanSheet({
                   {D.more}
                 </Button>
               )}
+              <p className="text-body-s text-ink-muted">{D.placesCredit}</p>
             </div>
-          )}
-          {tab === "map" && (
-            <SpotMap spots={spots} areas={areas} chosen={spot?.id ?? null} onChoose={choose} />
           )}
           {tab === "times" && (
             <TimesPicker
@@ -184,7 +187,18 @@ export function PlanSheet({
           )}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-dashed border-line bg-surface/90 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
-          {spot && <p className="mr-auto text-label-m text-ink">{spot.name}</p>}
+          <p
+            data-testid="plan-summary"
+            className="mr-auto flex flex-wrap gap-x-3 text-label-m text-ink"
+          >
+            <span>📍 {spot ? spot.name : D.summary.noSpot}</span>
+            <span>
+              🕒{" "}
+              {times.length
+                ? D.summary.times.replace("{n}", String(times.length))
+                : D.summary.noTimes}
+            </span>
+          </p>
           <FormError message={error} />
           <Button type="button" disabled={busy} onClick={() => void send()}>
             {D.send.replace("{name}", name)}

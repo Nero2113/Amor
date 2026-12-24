@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import { SiteNav } from "./SiteNav";
 
 export function SiteHeader() {
@@ -7,10 +8,10 @@ export function SiteHeader() {
       <div className="relative mx-auto flex max-w-[90rem] items-center justify-between gap-8 px-4 py-3 lg:px-16 lg:py-[1.125rem] xl:px-30">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center text-heading-l text-ink-brand"
+          className="inline-flex min-h-11 items-center text-heading-l"
           aria-label="Amor home"
         >
-          amor
+          <Logo />
         </Link>
         <SiteNav />
       </div>

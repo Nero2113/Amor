@@ -18,20 +18,20 @@ end $$;
 
 -- Bayo and Chidi fill in About me.
 select pg_temp.as_user(pg_temp.u('b2'));
-select lives_ok($$select public.save_traits('{"height":"h180_190","build":"athletic","style":"streetwear","personality":["funny","outgoing"]}')$$, 'Bayo saves About me');
-select throws_ok($$select public.save_traits('{"height":"h180_190","personality":["funny","calm","romantic","homebody"]}')$$, '23514', null, 'up to 3 personality traits');
-select throws_ok($$select public.save_traits('{"height":"giant"}')$$, '23514', null, 'only listed choices');
+select lives_ok($$select public.save_traits('{"height_in":73,"build":"athletic","style":"streetwear","personality":["funny","outgoing"]}')$$, 'Bayo saves About me');
+select throws_ok($$select public.save_traits('{"height_in":73,"personality":["funny","calm","romantic","homebody"]}')$$, '23514', null, 'up to 3 personality traits');
+select throws_ok($$select public.save_traits('{"height_in":200}')$$, '23514', null, 'only real heights');
 reset role;
 select pg_temp.as_user(pg_temp.u('c3'));
-select public.save_traits('{"height":"h160_170","build":"slim","style":"corporate","personality":["calm"]}');
+select public.save_traits('{"height_in":65,"build":"slim","style":"corporate","personality":["calm"]}');
 reset role;
 
 -- Ada's type: tall, athletic or slim, funny; loves football.
 select pg_temp.as_user(pg_temp.u('a1'));
-select lives_ok($$select public.save_my_type('{"heights":["h180_190","h190_plus"],"builds":["athletic","slim"],"personalities":["funny"],"loves":["football"]}')$$,
+select lives_ok($$select public.save_my_type('{"height_min_in":71,"builds":["athletic","slim"],"personalities":["funny"],"loves":["football"]}')$$,
   'Ada saves her type');
 select is((select count(*) from public.profile_traits where user_id <> auth.uid()), 0::bigint, 'she can''t read others'' traits directly');
-select is((select array[height, style] from public.public_traits(pg_temp.u('b2'))), array['h180_190', 'streetwear'],
+select is((select array[height, style] from public.public_traits(pg_temp.u('b2'))), array['6''1"', 'streetwear'],
   'she sees Bayo''s height and style');
 select is((select personality from public.public_traits(pg_temp.u('b2'))), array['funny', 'outgoing'], 'and personality');
 select ok((select not (to_jsonb(t) ? 'build') and not (to_jsonb(t)::text like '%athletic%') from public.public_traits(pg_temp.u('b2')) t),
@@ -45,7 +45,7 @@ select ok(public.fits_type(pg_temp.u('a1'), pg_temp.u('b2')), 'Bayo fits Ada''s 
 select ok(not public.fits_type(pg_temp.u('a1'), pg_temp.u('c3')), 'Chidi doesn''t (height, personality, loves)');
 select ok(not public.fits_type(pg_temp.u('b2'), pg_temp.u('a1')), 'nobody fits someone with no type');
 -- Empty categories don't count.
-update public.my_type set heights = '{}', personalities = '{}', loves = '{}' where user_id = pg_temp.u('a1');
+update public.my_type set height_min_in = null, personalities = '{}', loves = '{}' where user_id = pg_temp.u('a1');
 select ok(public.fits_type(pg_temp.u('a1'), pg_temp.u('c3')), 'with only builds chosen, slim Chidi fits');
 select pg_temp.as_user(pg_temp.u('a1'));
 select throws_ok($$select public.fits_type('00000000-0000-0000-0000-0000000091a1', '00000000-0000-0000-0000-0000000091b2')$$, '42501', null,

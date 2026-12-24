@@ -29,8 +29,11 @@ export function VoiceRecorder({
   initial,
   name,
   next,
+  doneLabel,
   city = "Lagos",
 }: {
+  /** On Edit profile: one "Done" button whatever the state (saving happens as you go). */
+  doneLabel?: string;
   initial: VoiceIntro | null;
   name: string;
   /** The member's city, for the tip ("your perfect {city} weekend"). */
@@ -246,7 +249,9 @@ export function VoiceRecorder({
       {next && (
         <form action={carryOn} className="mt-auto flex flex-col items-center gap-3 pt-4">
           <FormError message={carried.error} />
-          {phase === "saved" ? (
+          {doneLabel ? (
+            <SubmitButton>{doneLabel}</SubmitButton>
+          ) : phase === "saved" ? (
             <SubmitButton>{app.onboarding.next}</SubmitButton>
           ) : (
             <Button type="submit" variant="ghost" disabled={phase === "recording"}>

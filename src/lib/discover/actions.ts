@@ -1,5 +1,6 @@
 "use server";
 
+import { matchChatPath } from "@/lib/chats/thread";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
@@ -8,9 +9,6 @@ import { createServerClient } from "@/lib/supabase/server";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
 import { loadScrapbook } from "@/lib/profile/data";
 import { loadDeck, type DeckCard } from "./deck";
-import { parseAgeRange } from "./prefs";
-
-export type PrefsState = { error?: string; saved?: boolean };
 
 async function member() {
   const supabase = await createServerClient();
@@ -18,22 +16,6 @@ async function member() {
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fdiscover");
   return { supabase, uid };
-}
-
-/** Save the deck's age range (the filters card). */
-export async function saveDiscoveryPrefs(_prev: PrefsState, form: FormData): Promise<PrefsState> {
-  const r = parseAgeRange(String(form.get("ageMin") ?? ""), String(form.get("ageMax") ?? ""));
-  if (!r.ok) return { error: r.error };
-  const { supabase, uid } = await member();
-  const { error } = await supabase
-    .from("discovery_prefs")
-    .upsert({ user_id: uid, age_min: r.value.ageMin, age_max: r.value.ageMax });
-  if (error) {
-    console.error(`discover: preferences not saved (${error.code})`);
-    return { error: "We couldn't save that just now. Try again in a moment." };
-  }
-  revalidatePath("/app/discover");
-  return { saved: true };
 }
 
 export type SwipeResult = {
@@ -90,7 +72,8 @@ async function sendLike(
     await notify(id, "match", {
       title: app.push.match.title,
       body: app.push.match.body.replace("{name}", me?.first_name ?? "Someone"),
-      url: "/discover",
+      // Straight into the new chat, with the liker's prompts ready to reply to.
+      url: matchChatPath(r.match_id),
     });
     return { matched: { matchId: r.match_id } };
   }

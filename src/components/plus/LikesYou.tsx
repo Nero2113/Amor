@@ -1,5 +1,6 @@
 "use client";
 
+import { matchChatPath } from "@/lib/chats/thread";
 import { useState } from "react";
 import Link from "next/link";
 import { CroppedPhoto } from "@/components/photos/CroppedPhoto";
@@ -16,15 +17,18 @@ const TILTS = ["-rotate-2", "rotate-[1.5deg]", "-rotate-1", "rotate-2"];
 export function LikesYou({
   count,
   likers,
+  failed = false,
   actions,
 }: {
   count: number;
   /** null: no Plus (only the count is shown). */
   likers: Liker[] | null;
+  /** Loading Likes you failed: say so, rather than showing "no likes". */
+  failed?: boolean;
   actions: LikesYouActions;
 }) {
   const [people, setPeople] = useState(likers ?? []);
-  const [matched, setMatched] = useState(false);
+  const [matched, setMatched] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const n = likers ? people.length : count;
   const heading = n === 1 ? L.countOne : L.count.replace("{n}", String(n));
@@ -39,8 +43,17 @@ export function LikesYou({
         <p className="text-label-l text-ink">{heading}</p>
       )}
       {matched && (
-        <p role="status" className="rounded-[3px] bg-[#FFE7B8] px-4 py-2 text-label-m text-ink">
+        <p
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[3px] bg-[#FFE7B8] px-4 py-2 text-label-m text-ink"
+        >
           {L.matched}
+          <Link
+            href={matchChatPath(matched)}
+            className="inline-flex min-h-11 items-center rounded-full bg-brand px-4 text-label-m text-on-brand focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {app.discover.match.sayHi} →
+          </Link>
         </p>
       )}
       {error && (
@@ -48,7 +61,11 @@ export function LikesYou({
           {error}
         </p>
       )}
-      {likers === null ? (
+      {failed ? (
+        <p role="alert" className="text-body-m text-ink-muted">
+          {L.loadError}
+        </p>
+      ) : likers === null ? (
         count > 0 && (
           <>
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4" aria-hidden="true">
@@ -114,7 +131,7 @@ export function LikesYou({
                     void actions.likeBack(p.id).then((r) => {
                       if (r.error) return setError(r.error);
                       setPeople((all) => all.filter((x) => x.id !== p.id));
-                      if (r.matchId !== undefined) setMatched(true);
+                      if (r.matchId !== undefined) setMatched(r.matchId);
                     })
                   }
                 >

@@ -33,7 +33,10 @@ export function Card({
   index,
   children,
   tone = "bg-surface",
+  id,
 }: {
+  /** An anchor, so other pages can link straight to this card. */
+  id?: string;
   title: string;
   index: number;
   children: ReactNode;
@@ -41,9 +44,10 @@ export function Card({
 }) {
   return (
     <section
+      id={id}
       aria-label={title}
       className={cn(
-        "relative animate-stick-on rounded-[4px] px-5 pt-6 pb-5 shadow-[0_3px_10px_rgba(46,10,20,0.12)]",
+        "relative scroll-mt-24 animate-stick-on rounded-[4px] px-5 pt-6 pb-5 shadow-[0_3px_10px_rgba(46,10,20,0.12)]",
         tone,
         index % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]",
       )}

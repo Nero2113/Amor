@@ -1,12 +1,14 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cleanSource, SOURCE_COOKIE } from "@/lib/marketing/source";
 import app from "@/content/app.json";
 import { matchCity } from "@/lib/cities/match";
 import { isCityId, type CityId } from "@/lib/cities/types";
 import { createServerClient } from "@/lib/supabase/server";
 import { advance } from "./progress";
-import { stepToFix } from "./steps";
+import { isSkippable, STEPS, stepToFix, type Step } from "./steps";
 import { validateAbout, validateCity, validatePrompts } from "./validate";
 
 export type StepState = {
@@ -22,7 +24,7 @@ const valuesOf = (form: FormData) =>
 const S = app.onboarding.steps;
 /** Versions of the documents people agree to (bump when the legal text changes). */
 const TERMS_VERSION = "2026-11-draft";
-const PRIVACY_VERSION = "2026-11-draft";
+const PRIVACY_VERSION = "2026-12-24";
 
 async function member() {
   const supabase = await createServerClient();
@@ -36,6 +38,14 @@ const fail = (what: string, code?: string): StepState => {
   return { error: "We couldn't save that just now. Try again in a moment." };
 };
 
+/** Credit the sign-up to the tagged link that brought them, if any (never blocks sign-up). */
+async function recordSource(supabase: Awaited<ReturnType<typeof createServerClient>>) {
+  const source = cleanSource((await cookies()).get(SOURCE_COOKIE)?.value);
+  if (!source) return;
+  const { error } = await supabase.rpc("record_signup_source", { src: source });
+  if (error) console.error("onboarding: sign-up source", error.code);
+}
+
 export async function acceptConsent(_prev: StepState, form: FormData): Promise<StepState> {
   if (form.getAll("agree").length !== S.consent.items.length) return { error: S.consent.error };
   const { supabase, uid } = await member();
@@ -44,8 +54,11 @@ export async function acceptConsent(_prev: StepState, form: FormData): Promise<S
     terms_version: TERMS_VERSION,
     privacy_version: PRIVACY_VERSION,
     accepted_at: new Date().toISOString(),
+    // The 4th tick: explicit consent for faith and who they're interested in (NDPA s.30).
+    sensitive_at: new Date().toISOString(),
   });
   if (error) return fail("consent", error.code);
+  await recordSource(supabase);
   redirect("/onboarding/about");
 }
 
@@ -115,6 +128,22 @@ export async function continueFromVerify(_prev: StepState): Promise<StepState> {
   if (!(await advance(supabase, uid, "verify"))) return fail("verify progress");
   redirect("/onboarding/photos");
 }
+
+/** "Skip for now" on a step that isn't part of the bare minimum (see isSkippable). Nothing is
+ *  saved for the step; the member can fill it in later from Edit profile. */
+export async function skipStep(form: FormData): Promise<void> {
+  const step = String(form.get("step") ?? "") as Step;
+  if (!(STEPS as readonly string[]).includes(step) || !isSkippable(step)) return;
+  const { supabase, uid } = await member();
+  const to = await advance(supabase, uid, step);
+  if (to) redirect(to === "done" ? "/onboarding/review" : `/onboarding/${to}`);
+}
+
+/** "Done" on Edit profile › Voice intro (recording and removing save as they happen). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
+export async function doneWithVoice(_prev: StepState): Promise<StepState> {
+  redirect("/profile/edit");
+}
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState passes the last result
 export async function continueFromVoice(_prev: StepState): Promise<StepState> {
   const { supabase, uid } = await member();
@@ -123,18 +152,22 @@ export async function continueFromVoice(_prev: StepState): Promise<StepState> {
 }
 
 export async function savePrompts(_prev: StepState, form: FormData): Promise<StepState> {
-  const items = [1, 2, 3].map((n) => ({
-    promptId: Number(form.get(`prompt${n}`)),
-    answer: String(form.get(`answer${n}`) ?? ""),
-  }));
+  // A note's prompt is a list id, or "own" with the member's question in own{n}.
+  const items = [1, 2, 3].map((n) => {
+    const answer = String(form.get(`answer${n}`) ?? "");
+    return form.get(`prompt${n}`) === "own"
+      ? { ownQuestion: String(form.get(`own${n}`) ?? ""), answer }
+      : { promptId: Number(form.get(`prompt${n}`)), answer };
+  });
   const r = validatePrompts(items);
   if (!r.ok) return { errors: r.errors, values: valuesOf(form) };
   const { supabase, uid } = await member();
   // All three answers are replaced in one database step, or nothing changes.
   const { error } = await supabase.rpc("save_prompt_answers", {
-    answers: r.value.map(({ prompt_id, answer }) => ({ prompt_id, answer })),
+    answers: r.value.map(({ position: _, ...row }) => row),
   });
   if (error) return { ...fail("prompts", error.code), values: valuesOf(form) };
+  if (form.get("next") === "profile") redirect("/profile?saved=1"); // Edit profile: no step to move on
   if (!(await advance(supabase, uid, "prompts")))
     return { ...fail("prompts progress"), values: valuesOf(form) };
   redirect("/onboarding/tastes");
@@ -154,4 +187,17 @@ export async function finishOnboarding(): Promise<StepState> {
   // If that fails, the refresh route tries again (or asks them to sign in once more).
   const refreshed = await supabase.auth.refreshSession();
   redirect(refreshed.error ? "/auth/refresh?next=%2Fdiscover" : "/discover");
+}
+
+/** Members who joined before 2026-12-22: explicit consent for sensitive data, asked once. */
+export async function giveSensitiveConsent(): Promise<{ error?: string }> {
+  const { supabase } = await member();
+  const { error } = await supabase.rpc("give_sensitive_consent", {
+    p_privacy_version: PRIVACY_VERSION,
+  });
+  if (error) {
+    console.error("consent: sensitive", error.code);
+    return { error: app.consentUpdate.failed };
+  }
+  return {};
 }

@@ -22,8 +22,8 @@ export function Moves({ initial, actions }: { initial: AdminMove[]; actions: Mov
     const r = await actions.decide(id, approve, approve ? null : reason);
     setBusy(false);
     setDeclining(null);
-    setNote(r.ok ? M.done : M.failed);
-    if (r.ok) setMoves((all) => all.filter((m) => m.id !== id));
+    setNote(r.ok ? M.done : r.gone ? M.alreadyDecided : M.failed);
+    if (r.ok || r.gone) setMoves((all) => all.filter((m) => m.id !== id));
   }
 
   return (

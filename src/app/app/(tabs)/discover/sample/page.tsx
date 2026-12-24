@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { DateNight } from "@/components/discover/DateNight";
 import { SamplePlusBar } from "./SamplePlusBar";
 import { Nudge } from "@/components/discover/Nudge";
+import { SampleFilters } from "./SampleFilters";
+import { DealbreakerNote } from "@/components/discover/DealbreakerNote";
 import { SampleDeck } from "@/components/discover/SampleDeck";
 import type { DeckCard } from "@/lib/discover/deck";
 
@@ -93,6 +95,53 @@ const SAMPLE_PICKS: DeckCard[] = [
 
 /** `?night=140` shows the date-night banner as on a Friday evening (`?night=0`: a quiet one). */
 /** `?plus=1`: an Amor Plus member's strip (Super Likes left this week, Boost). */
+/** `?matched=Tolu`: a match Tolu completed while you were away (the quiet strip). */
+async function Deck({ searchParams }: { searchParams: Promise<{ matched?: string }> }) {
+  const { matched } = await searchParams;
+  const name = matched?.replace(/[^\p{L} '-]/gu, "").slice(0, 20);
+  return (
+    <SampleDeck
+      cards={SAMPLE_CARDS}
+      picks={SAMPLE_PICKS}
+      me={{
+        url: "/samples/lagoon-wide.jpg",
+        width: 1600,
+        height: 900,
+        crop: { x: 0.5, y: 0.5, zoom: 1 },
+      }}
+      waiting={
+        name
+          ? [
+              {
+                matchId: "sample-new",
+                person: {
+                  id: "sample",
+                  name,
+                  photo: {
+                    url: "/samples/palm-tall.jpg",
+                    width: 800,
+                    height: 1400,
+                    crop: { x: 0.5, y: 0.4, zoom: 1 },
+                  },
+                },
+              },
+            ]
+          : []
+      }
+    />
+  );
+}
+
+async function Filters({ searchParams }: { searchParams: Promise<{ plus?: string }> }) {
+  const { plus } = await searchParams;
+  return <SampleFilters plus={plus === "1"} />;
+}
+
+async function Lowered({ searchParams }: { searchParams: Promise<{ lowered?: string }> }) {
+  const { lowered } = await searchParams;
+  return <DealbreakerNote count={Number(lowered ?? 0) || 0} />;
+}
+
 async function Plus({ searchParams }: { searchParams: Promise<{ plus?: string }> }) {
   const { plus } = await searchParams;
   if (plus !== "1") return null;
@@ -146,7 +195,12 @@ export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/di
   if (process.env.NODE_ENV === "production" && process.env.SHOW_DESIGN !== "1") notFound();
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch overflow-x-clip lg:self-center">
-      <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-heading-l text-ink lg:text-display-l">Discover</h1>
+        <Suspense>
+          <Filters searchParams={searchParams} />
+        </Suspense>
+      </div>
       <Suspense>
         <Body searchParams={searchParams}>
           <Suspense>
@@ -156,16 +210,12 @@ export default function DiscoverPreviewPage({ searchParams }: PageProps<"/app/di
             <Plus searchParams={searchParams} />
           </Suspense>
           <Nudge values type />
-          <SampleDeck
-            cards={SAMPLE_CARDS}
-            picks={SAMPLE_PICKS}
-            me={{
-              url: "/samples/lagoon-wide.jpg",
-              width: 1600,
-              height: 900,
-              crop: { x: 0.5, y: 0.5, zoom: 1 },
-            }}
-          />
+          <Suspense>
+            <Lowered searchParams={searchParams} />
+          </Suspense>
+          <Suspense>
+            <Deck searchParams={searchParams} />
+          </Suspense>
         </Body>
       </Suspense>
     </div>
