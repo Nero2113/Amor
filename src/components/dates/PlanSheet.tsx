@@ -8,11 +8,10 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { DateActions, DatePlan, DateTime, Spot } from "@/lib/dates/types";
 import { SpotList } from "./SpotList";
-import { SpotMap, type MapArea } from "./SpotMap";
 import { TimesPicker } from "./TimesPicker";
 
 const D = app.dates;
-type Tab = "spots" | "map" | "times";
+type Tab = "spots" | "times";
 
 /** Plan a date: choose a spot (suggested, or search), offer up to 3 times, send. */
 export function PlanSheet({
@@ -23,7 +22,6 @@ export function PlanSheet({
   now,
   actions,
   daytimeFirst,
-  areas = [],
   onSent,
 }: {
   open: boolean;
@@ -33,8 +31,6 @@ export function PlanSheet({
   now: string;
   actions: DateActions;
   daytimeFirst?: boolean;
-  /** Both people's neighbourhoods (already shown on their cards), shaded on the map. */
-  areas?: MapArea[];
   onSent: (plan: DatePlan | null) => void;
 }) {
   const [tab, setTab] = useState<Tab>("spots");
@@ -95,7 +91,6 @@ export function PlanSheet({
   };
   const tabs: { id: Tab; label: string }[] = [
     { id: "spots", label: D.tabs.spots },
-    { id: "map", label: D.tabs.map },
     { id: "times", label: D.tabs.times },
   ];
 
@@ -178,10 +173,8 @@ export function PlanSheet({
                   {D.more}
                 </Button>
               )}
+              <p className="text-body-s text-ink-muted">{D.placesCredit}</p>
             </div>
-          )}
-          {tab === "map" && (
-            <SpotMap spots={spots} areas={areas} chosen={spot?.id ?? null} onChoose={choose} />
           )}
           {tab === "times" && (
             <TimesPicker

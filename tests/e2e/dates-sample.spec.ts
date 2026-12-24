@@ -112,33 +112,6 @@ test("picking a time sets the date: directions and Tell a friend (preview)", asy
   expect(calls).toEqual([]);
 });
 
-test("the map shows date spots only, and your neighbourhoods (preview)", async ({
-  page,
-}, testInfo) => {
-  await page.goto(`${APP}/chats/sample-plan`);
-  const sheet = page.getByRole("dialog", { name: T.sheetTitle.replace("{name}", "Chioma") });
-  await expect(async () => {
-    await page.getByRole("button", { name: T.planButton }).click();
-    await expect(sheet).toBeVisible({ timeout: 1000 });
-  }).toPass();
-  await expect(sheet.getByTestId("spot")).toHaveCount(8);
-  await sheet.getByRole("tab", { name: T.tabs.map }).click();
-  const pins = sheet.getByTestId("spot-pin");
-  await expect(pins).toHaveCount(8);
-  await expect(sheet.getByTestId("area-label")).toHaveText(["Yaba", "Lekki Phase 1"]);
-  // Only spots carry a position: never a person.
-  expect(await page.locator("[data-lat]").count()).toBe(8);
-  await expect(sheet.getByText(/OpenStreetMap/)).toBeVisible();
-  await page.screenshot({ path: `screenshots/spot-map-${testInfo.project.name}.png` });
-  // Tapping a pin picks that spot and moves on to the times (step by step).
-  await pins.first().click();
-  await expect(sheet.getByRole("tab", { name: new RegExp(T.tabs.times) })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await expect(sheet.getByTestId("plan-summary")).not.toContainText(T.summary.noSpot);
-});
-
 test("Home safe? after the date: Yes, or I need help with emergency numbers (preview)", async ({
   page,
 }, testInfo) => {

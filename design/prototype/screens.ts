@@ -228,19 +228,6 @@ export const SCREENS: Screen[] = [
     prepare: (page) => openSheet(page, app.dates.planButton),
   },
   {
-    id: "plan-map",
-    name: "Plan a date: the map",
-    group: "Dates",
-    who: "member",
-    url: "/chats/sample-plan",
-    anim: 1500,
-    prepare: async (page) => {
-      await openSheet(page, app.dates.planButton);
-      await page.getByRole("tab", { name: app.dates.tabs.map }).click();
-      await page.getByTestId("spot-pin").first().click();
-    },
-  },
-  {
     id: "plan-times",
     name: "Plan a date: up to 3 times",
     group: "Dates",

@@ -709,6 +709,9 @@
     "pauseNote": "Pause voice note",
     "noMic": "We couldn't use your microphone. Check it's allowed for Amor in your browser settings.",
     "voiceFailed": "That voice note didn't send. Try again.",
+    "suggestions": {
+      "hide": "Hide suggestions"
+    },
     "openers": {
       "title": "Not sure what to say? Try one of these:",
       "answer": "You said \"{answer}\" for \"{prompt}\" Tell me more!",
@@ -1261,7 +1264,6 @@
     "sheetTitle": "Plan a date with {name}",
     "tabs": {
       "spots": "Spots",
-      "map": "Map",
       "times": "Times"
     },
     "spotsHint": "Spots that suit you both: a fair trip for each of you, and things you both love.",
@@ -1342,7 +1344,7 @@
       "report": "Report or block {name}",
       "thanks": "Glad you're home."
     },
-    "mapCredit": "Map © OpenMapTiles · © OpenStreetMap contributors · Places: Overture Maps Foundation",
+    "placesCredit": "Places: Overture Maps Foundation",
     "flagged": "Thanks. We'll check it.",
     "flagNote": "What's wrong? (optional)",
     "flagSend": "Send",

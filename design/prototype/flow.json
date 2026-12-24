@@ -442,7 +442,6 @@
   ],
   "plan-spots": [
     ["^Close$", "chat"],
-    ["^Map$", "plan-map"],
     ["^Times$", "plan-times"],
     [
       "Look it up",
@@ -476,28 +475,9 @@
       }
     ]
   ],
-  "plan-map": [
-    ["^Close$", "chat"],
-    ["^Spots$", "plan-spots"],
-    ["^Times$", "plan-times"],
-    [
-      "Send to",
-      {
-        "go": "date-sent",
-        "toast": "Sent! Chioma picks a time."
-      }
-    ],
-    [
-      ".",
-      {
-        "toast": "Each pin is a spot's doodle. Tap one to choose it. Your neighbourhoods are the shaded circles; never anyone's location."
-      }
-    ]
-  ],
   "plan-times": [
     ["^Close$", "chat"],
     ["^Spots$", "plan-spots"],
-    ["^Map$", "plan-map"],
     [
       "Send to",
       {

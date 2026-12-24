@@ -32,6 +32,7 @@ import { Composer } from "./Composer";
 import { DateNote, MessageBubble } from "./MessageBubble";
 import { MessageMenu } from "./MessageMenu";
 import { Openers } from "./Openers";
+import { useHiddenSuggestions } from "./useHiddenSuggestions";
 import { NightCard } from "./NightCard";
 import { QuietCard } from "./QuietCard";
 import { DateBar } from "@/components/dates/DateBar";
@@ -50,7 +51,6 @@ import {
 } from "@/lib/dates/actions";
 import { isDateNight, nightTheme } from "@/lib/dates/night";
 import type { DateActions, DatePlan } from "@/lib/dates/types";
-import type { MapArea } from "@/components/dates/SpotMap";
 import { useLiveMessages } from "./useLiveMessages";
 import { VoiceNote } from "./VoiceNote";
 import { VoiceNoteRecorder } from "./VoiceNoteRecorder";
@@ -101,7 +101,6 @@ export function ChatThread({
   plan: initialPlan = null,
   dateActions = DATES,
   daytimeFirst,
-  areas,
   apart = false,
   openPlan = false,
   initialExtras,
@@ -131,8 +130,6 @@ export function ChatThread({
   dateActions?: DateActions;
   /** Either person can't stand late nights: daytime times first. */
   daytimeFirst?: boolean;
-  /** Both people's neighbourhoods, for the plan sheet's map. */
-  areas?: MapArea[];
   /** The two live in different cities: no Plan a Date, a short note instead. */
   apart?: boolean;
   /** Opened from the Dates tab's "Plan a date with…": the plan sheet starts open. */
@@ -154,6 +151,7 @@ export function ChatThread({
   );
   const [error, setError] = useState<string>();
   const [draft, setDraft] = useState(initialDraft);
+  const [suggestionsHidden, hideSuggestions] = useHiddenSuggestions(matchId);
   const [recording, setRecording] = useState(false);
   const [replyTo, setReplyToMessage] = useState<ChatMessage | null>(null);
   const [replyPrompt, setReplyPromptState] = useState<PromptQuote | null>(null);
@@ -497,7 +495,6 @@ export function ChatThread({
             now={now}
             actions={dateActions}
             daytimeFirst={daytimeFirst}
-            areas={areas}
             onSent={(p) => {
               setPlanning(false);
               setPlan(p);
@@ -582,7 +579,22 @@ export function ChatThread({
             onExtend={actions.extend ? () => actions.extend!(matchId) : undefined}
           />
         )}
-        {messages.length === 0 && !person.deleted && prompts.length > 0 && (
+        {messages.length === 0 &&
+          !person.deleted &&
+          !suggestionsHidden &&
+          (prompts.length > 0 || ideas.length > 0) && (
+            <div className="flex justify-end px-4 lg:px-16">
+              <button
+                type="button"
+                onClick={hideSuggestions}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-label-m text-ink-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <span aria-hidden="true">✕</span>
+                {app.chats.suggestions.hide}
+              </button>
+            </div>
+          )}
+        {messages.length === 0 && !person.deleted && !suggestionsHidden && prompts.length > 0 && (
           <div className="flex flex-col gap-2 px-4 pb-3 lg:px-16">
             <p className="text-label-s text-ink-muted">
               {app.chats.prompts.start.replace("{name}", name)}
@@ -596,7 +608,9 @@ export function ChatThread({
             </div>
           </div>
         )}
-        {messages.length === 0 && !person.deleted && <Openers ideas={ideas} onPick={setDraft} />}
+        {messages.length === 0 && !person.deleted && !suggestionsHidden && (
+          <Openers ideas={ideas} onPick={setDraft} />
+        )}
         {now &&
           !night &&
           !person.deleted &&

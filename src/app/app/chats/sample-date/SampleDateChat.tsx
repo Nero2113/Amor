@@ -55,10 +55,6 @@ export function SampleDateChat({ now }: { now: string }) {
         now={now}
         plan={plan}
         dateActions={dates}
-        areas={[
-          { name: "Yaba", lat: 6.509, lng: 3.371 },
-          { name: "Lekki Phase 1", lat: 6.447, lng: 3.474 },
-        ]}
       />
     </div>
   );

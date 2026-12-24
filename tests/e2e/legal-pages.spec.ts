@@ -38,13 +38,15 @@ test("the privacy policy matches what the app does", async ({ page }) => {
   for (const fact of [
     "email address",
     "Paystack",
-    "OpenFreeMap",
+    "Brevo",
     "push",
     "copy of the last 30 messages",
     "Download my data",
   ])
     await expect(body).toContainText(fact);
   await expect(body).not.toContainText("phone number;");
+  // Plan a Date has no map any more, so no map-tile service sees anyone's IP address.
+  await expect(body).not.toContainText("OpenFreeMap");
 });
 
 test("terms and the refund policy describe the refunds Amor actually gives", async ({ page }) => {
