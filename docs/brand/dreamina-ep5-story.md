@@ -69,3 +69,25 @@ Dusk, Interior, Jide's Studio
 Jide (smug, confident, like sharing a secret): I fix the outfit. Amor finds the date.
 
 △ Hold on Jide and the phone for one second.
+
+---
+
+# Google Gemini / Veo 3.1 version (Flow › Ingredients to video: jide.jpg, chuka.jpg, yinka.jpg · 9:16 · 8 s · audio on)
+
+Two 8-second generations with timed shots; put them back to back in CapCut.
+
+```
+GENERATION 1
+A 3D-animated comedy skit with a polished Sims-style machinima look, like a high-end life-simulation game cutscene; never live action. Keep each character's face, hair and outfit exactly as in their reference image, and never swap or blend clothing between them. Jide (burgundy locs, tiny silver sunglasses, pearl necklace, red-yellow-navy patchwork suit, yellow tape measure round his neck) always stands on the left. Chuka (short twists, silver rectangular glasses, sand T-shirt, black utility vest, black cargo shorts, white socks with black slides, laptop under his arm) stands in the middle. Yinka (sleek waist-length black high ponytail with rhinestone clips, baby-blue cropped tee, grey cargo mini skirt, chrome nails, phone in hand) sits on a stool on the right. Setting: Jide's small fashion studio in Lagos at dusk, mannequins, fabric rolls, a tall mirror, warm lamps. They talk like real young friends teasing each other: relaxed, quick, natural, plain English with a light Nigerian accent, not like a voice-over. Jide's voice is sharp and theatrical; Yinka's is bubbly and sassy.
+[00:00-00:03] Wide shot: Chuka stands proudly in the middle; Jide stares at his feet in horror and says slowly: "Socks and slides? For an Amor date?"
+[00:03-00:05] Medium shot on Yinka filming on her phone, laughing, sing-song: "I'm posting this."
+[00:05-00:08] Medium shot: Jide spins round, points his tape measure at Yinka and says, deadpan: "Don't you have nails to do?"
+Audio: their voices and soft room tone only; no music. No subtitles or on-screen text.
+
+GENERATION 2
+A 3D-animated comedy skit with a polished Sims-style machinima look, like a high-end life-simulation game cutscene; never live action. Keep each character's face, hair and outfit exactly as in their reference image, and never swap or blend clothing between them. Jide (burgundy locs, tiny silver sunglasses, pearl necklace, red-yellow-navy patchwork suit, yellow tape measure round his neck) always stands on the left. Chuka now wears his NEW look: a sharp emerald-green tailored short-sleeve shirt, slim black trousers, black loafers, same short twists and silver glasses, no laptop; he never wears patchwork. Yinka (sleek waist-length black high ponytail with rhinestone clips, baby-blue cropped tee, grey cargo mini skirt, chrome nails, phone in hand) sits on a stool on the right. Same Lagos fashion studio at dusk. They talk like real young friends: relaxed, natural, plain English with a light Nigerian accent, not like a voice-over. Chuka's voice is nerdy and earnest; Yinka's is bubbly and sassy; Jide's is sharp and theatrical.
+[00:00-00:02] Medium shot at the mirror: Chuka turns round in his emerald shirt, amazed, and says quietly: "Is this... me?"
+[00:02-00:04] Close-up on Yinka slowly lowering her phone, impressed despite herself, half-laughing: "Okay... I hate that he looks good."
+[00:04-00:08] Close-up on Jide facing the camera, chin up, holding a phone up close to the lens with a solid bright green screen; he says, smug and confident: "I fix the outfit. Amor finds the date." Hold on him for a second.
+Audio: their voices and soft room tone only; no music. No subtitles or on-screen text.
+```
