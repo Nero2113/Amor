@@ -282,3 +282,10 @@ hours" countdown billboard (`poster-extend`), Super Like envelope (`poster-super
 
 **Model templates:** clips filmstrip (`poster-clips`), Rewind VHS (`poster-rewind`), "Off for exams" pause
 (`poster-pause`), "Someone already likes you" (`poster-likesyou`).
+
+## Organiser posters (made 24 Dec 2026)
+
+`docs/brand/posters-organisers/`: aimed at event organisers, QR codes open the organiser application in the app
+(`/organise`). Type-only: "Now booking your event" (`poster-org-booking`), the door check-in code
+(`poster-org-door`), the application form (`poster-org-apply`). Model templates: DJ / organiser on stage
+(`poster-org-stage`), "They met at your event" (`poster-org-metat`). No audience numbers or price claims.
