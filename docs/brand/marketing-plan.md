@@ -289,3 +289,8 @@ hours" countdown billboard (`poster-extend`), Super Like envelope (`poster-super
 (`/organise`). Type-only: "Now booking your event" (`poster-org-booking`), the door check-in code
 (`poster-org-door`), the application form (`poster-org-apply`). Model templates: DJ / organiser on stage
 (`poster-org-stage`), "They met at your event" (`poster-org-metat`). No audience numbers or price claims.
+
+## Animated trailer (made 27 Dec 2026)
+
+`docs/brand/trailer/amor-trailer.mp4`: a 70 s vertical trailer of every feature, in the style of David's
+animated videos. Silent version for adding a trending sound. End-card QR tag: `trailer`.

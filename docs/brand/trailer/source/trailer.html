@@ -1,0 +1,473 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Nunito:wght@700;800;900&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#120408}
+:root{--wine:#6B1D2F;--deep:#2E0A14;--ink:#1A0609;--coral:#FF6B4A;--peach:#FFEDE4;--gold:#FFB547;--cream:#FBF6EC;--pink:#FFD9CC}
+#stage{position:absolute;inset:0;overflow:hidden;font-family:Nunito,sans-serif;color:var(--peach)}
+.scene{position:absolute;inset:0;display:none;overflow:hidden}
+.abs{position:absolute}
+.mono{font-family:'Space Mono',monospace}
+.hand{font-family:Caveat,cursive}
+.anton{font-family:Anton,sans-serif}
+/* film grain + vignette on top of everything */
+#grain{position:absolute;inset:-50%;z-index:90;pointer-events:none;opacity:.13;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#vig{position:absolute;inset:0;z-index:89;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
+#hud{position:absolute;left:44px;top:44px;z-index:80;font:400 22px 'Space Mono';color:rgba(255,237,228,.55);letter-spacing:.02em}
+#hudR{position:absolute;right:44px;top:44px;z-index:80;font:400 22px 'Space Mono';color:rgba(255,237,228,.55)}
+/* glitch overlay */
+#glitch{position:absolute;inset:0;z-index:85;pointer-events:none;display:none}
+#glitch i{position:absolute;left:0;right:0;display:block}
+#hex{position:absolute;inset:0;z-index:86;display:none;padding:180px 60px;font:400 30px/1.7 'Space Mono';color:rgba(120,210,255,.55);word-break:break-all;background:#07070b}
+/* timeline (chapters) */
+#tl{position:absolute;left:0;right:0;bottom:0;height:190px;z-index:70;display:none;background:linear-gradient(180deg,transparent,rgba(18,4,8,.92) 40%)}
+#tl .bar{position:absolute;left:44px;right:44px;bottom:70px;height:6px;background:rgba(255,237,228,.18);border-radius:3px}
+#tl .fill{position:absolute;left:0;top:0;bottom:0;background:var(--coral);border-radius:3px}
+#tl .dot{position:absolute;top:-9px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 6px rgba(255,107,74,.25)}
+#tl .labels{position:absolute;left:44px;right:44px;bottom:100px;display:flex;justify-content:space-between;font:700 19px 'Space Mono';color:rgba(255,237,228,.38);text-transform:uppercase;letter-spacing:.04em}
+#tl .labels span.on{color:var(--peach)}
+#tl .ticks{position:absolute;left:44px;right:44px;bottom:64px;height:18px}
+#tl .ticks i{position:absolute;top:0;width:3px;height:18px;background:rgba(255,237,228,.35)}
+#chap{position:absolute;left:52px;bottom:200px;z-index:71;font:700 150px/1 Caveat;color:var(--peach);text-shadow:0 6px 24px rgba(0,0,0,.45);display:none;white-space:nowrap}
+#chapN{position:absolute;left:58px;bottom:360px;z-index:71;font:700 24px 'Space Mono';color:var(--gold);display:none;letter-spacing:.1em}
+/* shared bits */
+.cursor{display:inline-block;width:.08em;height:.95em;background:currentColor;vertical-align:-.1em;margin-left:.06em}
+.pol{position:absolute;background:#fff;padding:22px 22px 90px;box-shadow:0 26px 60px rgba(0,0,0,.45)}
+.pol img{display:block;width:100%;height:100%;object-fit:cover}
+.pol .cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:700 52px Caveat;color:#2E0A14}
+.sticker{filter:drop-shadow(0 0 0 #fff) drop-shadow(10px 0 0 #fff) drop-shadow(-10px 0 0 #fff) drop-shadow(0 10px 0 #fff) drop-shadow(0 -10px 0 #fff) drop-shadow(14px 0 0 var(--coral)) drop-shadow(0 14px 0 var(--coral))}
+.tape{position:absolute;width:190px;height:56px;background:rgba(255,181,71,.8)}
+.bub{position:absolute;max-width:720px;padding:26px 34px;border-radius:40px;font:800 46px/1.2 Nunito;color:#2E0A14;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.bub.l{left:70px;background:#fff;border-bottom-left-radius:10px}
+.bub.r{right:70px;background:var(--coral);border-bottom-right-radius:10px}
+.note{position:absolute;background:#FFE7B8;color:#2E0A14;padding:40px 46px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--coral);color:#2E0A14;font:900 44px Nunito;padding:26px 46px;border-radius:8px;position:relative}
+.btn::before{content:"";position:absolute;left:28px;top:-16px;width:110px;height:32px;background:rgba(255,181,71,.85);transform:rotate(-4deg)}
+#arrow{position:absolute;z-index:84;width:62px;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+</style>
+</head>
+<body>
+<div id="stage">
+
+ <!-- S0: typing -->
+ <div class="scene" id="s0" style="background:#0b0306">
+  <div class="abs anton" id="s0t" style="left:80px;right:80px;top:700px;font-size:120px;line-height:1.02;text-transform:uppercase;color:var(--peach)"></div>
+ </div>
+
+ <!-- S1: chat pile + error -->
+ <div class="scene" id="s1" style="background:#140609">
+  <div class="abs mono" id="s1c" style="left:70px;top:150px;font-size:30px;color:var(--gold)"></div>
+  <div id="s1pile"></div>
+  <div class="abs" id="s1err" style="left:90px;right:90px;top:690px;background:#1f0b10;border:2px solid rgba(255,237,228,.15);border-radius:26px;padding:56px 56px 50px;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+   <div class="anton" style="font-size:110px;line-height:.98;text-transform:uppercase;color:var(--peach)">Can't find<br>a date.</div>
+   <div id="s1miss" style="font:900 54px Nunito;color:var(--coral);margin-top:18px">1 thing missing.</div>
+   <div style="margin-top:40px;display:flex;gap:20px"><span id="s1try" class="btn" style="font-size:38px;padding:20px 38px">Try again</span></div>
+  </div>
+ </div>
+
+ <!-- S2: face strips -->
+ <div class="scene" id="s2" style="background:#0b0306"><div id="strips"></div>
+  <div class="abs anton" id="s2t" style="left:0;right:0;top:820px;text-align:center;font-size:150px;line-height:.95;text-transform:uppercase;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.8)">Real people.<br><span style="color:var(--coral)">Real dates.</span></div>
+ </div>
+
+ <!-- S3: logo -->
+ <div class="scene" id="s3" style="background:var(--wine)">
+  <div class="abs" id="s3logo" style="left:0;right:0;top:760px;display:flex;justify-content:center;align-items:center;gap:30px">
+   <svg id="s3pin" viewBox="0 0 74 100" style="height:250px"><path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/><path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#6B1D2F"/></svg>
+   <span id="s3word" style="font:900 230px/1 Nunito;letter-spacing:-.04em;color:var(--gold)"></span>
+  </div>
+  <div class="abs" id="s3tag" style="left:0;right:0;top:1100px;text-align:center;font:800 56px Nunito;color:var(--peach)">Real people. Real dates. In Lagos.</div>
+ </div>
+
+ <!-- C1: Discover -->
+ <div class="scene" id="c1" style="background:radial-gradient(circle at 50% 35%,#4a1422,#140609 70%)">
+  <div class="pol" id="c1a" style="left:190px;top:330px;width:700px;height:860px"><img src="img/kemi.jpg"><div class="cap">Kemi, 26 · Surulere</div></div>
+  <div class="pol" id="c1b" style="left:190px;top:330px;width:700px;height:860px"><img src="img/seun.jpg"><div class="cap">Seun, 27 · Yaba</div><div class="abs" id="c1pass" style="right:40px;top:60px;border:10px solid var(--coral);color:var(--coral);font:400 110px Anton;padding:0 24px;transform:rotate(12deg)">PASS</div></div>
+  <div class="pol" id="c1c" style="left:190px;top:330px;width:700px;height:860px"><img src="img/dez.jpg"><div class="cap">Dez, 23 · Lekki</div>
+   <div class="abs anton" id="c1like" style="left:40px;top:60px;border:10px solid #2bb673;color:#2bb673;font-size:110px;padding:0 24px;transform:rotate(-14deg)">LIKE</div></div>
+  <div class="abs mono" id="c1tp" style="left:240px;top:250px;font-size:28px;background:var(--gold);color:#2E0A14;padding:8px 18px;font-weight:700">★ TOP PICKS FOR YOU</div>
+ </div>
+
+ <!-- C2: Voice -->
+ <div class="scene" id="c2" style="background:#140609">
+  <div class="abs" style="left:300px;top:200px;width:480px;height:480px;border-radius:50%;overflow:hidden" id="c2face"><img src="img/seun.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+  <div class="abs" id="c2wave" style="left:90px;right:90px;top:740px;height:260px;display:flex;align-items:center;gap:10px"></div>
+  <div class="abs" style="left:90px;top:1030px;display:flex;align-items:center;gap:26px" id="c2play">
+   <div style="width:110px;height:110px;border-radius:50%;background:var(--coral);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-left:40px solid #2E0A14;border-top:26px solid transparent;border-bottom:26px solid transparent;margin-left:10px"></div></div>
+   <div class="mono" id="c2time" style="font-size:40px;color:var(--peach)">0:04 / 0:30</div>
+  </div>
+  <div class="abs anton" id="c2q" style="left:80px;right:80px;top:1190px;font-size:96px;line-height:1;text-transform:uppercase;color:var(--peach)">Hear them<br><span style="color:var(--coral)">before you meet them.</span></div>
+ </div>
+
+ <!-- C3: Prompts -->
+ <div class="scene" id="c3" style="background:#140609">
+  <div class="note" id="c3n1" style="left:90px;right:90px;top:330px;transform:rotate(-2deg)">
+   <div style="font:800 44px Nunito;color:#7A4A42" id="c3q1"></div>
+   <div style="font:900 72px/1.1 Nunito;margin-top:20px" id="c3a1"></div>
+   <div class="tape" style="top:-26px;left:60px;transform:rotate(-5deg)"></div>
+  </div>
+  <div class="note" id="c3n2" style="left:120px;right:70px;top:860px;transform:rotate(2deg);background:var(--pink)">
+   <div style="font:800 44px Nunito;color:#7A4A42" id="c3q2"></div>
+   <div style="font:900 72px/1.1 Nunito;margin-top:20px" id="c3a2"></div>
+   <div class="tape" style="top:-26px;right:70px;transform:rotate(6deg);background:rgba(255,107,74,.75)"></div>
+  </div>
+  <div class="abs mono" id="c3cap" style="left:90px;top:1360px;font-size:30px;color:rgba(255,237,228,.6)">// reply to a prompt, not a "hey"</div>
+ </div>
+
+ <!-- C4: Match + clock -->
+ <div class="scene" id="c4" style="background:radial-gradient(circle at 50% 40%,#7a2236,#1a070b 70%)">
+  <div class="pol" id="c4a" style="left:80px;top:330px;width:470px;height:600px;padding:18px 18px 70px"><img src="img/dez.jpg"></div>
+  <div class="pol" id="c4b" style="left:530px;top:380px;width:470px;height:600px;padding:18px 18px 70px"><img src="img/tobi.jpg"></div>
+  <div class="abs hand" id="c4m" style="left:0;right:0;top:960px;text-align:center;font-size:170px;color:var(--gold);text-shadow:0 8px 30px rgba(0,0,0,.5)">It's a match!</div>
+  <div class="abs" id="c4clock" style="left:0;right:0;top:1150px;text-align:center">
+   <div class="mono" style="font-size:32px;color:rgba(255,237,228,.7)">⏳ TIME LEFT TO SAY HELLO</div>
+   <div class="anton" id="c4t" style="font-size:190px;line-height:1.05;color:var(--peach);font-variant-numeric:tabular-nums">72:00:00</div>
+   <div style="font:800 44px Nunito;color:var(--coral)" id="c4s">Say hello before it fades.</div>
+  </div>
+ </div>
+
+ <!-- C5: Chat -->
+ <div class="scene" id="c5" style="background:#1a080d">
+  <div class="abs" style="left:0;right:0;top:120px;height:150px;display:flex;align-items:center;gap:26px;padding:0 60px;border-bottom:2px dashed rgba(255,237,228,.15)">
+   <div style="width:100px;height:100px;background:#fff;padding:6px"><img src="img/dez.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+   <div style="font:900 56px Nunito">Dez</div><div class="mono" style="margin-left:auto;font-size:24px;color:var(--gold)">online</div>
+  </div>
+  <div class="bub r" id="c5b1" style="top:400px">Your prompt said suya in Yaba 👀</div>
+  <div class="bub l" id="c5b2" style="top:560px">Best suya in Lagos. You've been?</div>
+  <div class="bub r" id="c5b3" style="top:720px;display:flex;align-items:center;gap:20px">▶ <span id="c5wave" style="display:flex;gap:6px;align-items:center;height:60px"></span> 0:12</div>
+  <div class="bub l" id="c5b4" style="top:880px">Okay that voice 😅 Saturday?</div>
+  <div class="bub r" id="c5b5" style="top:1040px">Saturday ✓✓</div>
+  <div class="bub l" id="c5dots" style="top:1200px;font-size:60px;letter-spacing:8px;padding:10px 34px">•••</div>
+ </div>
+
+ <!-- C6: Plan a date -->
+ <div class="scene" id="c6" style="background:#1a080d">
+  <div class="abs" style="left:60px;right:60px;top:160px">
+   <div style="font:900 72px Nunito">Plan a date with Dez</div>
+   <div style="display:flex;gap:18px;margin-top:28px">
+    <span id="c6t1" style="font:800 40px Nunito;padding:16px 34px;border-radius:999px;background:var(--pink);color:#2E0A14">1 Spots</span>
+    <span id="c6t2" style="font:800 40px Nunito;padding:16px 34px;border-radius:999px;background:#2a1016;color:var(--peach)">2 Times</span>
+   </div>
+  </div>
+  <div id="c6spots">
+   <div class="abs c6s" style="left:60px;right:60px;top:470px;background:#2a1016;border-radius:22px;padding:34px;display:flex;gap:30px">
+    <div style="width:150px;height:150px;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:80px;transform:rotate(-3deg)">🍢</div>
+    <div><div style="font:800 50px Nunito">Suya Spot</div><div style="font:700 34px Nunito;color:rgba(255,237,228,.6)">Street food · Yaba</div>
+     <div style="display:inline-block;margin-top:12px;background:var(--gold);color:#2E0A14;font:800 32px Nunito;padding:6px 18px;border-radius:999px">You both love suya</div></div>
+   </div>
+   <div class="abs c6s" style="left:60px;right:60px;top:760px;background:#2a1016;border-radius:22px;padding:34px;display:flex;gap:30px">
+    <div style="width:150px;height:150px;background:#FFE7B8;display:flex;align-items:center;justify-content:center;font-size:80px;transform:rotate(3deg)">🎷</div>
+    <div><div style="font:800 50px Nunito">Jazz Lounge</div><div style="font:700 34px Nunito;color:rgba(255,237,228,.6)">Live music · Surulere</div>
+     <div style="display:inline-block;margin-top:12px;background:var(--gold);color:#2E0A14;font:800 32px Nunito;padding:6px 18px;border-radius:999px">Fair trip for both</div></div>
+   </div>
+  </div>
+  <div id="c6times" class="abs" style="left:60px;right:60px;top:470px">
+   <div style="font:800 44px Nunito;color:rgba(255,237,228,.7)">Offer up to 3 times</div>
+   <div style="display:flex;gap:18px;margin-top:26px;flex-wrap:wrap" id="c6chips">
+    <span class="c6c">Fri 7pm</span><span class="c6c">Sat 6pm</span><span class="c6c">Sun 4pm</span>
+   </div>
+  </div>
+  <div class="abs" id="c6send" style="left:60px;right:60px;top:1230px;text-align:right"><span class="btn">Send to Dez</span></div>
+  <div class="abs" id="c6dim" style="inset:0;background:rgba(10,2,5,.72)"></div>
+  <div class="note abs" id="c6card" style="left:110px;right:110px;top:640px;transform:rotate(-2deg);text-align:center;padding:50px">
+   <div class="mono" style="font-size:28px;letter-spacing:.1em;color:#7A4A42">DATE SET ✓</div>
+   <div style="font:900 80px/1.1 Nunito;margin-top:14px">Saturday, 6pm</div>
+   <div style="font:800 48px Nunito;color:#6B1D2F">Suya Spot, Yaba</div>
+   <div class="tape" style="top:-26px;left:50%;margin-left:-95px"></div>
+  </div>
+ </div>
+
+ <!-- C7: Safety -->
+ <div class="scene" id="c7" style="background:#123a7a">
+  <div class="abs" id="c7card" style="left:90px;right:90px;top:280px;background:#FBF6EC;color:#2E0A14;display:grid;grid-template-columns:1.2fr 1fr;transform:rotate(2deg);box-shadow:0 26px 50px rgba(0,0,30,.45)">
+   <div style="padding:40px;border-right:3px solid #2E0A14;font:700 54px/1.25 Caveat" id="c7msg"></div>
+   <div style="padding:36px;display:flex;flex-direction:column;gap:24px">
+    <div style="align-self:flex-end;width:120px;height:140px;border:5px dotted var(--coral);display:flex;align-items:center;justify-content:center;font:900 26px/1 Nunito;color:var(--coral);text-align:center">AMOR<br>♥</div>
+    <div class="mono" style="font-size:20px;color:#7A4A42">TELL A FRIEND</div>
+    <div style="border-bottom:3px solid #2E0A14;font:700 44px Caveat">To: Bisi</div>
+   </div>
+  </div>
+  <div class="note" id="c7home" style="left:130px;right:130px;top:1000px;transform:rotate(-1.5deg)">
+   <div style="font:900 56px Nunito">🏠 Home safe after your date with Dez?</div>
+   <div style="margin-top:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap"><span class="btn" id="c7yes" style="font-size:40px;white-space:nowrap">Yes, I'm home</span><span id="c7ok" style="font:900 40px Nunito;color:#16794C;white-space:nowrap">✓ Glad you're home.</span></div>
+  </div>
+ </div>
+
+ <!-- C8: What's on -->
+ <div class="scene" id="c8" style="background:#F6E3C8;color:#2E0A14">
+  <div class="abs anton" style="left:0;right:0;top:170px;text-align:center;font-size:200px;line-height:.9;color:#D63A1F;text-transform:uppercase" id="c8h">What's on</div>
+  <div id="c8cards"></div>
+  <div class="abs" id="c8code" style="left:120px;right:120px;top:1150px;background:#FBF6EC;padding:34px;text-align:center;transform:rotate(-2deg);box-shadow:0 14px 30px rgba(46,10,20,.25)">
+   <div class="mono" style="font-size:26px;letter-spacing:.14em">CHECK IN ON AMOR</div>
+   <div class="anton" id="c8c" style="font-size:150px;color:var(--wine);letter-spacing:.06em">AMR 4821</div>
+  </div>
+ </div>
+
+ <!-- C9: Plus -->
+ <div class="scene" id="c9" style="background:radial-gradient(circle at 50% 30%,#4a1422,#120408 70%)">
+  <div class="abs" style="left:0;right:0;top:250px;display:flex;justify-content:center" id="c9pin">
+   <svg viewBox="0 0 74 100" style="height:360px;overflow:visible"><path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/><path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#FFD66B"/><g stroke="#E8A23A" stroke-width="4" stroke-linecap="round" fill="none" id="c9sp"><path d="M66 6v14M59 13h14"/><path d="M8 4v8M4 8h8"/></g></svg>
+  </div>
+  <div class="abs" style="left:0;right:0;top:680px;text-align:center;font:900 110px Nunito;letter-spacing:-.03em;color:var(--gold)" id="c9t">Amor Plus</div>
+  <div class="abs" id="c9list" style="left:150px;right:120px;top:880px;font:800 56px/1.9 Nunito"></div>
+ </div>
+
+ <!-- F: finale -->
+ <div class="scene" id="f1" style="background:#140609">
+  <div class="abs mono" id="f1c" style="left:70px;top:150px;font-size:30px;color:var(--gold)"></div>
+  <div class="abs" style="left:90px;right:90px;top:690px;background:#1f0b10;border:2px solid rgba(255,237,228,.15);border-radius:26px;padding:56px 56px 50px">
+   <div class="anton" id="f1h" style="font-size:110px;line-height:.98;text-transform:uppercase;color:var(--peach)">Can't find<br>a date.</div>
+   <div id="f1miss" style="font:900 54px Nunito;color:var(--coral);margin-top:18px">1 thing missing.</div>
+  </div>
+ </div>
+
+ <!-- E: end card -->
+ <div class="scene" id="e1" style="background:var(--wine)">
+  <div class="abs" style="left:0;right:0;top:520px;display:flex;justify-content:center;align-items:center;gap:26px" id="e1logo">
+   <svg viewBox="0 0 74 100" style="height:200px"><path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/><path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#6B1D2F"/></svg>
+   <span style="font:900 190px/1 Nunito;letter-spacing:-.04em;color:var(--gold)">amor</span>
+  </div>
+  <div class="abs anton" id="e1t" style="left:0;right:0;top:800px;text-align:center;font-size:120px;line-height:1;text-transform:uppercase">Real people.<br><span style="color:var(--coral)">Real dates.</span></div>
+  <div class="abs" id="e1qr" style="left:390px;top:1120px;width:300px;background:var(--peach);padding:22px;text-align:center"><img src="img/qr.svg" style="width:256px;height:256px;display:block"><div class="mono" style="font-size:22px;color:#2E0A14;margin-top:10px;font-weight:700">JOIN FREE</div></div>
+  <div class="abs mono" id="e1url" style="left:0;right:0;top:1530px;text-align:center;font-size:48px;color:var(--peach)"></div>
+ </div>
+
+ <div id="tl"><div class="labels" id="tlL"></div><div class="ticks" id="tlT"></div><div class="bar"><div class="fill" id="tlF"></div><div class="dot" id="tlD"></div></div></div>
+ <div id="chapN"></div><div id="chap"></div>
+ <div id="hud"></div><div id="hudR"></div>
+ <svg id="arrow" viewBox="0 0 24 34"><path d="M2 2 L2 28 L9 21 L14 32 L18 30 L13 19 L22 19 Z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg>
+ <div id="glitch"></div><div id="hex"></div>
+ <div id="vig"></div><div id="grain"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const p=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3);              // ease out
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const rnd=s=>{let x=Math.sin(s*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const GL="!<>-_\\/[]{}=+*^?#%&$@0123456789";
+function scramble(text,q,seed){ // q 0..1: resolved left to right, the rest is noise
+  let out="";const n=text.length,done=Math.floor(q*n);
+  for(let i=0;i<n;i++){const ch=text[i];
+    if(i<done||ch===" ")out+=ch; else if(i<done+6)out+=GL[Math.floor(rnd(seed*31+i*7)*GL.length)]; else out+="";}
+  return out;
+}
+const typed=(text,q)=>text.slice(0,Math.round(text.length*clamp(q)));
+const blink=t=>(Math.floor(t*2.2)%2===0);
+const show=(el,on)=>{el.style.display=on?"block":"none"};
+const fx=(el,{o=1,x=0,y=0,s=1,r=0}={})=>{el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`};
+
+// ---------- build static pieces ----------
+const STRIPS=["dez","bisi","seun","ife","amara","tobi","kemi","zee","kunle","chioma","nkem","yinka"];
+const NAMES={dez:"Dez",bisi:"Bisi",seun:"Seun",ife:"Ife",amara:"Amara",tobi:"Tobi",kemi:"Kemi",zee:"Zee",kunle:"Kunle",chioma:"Chioma",nkem:"Nkem",yinka:"Yinka"};
+$("strips").innerHTML=STRIPS.map((n,i)=>`<div class="abs strip" style="left:0;width:1080px;top:${120+i*140}px;height:132px;overflow:hidden;background:url(img/${n}.jpg) 0 -235px/1080px auto">
+  <span class="mono" style="position:absolute;left:${i%2?'auto':'24px'};right:${i%2?'24px':'auto'};bottom:8px;font-size:24px;color:#fff;text-shadow:0 2px 6px #000">${NAMES[n]}</span></div>`).join("");
+const PILE=["hey","wyd","lol","hey","we should link up","wyd","😂😂","you up?","we should link up fr","wyd","hmm","hey stranger"];
+$("s1pile").innerHTML=PILE.map((m,i)=>`<div class="bub ${i%2?'r':'l'} s1b" style="top:${250+i*118}px;font-size:40px;padding:18px 30px">${m}</div>`).join("");
+$("c2wave").innerHTML=Array.from({length:44},(_,i)=>`<i style="display:block;flex:1;background:var(--coral);border-radius:6px;height:20px"></i>`).join("");
+$("c5wave").innerHTML=Array.from({length:16},()=>`<i style="display:block;width:8px;background:#2E0A14;border-radius:4px;height:20px"></i>`).join("");
+document.querySelectorAll(".c6c").forEach(c=>c.setAttribute("style","font:800 46px Nunito;padding:24px 38px;border-radius:14px;background:#2a1016;color:var(--peach);border:3px solid transparent"));
+const EV=[["Rooftop nights","Sat · Victoria Island","#FF6B4A"],["Paint & sip","Sun · Lekki","#2E6FD8"],["Game night","Fri · Yaba","#6B1D2F"]];
+$("c8cards").innerHTML=EV.map((e,i)=>`<div class="abs c8e" style="left:280px;top:500px;width:520px;height:580px;background:${e[2]};color:#fff;padding:40px;box-shadow:0 20px 40px rgba(46,10,20,.3)">
+ <div class="mono" style="font-size:24px;letter-spacing:.14em;opacity:.8">AMOR · WHAT'S ON</div><div class="anton" style="font-size:96px;line-height:.95;margin-top:30px;text-transform:uppercase">${e[0]}</div>
+ <div style="font:800 38px Nunito;margin-top:24px">${e[1]}</div><div class="mono" style="position:absolute;bottom:34px;left:40px;font-size:24px">● CHECK IN WITH A CODE</div></div>`).join("");
+const PLUS=["See who likes you","Add 24 hours to a match","Incognito","Unlimited rewinds"];
+$("c9list").innerHTML=PLUS.map(t=>`<div class="c9i"><span style="color:var(--gold)">✦</span> ${t}</div>`).join("");
+const CH=["Discover","Voice","Prompts","Match","Chat","Date","Safety","What's on","Plus"];
+const CHT=["Discover","Voice intros","Prompts","It's a match","Chat","Plan a date","Safety","What's on","Amor Plus"];
+$("tlL").innerHTML=CH.map(c=>`<span>${c}</span>`).join("");
+$("tlT").innerHTML=CH.map((_,i)=>`<i style="left:${(i/CH.length)*100}%"></i>`).join("");
+
+// ---------- timeline ----------
+const T={s0:[0,4.2],s1:[4.2,9.6],s2:[9.9,14.2],s3:[14.2,17.0],ch:[17.3,59.6],f1:[59.9,64.4],e1:[64.4,70.0]};
+const CHD=(T.ch[1]-T.ch[0])/9;
+const GLITCHES=[[9.55,0.4],[16.95,0.38],[59.55,0.4],[64.25,0.25]];
+const DUR=70;
+
+function arrow(on,x,y,press){const a=$("arrow");show(a,on);if(on){a.style.left=x+"px";a.style.top=y+"px";a.style.transform=`scale(${press?0.85:1})`}}
+
+function seek(t){
+  document.querySelectorAll(".scene").forEach(s=>s.style.display="none");
+  show($("tl"),false);show($("chap"),false);show($("chapN"),false);arrow(false);
+  let hud="",hudR="";
+  const frame=Math.round(t*30);
+
+  // S0 typing
+  if(t<T.s0[1]){const l=t;show($("s0"),true);
+    const txt="Day 47 of the talking stage.";
+    const q=p(l,0.5,2.9);$("s0t").innerHTML=typed(txt,q).replace("47",'<span style="color:#FF6B4A">47</span>')+(q<1||blink(l)?'<span class="cursor"></span>':'');
+    hud="amor_trailer.mp4";hudR="⚠ may cause dates";
+  }
+  // S1 pile + error
+  else if(t<T.s1[1]){const l=t-T.s1[0];show($("s1"),true);
+    $("s1c").textContent="talking stage · day "+(47+Math.floor(p(l,0,3.6)*0))+" · dates planned: 0";
+    document.querySelectorAll(".s1b").forEach((b,i)=>{const a=0.25*i;const q=eo(p(l,a,a+0.3));const old=p(l,a+0.6,a+1.6);
+      fx(b,{o:q*(1-0.65*old),y:(1-q)*40,s:0.9+0.1*q}); b.style.filter=old>0?`grayscale(${old})`:"none";});
+    const e=p(l,3.6,4.0);const ee=back(e);fx($("s1err"),{o:clamp(e*2),s:0.85+0.15*ee,y:(1-ee)*60});
+    const ax=lerp(900,330,eio(p(l,4.1,4.9))), ay=lerp(1700,1100,eio(p(l,4.1,4.9)));
+    if(l>4.1)arrow(true,ax,ay,l>4.95&&l<5.15);
+    $("s1try").style.filter=(l>4.95&&l<5.15)?"brightness(.8)":"none";
+    hud="dates_found: 0";hudR="⚠ error 404: date";
+  }
+  // S2 strips
+  else if(t<T.s2[1]&&t>=T.s2[0]){const l=t-T.s2[0];show($("s2"),true);
+    document.querySelectorAll(".strip").forEach((s,i)=>{const a=0.1*i;const q=eo(p(l,a,a+0.45));const out=eio(p(l,3.4+0.05*i,3.85+0.05*i));
+      const dir=i%2?1:-1; s.style.transform=`translateX(${dir*(1-q)*1100 - dir*out*1100}px)`;
+      s.style.filter=`saturate(${0.25+0.75*p(l,1.6,2.2)}) contrast(1.1)`;});
+    const tq=p(l,2.0,2.4);fx($("s2t"),{o:tq*(1-p(l,3.5,3.8)),s:1.15-0.15*eo(tq)});
+    hud="loading_people… "+Math.min(12,Math.floor(p(l,0,1.6)*12))+"/12";hudR="Lagos";
+  }
+  // glitch gap fill (keep previous scene visible under glitch)
+  else if(t>=T.s1[1]&&t<T.s2[0]){show($("s1"),true);}
+  // S3 logo
+  else if(t<T.s3[1]){const l=t-T.s3[0];show($("s3"),true);
+    const d=p(l,0.1,0.8);const y=-700*(1-eo(d)); const sq=d>=1?Math.max(0,1-p(l,0.8,1.1)):0;
+    $("s3pin").style.transform=`translateY(${y}px) scale(${1+0.12*sq},${1-0.12*sq})`;
+    $("s3word").textContent=typed("amor",p(l,0.9,1.5));
+    fx($("s3tag"),{o:p(l,1.6,2.0),y:20*(1-eo(p(l,1.6,2.0)))});
+    hud="amor.app";hudR="v1.0";
+  }
+  else if(t<T.ch[0]){show($("s3"),true);}
+  // Chapters
+  else if(t<T.ch[1]){const l=t-T.ch[0];const k=Math.min(8,Math.floor(l/CHD));const c=l-k*CHD;const q=c/CHD;
+    show($("tl"),true);
+    const prog=l/(T.ch[1]-T.ch[0]);$("tlF").style.width=(prog*100)+"%";$("tlD").style.left=(prog*100)+"%";
+    document.querySelectorAll("#tlL span").forEach((s,i)=>s.classList.toggle("on",i===k));
+    // chapter title: slide in, hold, slide out
+    show($("chap"),true);show($("chapN"),true);
+    const ti=eo(p(c,0.05,0.45)),to=p(c,CHD-0.35,CHD-0.05);
+    $("chap").textContent=CHT[k];fx($("chap"),{o:ti*(1-to),x:(1-ti)*-80});
+    $("chapN").textContent=String(k+1).padStart(2,"0")+" / 09";fx($("chapN"),{o:ti*(1-to)});
+    hudR="feature "+(k+1)+"/9";
+    chapter(k,c,q);
+    // quick white flash wipe between chapters
+    if(c<0.12&&k>0){$("hex").style.display="none";}
+  }
+  else if(t<T.f1[0]){show($("c9"),true);chapter(8,CHD,1);}
+  // finale
+  else if(t<T.f1[1]){const l=t-T.f1[0];show($("f1"),true);
+    const n=l<1.6?1:0;
+    $("f1miss").textContent=l<1.2?"1 thing missing.":scramble("0 things missing.",p(l,1.2,1.7),frame);
+    $("f1miss").style.color=l<1.7?"#FF6B4A":"#7BE0A3";
+    $("f1h").innerHTML=l<2.4?"Can't find<br>a date.":(l<2.9?scramble("DATE FOUND.",p(l,2.4,2.9),frame):"Date<br>found.");
+    const day=l<0.6?"47":(l<1.1?String(Math.floor(lerp(47,0,p(l,0.6,1.1)))):"0");
+    $("f1c").textContent="talking stage · day "+day+(l>2.9?" · date: Saturday, 6pm ✓":"");
+    hud="missing: a hello in 72 hours";hudR=l>1.7?"✓ fixed":"";
+  }
+  // end card
+  else {const l=t-T.e1[0];show($("e1"),true);
+    const a=eo(p(l,0.1,0.6));fx($("e1logo"),{o:a,s:0.8+0.2*back(p(l,0.1,0.6))});
+    fx($("e1t"),{o:p(l,0.6,1.0),y:30*(1-eo(p(l,0.6,1.0)))});
+    fx($("e1qr"),{o:p(l,1.1,1.5),s:0.9+0.1*eo(p(l,1.1,1.5))});
+    const u="amor-ng.vercel.app";$("e1url").innerHTML=typed(u,p(l,1.6,3.0))+(blink(l)?'<span class="cursor"></span>':'<span class="cursor" style="opacity:0"></span>');
+    hud="Free to join · Lagos";hudR="";
+  }
+  $("hud").textContent=hud;$("hudR").textContent=hudR;
+  glitch(t,frame);
+}
+
+function chapter(k,c,q){
+  const D=CHD;
+  if(k===0){show($("c1"),true);
+    const a=p(c,0.4,1.4),b=p(c,1.7,2.6);
+    fx($("c1c"),{x:eio(a)*1300,r:-3+eio(a)*28,o:1});$("c1like").style.opacity=clamp(a*3);
+    fx($("c1b"),{x:-eio(b)*1300,r:3-eio(b)*28,o:1});$("c1pass").style.opacity=clamp(b*3);
+    fx($("c1a"),{r:-2+2*eo(p(c,2.4,3.0)),s:0.94+0.06*eo(p(c,1.5,2.6))});fx($("c1b"),{x:-eio(b)*1300,r:3-eio(b)*28,s:0.97+0.03*eo(a)});
+    fx($("c1tp"),{o:p(c,2.8,3.2)});
+  }
+  if(k===1){show($("c2"),true);
+    fx($("c2face"),{s:0.8+0.2*back(p(c,0,0.5)),o:p(c,0,0.3)});
+    document.querySelectorAll("#c2wave i").forEach((b,i)=>{const on=p(c,0.4,0.6);const h=on*(40+200*Math.abs(Math.sin(c*6+i*0.55)*Math.sin(c*2.3+i*0.21)));b.style.height=Math.max(14,h)+"px";b.style.opacity=i/44<p(c,0.4,3.8)?1:0.35});
+    $("c2time").textContent="0:"+String(Math.floor(4+p(c,0.4,4)*20)).padStart(2,"0")+" / 0:30";
+    fx($("c2q"),{o:p(c,1.2,1.6),y:30*(1-eo(p(c,1.2,1.6)))});
+  }
+  if(k===2){show($("c3"),true);
+    const q1="My perfect Lagos Saturday is…",a1="suya in Yaba, then live music.",q2="A red flag for me is…",a2="not knowing how to play FIFA.";
+    fx($("c3n1"),{o:p(c,0,0.25),y:40*(1-eo(p(c,0,0.3))),r:-2});
+    $("c3q1").textContent=typed(q1,p(c,0.2,0.9));$("c3a1").textContent=scramble(a1,p(c,1.0,1.8),Math.round(c*30));
+    fx($("c3n2"),{o:p(c,1.9,2.15),y:40*(1-eo(p(c,1.9,2.2))),r:2});
+    $("c3q2").textContent=typed(q2,p(c,2.1,2.6));$("c3a2").textContent=scramble(a2,p(c,2.7,3.5),Math.round(c*30)+99);
+    fx($("c3cap"),{o:p(c,3.3,3.6)});
+  }
+  if(k===3){show($("c4"),true);
+    const s=eo(p(c,0,0.5));const up=eio(p(c,1.6,1.95));fx($("c4a"),{x:-(1-s)*700+up*90,y:-up*170,s:1-0.28*up,r:-6});fx($("c4b"),{x:(1-s)*700-up*90,y:-up*170,s:1-0.28*up,r:5});
+    const m=p(c,0.45,0.85);fx($("c4m"),{o:clamp(m*3)*(1-p(c,1.7,1.9)),s:0.6+0.4*back(m)});
+    const cl=p(c,1.6,1.9);fx($("c4clock"),{o:cl,y:-190*eo(cl)});
+    const secs=Math.round(lerp(72*3600,3599,eio(p(c,1.9,3.6))));const hh=Math.floor(secs/3600),mm=Math.floor(secs%3600/60),ss=secs%60;
+    $("c4t").textContent=[hh,mm,ss].map(v=>String(v).padStart(2,"0")).join(":");
+    $("c4t").style.color=c>3.4&&Math.floor(c*4)%2?"#FF6B4A":"#FFEDE4";
+  }
+  if(k===4){show($("c5"),true);
+    ["c5b1","c5b2","c5b3","c5b4","c5b5"].forEach((id,i)=>{const a=0.15+i*0.6;const v=back(p(c,a,a+0.3));fx($(id),{o:clamp(p(c,a,a+0.15)*2),s:0.7+0.3*v,y:(1-clamp(v))*30})});
+    document.querySelectorAll("#c5wave i").forEach((b,i)=>b.style.height=(14+40*Math.abs(Math.sin(c*7+i)))+"px");
+    fx($("c5dots"),{o:c>3.3?(0.5+0.5*Math.sin(c*12)):0});
+  }
+  if(k===5){show($("c6"),true);
+    const toTimes=c>1.5, card=p(c,3.3,3.7);
+    $("c6t1").style.background=toTimes?"#2a1016":"var(--pink)";$("c6t1").style.color=toTimes?"var(--peach)":"#2E0A14";
+    $("c6t2").style.background=toTimes?"var(--pink)":"#2a1016";$("c6t2").style.color=toTimes?"#2E0A14":"var(--peach)";
+    document.querySelectorAll(".c6s").forEach((s,i)=>{const a=0.1+i*0.18;fx(s,{o:p(c,a,a+0.25)*(toTimes?0:1),x:(1-eo(p(c,a,a+0.35)))*400})});
+    show($("c6times"),toTimes);
+    document.querySelectorAll(".c6c").forEach((ch,i)=>{fx(ch,{o:p(c,1.6+i*0.1,1.8+i*0.1)});const sel=i===1&&c>2.2;ch.style.background=sel?"var(--coral)":"#2a1016";ch.style.color=sel?"#2E0A14":"var(--peach)"});
+    fx($("c6send"),{o:p(c,0.3,0.6)*(1-card)});
+    // cursor: choose spot, then pick time, then send
+    if(c<3.4){let x,y,pr=false;
+      if(c<1.5){x=lerp(800,500,eio(p(c,0.5,1.1)));y=lerp(1500,620,eio(p(c,0.5,1.1)));pr=c>1.15&&c<1.35;}
+      else if(c<2.6){x=lerp(500,420,eio(p(c,1.6,2.1)));y=lerp(620,610,eio(p(c,1.6,2.1)));pr=c>2.15&&c<2.35;}
+      else{x=lerp(420,820,eio(p(c,2.5,3.0)));y=lerp(610,1290,eio(p(c,2.5,3.0)));pr=c>3.05&&c<3.25;}
+      arrow(true,x,y,pr);}
+    $("c6dim").style.opacity=card;fx($("c6card"),{o:clamp(card*2),s:1.3-0.3*eo(card),r:-2});
+  }
+  if(k===6){show($("c7"),true);
+    fx($("c7card"),{o:p(c,0,0.3),y:-60*(1-eo(p(c,0,0.4))),r:2});
+    $("c7msg").innerHTML=typed("Hey Bisi! Date tonight 🙈<br>Saturday, 6pm<br>Suya Spot, Yaba.<br>With Dez x",p(c,0.3,1.6)).replace(/<b?r?$/,"");
+    fx($("c7home"),{o:p(c,1.9,2.2),y:60*(1-eo(p(c,1.9,2.3))),r:-1.5});
+    const pr=c>3.0&&c<3.2;$("c7yes").style.filter=pr?"brightness(.8)":"none";
+    $("c7ok").style.opacity=p(c,3.2,3.4);
+    if(c>2.3&&c<3.6)arrow(true,lerp(900,330,eio(p(c,2.3,2.95))),lerp(1700,1110,eio(p(c,2.3,2.95))),pr);
+  }
+  if(k===7){show($("c8"),true);
+    fx($("c8h"),{o:p(c,0,0.2),s:1.2-0.2*eo(p(c,0,0.4))});
+    document.querySelectorAll(".c8e").forEach((e,i)=>{const a=0.3+i*0.25;const v=eo(p(c,a,a+0.4));fx(e,{o:clamp(v*2),x:(i-1)*150*v,y:(1-v)*300+Math.abs(i-1)*40*v,r:(i-1)*8*v})});
+    fx($("c8code"),{o:p(c,1.8,2.1),y:50*(1-eo(p(c,1.8,2.2))),r:-2});
+    $("c8c").textContent=scramble("AMR 4821",p(c,2.0,2.8),Math.round(c*30));
+  }
+  if(k===8){show($("c9"),true);
+    const a=p(c,0,0.5);$("c9pin").style.transform=`scale(${0.6+0.4*back(a)}) rotate(${(1-eo(a))*-20}deg)`;$("c9pin").style.opacity=clamp(a*2);
+    $("c9sp").style.opacity=0.5+0.5*Math.sin(c*8);
+    fx($("c9t"),{o:p(c,0.4,0.7)});
+    document.querySelectorAll(".c9i").forEach((e,i)=>{const s=0.8+i*0.4;fx(e,{o:p(c,s,s+0.2),x:(1-eo(p(c,s,s+0.3)))*80})});
+  }
+}
+
+function glitch(t,frame){
+  const g=$("glitch"),h=$("hex");let on=false,str=0;
+  for(const [a,d] of GLITCHES){if(t>=a&&t<a+d){on=true;str=Math.sin(Math.PI*(t-a)/d)}}
+  // tiny chapter-change jolt too
+  const l=t-T.ch[0];if(t>T.ch[0]+0.5&&t<T.ch[1]){const c=l%CHD;if(c<0.1){on=true;str=Math.max(str,0.55)}}
+  const st=$("stage").querySelectorAll(".scene");
+  st.forEach(s=>{s.style.filter="";s.style.transform=""});
+  if(!on){g.style.display="none";h.style.display="none";return;}
+  g.style.display="block";
+  let bars="";for(let i=0;i<16;i++){const r=rnd(frame*17+i);if(r<0.45)continue;
+    const y=rnd(frame*7+i*3)*1920,hh=8+rnd(frame+i*11)*90,col=rnd(i+frame)>0.6?"rgba(255,42,85,.55)":(rnd(i*2+frame)>0.5?"rgba(42,216,255,.45)":"rgba(0,0,0,.85)");
+    bars+=`<i style="top:${y}px;height:${hh}px;background:${col};transform:translateX(${(rnd(frame*5+i)-.5)*300*str}px)"></i>`;}
+  g.innerHTML=bars;
+  st.forEach(s=>{if(s.style.display==="block"){s.style.filter=`drop-shadow(${12*str}px 0 0 rgba(255,42,85,.8)) drop-shadow(${-12*str}px 0 0 rgba(42,216,255,.8))`;s.style.transform=`translateX(${(rnd(frame)-.5)*60*str}px) skewX(${(rnd(frame+3)-.5)*8*str}deg)`}});
+  // hex dump flash on the big cuts only (2 frames)
+  const big=GLITCHES.some(([a,d])=>t>=a+d*0.4&&t<a+d*0.4+0.07);
+  if(big){h.style.display="block";let s="";for(let i=0;i<140;i++)s+=Math.floor(rnd(frame*3+i)*65535).toString(16).padStart(4,"0")+" ";h.textContent=s;} else h.style.display="none";
+}
+window.seek=seek;window.DUR=DUR;
+seek(0);
+</script>
+</body>
+</html>
