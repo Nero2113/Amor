@@ -294,3 +294,8 @@ hours" countdown billboard (`poster-extend`), Super Like envelope (`poster-super
 
 `docs/brand/trailer/amor-trailer.mp4`: a 70 s vertical trailer of every feature, in the style of David's
 animated videos. Silent version for adding a trending sound. End-card QR tag: `trailer`.
+
+## Trailer 2 (made 27 Dec 2026)
+
+`docs/brand/trailer-2/amor-trailer-2.mp4`: 69 s, no characters, 14 moody Lagos images (Figma AI) and a
+different transition for every feature, with an emotional soundtrack (sad piano → heartbeat → drop → resolve).
