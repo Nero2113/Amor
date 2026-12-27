@@ -72,6 +72,37 @@ for (const path of [
   });
 }
 
+for (const path of [
+  "/discover/sample",
+  "/discover/sample?matched=Tolu",
+  "/chats/sample-chat",
+  "/likes/sample",
+  "/settings/sample",
+  "/profile/sample",
+  "/dates/sample",
+]) {
+  test(`Night lounge stays readable: ${path} (preview)`, async ({ page }, testInfo) => {
+    await page.addInitScript(() => localStorage.setItem("amor-style", "lounge"));
+    await page.goto(`${APP}${path}`);
+    await expect(page.locator("html")).toHaveAttribute("data-style", "lounge");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+    );
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: `screenshots/lounge${path.replace(/[/?=]/g, "-")}-${testInfo.project.name}.png`,
+    });
+    const r = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+    expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(" ")))).toEqual([]);
+  });
+}
+
 test("a new device follows the phone's light or dark setting by default", async ({ browser }) => {
   for (const scheme of ["dark", "light"] as const) {
     const ctx = await browser.newContext({ colorScheme: scheme });
@@ -83,4 +114,56 @@ test("a new device follows the phone's light or dark setting by default", async 
     else expect(bg).not.toBe("rgb(28, 12, 18)");
     await ctx.close();
   }
+});
+
+test("Night lounge: a grown-up dark style, picked in Settings and remembered (preview)", async ({
+  page,
+}, testInfo) => {
+  await page.goto(`${APP}/settings/sample`);
+  const card = page.getByRole("region", { name: A.title });
+  const styles = card.getByRole("radiogroup", { name: A.style });
+  await expect(styles.getByRole("radio", { name: A.playful })).toBeChecked();
+  await expect(async () => {
+    await styles.getByText(A.lounge, { exact: true }).click({ timeout: 1000 });
+    await expect(page.locator("html")).toHaveAttribute("data-style", "lounge", { timeout: 1000 });
+  }).toPass();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+    "rgb(11, 4, 7)",
+  );
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-style", "lounge");
+  // No tilted labels in the lounge: buttons sit straight.
+  const tilt = await page
+    .locator("button, a")
+    .filter({ visible: true })
+    .evaluateAll((els) => els.map((e) => getComputedStyle(e).rotate).filter((r) => r !== "none"));
+  expect(tilt).toEqual([]);
+  await page.screenshot({ path: `screenshots/settings-lounge-${testInfo.project.name}.png` });
+  await styles.getByText(A.playful, { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-style", "playful");
+});
+
+test("Night lounge tab bar: a floating pill, the open tab grows into a chip with its name (preview)", async ({
+  page,
+}, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith("mobile"), "the tab bar is the phone layout");
+  await page.addInitScript(() => localStorage.setItem("amor-style", "lounge"));
+  await page.goto(`${APP}/discover/sample`);
+  const bar = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+  const tabs = bar.getByRole("link");
+  const active = bar.locator("a[aria-current=page]");
+  await expect(active).toHaveCount(1);
+  // Every tab keeps its name for screen readers; only the open one shows it.
+  for (const t of await tabs.all()) await expect(t).toHaveAccessibleName(/\S/);
+  const shown = await tabs.evaluateAll((els) =>
+    els.map(
+      (e) => (e.querySelector("[data-tab-label]") as HTMLElement).getBoundingClientRect().width > 1,
+    ),
+  );
+  expect(shown.filter(Boolean)).toHaveLength(1);
+  const chip = await active.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(chip).toBe("rgb(217, 178, 106)");
+  const box = (await bar.boundingBox())!;
+  expect(box.x).toBeGreaterThan(4); // floats off the edges
+  await page.screenshot({ path: `screenshots/lounge-tabbar-${testInfo.project.name}.png` });
 });

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Manrope, Nunito } from "next/font/google";
 import { DoodleWave } from "@/components/ui/PageTransition";
 import { THEME_SCRIPT } from "@/components/ui/theme";
 import "./globals.css";
@@ -10,6 +10,14 @@ const nunito = Nunito({
   subsets: ["latin"],
   weight: ["400", "700", "800"],
   variable: "--font-nunito",
+  display: "swap",
+});
+
+// Night lounge style (Settings): a sleeker family for a grown-up look.
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "700", "800"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -27,7 +35,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={nunito.variable} data-theme="system" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${nunito.variable} ${manrope.variable}`}
+      data-theme="system"
+      data-style="playful"
+      suppressHydrationWarning
+    >
       <head>
         {/* Appearance (Settings) before the first paint: no light flash in dark mode. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -26,3 +26,23 @@ describe("appearance on a new device", () => {
     expect(readTheme()).toBe("system");
   });
 });
+
+import { STYLE_KEY, readStyle } from "@/components/ui/theme";
+
+describe("style (Playful or Night lounge)", () => {
+  it("is Playful when nothing is saved", () => {
+    expect(readStyle()).toBe("playful");
+    run();
+    expect(document.documentElement.dataset.style).toBe("playful");
+  });
+  it("keeps Night lounge once picked, before the first paint", () => {
+    localStorage.setItem(STYLE_KEY, "lounge");
+    expect(readStyle()).toBe("lounge");
+    run();
+    expect(document.documentElement.dataset.style).toBe("lounge");
+  });
+  it("treats anything unknown as Playful", () => {
+    localStorage.setItem(STYLE_KEY, "neon");
+    expect(readStyle()).toBe("playful");
+  });
+});

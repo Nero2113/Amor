@@ -1,0 +1,175 @@
+/* Night lounge (owner, 2026-12-27): the grown-up style, picked in Settings → Appearance → Style
+ * and kept on the device (amor-style, <html data-style="lounge">). Always dark: deep wine-black,
+ * gold details, Manrope, straight edges, and none of the scrapbook (tape, tilt, doodles).
+ * Unlayered, so it wins over the Tailwind utilities and the light/dark rules in theme.css. */
+:root[data-style="lounge"] {
+  --color-bg-app: #0b0407;
+  --color-bg-surface: #170a0f;
+  --color-bg-brand: #6e1f31;
+  --color-bg-brand-strong: #050203;
+  --color-bg-brand-soft: #5a1526;
+  --color-bg-accent: #d9b26a;
+  --color-bg-accent-soft: #2a1a12;
+  --color-bg-highlight: #d9b26a;
+  --color-bg-danger-soft: #3a1414;
+  --color-text-primary: #f3e9e2;
+  --color-text-secondary: #b3a09a;
+  --color-text-brand: #e3c07c;
+  --color-text-on-brand: #ffffff;
+  --color-text-accent-on-brand: #e3c07c;
+  --color-text-on-accent: #160a0c;
+  --color-text-danger: #ff9d8c;
+  --color-text-success: #7fd8a8;
+  --color-border-default: #6a5650;
+  --color-border-subtle: #2c1c21;
+  --color-border-strong: #d9b26a;
+  --color-border-focus: #e3c07c;
+  --color-border-danger: #ff9d8c;
+  --doodles: none;
+  --font-display: var(--font-manrope), system-ui, sans-serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+/* Paper cards (sticky notes, cream cards, white polaroid frames) become dark glass. */
+:root[data-style="lounge"]
+  :is(
+    .bg-white,
+    .bg-surface,
+    .bg-\[\#D6ECF0\],
+    .bg-\[\#D8F0DF\],
+    .bg-\[\#D9F2DF\],
+    .bg-\[\#DDEBDD\],
+    .bg-\[\#E8E0F5\],
+    .bg-\[\#F3C6D0\],
+    .bg-\[\#FBE3D6\],
+    .bg-\[\#FFD9CC\],
+    .bg-\[\#FFDDA0\],
+    .bg-\[\#FFE7B8\],
+    .bg-\[\#FFEDE4\],
+    .bg-\[\#FFF4EF\],
+    .bg-\[\#FFF6E0\],
+    .bg-\[\#FFF8EC\],
+    .bg-\[\#FFF8F3\],
+    .bg-\[\#ffefcc\]
+  ) {
+  --color-bg-surface: #170a0f;
+  --color-text-primary: #f3e9e2;
+  --color-text-secondary: #b3a09a;
+  --color-text-brand: #e3c07c;
+  --color-border-subtle: #2c1c21;
+  --color-bg-brand: #6e1f31;
+  --color-bg-accent-soft: #2a1a12;
+  background-color: #170a0f;
+  color: #f3e9e2;
+  border-color: #2c1c21;
+}
+/* Gold and coral fills (taped buttons, the Plus pill) read as gold with dark writing. */
+:root[data-style="lounge"]
+  :is(.bg-accent, .bg-highlight, .bg-\[\#FFD66B\], .bg-\[\#ffc06a\], .bg-\[\#ff8466\]) {
+  background-color: #d9b26a;
+  background-image: none;
+  color: #160a0c;
+  --color-text-primary: #160a0c;
+  --color-text-brand: #160a0c;
+}
+
+/* Straight edges: nothing tilts, no tape strips, no scrapbook shadows. */
+:root[data-style="lounge"] [class*="rotate-"] {
+  rotate: none;
+}
+:root[data-style="lounge"] [class*="before:-rotate"]::before,
+:root[data-style="lounge"] [class*="after:-rotate"]::after,
+:root[data-style="lounge"] [class*="before:rotate"]::before,
+:root[data-style="lounge"] [class*="after:rotate"]::after,
+:root[data-style="lounge"] span.pointer-events-none.absolute[class*="rotate-"][aria-hidden="true"],
+:root[data-style="lounge"] .doodle-wave,
+:root[data-style="lounge"] .bg-doodle-light,
+:root[data-style="lounge"] .bg-doodle-dark {
+  background-image: none;
+}
+:root[data-style="lounge"] [class*="before:-rotate"]::before,
+:root[data-style="lounge"] [class*="before:rotate"]::before,
+:root[data-style="lounge"] span.pointer-events-none.absolute[class*="rotate-"][aria-hidden="true"],
+:root[data-style="lounge"] .doodle-wave {
+  display: none;
+}
+/* Empty decorative strips (tape) of any kind, and the scrapbook "stick on" and wobble motion. */
+:root[data-style="lounge"] span.absolute[aria-hidden="true"][class*="rotate-"]:empty {
+  display: none;
+}
+:root[data-style="lounge"] [class*="animate-stick-on"],
+:root[data-style="lounge"] [class*="animate-tape-in"],
+:root[data-style="lounge"] [class*="animate-tab-bounce"] {
+  animation: none;
+}
+:root[data-style="lounge"] :is(button, a)[class*="shadow-"] {
+  box-shadow: none;
+}
+:root[data-style="lounge"] :is(button, a).rounded-sm {
+  border-radius: 999px;
+}
+
+/* Headings: tighter and calmer than the rounded scrapbook type. */
+:root[data-style="lounge"] :is(h1, h2) {
+  letter-spacing: -0.01em;
+}
+
+/* Tab bar (owner's inspo, "expanding chip"): a floating dark pill; the open tab grows sideways
+ * into a gold chip with its icon and name, the others are icons only (names stay for screen
+ * readers). */
+:root[data-style="lounge"] nav[data-tabbar] {
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid rgba(217, 178, 106, 0.28);
+  border-radius: 999px;
+  background-color: #120709;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+:root[data-style="lounge"] nav[data-tabbar] a[data-tab] {
+  min-height: 3rem;
+  flex: 1 1 0;
+  flex-direction: row;
+  gap: 0.375rem;
+  border-radius: 999px;
+  color: #8f7d78;
+  transition:
+    flex-grow 0.25s ease,
+    background-color 0.25s ease;
+}
+:root[data-style="lounge"] nav[data-tabbar] a[data-tab][aria-current="page"] {
+  flex-grow: 2.4;
+  padding-inline: 0.875rem;
+  background-color: #d9b26a;
+  color: #160a0c;
+}
+:root[data-style="lounge"]
+  nav[data-tabbar]
+  a[data-tab]:not([aria-current="page"])
+  [data-tab-label] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-style="lounge"] nav[data-tabbar] a[data-tab] [data-tab-label] {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="lounge"] nav[data-tabbar] a[data-tab] {
+    transition: none;
+  }
+}
+
+/* Secondary buttons (cream taped labels in Playful) become gold-outlined pills. */
+:root[data-style="lounge"] :is(button, a).bg-\[\#FFE7B8\] {
+  border: 1px solid #d9b26a;
+  background-color: transparent;
+  color: #e3c07c;
+}

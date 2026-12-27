@@ -38,6 +38,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
+      data-tabbar
       className="[view-transition-name:amor-bottom-nav] [view-transition-class:chrome] fixed inset-x-0 bottom-0 z-20 flex justify-between border-t border-line-subtle bg-surface px-1 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
     >
       {NAV_ITEMS.map(({ href, label, Icon }) => {
@@ -46,6 +47,7 @@ export function BottomNav() {
           <Link
             key={href}
             href={href}
+            data-tab
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-label-s",
@@ -56,7 +58,7 @@ export function BottomNav() {
               <Icon active={active} className={active ? "animate-tab-bounce" : undefined} />
               {dot && href === "/chats" && <Dot />}
             </span>
-            {label}
+            <span data-tab-label>{label}</span>
           </Link>
         );
       })}
@@ -92,7 +94,7 @@ export function Sidebar({ logo }: { logo?: ReactNode }) {
               <Icon active={active} className={active ? "animate-tab-bounce" : undefined} />
               {dot && href === "/chats" && <Dot />}
             </span>
-            {label}
+            <span data-tab-label>{label}</span>
           </Link>
         );
       })}

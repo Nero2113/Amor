@@ -8,6 +8,7 @@
 @import "./tokens.css";
 @import "./wave.css";
 @import "./theme.css";
+@import "./lounge.css";
 
 /* Tailwind utilities that point at the tokens above, e.g. bg-app, text-ink, border-line. */
 @theme inline {
