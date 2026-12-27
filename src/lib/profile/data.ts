@@ -43,7 +43,7 @@ export async function loadScrapbook(
     loadVoice(supabase, uid),
     supabase
       .from("profile_tastes")
-      .select("kind, tastes(id, label, emoji, side, position, official)")
+      .select("kind, tastes(id, label, emoji, side, position)")
       .eq("user_id", uid),
     loadPublicTraits(supabase, uid),
     // "You were both at…": null for your own profile and for anyone you didn't meet at an event.
@@ -61,7 +61,6 @@ export async function loadScrapbook(
         label: t!.label,
         emoji: t!.emoji,
         side: t!.side,
-        official: t!.official,
       }));
   const area = (p.areas as unknown as { name: string } | null)?.name;
   return {

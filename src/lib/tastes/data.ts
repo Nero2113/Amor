@@ -22,6 +22,16 @@ export async function loadTastes(supabase: Supabase, uid: string): Promise<Taste
     supabase.from("tastes").select(cols).eq("active", true).eq("official", true).order("position"),
     supabase.from("profile_tastes").select("taste_id").eq("user_id", uid),
   ]);
+  // Before the custom-loves migration is applied (no `official` column yet): the plain list.
+  if (main.error?.code === "42703") {
+    const old = await supabase
+      .from("tastes")
+      .select("id, label, emoji, side")
+      .eq("active", true)
+      .order("position");
+    if (old.error) throw new Error(`tastes: could not read the list (${old.error.code})`);
+    return (old.data ?? []) as Taste[];
+  }
   if (main.error) throw new Error(`tastes: could not read the list (${main.error.code})`);
   if (picked.error) throw new Error(`tastes: could not read picks (${picked.error.code})`);
   // Ids are slugs and uid a uuid, so they're safe inside the filter.
