@@ -11,5 +11,6 @@ npm run studio                                   # preview
 npx remotion render src/index.ts AmorLaunchVertical out/v.mp4 --codec=h264 --crf=18
 node audit.mjs 0 150 300 470                     # stills of chosen frames, both shapes
 ```
+
 In this cloud environment set `REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell`.
 Finished files: `docs/brand/launch-video/`.

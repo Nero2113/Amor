@@ -8,7 +8,13 @@ const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 for (const id of ["AmorLaunchVertical", "AmorLaunchLandscape"]) {
   const composition = await selectComposition({ serveUrl, id, browserExecutable });
   for (const f of frames) {
-    await renderStill({ composition, serveUrl, frame: f, output: `out/review/${id}-${String(f).padStart(3, "0")}.png`, browserExecutable });
+    await renderStill({
+      composition,
+      serveUrl,
+      frame: f,
+      output: `out/review/${id}-${String(f).padStart(3, "0")}.png`,
+      browserExecutable,
+    });
   }
 }
 console.log("done", frames.length * 2);
