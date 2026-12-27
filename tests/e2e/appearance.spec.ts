@@ -10,7 +10,8 @@ test("Appearance: dark mode in Settings, remembered on this device (preview)", a
 }, testInfo) => {
   await page.goto(`${APP}/settings/sample`);
   const card = page.getByRole("region", { name: A.title });
-  await expect(card.getByRole("radio", { name: A.light })).toBeChecked();
+  // A new device matches the phone until the member picks something else.
+  await expect(card.getByRole("radio", { name: A.system })).toBeChecked();
   await expect(async () => {
     await card.getByText(A.dark, { exact: true }).click({ timeout: 1000 });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark", { timeout: 1000 });
@@ -70,3 +71,16 @@ for (const path of [
     expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(" ")))).toEqual([]);
   });
 }
+
+test("a new device follows the phone's light or dark setting by default", async ({ browser }) => {
+  for (const scheme of ["dark", "light"] as const) {
+    const ctx = await browser.newContext({ colorScheme: scheme });
+    const page = await ctx.newPage();
+    await page.goto(`${APP}/`);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    if (scheme === "dark") expect(bg).toBe("rgb(28, 12, 18)");
+    else expect(bg).not.toBe("rgb(28, 12, 18)");
+    await ctx.close();
+  }
+});

@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={nunito.variable} data-theme="light" suppressHydrationWarning>
+    <html lang="en" className={nunito.variable} data-theme="system" suppressHydrationWarning>
       <head>
         {/* Appearance (Settings) before the first paint: no light flash in dark mode. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

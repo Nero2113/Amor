@@ -73,7 +73,7 @@ export function Sidebar({ logo }: { logo?: ReactNode }) {
       aria-label="Main"
       className="[view-transition-name:amor-sidebar] [view-transition-class:chrome] sticky top-0 hidden h-dvh w-62 shrink-0 flex-col gap-2 border-r border-line-subtle bg-surface px-4 pt-6 lg:flex"
     >
-      <Link href="/discover" className="mb-4 min-h-11 text-heading-l" aria-label="Amor home">
+      <Link href="/discover" className="mb-4 min-h-11 text-heading-l" aria-label={app.nav.home}>
         {logo ?? <Logo />}
       </Link>
       {NAV_ITEMS.map(({ href, label, Icon }) => {
@@ -113,7 +113,7 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
           href="/plus?from=nav"
           className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[linear-gradient(135deg,#FFD66B,#FFB547)] px-3 text-label-s text-[#2E0A14] shadow-[0_2px_6px_rgba(46,10,20,0.15)]"
         >
-          <span aria-hidden="true">✨</span>
+          <SparkleDoodle />
           {app.nav.plus}
         </Link>
         <Link
@@ -134,7 +134,7 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
         href="/plus?from=nav"
         className="flex min-h-12 items-center gap-3 rounded-md bg-[linear-gradient(135deg,#FFD66B,#FFB547)] px-4 text-label-s text-[#2E0A14]"
       >
-        <span aria-hidden="true">✨</span>
+        <SparkleDoodle />
         {app.nav.plus}
       </Link>
       <Link
@@ -150,6 +150,30 @@ export function QuickLinks({ layout }: { layout: "bar" | "side" }) {
         {app.nav.settings}
       </Link>
     </div>
+  );
+}
+
+/** Amor Plus: a hand-drawn sparkle (Amor's own doodle, matching the Plus sparkles on the logo pin). */
+function SparkleDoodle() {
+  return (
+    <svg
+      aria-hidden="true"
+      data-testid="plus-doodle"
+      viewBox="0 0 28 28"
+      className="size-5 shrink-0 overflow-visible"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        d="M12 3.5c.6 4.3 2.4 6.6 7.2 7.6-4.6 1.1-6.4 3.3-7.1 8.1-.8-4.7-2.7-7-7.4-8 4.6-1.1 6.6-3.4 7.3-7.7Z"
+        fill="#FFF3D1"
+      />
+      <path d="M21.5 17.5v5M19 20h5" />
+      <path d="M22.6 4.4l.3 1.6M24.6 6.2l-1.5.6" />
+    </svg>
   );
 }
 

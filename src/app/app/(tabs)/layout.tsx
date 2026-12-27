@@ -1,3 +1,5 @@
+import Link from "next/link";
+import app from "@/content/app.json";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ChatsDotSeed } from "@/components/ui/ChatsDotSeed";
@@ -54,9 +56,15 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="relative z-10 flex items-center justify-between bg-surface px-4 py-3 [view-transition-class:chrome] [view-transition-name:amor-app-header] lg:hidden">
-          <Suspense fallback={<Logo className="text-heading-l" />}>
-            <AppLogo className="text-heading-l" />
-          </Suspense>
+          <Link
+            href="/discover"
+            aria-label={app.nav.home}
+            className="inline-flex min-h-11 items-center rounded-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            <Suspense fallback={<Logo className="text-heading-l" />}>
+              <AppLogo className="text-heading-l" />
+            </Suspense>
+          </Link>
           <QuickLinks layout="bar" />
         </header>
         <PageTransition>
