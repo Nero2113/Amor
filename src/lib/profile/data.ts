@@ -56,7 +56,13 @@ export async function loadScrapbook(
   const of = (kind: string): Taste[] =>
     sorted
       .filter((x) => x.kind === kind)
-      .map(({ tastes: t }) => ({ id: t!.id, label: t!.label, emoji: t!.emoji, side: t!.side, official: t!.official }));
+      .map(({ tastes: t }) => ({
+        id: t!.id,
+        label: t!.label,
+        emoji: t!.emoji,
+        side: t!.side,
+        official: t!.official,
+      }));
   const area = (p.areas as unknown as { name: string } | null)?.name;
   return {
     name: p.first_name,
