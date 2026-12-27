@@ -209,6 +209,29 @@
         "title": "What you love (and can't stand)",
         "body": "Tap 3 to 5 things you love, and up to 5 you can't stand. They go on your profile as stickers.",
         "loves": "Things I love",
+        "search": "Search loves and can't-stands",
+        "own": {
+          "open": "+ Not here? Add your own",
+          "titleLove": "Add something you love",
+          "titleHate": "Add something you can't stand",
+          "label": "What is it?",
+          "emoji": "Emoji (optional)",
+          "add": "Add",
+          "cancel": "Cancel",
+          "none": "Not on the list yet. Add it as your own below.",
+          "limit": "You can add up to 2 of your own here.",
+          "hint": "Up to 24 letters. Everyone who sees your profile sees it.",
+          "problems": {
+            "short": "That's a bit short.",
+            "long": "Keep it to 24 letters or fewer.",
+            "contact": "No numbers, handles or links, please.",
+            "chars": "Just letters, numbers and simple punctuation.",
+            "blocked": "That can't go on your profile.",
+            "emoji": "Pick one emoji, or leave it empty.",
+            "full": "You've added 5 of your own already.",
+            "failed": "We couldn't add that just now. Try again."
+          }
+        },
         "lovesHint": "Pick 3 to 5",
         "hates": "Things I can't stand",
         "hatesHint": "Up to 5, if you like",
@@ -478,7 +501,8 @@
       "cities": "Cities",
       "media": "Event media",
       "spots": "Date spots",
-      "sources": "Sign-up sources"
+      "sources": "Sign-up sources",
+      "tastes": "Members' loves"
     }
   },
   "discover": {
@@ -1184,6 +1208,21 @@
       "last": "Latest",
       "empty": "No tagged sign-ups yet. Share a link with ?from= on it and they'll show up here.",
       "total": "{n} tagged sign-ups"
+    },
+    "tastes": {
+      "title": "Members' loves",
+      "nav": "Members' loves",
+      "body": "Things members added when they weren't on the list, most picked first. Add the good ones to the main list for everyone, or hide anything that shouldn't be on a profile (it comes off every profile).",
+      "uses": {
+        "one": "1 person",
+        "many": "{n} people"
+      },
+      "add": "Add to the list",
+      "hide": "Hide",
+      "empty": "Nothing new from members.",
+      "added": "Added to the main list.",
+      "hidden": "Hidden and taken off profiles.",
+      "failed": "That didn't work. Try again."
     }
   },
   "standing": {

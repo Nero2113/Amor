@@ -18,7 +18,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ from?: string }>
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fprofile%2Ftraits");
-  const [initial, tastes] = await Promise.all([loadMyTraits(supabase, uid), loadTastes(supabase)]);
+  const [initial, tastes] = await Promise.all([loadMyTraits(supabase, uid), loadTastes(supabase, uid)]);
   return (
     <TraitsForm
       initial={initial}

@@ -16,7 +16,7 @@ async function Body() {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/sign-in?next=%2Fprofile%2Ftastes");
-  const [tastes, picks] = await Promise.all([loadTastes(supabase), loadPicks(supabase, uid)]);
+  const [tastes, picks] = await Promise.all([loadTastes(supabase, uid), loadPicks(supabase, uid)]);
   return <TastesForm tastes={tastes} initial={picks} next="profile" />;
 }
 

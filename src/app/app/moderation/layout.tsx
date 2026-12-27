@@ -50,6 +50,9 @@ export default function ModerationLayout({ children }: LayoutProps<"/app/moderat
           <Link href="/moderation/media" className="text-ink underline-offset-4 hover:underline">
             {app.settings.staff.media}
           </Link>
+          <Link href="/moderation/tastes" className="text-ink underline-offset-4 hover:underline">
+            {M.tastes.nav}
+          </Link>
           <Suspense>
             <AdminLinks />
           </Suspense>

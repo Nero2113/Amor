@@ -24,6 +24,7 @@ export function StaffCard({
           [S.appeals, "/moderation/appeals"],
           [S.moves, "/moderation/moves"],
           [S.media, "/moderation/media"],
+          [S.tastes, "/moderation/tastes"],
         ] as [string, string][])
       : []),
     ...(admin
