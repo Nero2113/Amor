@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js 16 (App Router, server actions), React 19, Tailwind v4, Supabase (Postgres + RLS + pgTAP), Paystack (subaccounts, split transactions, refunds), Vitest, Playwright.
 
-**Spec:** owner's answers on 2026-12-28 (this conversation): build all four (paid tickets in Amor, organiser stats, public organiser page, door team + promo codes); payouts by **Paystack split** (organiser bank account as a Paystack subaccount, Amor never holds their money); **Amor keeps 10% per ticket**. Research: Chasescroll (escrowed ticket money, cash-out, trusted-partner badge). Existing behaviour: `docs/HOW_AMOR_WORKS.md` §5i (events, Studio, check-in codes) and the mixer ticket sections.
+**Spec:** owner's answers on 2026-12-28 (this conversation): add **Pay for me** (someone else pays for your ticket, through a link anyone can open without an account, or a request to one of your matches on Amor; for events and Mixers); build all four (paid tickets in Amor, organiser stats, public organiser page, door team + promo codes); payouts by **Paystack split** (organiser bank account as a Paystack subaccount, Amor never holds their money); **Amor keeps 10% per ticket**. Research: Chasescroll (escrowed ticket money, cash-out, trusted-partner badge). Existing behaviour: `docs/HOW_AMOR_WORKS.md` §5i (events, Studio, check-in codes) and the mixer ticket sections.
 
 ## Global Constraints
 
@@ -28,6 +28,8 @@
 - **Copy** in `src/content/app.json`; no "verified" claims for members; organisers are "Approved organiser" (approval is a real check by staff).
 - **Live database:** each migration is applied live only after a green CI run **and the owner's OK each time**. Until then, existing pages must not read new columns (new pages only read new tables), so a deploy before the migration breaks nothing.
 - Browser tests at 360/390/1440 with axe; Playwright never calls real Paystack (`tests/e2e/support/fake-paystack.mjs`).
+- **Pay for me:** a member picks a ticket and chooses **Pay for me**. The place is **held 24 hours** (or until sales end, if sooner; Ruling: owner didn't pick, recommended default) and they get a link `/pay/<token>` to share anywhere, and/or send the request to **one of their matches** (a card in that chat + a push). The payer needs **no account**: the page shows the event, the member's first name, the ticket and the total, takes an email for Paystack's receipt, and pays. The ticket goes to the member. One open request per member per event; the member can cancel it. Refunds (cancellations) go back to whoever paid. Works for organiser events and Amor Mixers.
+- **Pay for me safety (Ruling: money requests between matches are a romance-scam pattern):** the money only ever buys that ticket (Paystack pays the organiser or Amor, never the member); tickets can't be transferred or cashed; you can't send a request for an event you organise or help run; at most 3 requests to matches a week; the request card and pay page say "Only pay if you know and trust {name}. Amor will never ask you to pay for someone you haven't met."; a request can be reported like a message; the link page never shows the member's photos, surname or contact details.
 - Legal: Privacy policy (organisers' bank details go to Paystack; what Amor keeps) and Terms (organiser section: 10% fee, Paystack payouts, refund rules) updated in the task that ships payouts.
 
 ## Review Focus
@@ -102,6 +104,21 @@
 
 - [ ] **Step 1: e2e (red):** a member opens an event, picks Standard, enters `LAGOS20`, sees ticket + fee lines, pays on the fake checkout, comes back to a ticket with a QR; Purchases shows price, fee, total, reference; the fake Paystack recorded `subaccount` and `transaction_charge`; sold-out type shows "Sold out"; after the start, no "Get tickets".
 - [ ] **Step 2: Implement.** **Step 3: green at 360/390/1440 with axe. Commit.**
+
+### Task 4b: Pay for me (events and Mixers)
+
+**Files:**
+- Create: `supabase/migrations/20261228000006_pay_for_me.sql`, `supabase/tests/169_pay_for_me.test.sql`, `src/app/pay/[token]/page.tsx` (public, works signed out, on the app host), `src/components/payments/PayForMe.tsx`, `src/lib/payments/pay-for-me.ts`
+- Modify: event and mixer ticket pickers (a "Pay for me" button next to "Pay"), chat (a request card, like date cards), `src/proxy.ts` (allow `/pay/*` signed out), push kinds (`pay_request`)
+- Test: `tests/e2e/pay-for-me.spec.ts`
+
+**Interfaces:**
+- Consumes: `start_event_checkout` / mixer `start_checkout` hold logic, `apply_payment` (Task 2), Paystack `initialize` with `split` (Task 1).
+- Produces: table `pay_requests(id, token unique, requester, ticket kind 'event'|'mixer', ticket_id, match_id null, status 'open'|'paid'|'cancelled'|'expired', expires_at, payer_email_hash)`; RPCs `create_pay_request(p_kind, p_type_or_class uuid, p_promo text, p_match uuid)` → token; `cancel_pay_request(p_id)`; `pay_request_view(p_token)` (anon-callable: event name, date, venue, first name, ticket name, amounts, status; nothing else); `start_pay_request_checkout(p_token, p_email)` (anon via server action, rate-limited) → reference + amounts + split; `apply_payment` issues the held ticket to the requester; refunds go to the payment's card (Paystack refunds the original transaction).
+
+- [ ] **Step 1: pgTAP (red):** request holds a place for 24h (or until the start); one open request per member per event; expiry frees the place; anonymous view shows only the allowed fields; paying issues the ticket to the requester, not the payer; a second payment for the same request → refunded; requests to a match only (not strangers), max 3 a week, never for your own (or your team's) event; the member can cancel (place freed; no payment possible after); blocked or unmatched → the card disappears and the link still works only if it was shared outside.
+- [ ] **Step 2: Implement** DB, the public `/pay/<token>` page (safety line, email field, Pay button → Paystack), the button and share sheet (copy link, WhatsApp share text), the chat card with **Pay for {name}** for the match and a report option.
+- [ ] **Step 3: e2e (red→green):** a member requests a ticket, a signed-out browser opens the link and pays on the fake Paystack, the member sees the ticket; the same through a match's chat card; expired link shows "This request has ended". axe at 3 sizes. **Commit.**
 
 ### Task 5: Door team (DB + Studio)
 
