@@ -81,6 +81,8 @@ export function Studio({
   previewApprove,
   uploadTrailerOverride,
   payouts,
+  team,
+  helping,
   tickets,
 }: {
   initialStatus: OrganiserStatus;
@@ -95,6 +97,10 @@ export function Studio({
   previewApprove?: () => void;
   /** The "Getting paid" card, shown to approved organisers. */
   payouts?: ReactNode;
+  /** The "Your team" card, shown to approved organisers. */
+  team?: ReactNode;
+  /** "Events I help with", for anyone on an organiser's team. */
+  helping?: ReactNode;
   /** Selling tickets on Amor; absent in design previews. */
   tickets?: TicketActions;
   /** Design previews only: trailers don't go to storage. */
@@ -119,6 +125,7 @@ export function Studio({
     return (
       <div className="flex flex-col gap-5">
         {notice}
+        {helping}
         <ApplyForm
           note={
             status?.status === "declined" && !status.unseen
@@ -143,6 +150,7 @@ export function Studio({
         <p className="w-fit -rotate-1 rounded-[3px] bg-[#FFE7B8] px-4 py-3 text-body-m text-ink shadow-[0_3px_10px_rgba(46,10,20,0.12)]">
           {O.pending}
         </p>
+        {helping}
         {previewApprove && (
           <Button
             type="button"
@@ -178,6 +186,8 @@ export function Studio({
       </div>
       <p className="text-body-s text-ink-muted">{O.ownNote}</p>
       {payouts}
+      {team}
+      {helping}
       <FormError message={error} />
       {sorted.length === 0 ? (
         <p className="text-body-m text-ink-muted">{O.noEvents}</p>

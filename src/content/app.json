@@ -1954,6 +1954,30 @@
         "types": "Your event is saved, but your tickets aren't. {reason}",
         "promos": "Your event and tickets are saved, but your promo codes aren't. {reason}"
       }
+    },
+    "team": {
+      "title": "Your team",
+      "lead": "Add up to 10 people who already have an Amor account. Door scans tickets. Co-host scans tickets, edits events and sees stats.",
+      "email": "Their email",
+      "role": "Role",
+      "roles": {
+        "door": "Door",
+        "cohost": "Co-host"
+      },
+      "add": "Add to team",
+      "added": "Done. If that email has an Amor account, they're on your team.",
+      "empty": "Nobody on your team yet.",
+      "remove": "Remove",
+      "removeLabel": "Remove {email}",
+      "badEmail": "Check the email address.",
+      "full": "Your team is full (10 people). Remove someone first.",
+      "failed": "That didn't work. Please try again in a moment."
+    },
+    "helping": {
+      "title": "Events I help with",
+      "noEvents": "No upcoming events just now.",
+      "leave": "Leave {organisation}'s team",
+      "failed": "That didn't work. Please try again in a moment."
     }
   },
   "superPack": {

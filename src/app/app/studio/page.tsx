@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PayoutsCard } from "@/components/studio/PayoutsCard";
 import { Studio } from "@/components/studio/Studio";
+import { HelpingCard, TeamCard } from "@/components/studio/TeamCard";
 import app from "@/content/app.json";
 import { byCity, CITY_IDS } from "@/lib/cities/types";
 import {
@@ -21,6 +22,7 @@ import {
   seenNoticeAction,
 } from "@/lib/organise/actions";
 import { myPayoutsAction } from "@/lib/organisers/payouts";
+import { myTeamAction, myTeamsAction } from "@/lib/organisers/team";
 import {
   finishTrailerAction,
   myMediaAction,
@@ -41,6 +43,8 @@ async function Body() {
     : [[], []];
   // Undefined until the database has payouts: the card stays hidden.
   const payouts = approved ? await myPayoutsAction() : undefined;
+  // Both empty until the database has door teams: nothing shows.
+  const [team, teams] = await Promise.all([approved ? myTeamAction() : undefined, myTeamsAction()]);
   const supabase = await createServerClient();
   const { data: areas } = await supabase
     .from("areas")
@@ -57,6 +61,8 @@ async function Body() {
         .sort(byCity)}
       now={new Date().toISOString()}
       payouts={payouts !== undefined && <PayoutsCard initial={payouts} />}
+      team={team && <TeamCard initial={team} />}
+      helping={<HelpingCard initial={teams} />}
       onSeen={seenNoticeAction}
       tickets={{
         status: ticketStatusAction,
