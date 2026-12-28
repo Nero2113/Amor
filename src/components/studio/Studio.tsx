@@ -10,6 +10,7 @@ import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { categoryLabel, priceLabel } from "@/lib/events/format";
 import type { TicketActions } from "@/lib/events/studio-actions";
+import { saveEventTickets } from "@/lib/events/tickets";
 import type { OrgEvent, OrganiseActions, OrganiserStatus } from "@/lib/organise/types";
 import type { MediaActions, MediaResult, StudioMedia } from "@/lib/studio/types";
 import { createBrowserClient } from "@/lib/supabase/browser";
@@ -272,24 +273,14 @@ export function Studio({
         }}
         onPublish={async (f, files: PickedFiles, plan) => {
           const id = editing && editing !== "new" ? editing.id : savedId.current;
-          const saveTickets = async (eventId: string) => {
-            if (!plan || !tickets) return {};
-            const r = await tickets.saveTypes(eventId, plan.types);
-            return r.error ? r : tickets.savePromos(eventId, plan.promos);
-          };
           // Taking tickets off goes first: it's refused once any have sold.
-          if (id && plan && !plan.sell) {
-            const r = await saveTickets(id);
-            if (r.error) return r;
+          if (id && plan && !plan.sell && tickets) {
+            const r = await saveEventTickets(tickets, id, plan);
+            if (r.part) return { error: r.error || S.tickets.errors.failed };
           }
           const saved = await actions.save(id, f);
           if (saved.error || !saved.id) return { error: saved.error ?? O.failed };
           savedId.current = saved.id;
-          if (plan?.sell) {
-            const r = await saveTickets(saved.id);
-            if (r.error) return r;
-          }
-          savedId.current = null;
           const problems: string[] = [];
           if (files.poster) {
             const form = new FormData();
@@ -303,6 +294,16 @@ export function Studio({
             )(saved.id, files.trailer);
             if (r.error) problems.push(r.error);
           }
+          // Last, so the poster and trailer are up even if the tickets aren't; the sheet stays to retry.
+          if (plan?.sell && tickets) {
+            const r = await saveEventTickets(tickets, saved.id, plan);
+            if (r.part) {
+              const reason = r.error || S.tickets.errors.failed;
+              problems.unshift(S.tickets.notSaved[r.part].replace("{reason}", reason));
+              return { error: problems.join(" ") };
+            }
+          }
+          savedId.current = null;
           setEditing(null);
           await refresh();
           if (problems.length) setError(problems.join(" "));

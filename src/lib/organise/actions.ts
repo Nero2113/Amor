@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
-import { appUrl } from "@/lib/site/urls";
+import { eventsLink } from "@/lib/site/urls";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { purgeExpiredMedia } from "@/lib/studio/storage";
 import { createServerClient } from "@/lib/supabase/server";
@@ -114,7 +114,7 @@ export async function saveEventAction(
       starts_at: f.startsAt,
       ends_at: f.endsAt,
       // Selling on Amor needs no link of its own: point at What's on (the database wants https).
-      link: f.sellOnAmor && !f.link ? appUrl("/events").replace(/^http:/, "https:") : f.link,
+      link: f.sellOnAmor && !f.link ? eventsLink() : f.link,
       description: f.description,
       category: f.category,
       price_naira: f.priceNaira,

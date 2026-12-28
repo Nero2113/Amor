@@ -10,20 +10,25 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { CATEGORIES, categoryLabel } from "@/lib/events/format";
-import type { TicketActions, TicketSetup, TicketStatus } from "@/lib/events/studio-actions";
+import type { TicketActions } from "@/lib/events/studio-actions";
 import {
   blankType,
+  loadTickets,
   lowestNaira,
   promoRows,
   promosPayload,
+  shownLink,
+  ticketPlan,
   typeRows,
   typesPayload,
-  type PromoPayload,
   type PromoRow,
-  type TypePayload,
+  type TicketPlan,
+  type TicketSetup,
+  type TicketStatus,
   type TypeRow,
 } from "@/lib/events/tickets";
 import type { EventFields, OrgEvent } from "@/lib/organise/types";
+import { eventsLink } from "@/lib/site/urls";
 import type { StudioMedia } from "@/lib/studio/types";
 import { PromosEditor } from "./PromosEditor";
 import { TicketTypesEditor } from "./TicketTypesEditor";
@@ -32,8 +37,6 @@ const O = app.organise;
 const S = app.studio;
 type Area = { id: number; name: string; cityId?: string };
 export type PickedFiles = { poster: File | null; trailer: File | null };
-/** What to do with Amor tickets on save: set them, or (sell false) take them off. */
-export type TicketPlan = { sell: boolean; types: TypePayload[]; promos: PromoPayload[] };
 type Mode = "free" | "sell" | "link";
 
 const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m";
@@ -125,16 +128,19 @@ export function EventSheet({
   const [promos, setPromos] = useState<PromoRow[]>([]);
   // An event being edited may already sell on Amor: don't let it be saved before we know.
   const [loading, setLoading] = useState(!!existing && !!tickets);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // This sheet has tried to save tickets (some may have landed even if it then failed).
+  const [tried, setTried] = useState(false);
   const open = !!event;
   const eventId = existing?.id;
   useEffect(() => {
     if (!open || !tickets) return;
     let live = true;
-    void (async () => {
-      const status = await tickets.status();
-      const setup = status !== "off" && eventId ? await tickets.setup(eventId) : null;
+    void loadTickets(tickets, eventId).then(({ status, setup, failed }) => {
       if (!live) return;
       setTicketStatus(status);
+      setFailed(failed);
       if (setup) {
         setSaved(setup);
         setPromos(promoRows(setup.promos));
@@ -144,13 +150,15 @@ export function EventSheet({
         }
       }
       setLoading(false);
-    })().catch(() => live && setLoading(false));
+    });
     return () => {
       live = false;
     };
-    // Once per opening: a page refresh hands down new action objects, which must not undo typing.
+    // Once per opening (and per retry): a page refresh hands down new action objects, which must not undo typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, eventId]);
+  }, [open, eventId, attempt]);
+  // Editing without knowing what the event sells could strip or replace its tickets: wait, or retry.
+  const blocked = loading || (failed && !!existing);
   const selling = f.mode === "sell";
   const hadTickets = !!saved?.types.length;
   const current = (k: "poster" | "trailer") => media.find((m) => m.kind === k);
@@ -166,7 +174,7 @@ export function EventSheet({
       areaId: Number(f.areaId),
       startsAt: start.toISOString(),
       endsAt: new Date(start.getTime() + f.hours * HOUR).toISOString(),
-      link: selling && f.link.trim() === "https://" ? "" : f.link.trim(),
+      link: shownLink(f.link.trim(), selling, eventsLink()),
       ...(selling && { sellOnAmor: true }),
       description: f.description.trim(),
       category: f.category,
@@ -195,17 +203,19 @@ export function EventSheet({
       if (x.ageMin !== null && x.ageMax !== null && x.ageMin > x.ageMax) return O.form.invalid;
     }
   };
-  const plan = (): TicketPlan | undefined => {
-    if (ticketStatus === "off") return undefined;
-    if (selling)
-      return {
-        sell: true,
-        types: typesPayload(types, fields().startsAt) ?? [],
-        promos: promosPayload(promos, saved?.promos) ?? [],
-      };
-    return hadTickets || saved?.promos.length ? { sell: false, types: [], promos: [] } : undefined;
-  };
-  const modes: Mode[] = ticketStatus === "off" ? ["free", "link"] : ["free", "sell", "link"];
+  const plan = (): TicketPlan | undefined =>
+    ticketStatus === "off"
+      ? undefined
+      : ticketPlan(
+          selling,
+          tried || hadTickets || !!saved?.promos.length,
+          typesPayload(types, fields().startsAt) ?? [],
+          promosPayload(promos, saved?.promos) ?? [],
+        );
+  const modes: Mode[] =
+    ticketStatus === "off" || ticketStatus === "error"
+      ? ["free", "link"]
+      : ["free", "sell", "link"];
   // Selling needs a bank account for the money (unless this event already sells).
   const locked = ticketStatus === "no-payouts" && !hadTickets;
   const area = areas.find((a) => a.id === Number(f.areaId))?.name ?? "";
@@ -229,7 +239,9 @@ export function EventSheet({
           setError(undefined);
           if (step < 4) return setStep(step + 1);
           setBusy(true);
-          void onPublish(fields(), files, plan()).then((r) => {
+          const tickets = plan();
+          if (tickets?.sell) setTried(true);
+          void onPublish(fields(), files, tickets).then((r) => {
             setBusy(false);
             if (r.error) setError(r.error);
           });
@@ -410,7 +422,7 @@ export function EventSheet({
               S.form.descriptionHint,
             )}
             {/* Disabled until we know whether it sells on Amor, so loading can't undo a choice. */}
-            <fieldset disabled={loading} className="flex min-w-0 flex-col gap-2">
+            <fieldset disabled={blocked} className="flex min-w-0 flex-col gap-2">
               <legend className="text-label-m text-ink">{S.form.price}</legend>
               <div className="flex flex-wrap gap-x-4">
                 {modes.map((mode) => (
@@ -469,7 +481,7 @@ export function EventSheet({
                 className={input}
                 type="url"
                 // A bare "https://" is not a URL to the browser: an optional link starts empty.
-                value={selling && f.link === "https://" ? "" : f.link}
+                value={shownLink(f.link, selling, eventsLink())}
                 onChange={(e) => set("link", e.target.value)}
               />,
             )}
@@ -532,6 +544,20 @@ export function EventSheet({
             {S.tickets.loading}
           </p>
         )}
+        {failed && !loading && (
+          <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-body-s text-ink">
+              {existing ? S.tickets.loadFailed : S.tickets.loadFailedNew}
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => (setFailed(false), setLoading(true), setAttempt(attempt + 1))}
+            >
+              {S.tickets.retry}
+            </Button>
+          </div>
+        )}
         <FormError message={error} />
         <div className="flex justify-between gap-2">
           {step > 1 ? (
@@ -545,7 +571,7 @@ export function EventSheet({
           ) : (
             <span />
           )}
-          <Button type="submit" disabled={busy || (loading && step >= 3)}>
+          <Button type="submit" disabled={busy || (blocked && step >= 3)}>
             {busy ? S.uploading : step < 4 ? S.next : existing ? S.saveChanges : S.publish}
           </Button>
         </div>

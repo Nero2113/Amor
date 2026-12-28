@@ -3,11 +3,16 @@ import {
   blankPromo,
   blankType,
   currentPrice,
+  loadTickets,
   lowestNaira,
   organiserShare,
   promoRows,
   promosPayload,
+  saveEventTickets,
+  shownLink,
   ticketError,
+  ticketPlan,
+  ticketStatus,
   typeRows,
   typesPayload,
 } from "@/lib/events/tickets";
@@ -142,6 +147,93 @@ test("database refusals become friendly copy keys", () => {
   expect(ticketError("P0001", "a ticket type with sales can't be removed")).toBe("soldType");
   expect(ticketError("P0001", "places can't be fewer than tickets sold or held")).toBe("places");
   expect(ticketError("P0002", "not on sale")).toBe("closed");
+  expect(ticketError("P0002", "no such ticket type")).toBe("gone");
+  expect(ticketError("P0002", "no such code")).toBe("gone");
   expect(ticketError("23514", "check the ticket types")).toBe("check");
   expect(ticketError("42501", "not your event")).toBe("failed");
+});
+
+const missing = { code: "PGRST202" };
+const probeOk = { code: "42501" };
+
+describe("ticketStatus", () => {
+  test("off only when a function is missing", () => {
+    expect(ticketStatus({ error: null, saved: true }, missing)).toBe("off");
+    expect(ticketStatus({ error: { code: "42883" }, saved: false }, probeOk)).toBe("off");
+  });
+  test("payouts saved or not", () => {
+    expect(ticketStatus({ error: null, saved: true }, probeOk)).toBe("ready");
+    expect(ticketStatus({ error: null, saved: false }, probeOk)).toBe("no-payouts");
+  });
+  test("any other error is an error, not off", () => {
+    expect(ticketStatus({ error: { code: "57014" }, saved: false }, probeOk)).toBe("error");
+    expect(ticketStatus({ error: null, saved: true }, { code: "" })).toBe("error");
+  });
+});
+
+describe("loadTickets", () => {
+  const setup = { types: [], promos: [] };
+  const api = (status: "ready" | "off" | "error", result: typeof setup | null = setup) => ({
+    status: async () => status,
+    setup: async () => result,
+  });
+  test("loads an edited event's tickets", async () => {
+    expect(await loadTickets(api("ready"), "e")).toEqual({
+      status: "ready",
+      setup,
+      failed: false,
+    });
+  });
+  test("a failed load is a failure, not 'no tickets'", async () => {
+    expect((await loadTickets(api("ready", null), "e")).failed).toBe(true);
+    expect((await loadTickets(api("error"), "e")).failed).toBe(true);
+    const thrown = { ...api("ready"), setup: () => Promise.reject(new Error("offline")) };
+    expect((await loadTickets(thrown, "e")).failed).toBe(true);
+  });
+  test("off, and a new event, need no tickets loaded", async () => {
+    expect((await loadTickets(api("off"), "e")).failed).toBe(false);
+    expect((await loadTickets(api("ready", null))).failed).toBe(false);
+  });
+});
+
+describe("ticketPlan", () => {
+  const types = typesPayload([type()], START)!;
+  test("selling sets them", () => {
+    expect(ticketPlan(true, false, types, [])).toEqual({ sell: true, types, promos: [] });
+  });
+  test("not selling clears whatever was saved or attempted", () => {
+    expect(ticketPlan(false, true, types, [])).toEqual({ sell: false, types: [], promos: [] });
+    expect(ticketPlan(false, false, types, [])).toBeUndefined();
+  });
+});
+
+describe("saveEventTickets", () => {
+  const plan = { sell: true, types: [], promos: [] };
+  const ok = async () => ({});
+  const no = async () => ({ error: "No." });
+  test("says which part didn't save", async () => {
+    expect(await saveEventTickets({ saveTypes: ok, savePromos: ok }, "e", plan)).toEqual({});
+    expect(await saveEventTickets({ saveTypes: no, savePromos: ok }, "e", plan)).toEqual({
+      error: "No.",
+      part: "types",
+    });
+    expect(await saveEventTickets({ saveTypes: ok, savePromos: no }, "e", plan)).toEqual({
+      error: "No.",
+      part: "promos",
+    });
+  });
+  test("a dropped connection is a failure of that part", async () => {
+    const drop = () => Promise.reject(new Error("offline"));
+    expect(await saveEventTickets({ saveTypes: ok, savePromos: drop }, "e", plan)).toMatchObject({
+      part: "promos",
+    });
+  });
+});
+
+test("the link Amor filled in for a selling event isn't shown as the organiser's own", () => {
+  const ours = "https://app.example/events";
+  expect(shownLink(ours, true, ours)).toBe("");
+  expect(shownLink("https://", true, ours)).toBe("");
+  expect(shownLink("https://mine.example", true, ours)).toBe("https://mine.example");
+  expect(shownLink("https://", false, ours)).toBe("https://");
 });

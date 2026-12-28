@@ -111,6 +111,7 @@ test("an organiser sells two ticket types with an early-bird price and a promo c
   await sheet.getByRole("button", { name: S.next }).click();
   await sheet.getByRole("button", { name: S.next }).click();
   await expect(sheet.getByRole("radio", { name: S.form.sell })).toBeChecked();
+  await expect(sheet.getByLabel(S.form.sellLink)).toHaveValue("");
   await expect(one.getByLabel(T.price)).toHaveValue("5000");
   await expect(code.getByLabel(T.code)).toHaveValue("LAGOS20");
   await two.getByLabel(T.places).fill("30");

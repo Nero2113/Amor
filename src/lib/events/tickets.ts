@@ -179,7 +179,7 @@ export const lowestNaira = (rows: TypeRow[]): number | null => {
 
 /** Which message (studio.tickets.errors) a refusal from save_ticket_types or save_promos gets. */
 export function ticketError(code: string | undefined, message: string) {
-  if (code === "P0002") return "closed";
+  if (code === "P0002") return message.includes("not on sale") ? "closed" : "gone";
   if (code === "23514") return "check";
   if (code !== "P0001") return "failed";
   if (message.includes("payouts")) return "needPayouts";
@@ -187,3 +187,79 @@ export function ticketError(code: string | undefined, message: string) {
   if (message.includes("removed")) return "soldType";
   return message.includes("places") ? "places" : "failed";
 }
+
+export type TicketStatus = "ready" | "no-payouts" | "off" | "error";
+export type TicketSetup = { types: SavedType[]; promos: SavedPromo[] };
+/** What to do with Amor tickets on save: set them, or (sell false) take them off. */
+export type TicketPlan = { sell: boolean; types: TypePayload[]; promos: PromoPayload[] };
+
+/** PostgREST's and Postgres's "no such function": the database doesn't have organiser tickets yet. */
+const missingFunction = (code?: string) => code === "PGRST202" || code === "42883";
+
+/**
+ * From my_payouts, and organiser_ticket_setup asked about an event that doesn't exist (so it should answer
+ * "not your event"). "off" only when a function is missing: anything else is an error, never "no tickets".
+ */
+export function ticketStatus(
+  payouts: { error: { code?: string } | null; saved: boolean },
+  probe: { code?: string } | null,
+): TicketStatus {
+  if (missingFunction(payouts.error?.code) || missingFunction(probe?.code)) return "off";
+  if (payouts.error || probe?.code !== "42501") return "error";
+  return payouts.saved ? "ready" : "no-payouts";
+}
+
+/** Opening the event sheet. `failed`: we don't know what the event sells, so an edit mustn't be saved. */
+export async function loadTickets(
+  api: {
+    status: () => Promise<TicketStatus>;
+    setup: (eventId: string) => Promise<TicketSetup | null>;
+  },
+  eventId?: string,
+): Promise<{ status: TicketStatus; setup: TicketSetup | null; failed: boolean }> {
+  try {
+    const status = await api.status();
+    const wanted = !!eventId && status !== "off" && status !== "error";
+    const setup = wanted ? await api.setup(eventId) : null;
+    return { status, setup, failed: status === "error" || (wanted && !setup) };
+  } catch {
+    return { status: "error", setup: null, failed: true };
+  }
+}
+
+/** `touched`: the event has saved tickets or codes, or this sheet has already tried to save some. */
+export function ticketPlan(
+  selling: boolean,
+  touched: boolean,
+  types: TypePayload[],
+  promos: PromoPayload[],
+): TicketPlan | undefined {
+  if (selling) return { sell: true, types, promos };
+  return touched ? { sell: false, types: [], promos: [] } : undefined;
+}
+
+/** Types, then codes; says which of the two didn't save. */
+export async function saveEventTickets(
+  api: {
+    saveTypes: (eventId: string, types: TypePayload[]) => Promise<{ error?: string }>;
+    savePromos: (eventId: string, promos: PromoPayload[]) => Promise<{ error?: string }>;
+  },
+  eventId: string,
+  plan: TicketPlan,
+): Promise<{ error?: string; part?: "types" | "promos" }> {
+  let part: "types" | "promos" = "types";
+  try {
+    let r = await api.saveTypes(eventId, plan.types);
+    if (!r.error) {
+      part = "promos";
+      r = await api.savePromos(eventId, plan.promos);
+    }
+    return r.error ? { error: r.error, part } : {};
+  } catch {
+    return { error: "", part };
+  }
+}
+
+/** The "More info link" field while selling: empty rather than the What's on link Amor filled in. */
+export const shownLink = (link: string, selling: boolean, ours: string) =>
+  selling && (link === "https://" || link === ours) ? "" : link;

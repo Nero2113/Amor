@@ -2,19 +2,17 @@
 
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
-import { myPayoutsAction } from "@/lib/organisers/payouts";
 import { createServerClient } from "@/lib/supabase/server";
 import {
   ticketError,
+  ticketStatus,
   type PromoPayload,
-  type SavedPromo,
-  type SavedType,
+  type TicketSetup,
+  type TicketStatus,
   type TypePayload,
 } from "./tickets";
 
 /** Studio's ticket types and promo codes. The database checks who you are and every rule. */
-export type TicketStatus = "ready" | "no-payouts" | "off";
-export type TicketSetup = { types: SavedType[]; promos: SavedPromo[] };
 export type TicketActions = {
   status: () => Promise<TicketStatus>;
   setup: (eventId: string) => Promise<TicketSetup | null>;
@@ -35,11 +33,15 @@ async function signedIn() {
 /** "off" until the database has organiser tickets (then Studio doesn't offer them). */
 export async function ticketStatusAction(): Promise<TicketStatus> {
   const supabase = await signedIn();
-  const payouts = await myPayoutsAction();
-  // No event has this id: a database with organiser tickets answers "not your event".
-  const { error } = await supabase.rpc("organiser_ticket_setup", { p_event: NOBODY });
-  if (payouts === undefined || error?.code !== "42501") return "off";
-  return payouts ? "ready" : "no-payouts";
+  const [payouts, probe] = await Promise.all([
+    supabase.rpc("my_payouts"),
+    // No event has this id: a database with organiser tickets answers "not your event".
+    supabase.rpc("organiser_ticket_setup", { p_event: NOBODY }),
+  ]);
+  return ticketStatus(
+    { error: payouts.error, saved: !!(payouts.data as unknown[] | null)?.length },
+    probe.error,
+  );
 }
 
 export async function ticketSetupAction(eventId: string): Promise<TicketSetup | null> {

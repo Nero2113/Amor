@@ -1908,7 +1908,15 @@
         "soldType": "You can't remove a ticket type that has sales.",
         "places": "Places can't be fewer than the tickets already sold or held.",
         "closed": "Ticket sales have closed: the event has started or been cancelled.",
-        "failed": "Your tickets didn't save. Please try again."
+        "failed": "Your tickets didn't save. Please try again.",
+        "gone": "That ticket or code no longer exists. Reload the page and try again."
+      },
+      "retry": "Try again",
+      "loadFailed": "We couldn't load this event's tickets, so changes can't be saved yet.",
+      "loadFailedNew": "We couldn't check your tickets, so selling on Amor isn't offered yet.",
+      "notSaved": {
+        "types": "Your event is saved, but your tickets aren't. {reason}",
+        "promos": "Your event and tickets are saved, but your promo codes aren't. {reason}"
       }
     }
   },
