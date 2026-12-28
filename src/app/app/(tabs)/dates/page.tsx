@@ -63,6 +63,7 @@ async function Body() {
           mixers={[...mixers]}
           city={city.name}
           actions={{ checkIn: checkInAction }}
+          now={new Date().toISOString()}
         />
       }
     />

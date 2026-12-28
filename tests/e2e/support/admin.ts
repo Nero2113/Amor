@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { FAKE_PAYSTACK } from "./jobs";
 
 /**
  * Test-only access to Supabase's admin API (the local stack in CI, or this machine's local
@@ -309,7 +310,11 @@ export async function makeSpot(name: string, area: string, kind = "cafe") {
 
 /** Test-only: an approved event organiser (what the owner's approval produces). */
 export async function makeOrganiser(email: string, organisation = "Test Events") {
-  const id = await userIdFor(email);
+  return makeOrganiserOf(await userIdFor(email), organisation);
+}
+
+/** Test-only: an approved organiser, by user id. */
+export async function makeOrganiserOf(id: string, organisation = "Test Events") {
   await rest("organisers", {
     method: "POST",
     body: JSON.stringify({
@@ -499,5 +504,94 @@ export async function ticketSetupOf(name: string) {
     promos: await rows<{ code: string; percent_off: number }>(
       `event_promos?event_id=eq.${id}&order=code&select=code,percent_off`,
     ),
+  };
+}
+
+/**
+ * Test-only: an approved organiser's event in Ikoyi, starting in 2 days and sold on Amor (its link is What's on):
+ * Standard (₦5,000, 100 places), VIP (₦15,000, 1 place) and the promo code LAGOS20 (20% off).
+ */
+export async function makeTicketedEvent(organiserId: string, name: string) {
+  const starts = new Date(Date.now() + 2 * 86400000);
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * 32)]).join("");
+  const res = await rest("events", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({
+      organiser: organiserId,
+      name,
+      venue: "Test Venue",
+      area_id: await areaId("Ikoyi"),
+      starts_at: starts.toISOString(),
+      ends_at: new Date(starts.getTime() + 4 * 3600000).toISOString(),
+      link: "https://app.localhost:3000/events",
+      code,
+      price_naira: 5000,
+    }),
+  });
+  const [event] = (await res.json()) as { id: string }[];
+  const types = await rest("event_ticket_types", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify([
+      {
+        event_id: event!.id,
+        name: "Standard",
+        price_kobo: 500_000,
+        places: 100,
+        perks: "Entry and a welcome drink",
+        position: 0,
+      },
+      {
+        event_id: event!.id,
+        name: "VIP",
+        price_kobo: 1_500_000,
+        places: 1,
+        perks: null,
+        position: 1,
+      },
+    ]),
+  });
+  const [standard, vip] = (await types.json()) as { id: string }[];
+  await rest("event_promos", {
+    method: "POST",
+    body: JSON.stringify({ event_id: event!.id, code: "LAGOS20", percent_off: 20 }),
+  });
+  return { id: event!.id, standard: standard!.id, vip: vip!.id };
+}
+
+/** Test-only: someone already bought a ticket type's place (a paid ticket, as apply_payment would leave it). */
+export async function ticketSoldTo(eventId: string, typeId: string, userId: string) {
+  await rest("event_tickets", {
+    method: "POST",
+    body: JSON.stringify({
+      event_id: eventId,
+      type_id: typeId,
+      user_id: userId,
+      status: "paid",
+      paid_at: new Date().toISOString(),
+    }),
+  });
+}
+
+/** Test-only: the organiser cancels their event (the database refunds every paid ticket). */
+export async function cancelEvent(id: string) {
+  await rest(`events?id=eq.${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: "cancelled" }),
+  });
+}
+
+/** Test-only: what the app sent to (stand-in) Paystack for a payment, and the refunds it asked for. */
+export async function fakePaystackRecord(reference: string) {
+  const res = await fetch(`${FAKE_PAYSTACK}/test/transactions/${reference}`);
+  if (!res.ok) throw new Error(`fake paystack: ${res.status}`);
+  return (await res.json()) as {
+    amount: number;
+    subaccount: string | null;
+    transaction_charge: number | null;
+    bearer: string | null;
+    refunds: { amount: number | null }[];
   };
 }

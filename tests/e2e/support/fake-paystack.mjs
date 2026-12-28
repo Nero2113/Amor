@@ -1,6 +1,7 @@
 // A stand-in for Paystack's API in browser tests (never used by the app outside tests).
 // It starts payments, shows a one-button checkout page, signs webhooks with the test secret and sends them to
 // the app, answers verify calls, and accepts refunds (then sends refund.processed). No real money, no network.
+// GET /test/transactions/<reference> shows what the app sent (amount, split, refunds) for tests to check.
 import { createHmac } from "node:crypto";
 import { createServer, request } from "node:http";
 
@@ -8,7 +9,8 @@ const PORT = Number(process.env.FAKE_PAYSTACK_PORT ?? 4010);
 const SECRET = process.env.PAYSTACK_SECRET_KEY ?? "sk_test_amor_e2e_only_not_a_real_key";
 const APP = { host: "127.0.0.1", port: 3000, hostHeader: "app.localhost:3000" };
 const txs = new Map(); // reference → { amount, email, callback, paid, id }
-let nextId = 1000;
+// Unique across runs: webhooks are de-duplicated by Paystack id, and a local database outlives the stand-in.
+let nextId = Date.now();
 
 const json = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json" });
@@ -87,6 +89,11 @@ createServer(async (req, res) => {
       callback: b.callback_url,
       paid: false,
       id: nextId++,
+      // A split payment (organiser tickets): recorded so tests can check what Paystack was asked to do.
+      subaccount: b.subaccount ?? null,
+      transaction_charge: b.transaction_charge ?? null,
+      bearer: b.bearer ?? null,
+      refunds: [],
     });
     return json(res, 200, {
       status: true,
@@ -94,6 +101,21 @@ createServer(async (req, res) => {
         authorization_url: `http://127.0.0.1:${PORT}/checkout/${b.reference}`,
         reference: b.reference,
       },
+    });
+  }
+
+  // Test-only: what the app asked for a payment (amount, split, refunds). Nothing secret is kept here.
+  const record = url.pathname.match(/^\/test\/transactions\/([\w.-]+)$/);
+  if (req.method === "GET" && record) {
+    const tx = txs.get(record[1]);
+    if (!tx) return json(res, 404, { status: false });
+    const { amount, subaccount, transaction_charge, bearer, refunds } = tx;
+    return json(res, 200, {
+      amount,
+      subaccount,
+      transaction_charge,
+      bearer,
+      refunds: refunds ?? [],
     });
   }
 
@@ -166,7 +188,8 @@ createServer(async (req, res) => {
 
   if (req.method === "POST" && url.pathname === "/refund") {
     if (!authed) return json(res, 401, { status: false });
-    const { transaction } = JSON.parse(await readBody(req));
+    const { transaction, amount } = JSON.parse(await readBody(req));
+    txs.get(transaction)?.refunds?.push({ amount: amount ?? null });
     json(res, 200, {
       status: true,
       data: { status: "pending", transaction: { reference: transaction } },

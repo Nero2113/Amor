@@ -76,7 +76,7 @@ describe("Paystack client", () => {
     ).rejects.toThrow();
   });
 
-  it("refunds a whole payment by its reference", async () => {
+  it("refunds a whole payment by its reference (no amount: a split comes back from both shares)", async () => {
     const fetch = stub(200, { status: true, data: { status: "pending" } });
     expect(await make(fetch).refund("amor_ref_1")).toEqual({ ok: true });
     const [url, init] = fetch.mock.calls[0]!;

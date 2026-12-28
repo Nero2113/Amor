@@ -16,7 +16,7 @@ import {
   type MyTicket,
   type SitRequest,
 } from "@/lib/mixers/types";
-import { Qr } from "./Qr";
+import { ChangeRefund, Ticket } from "@/components/tickets/Ticket";
 
 const M = app.mixers;
 const V = M.vip;
@@ -330,84 +330,43 @@ function TicketView({
   now: string;
   onChange: (t: MyTicket) => void;
 }) {
-  const [refundAsked, setRefundAsked] = useState(false);
-  const [error, setError] = useState<string>();
-  const canRefund =
-    ticket.status === "paid" &&
-    !!ticket.changeRefundUntil &&
-    Date.parse(ticket.changeRefundUntil) > Date.parse(now);
+  // Offered once (date, time or venue changed); stays shown after asking, to say it's on its way.
+  const [canRefund] = useState(
+    () =>
+      ticket.status === "paid" &&
+      !!ticket.changeRefundUntil &&
+      Date.parse(ticket.changeRefundUntil) > Date.parse(now),
+  );
   return (
     <section aria-labelledby="ticket-title" className="flex flex-col gap-4">
-      {(canRefund || refundAsked) && (
-        <div data-testid="changed" className="flex flex-col gap-2 rounded-[3px] bg-[#FFD9CC] p-4">
-          <p className="text-label-l text-ink">{M.changed.title}</p>
-          {refundAsked ? (
-            <p role="status" className="text-body-s text-ink">
-              {M.changed.requested}
-            </p>
-          ) : (
-            <>
-              <p className="text-body-s text-ink">
-                {M.changed.body.replace("{time}", lagosLabel(ticket.changeRefundUntil!))}
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                className="self-start"
-                onClick={() =>
-                  void actions.changeRefund(ticket.id).then((r) => {
-                    if (r.error) setError(r.error);
-                    else {
-                      setRefundAsked(true);
-                      onChange({ ...ticket, status: "refunded" });
-                    }
-                  })
-                }
-              >
-                {M.changed.refund}
-              </Button>
-            </>
-          )}
-          <FormError message={error} />
-        </div>
+      {canRefund && (
+        <ChangeRefund
+          until={ticket.changeRefundUntil}
+          onRefund={async () => {
+            const r = await actions.changeRefund(ticket.id);
+            if (!r.error) onChange({ ...ticket, status: "refunded" });
+            return r;
+          }}
+        />
       )}
-      <article
-        data-testid="ticket"
-        className="flex flex-col overflow-hidden rounded-[6px] bg-surface shadow-[0_6px_18px_rgba(46,10,20,0.18)] sm:flex-row"
-      >
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          <h2 id="ticket-title" className="text-label-s text-ink-muted uppercase">
-            {M.ticketTitle}
-          </h2>
-          <p className="text-heading-m text-ink">{ticket.className}</p>
-          <p className="text-body-s text-ink-muted">
-            {ticket.mixerName} · {lagosLabel(ticket.startsAt)}
-          </p>
-          {ticket.perks.length > 0 && (
-            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-body-s text-ink">
-              {ticket.perks.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
-          {ticket.status === "removed" && <p className="text-label-m text-danger">{M.removed}</p>}
-          {ticket.status === "refunded" && (
-            <p className="text-label-m text-ink">
-              {ticket.mixerStatus === "cancelled" ? M.cancelled : M.refunded}
-            </p>
-          )}
-        </div>
-        {ticket.status === "paid" && ticket.qrToken && (
-          <div className="flex flex-col items-center gap-2 border-t-2 border-dashed border-line bg-[#FFE7B8] p-5 sm:border-t-0 sm:border-l-2">
-            <Qr
-              value={ticket.qrToken}
-              label={M.showAtDoor}
-              className="size-40 bg-white p-1 [&_svg]:size-full"
-            />
-            <p className="max-w-40 text-center text-body-s text-ink">{M.showAtDoor}</p>
-          </div>
-        )}
-      </article>
+      <Ticket
+        headingId="ticket-title"
+        kind={ticket.className}
+        title={ticket.mixerName}
+        startsAt={ticket.startsAt}
+        perks={ticket.perks}
+        qrToken={ticket.status === "paid" ? ticket.qrToken : null}
+        note={
+          <>
+            {ticket.status === "removed" && <p className="text-label-m text-danger">{M.removed}</p>}
+            {ticket.status === "refunded" && (
+              <p className="text-label-m text-ink">
+                {ticket.mixerStatus === "cancelled" ? M.cancelled : M.refunded}
+              </p>
+            )}
+          </>
+        }
+      />
       {ticket.status === "paid" && <VipSwitch ticket={ticket} actions={actions} />}
     </section>
   );

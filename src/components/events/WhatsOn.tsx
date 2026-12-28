@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { cityText } from "@/lib/cities/copy";
 import { Sheet } from "@/components/discover/Sheet";
@@ -9,6 +10,7 @@ import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import type { EventCard, EventsActions } from "@/lib/events/types";
 import { naira, type MixerSummary } from "@/lib/mixers/types";
+import { salesOpen } from "@/lib/events/buy";
 import { priceLabel } from "@/lib/events/format";
 import { CheckInForm } from "./CheckIn";
 import { EventView } from "./EventView";
@@ -23,6 +25,7 @@ export function WhatsOn({
   mixers = [],
   city = "Lagos",
   embedded = false,
+  now,
 }: {
   events: EventCard[];
   /** The member's city ("{city} events from organisers…"). */
@@ -32,7 +35,10 @@ export function WhatsOn({
   mixers?: MixerSummary[];
   /** Inside the Dates tab: no page title of its own. */
   embedded?: boolean;
+  /** The server's time (sales stop at the start). */
+  now?: string;
 }) {
+  const [shownAt] = useState(() => now ?? new Date().toISOString());
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState<EventCard | null>(null);
   return (
@@ -123,14 +129,31 @@ export function WhatsOn({
                   <p className="line-clamp-2 text-body-s text-ink">{e.description}</p>
                 )}
                 <div className="mt-1 flex flex-wrap items-center gap-3">
-                  <a
-                    href={e.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
-                  >
-                    {E.info} <span aria-hidden="true">&nbsp;↗</span>
-                  </a>
+                  {!e.onAmor ? (
+                    <a
+                      href={e.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+                    >
+                      {E.info} <span aria-hidden="true">&nbsp;↗</span>
+                    </a>
+                  ) : salesOpen(e.startsAt, shownAt) ? (
+                    <Link
+                      href={`/events/${e.id}`}
+                      aria-label={E.buy.getTicketsLabel.replace("{name}", e.name)}
+                      className="inline-flex min-h-11 items-center rounded-full bg-ink-brand px-4 text-label-m text-app focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      {E.buy.getTickets}
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/events/${e.id}`}
+                      className="inline-flex min-h-11 items-center text-label-m text-ink-muted underline decoration-dashed underline-offset-4"
+                    >
+                      {E.buy.closed}
+                    </Link>
+                  )}
                   <Button
                     type="button"
                     variant="secondary"
