@@ -442,11 +442,13 @@ begin
 end $$;
 
 -- Whatever cancels an event (its organiser, or removing the organiser) refunds every paid ticket, fee included,
--- and ends the holds. A change of date, time or venue opens the 48-hour refund window for holders.
+-- and ends the holds (not once the event has ended: it took place). A change of date, time or venue opens the
+-- 48-hour refund window for holders.
 create or replace function public.events_ticket_changes() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if old.status = 'live' and new.status = 'cancelled' then
+    if old.ends_at <= public.app_now() then return null; end if;
     update public.payments p set status = 'refund_pending'
       from public.event_tickets t where t.id = p.event_ticket_id and t.event_id = new.id and t.status = 'paid' and p.status = 'paid';
     update public.event_tickets set status = 'refunded' where event_id = new.id and status = 'paid';

@@ -1,6 +1,6 @@
 -- Organiser tickets: ticket types, promo codes, checkout with a Paystack split, issuing, refunds (organiser task 2).
 begin;
-select plan(71);
+select plan(73);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -266,6 +266,25 @@ select is(pg_temp.pstatus('h1-3'), 'refund_pending', 'and refunds the tickets');
 delete from auth.users where id = pg_temp.u('o4');
 set constraints all immediate;
 select is(pg_temp.pstatus('h1-4'), 'refund_pending', 'erasing an organiser''s account refunds their upcoming events'' tickets');
+
+-- Cancelling an event that has already ended refunds nothing: it took place.
+select set_config('amor.now', '2026-12-28 12:00:00+01', true);
+select pg_temp.as_user(pg_temp.u('o1'));
+insert into v select 'ev5', public.organiser_save_event(null, pg_temp.ev('{"name": "Past Night"}'));
+select public.save_ticket_types(pg_temp.v('ev5')::uuid, jsonb_build_array(pg_temp.vip()));
+reset role;
+insert into v select 'type:ev5', id from public.event_ticket_types where event_id = pg_temp.v('ev5')::uuid;
+select pg_temp.as_user(pg_temp.u('h1'));
+insert into v select 'h1-5', reference from public.start_event_checkout(pg_temp.type('ev5'));
+reset role;
+select pg_temp.pay('h1-5', 'charge.success:h1-5');
+select set_config('amor.now', '2027-01-11 09:00:00+01', true);
+select pg_temp.as_user(pg_temp.u('o1'));
+select public.organiser_cancel_event(pg_temp.v('ev5')::uuid);
+reset role;
+select is((select t.status from public.event_tickets t join public.payments p on p.event_ticket_id = t.id where p.reference = pg_temp.v('h1-5')),
+  'paid', 'cancelling after the end leaves tickets paid');
+select is(pg_temp.pstatus('h1-5'), 'paid', 'and queues no refund');
 
 select * from finish();
 rollback;
