@@ -1,7 +1,7 @@
 -- Organiser pages (organiser task 8): /o/<slug> for approved organisers, following, and the push when an organiser
 -- publishes a new event. Never the organiser's own name, phone, link, email or user id.
 begin;
-select plan(42);
+select plan(49);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -139,10 +139,42 @@ select is(public.event_organiser_slug((select val::uuid from v where k = 'Beach 
 select is(pg_temp.pg('organiser-unknown'), null, 'unknown slug');
 reset role;
 
+-- At most one push per organiser and follower in 24 hours, naming the soonest event of the batch.
+select set_config('role', 'service_role', true);
+select count(*) as cleared from public.organiser_pushes_due() \gset
+reset role;
+select set_config('amor.now', '2026-12-30 12:00:00+01', true);
+select pg_temp.event('o1', 'Third', '2027-01-23 19:00+01');
+select pg_temp.event('o1', 'Soonest', '2027-01-09 19:00+01');
+select pg_temp.event('o1', 'Second', '2027-01-16 19:00+01');
+select set_config('role', 'service_role', true);
+create temp table batch as select * from public.organiser_pushes_due();
+select results_eq($$ select count(*)::int, count(distinct user_id)::int, min(event_name), max(event_name) from batch $$,
+  $$ values (6, 6, 'Soonest'::text, 'Soonest'::text) $$, 'three events together: one push each, naming the soonest');
+reset role;
+select is((select count(*)::int from public.organiser_pushes), 0, 'the rest aren''t left queued');
+select set_config('amor.now', '2026-12-31 11:00:00+01', true);
+select pg_temp.event('o1', 'Too soon', '2027-01-24 19:00+01');
+select set_config('role', 'service_role', true);
+select is((select count(*)::int from public.organiser_pushes_due()), 0, 'nothing more within 24 hours');
+reset role;
+select is((select count(*)::int from public.organiser_pushes), 0, 'and it isn''t kept for later');
+select set_config('amor.now', '2026-12-31 13:00:00+01', true);
+select pg_temp.event('o1', 'A day later', '2027-01-25 19:00+01');
+select set_config('role', 'service_role', true);
+select is((select count(*)::int from public.organiser_pushes_due() where event_name = 'A day later'), 6,
+          '25 hours on, a new event is a new push');
+reset role;
+select set_config('amor.now', '2027-01-01 14:00:00+01', true);
+select pg_temp.event('o1', 'Never sent', '2027-01-26 19:00+01');
+select is((select count(*)::int from public.organiser_pushes), 6, 'queued');
+
 -- Removed, declined and pending organisers have no page.
 select pg_temp.as_user(pg_temp.u('ad'));
 select public.admin_decide_organiser(pg_temp.u('o3'), false, 'no');
 select public.admin_remove_organiser(pg_temp.u('o1'), 'gone');
+select set_config('role', 'service_role', true);
+select is((select count(*)::int from public.organiser_pushes_due()), 0, 'a queued push is dropped once the organiser is removed');
 select pg_temp.as_user(pg_temp.u('g1'));
 select is(pg_temp.pg(), null, 'removed: no page');
 select is(public.event_organiser_slug((select val::uuid from v where k = 'Beach Party')), null, 'and no link to it');

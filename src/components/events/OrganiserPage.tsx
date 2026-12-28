@@ -47,7 +47,6 @@ export function OrganiserPage({
             <Button
               type="button"
               variant={following ? "secondary" : "gold"}
-              aria-pressed={following}
               disabled={busy}
               onClick={() =>
                 start(async () => {

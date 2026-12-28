@@ -50,6 +50,7 @@ create table public.organiser_follows (
   organiser uuid not null references public.organisers (user_id) on delete cascade,
   member uuid not null references public.profiles (id) on delete cascade,
   created_at timestamptz not null default now(),
+  last_pushed_at timestamptz,     -- at most one new-event push per organiser a day
   primary key (organiser, member)
 );
 create index organiser_follows_member on public.organiser_follows (member);
@@ -88,18 +89,30 @@ revoke execute on function public.queue_organiser_pushes() from public, anon, au
 create trigger events_tell_followers after insert on public.events
   for each row when (new.status = 'live') execute function public.queue_organiser_pushes();
 
--- Service role (the mixers job, every 5 minutes): take what's queued. Cancelled or ended events, removed organisers
--- and people who have since unfollowed are dropped.
+-- Service role (the mixers job, every 5 minutes): take everything queued. Each follower gets at most one push per
+-- organiser in 24 hours, naming the soonest event of the batch; the rest of the batch, anything inside the 24 hours,
+-- cancelled or ended events, removed organisers and people who have since unfollowed are dropped.
 create function public.organiser_pushes_due()
 returns table (user_id uuid, event_id uuid, event_name text, organisation text)
 language sql security definer set search_path = public as $$
   -- "where true": the API refuses a delete with no where.
-  with taken as (delete from public.organiser_pushes q where true returning q.event_id, q.user_id)
-  select t.user_id, e.id, e.name, o.organisation
-    from taken t
-    join public.events e on e.id = t.event_id and e.status = 'live' and e.ends_at > public.app_now()
-    join public.organisers o on o.user_id = e.organiser and o.status = 'approved'
-    join public.organiser_follows f on f.organiser = e.organiser and f.member = t.user_id
+  with taken as (delete from public.organiser_pushes q where true returning q.event_id, q.user_id),
+  soonest as (
+    select distinct on (e.organiser, t.user_id) e.organiser, t.user_id, e.id as event_id, e.name, o.organisation
+      from taken t
+      join public.events e on e.id = t.event_id and e.status = 'live' and e.ends_at > public.app_now()
+      join public.organisers o on o.user_id = e.organiser and o.status = 'approved'
+     order by e.organiser, t.user_id, e.starts_at, e.id
+  ),
+  sent as (
+    update public.organiser_follows f set last_pushed_at = public.app_now()
+      from soonest s
+     where f.organiser = s.organiser and f.member = s.user_id
+       and (f.last_pushed_at is null or f.last_pushed_at <= public.app_now() - interval '24 hours')
+    returning f.organiser, f.member
+  )
+  select s.user_id, s.event_id, s.name, s.organisation
+    from soonest s join sent on sent.organiser = s.organiser and sent.member = s.user_id
 $$;
 
 -- The page: null (not found) unless the organiser is approved and you're a member who can see people.
