@@ -164,3 +164,19 @@
 - [ ] `docs/HOW_AMOR_WORKS.md` (new subsection under §5i), prototype screens (`design/prototype/screens.ts`, `flow.json`: Studio payouts, tickets, door, stats, organiser page).
 - [ ] Whole-branch review (superpowers:requesting-code-review) on the finished work; one fix pass.
 - [ ] Ask the owner to apply each migration live (one approval per migration), after a green CI run; verify read-only afterwards.
+
+### Task 10: Hold organiser money until after the event (owner, 2026-12-28)
+
+Owner decision: organisers are paid **after** the event, not instantly. Reason: Paystack doesn't clearly take refunds of a split payment from the organiser's share, so with instant split payouts a cancellation could cost Amor the organiser's 90%.
+
+**Rules:**
+- Event-ticket payments (including Pay for me) are **no longer split**: the whole amount goes to Amor's Paystack balance (no `subaccount`, no `transaction_charge`). Mixer, Plus and Super pack payments are unchanged.
+- **Release:** 24 hours after the event ends, if it wasn't cancelled, Amor sends the organiser the sum of `organiser_kobo` of that event's `paid` payments by **Paystack Transfer** to their bank (transfer recipient, type `nuban`). One transfer per event, idempotent (unique reference per event). Payments that arrive after the release are refunded as late payments.
+- **Payout details:** saving payouts now creates a Paystack **transfer recipient** (`POST /transferrecipient`, type nuban, after `GET /bank/resolve`) and stores its `recipient_code`; still only bank name, account name and last 4 digits otherwise. Existing organisers with only a subaccount are asked to re-confirm their bank account (Studio shows "Confirm your bank account to get paid").
+- **Statuses:** `event_payouts(event_id pk, amount_kobo, reference, status 'pending'|'sent'|'failed'|'reversed', recipient, created_at, updated_at)`; Paystack webhooks `transfer.success` / `transfer.failed` / `transfer.reversed` update it (same signature check; verify with `GET /transfer/verify/:reference`). Failed or reversed transfers are retried by the job up to 3 times, then shown to staff.
+- **Studio:** each paid event shows "Held: ₦X — paid to {bank} ····{last4} 24 hours after the event", then "Paid out on {date}" / "Payout failed — we're on it".
+- **Staff:** the organisers page shows failed payouts.
+- **Legal:** Terms organiser section and Privacy policy say Amor holds ticket money until 24 hours after the event, then pays the organiser their share.
+- **Owner setup needed before launch:** Transfers enabled on Amor's Paystack account and transfer OTP turned off for API transfers.
+- Tests: fake Paystack gains `/transferrecipient`, `/transfer`, `/transfer/verify/:ref`, and transfer webhooks; pgTAP for release timing, idempotency, cancelled events never paid out, refunds before release, failed/reversed retries; e2e for the Studio held/paid states.
+- Migration `20261228000014_hold_payouts.sql`; pgTAP `176_hold_payouts.test.sql`.
