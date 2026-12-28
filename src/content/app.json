@@ -1769,6 +1769,24 @@
     "failed": "That didn't save. Try again."
   },
   "studio": {
+    "payouts": {
+      "title": "Getting paid",
+      "lead": "Add your bank account to sell tickets. Buyers' money goes to you through Paystack, and Amor keeps 10% of each paid ticket.",
+      "add": "Add bank account",
+      "bank": "Bank",
+      "pickBank": "Choose your bank",
+      "number": "Account number",
+      "numberHint": "10 digits. We only keep the last 4.",
+      "check": "Check",
+      "isThis": "This account is in the name of",
+      "confirm": "This is my account",
+      "saved": "Paid to {bank} ····{last4} ({name})",
+      "change": "Change",
+      "cancel": "Cancel",
+      "badNumber": "Enter the 10 digits of your account number.",
+      "notFound": "We couldn't find that account. Check the bank and the number, then try again.",
+      "failed": "That didn't work. Please try again in a moment."
+    },
     "notice": {
       "approvedTitle": "You're an Amor organiser 🎉",
       "approvedBody": "Put your events on What's on from Organiser Studio.",

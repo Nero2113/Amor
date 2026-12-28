@@ -53,6 +53,31 @@ createServer(async (req, res) => {
   const authed = req.headers.authorization === `Bearer ${SECRET}`;
   if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true });
 
+  // Organiser payouts: the bank list, the account check (only 0123456789 exists) and subaccounts.
+  if (req.method === "GET" && url.pathname === "/bank") {
+    if (!authed) return json(res, 401, { status: false });
+    return json(res, 200, {
+      status: true,
+      data: [
+        { code: "001", name: "Test Bank" },
+        { code: "002", name: "Second Test Bank" },
+      ],
+    });
+  }
+
+  if (req.method === "GET" && url.pathname === "/bank/resolve") {
+    if (!authed) return json(res, 401, { status: false });
+    if (url.searchParams.get("account_number") !== "0123456789")
+      return json(res, 422, { status: false, message: "Could not resolve account name" });
+    return json(res, 200, { status: true, data: { account_name: "TEST ACCOUNT" } });
+  }
+
+  if (req.method === "POST" && url.pathname === "/subaccount") {
+    if (!authed) return json(res, 401, { status: false });
+    await readBody(req);
+    return json(res, 201, { status: true, data: { subaccount_code: `ACCT_test${nextId++}` } });
+  }
+
   if (req.method === "POST" && url.pathname === "/transaction/initialize") {
     if (!authed) return json(res, 401, { status: false });
     const b = JSON.parse(await readBody(req));

@@ -117,3 +117,18 @@ test("the privacy policy covers NDPA essentials, with bold key phrases and no st
   await expect(main.locator("strong").first()).toBeVisible();
   expect(await main.innerText()).not.toContain("**");
 });
+
+test("organisers are told what happens to their bank details and ticket money", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/privacy`);
+  await expect(page.locator("main")).toContainText("last 4 digits of the account number");
+  await page.goto(`${SITE}/terms`);
+  const main = page.locator("main");
+  await expect(
+    main.getByRole("heading", { name: "If you sell tickets to your events" }),
+  ).toBeVisible();
+  await expect(main).toContainText("Amor keeps 10%");
+  await expect(main).toContainText("Paystack pays the rest to your bank account");
+  await expect(main).toContainText("48 hours");
+});

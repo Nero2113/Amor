@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PayoutsCard } from "@/components/studio/PayoutsCard";
 import { Studio } from "@/components/studio/Studio";
 import app from "@/content/app.json";
 import { byCity, CITY_IDS } from "@/lib/cities/types";
@@ -13,6 +14,7 @@ import {
   saveEventAction,
   seenNoticeAction,
 } from "@/lib/organise/actions";
+import { myPayoutsAction } from "@/lib/organisers/payouts";
 import {
   finishTrailerAction,
   myMediaAction,
@@ -31,6 +33,8 @@ async function Body() {
   const [events, media] = approved
     ? await Promise.all([organiserEventsAction(), myMediaAction()])
     : [[], []];
+  // Undefined until the database has payouts: the card stays hidden.
+  const payouts = approved ? await myPayoutsAction() : undefined;
   const supabase = await createServerClient();
   const { data: areas } = await supabase
     .from("areas")
@@ -46,6 +50,7 @@ async function Body() {
         .map((a) => ({ id: a.id, name: a.name, cityId: a.city_id }))
         .sort(byCity)}
       now={new Date().toISOString()}
+      payouts={payouts !== undefined && <PayoutsCard initial={payouts} />}
       onSeen={seenNoticeAction}
       actions={{
         apply: applyAction,

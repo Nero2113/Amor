@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Sheet } from "@/components/discover/Sheet";
 import { Poster } from "@/components/organise/Poster";
 import { FormError } from "@/components/onboarding/SubmitButton";
@@ -78,6 +78,7 @@ export function Studio({
   now,
   previewApprove,
   uploadTrailerOverride,
+  payouts,
 }: {
   initialStatus: OrganiserStatus;
   initialEvents: OrgEvent[];
@@ -89,6 +90,8 @@ export function Studio({
   now: string;
   /** Design previews only: a button that approves the application on screen. */
   previewApprove?: () => void;
+  /** The "Getting paid" card, shown to approved organisers. */
+  payouts?: ReactNode;
   /** Design previews only: trailers don't go to storage. */
   uploadTrailerOverride?: (eventId: string, file: File) => Promise<MediaResult>;
 }) {
@@ -167,6 +170,7 @@ export function Studio({
         </Button>
       </div>
       <p className="text-body-s text-ink-muted">{O.ownNote}</p>
+      {payouts}
       <FormError message={error} />
       {sorted.length === 0 ? (
         <p className="text-body-m text-ink-muted">{O.noEvents}</p>

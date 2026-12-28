@@ -23,7 +23,17 @@ export type Paystack = {
     callbackUrl: string;
     /** Renew automatically: Paystack's page offers cards only (they're what can be charged again). */
     cardOnly?: boolean;
+    /** Split with an organiser: Amor keeps chargeKobo (and bears Paystack's fee), they get the rest. */
+    split?: { subaccount: string; chargeKobo: number };
   }): Promise<{ authorizationUrl: string }>;
+  /** Nigerian banks an organiser can be paid into. */
+  listBanks(): Promise<{ code: string; name: string }[]>;
+  resolveAccount(bankCode: string, accountNumber: string): Promise<{ accountName: string }>;
+  createSubaccount(p: {
+    businessName: string;
+    bankCode: string;
+    accountNumber: string;
+  }): Promise<{ code: string }>;
   verify(reference: string): Promise<Verified | null>;
   refund(reference: string): Promise<{ ok: boolean }>;
   /** Charge a saved card (an Amor Plus renewal). "pending" means Paystack hasn't decided yet. */
@@ -60,8 +70,18 @@ export function createPaystack({
   const fail = async (what: string, res: Response) => {
     throw new Error(`Paystack ${what}: ${res.status}`);
   };
+  /** For requests that carry a bank account number: no error may repeat it (or the URL holding it). */
+  const privately = async <T>(what: string, path: string, body?: unknown): Promise<T> => {
+    const res = await call(path, body).catch(() => {
+      throw new Error(`Paystack ${what}: no answer`);
+    });
+    if (!res.ok) return fail(what, res);
+    const json = (await res.json().catch(() => null)) as { data?: T } | null;
+    if (!json?.data) throw new Error(`Paystack ${what}: no data`);
+    return json.data;
+  };
   return {
-    async initialize({ email, amountKobo, reference, callbackUrl, cardOnly }) {
+    async initialize({ email, amountKobo, reference, callbackUrl, cardOnly, split }) {
       const res = await call("/transaction/initialize", {
         email,
         amount: amountKobo,
@@ -69,12 +89,48 @@ export function createPaystack({
         reference: ref(reference),
         callback_url: callbackUrl,
         ...(cardOnly ? { channels: ["card"] } : {}),
+        ...(split
+          ? {
+              subaccount: split.subaccount,
+              transaction_charge: split.chargeKobo,
+              bearer: "account",
+            }
+          : {}),
       });
       if (!res.ok) return fail("initialize", res);
       const json = (await res.json()) as { data?: { authorization_url?: string } };
       const url = json.data?.authorization_url;
       if (!url) throw new Error("Paystack initialize: no checkout link");
       return { authorizationUrl: url };
+    },
+    async listBanks() {
+      const res = await call("/bank?country=nigeria");
+      if (!res.ok) return fail("bank list", res);
+      const { data } = (await res.json()) as { data: { code: string; name: string }[] };
+      // Paystack lists a few codes twice; the first name wins.
+      const banks = new Map<string, string>();
+      for (const b of data) if (!banks.has(b.code)) banks.set(b.code, b.name);
+      return [...banks].map(([code, name]) => ({ code, name }));
+    },
+    async resolveAccount(bankCode, accountNumber) {
+      const q = new URLSearchParams({ account_number: accountNumber, bank_code: bankCode });
+      const data = await privately<{ account_name?: string }>(
+        "resolve account",
+        `/bank/resolve?${q}`,
+      );
+      if (!data.account_name) throw new Error("Paystack resolve account: no name");
+      return { accountName: data.account_name };
+    },
+    async createSubaccount({ businessName, bankCode, accountNumber }) {
+      const data = await privately<{ subaccount_code?: string }>("subaccount", "/subaccount", {
+        business_name: businessName,
+        settlement_bank: bankCode,
+        account_number: accountNumber,
+        // Amor's share if a payment ever came without its own transaction_charge.
+        percentage_charge: 10,
+      });
+      if (!data.subaccount_code) throw new Error("Paystack subaccount: no code");
+      return { code: data.subaccount_code };
     },
     async verify(reference) {
       const res = await call(`/transaction/verify/${encodeURIComponent(ref(reference))}`);

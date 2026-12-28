@@ -406,7 +406,7 @@
         },
         {
           "title": "Payments",
-          "body": "When you buy a mixer ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token."
+          "body": "When you buy a mixer ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token. **If you're an organiser and add a bank account** to be paid for tickets, your bank and account number go to Paystack, which checks the account name and pays you; your organisation's name goes to Paystack with them. Amor keeps only the bank's name, the account name, the last 4 digits of the account number and Paystack's code for your account. We never store the full number."
         },
         {
           "title": "Devices and technical data",
@@ -487,6 +487,10 @@
         {
           "title": "Paid features",
           "body": "Amor Plus costs ₦20,000 a month plus Paystack's fee, shown as its own line before you pay. You can renew automatically by card or pay for one month at a time; cancel anytime and Plus lasts until the end of the month you paid for. Mixer tickets are priced per mixer. Refunds are explained in our refund policy. Safety tools are never paid."
+        },
+        {
+          "title": "If you sell tickets to your events",
+          "body": "This is for approved organisers selling paid tickets on Amor. You add your own bank account first. Amor keeps 10% of each paid ticket's price (after any discount), and Paystack pays the rest to your bank account; Amor doesn't hold your money. Buyers pay Paystack's fee as a separate line. Tickets aren't refundable, except: if you or Amor cancel the event, everyone is refunded automatically, fee included; if you change the date, time or venue, ticket holders can ask for a refund within 48 hours; and a payment that arrives after the last place has gone is refunded automatically. Refunds come out of both your share and Amor's."
         },
         {
           "title": "Your content",
