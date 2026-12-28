@@ -41,7 +41,7 @@ const STYLES: { value: Style; label: string; swatch: string }[] = [
 
 const noop = () => () => {};
 
-/** Style (Playful or Night lounge) and Light, Dark or Match my phone, kept on this device. */
+/** Style (Playful or Lounge, each with its own light and dark) and Light, Dark or Match my phone, kept on this device. */
 export function AppearanceCard() {
   const saved = useSyncExternalStore(noop, readTheme, () => null);
   const [picked, setPicked] = useState<Theme | null>(null);
@@ -83,39 +83,28 @@ export function AppearanceCard() {
           </label>
         ))}
       </div>
-      {style === "lounge" ? (
-        <p className="text-body-s text-ink-muted">{A.loungeNote}</p>
-      ) : (
-        <div
-          role="radiogroup"
-          aria-labelledby="appearance-title"
-          className="grid grid-cols-3 gap-2"
-        >
-          {OPTIONS.map((o) => (
-            <label
-              key={o.value}
-              className="flex min-h-11 cursor-pointer flex-col items-center gap-2 rounded-[4px] border-2 border-line-subtle p-2 text-center text-label-s text-ink has-checked:border-ink-brand has-focus-visible:outline-3 has-focus-visible:outline-focus"
-            >
-              <input
-                type="radio"
-                name="appearance"
-                value={o.value}
-                checked={current === o.value}
-                onChange={() => {
-                  setPicked(o.value);
-                  applyTheme(o.value);
-                }}
-                className="sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className={`size-10 rounded-full shadow-inner ${o.swatch}`}
-              />
-              {o.label}
-            </label>
-          ))}
-        </div>
-      )}
+      <div role="radiogroup" aria-labelledby="appearance-title" className="grid grid-cols-3 gap-2">
+        {OPTIONS.map((o) => (
+          <label
+            key={o.value}
+            className="flex min-h-11 cursor-pointer flex-col items-center gap-2 rounded-[4px] border-2 border-line-subtle p-2 text-center text-label-s text-ink has-checked:border-ink-brand has-focus-visible:outline-3 has-focus-visible:outline-focus"
+          >
+            <input
+              type="radio"
+              name="appearance"
+              value={o.value}
+              checked={current === o.value}
+              onChange={() => {
+                setPicked(o.value);
+                applyTheme(o.value);
+              }}
+              className="sr-only"
+            />
+            <span aria-hidden="true" className={`size-10 rounded-full shadow-inner ${o.swatch}`} />
+            {o.label}
+          </label>
+        ))}
+      </div>
     </section>
   );
 }

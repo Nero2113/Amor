@@ -81,26 +81,30 @@ for (const path of [
   "/profile/sample",
   "/dates/sample",
 ]) {
-  test(`Night lounge stays readable: ${path} (preview)`, async ({ page }, testInfo) => {
-    await page.addInitScript(() => localStorage.setItem("amor-style", "lounge"));
-    await page.goto(`${APP}${path}`);
-    await expect(page.locator("html")).toHaveAttribute("data-style", "lounge");
-    await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() =>
-      Promise.all(
-        document
-          .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
-          .map((a) => a.finished.catch(() => {})),
-      ),
-    );
-    await page.waitForTimeout(300);
-    await page.screenshot({
-      path: `screenshots/lounge${path.replace(/[/?=]/g, "-")}-${testInfo.project.name}.png`,
+  for (const theme of ["dark", "light"] as const)
+    test(`Lounge (${theme}) stays readable: ${path} (preview)`, async ({ page }, testInfo) => {
+      await page.addInitScript((t) => {
+        localStorage.setItem("amor-style", "lounge");
+        localStorage.setItem("amor-theme", t);
+      }, theme);
+      await page.goto(`${APP}${path}`);
+      await expect(page.locator("html")).toHaveAttribute("data-style", "lounge");
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished.catch(() => {})),
+        ),
+      );
+      await page.waitForTimeout(300);
+      await page.screenshot({
+        path: `screenshots/lounge-${theme}${path.replace(/[/?=]/g, "-")}-${testInfo.project.name}.png`,
+      });
+      const r = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+      expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(" ")))).toEqual([]);
     });
-    const r = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
-    expect(r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(" ")))).toEqual([]);
-  });
 }
 
 test("a new device follows the phone's light or dark setting by default", async ({ browser }) => {
@@ -116,7 +120,7 @@ test("a new device follows the phone's light or dark setting by default", async 
   }
 });
 
-test("Night lounge: a grown-up dark style, picked in Settings and remembered (preview)", async ({
+test("Lounge: a grown-up style with its own light and dark, picked in Settings and remembered (preview)", async ({
   page,
 }, testInfo) => {
   await page.goto(`${APP}/settings/sample`);
@@ -127,9 +131,16 @@ test("Night lounge: a grown-up dark style, picked in Settings and remembered (pr
     await styles.getByText(A.lounge, { exact: true }).click({ timeout: 1000 });
     await expect(page.locator("html")).toHaveAttribute("data-style", "lounge", { timeout: 1000 });
   }).toPass();
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-    "rgb(11, 4, 7)",
-  );
+  // Lounge has its own light and dark: the theme choice stays available.
+  const themes = card.getByRole("radiogroup", { name: A.title });
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await themes.getByText(A.dark, { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await bg()).toBe("rgb(11, 4, 7)");
+  await themes.getByText(A.light, { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await bg()).toBe("rgb(246, 241, 234)");
+  await themes.getByText(A.dark, { exact: true }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-style", "lounge");
   // No tilted labels in the lounge: buttons sit straight.
@@ -143,7 +154,7 @@ test("Night lounge: a grown-up dark style, picked in Settings and remembered (pr
   await expect(page.locator("html")).toHaveAttribute("data-style", "playful");
 });
 
-test("Night lounge tab bar: a floating pill, the open tab grows into a chip with its name (preview)", async ({
+test("Lounge tab bar: a floating pill, the open tab grows into a chip with its name (preview)", async ({
   page,
 }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "the tab bar is the phone layout");

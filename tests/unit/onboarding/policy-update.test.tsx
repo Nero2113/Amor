@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 import { PolicyUpdate } from "@/components/onboarding/PolicyUpdate";
 import { needsPolicyNotice, PRIVACY_VERSION, TERMS_VERSION } from "@/lib/onboarding/versions";
 import app from "@/content/app.json";
 
 const P = app.policyUpdate;
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear(); // "seen" is remembered on the device
+});
 
 describe("which members see the policy update notice", () => {
   it("members who agreed to an older version, once", () => {

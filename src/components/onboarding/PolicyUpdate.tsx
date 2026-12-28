@@ -1,16 +1,27 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
+import { PRIVACY_VERSION } from "@/lib/onboarding/versions";
 import { siteUrl } from "@/lib/site/urls";
+import { useSeen } from "@/lib/ui/seen";
 
 const P = app.policyUpdate;
 const LINK = "inline-flex min-h-11 items-center text-label-s text-ink-brand underline";
 
 /** After the Privacy policy or Terms change in a way that matters: told once, at the top of the app. */
-export function PolicyUpdate({ save }: { save: () => Promise<{ error?: string }> }) {
-  const [done, setDone] = useState(false);
+export function PolicyUpdate({
+  save,
+  version = PRIVACY_VERSION,
+}: {
+  save: () => Promise<{ error?: string }>;
+  /** Which policy version this notice is about: a newer one shows again. */
+  version?: string;
+}) {
+  const [done, markDone] = useSeen(`policy:${version}`);
+  const router = useRouter();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   if (done) return null;
@@ -44,7 +55,11 @@ export function PolicyUpdate({ save }: { save: () => Promise<{ error?: string }>
           setBusy(true);
           setError(undefined);
           void save()
-            .then((r) => (r.error ? setError(r.error) : setDone(true)))
+            .then((r) => {
+              if (r.error) return setError(r.error);
+              markDone(); // gone on every tab at once, then the pages catch up
+              router.refresh();
+            })
             .catch(() => setError(P.failed))
             .finally(() => setBusy(false));
         }}

@@ -3,7 +3,7 @@
  *  the phone ("system"). */
 export type Theme = "light" | "dark" | "system";
 export const THEME_KEY = "amor-theme";
-/** Style (Settings → Appearance): Playful (the scrapbook look) or Night lounge (grown-up and dark,
+/** Style (Settings → Appearance): Playful (the scrapbook look) or Lounge (grown-up, its own light and dark,
  *  for members who find the doodles too young). Kept on this device, on <html data-style>. */
 export type Style = "playful" | "lounge";
 export const STYLE_KEY = "amor-style";

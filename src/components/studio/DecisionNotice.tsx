@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useSeen } from "@/lib/ui/seen";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import type { OrganiserStatus } from "@/lib/organise/types";
@@ -16,7 +16,10 @@ export function DecisionNotice({
   onSeen: () => Promise<void>;
   showOpen?: boolean;
 }) {
-  const [hidden, setHidden] = useState(false);
+  // One id per decision, so a later decision (e.g. removed after approved) still shows.
+  const [hidden, markHidden] = useSeen(
+    `organiser-decision:${status.status}:${status.decidedAt ?? ""}`,
+  );
   if (hidden || !status.unseen || status.status === "pending") return null;
   const approved = status.status === "approved";
   const title =
@@ -46,7 +49,7 @@ export function DecisionNotice({
         <Button
           variant="secondary"
           onClick={() => {
-            setHidden(true);
+            markHidden();
             void onSeen();
           }}
         >

@@ -50,4 +50,27 @@ test.describe("after a policy change", () => {
     await page.reload({ waitUntil: "load" }); // the whole streamed page, notice slot included
     await expect(page.getByRole("region", { name: P.title })).toHaveCount(0);
   });
+
+  test("once dismissed, the update notice doesn't come back on the other tabs", async ({
+    page,
+  }) => {
+    const email = await signIn(page);
+    const id = await activateProfile(email, { firstName: "Tobi", area: "Yaba" });
+    await agreedToOldPolicy(id);
+    await page.goto(`${APP}/discover`);
+    const card = page.getByRole("region", { name: P.title });
+    await card.getByRole("button", { name: P.ok }).click();
+    await expect(card).toBeHidden();
+    // Move around the app the way a member does: the tab bar (phones) or side menu (PC).
+    const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    for (const [name, url] of [
+      ["Dates", /\/dates/],
+      ["Profile", /\/profile/],
+      ["Discover", /\/discover/],
+    ] as const) {
+      await nav.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole("region", { name: P.title })).toHaveCount(0);
+    }
+  });
 });

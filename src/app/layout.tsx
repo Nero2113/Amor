@@ -13,7 +13,7 @@ const nunito = Nunito({
   display: "swap",
 });
 
-// Night lounge style (Settings): a sleeker family for a grown-up look.
+// Lounge style (Settings): a sleeker family for a grown-up look.
 const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "700", "800"],

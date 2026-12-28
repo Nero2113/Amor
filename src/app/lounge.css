@@ -1,5 +1,5 @@
-/* Night lounge (owner, 2026-12-27): the grown-up style, picked in Settings → Appearance → Style
- * and kept on the device (amor-style, <html data-style="lounge">). Always dark: deep wine-black,
+/* Lounge (owner, 2026-12-27; renamed from Night lounge 2026-12-28): the grown-up style, picked in Settings → Appearance → Style
+ * and kept on the device (amor-style, <html data-style="lounge">). Dark (below, light too): deep wine-black,
  * gold details, Manrope, straight edges, and none of the scrapbook (tape, tilt, doodles).
  * Unlayered, so it wins over the Tailwind utilities and the light/dark rules in theme.css. */
 :root[data-style="lounge"] {
@@ -25,10 +25,86 @@
   --color-border-strong: #d9b26a;
   --color-border-focus: #e3c07c;
   --color-border-danger: #ff9d8c;
+  /* Lounge-only slots (dark): cards, gold text, the floating tab bar. */
+  --lg-paper: #170a0f;
+  --lg-paper-text: #f3e9e2;
+  --lg-paper-muted: #b3a09a;
+  --lg-line: #2c1c21;
+  --lg-gold-soft: #2a1a12;
+  --lg-gold-text: #e3c07c;
+  --lg-bar: #120709;
+  --lg-bar-line: rgba(217, 178, 106, 0.28);
+  --lg-bar-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  --lg-tab-idle: #8f7d78;
   --doodles: none;
   --font-display: var(--font-manrope), system-ui, sans-serif;
   --font-body: var(--font-manrope), system-ui, sans-serif;
   color-scheme: dark;
+}
+
+/* Lounge, light (owner, 2026-12-28): Lounge follows Light / Dark / Match my phone like Playful.
+ * Ivory and white with near-black writing; the same gold details and wine. */
+:root[data-style="lounge"][data-theme="light"] {
+  --color-bg-app: #f6f1ea;
+  --color-bg-surface: #ffffff;
+  --color-bg-brand: #6e1f31;
+  --color-bg-brand-strong: #2a0f17;
+  --color-bg-brand-soft: #8a3346;
+  --color-bg-accent-soft: #f3e7cf;
+  --color-bg-danger-soft: #fde7e5;
+  --color-text-primary: #1c1416;
+  --color-text-secondary: #5f524d;
+  --color-text-brand: #7a5520;
+  --color-text-danger: #b42318;
+  --color-text-success: #16794c;
+  --color-border-default: #a8998c;
+  --color-border-subtle: #e6ddd2;
+  --color-border-strong: #7a5520;
+  --color-border-focus: #7a5520;
+  --color-border-danger: #b42318;
+  --lg-paper: #ffffff;
+  --lg-paper-text: #1c1416;
+  --lg-paper-muted: #5f524d;
+  --lg-line: #e6ddd2;
+  --lg-gold-soft: #f3e7cf;
+  --lg-gold-text: #7a5520;
+  --lg-bar: #ffffff;
+  --lg-bar-line: rgba(122, 85, 32, 0.25);
+  --lg-bar-shadow: 0 12px 30px rgba(28, 20, 22, 0.12);
+  --lg-tab-idle: #6f625c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-style="lounge"][data-theme="system"] {
+    --color-bg-app: #f6f1ea;
+    --color-bg-surface: #ffffff;
+    --color-bg-brand: #6e1f31;
+    --color-bg-brand-strong: #2a0f17;
+    --color-bg-brand-soft: #8a3346;
+    --color-bg-accent-soft: #f3e7cf;
+    --color-bg-danger-soft: #fde7e5;
+    --color-text-primary: #1c1416;
+    --color-text-secondary: #5f524d;
+    --color-text-brand: #7a5520;
+    --color-text-danger: #b42318;
+    --color-text-success: #16794c;
+    --color-border-default: #a8998c;
+    --color-border-subtle: #e6ddd2;
+    --color-border-strong: #7a5520;
+    --color-border-focus: #7a5520;
+    --color-border-danger: #b42318;
+    --lg-paper: #ffffff;
+    --lg-paper-text: #1c1416;
+    --lg-paper-muted: #5f524d;
+    --lg-line: #e6ddd2;
+    --lg-gold-soft: #f3e7cf;
+    --lg-gold-text: #7a5520;
+    --lg-bar: #ffffff;
+    --lg-bar-line: rgba(122, 85, 32, 0.25);
+    --lg-bar-shadow: 0 12px 30px rgba(28, 20, 22, 0.12);
+    --lg-tab-idle: #6f625c;
+    color-scheme: light;
+  }
 }
 
 /* Paper cards (sticky notes, cream cards, white polaroid frames) become dark glass. */
@@ -53,16 +129,16 @@
     .bg-\[\#FFF8F3\],
     .bg-\[\#ffefcc\]
   ) {
-  --color-bg-surface: #170a0f;
-  --color-text-primary: #f3e9e2;
-  --color-text-secondary: #b3a09a;
-  --color-text-brand: #e3c07c;
-  --color-border-subtle: #2c1c21;
+  --color-bg-surface: var(--lg-paper);
+  --color-text-primary: var(--lg-paper-text);
+  --color-text-secondary: var(--lg-paper-muted);
+  --color-text-brand: var(--lg-gold-text);
+  --color-border-subtle: var(--lg-line);
   --color-bg-brand: #6e1f31;
-  --color-bg-accent-soft: #2a1a12;
-  background-color: #170a0f;
-  color: #f3e9e2;
-  border-color: #2c1c21;
+  --color-bg-accent-soft: var(--lg-gold-soft);
+  background-color: var(--lg-paper);
+  color: var(--lg-paper-text);
+  border-color: var(--lg-line);
 }
 /* Gold and coral fills (taped buttons, the Plus pill) read as gold with dark writing. */
 :root[data-style="lounge"]
@@ -125,10 +201,10 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.5rem;
-  border: 1px solid rgba(217, 178, 106, 0.28);
+  border: 1px solid var(--lg-bar-line);
   border-radius: 999px;
-  background-color: #120709;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  background-color: var(--lg-bar);
+  box-shadow: var(--lg-bar-shadow);
 }
 :root[data-style="lounge"] nav[data-tabbar] a[data-tab] {
   min-height: 3rem;
@@ -136,7 +212,7 @@
   flex-direction: row;
   gap: 0.375rem;
   border-radius: 999px;
-  color: #8f7d78;
+  color: var(--lg-tab-idle);
   transition:
     flex-grow 0.25s ease,
     background-color 0.25s ease;
@@ -171,5 +247,5 @@
 :root[data-style="lounge"] :is(button, a).bg-\[\#FFE7B8\] {
   border: 1px solid #d9b26a;
   background-color: transparent;
-  color: #e3c07c;
+  color: var(--lg-gold-text);
 }

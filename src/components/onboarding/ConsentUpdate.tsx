@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { siteUrl } from "@/lib/site/urls";
+import { useSeen } from "@/lib/ui/seen";
 
 const U = app.consentUpdate;
 const ITEM = app.onboarding.steps.consent.items[3]!;
@@ -11,7 +13,8 @@ const ITEM = app.onboarding.steps.consent.items[3]!;
 /** Members who joined before the sensitive-data consent: asked once, at the top of the app. */
 export function ConsentUpdate({ save }: { save: () => Promise<{ error?: string }> }) {
   const [ticked, setTicked] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, markDone] = useSeen("sensitive-consent");
+  const router = useRouter();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   if (done) return null;
@@ -54,7 +57,11 @@ export function ConsentUpdate({ save }: { save: () => Promise<{ error?: string }
           setBusy(true);
           setError(undefined);
           void save()
-            .then((r) => (r.error ? setError(r.error) : setDone(true)))
+            .then((r) => {
+              if (r.error) return setError(r.error);
+              markDone();
+              router.refresh();
+            })
             .catch(() => setError(U.failed))
             .finally(() => setBusy(false));
         }}
