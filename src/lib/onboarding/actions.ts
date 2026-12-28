@@ -190,9 +190,15 @@ export async function finishOnboarding(): Promise<StepState> {
 /** Members who joined before 2026-12-22: explicit consent for sensitive data, asked once. */
 export async function giveSensitiveConsent(): Promise<{ error?: string }> {
   const { supabase } = await member();
-  const { error } = await supabase.rpc("give_sensitive_consent", {
+  let { error } = await supabase.rpc("give_sensitive_consent", {
     p_privacy_version: PRIVACY_VERSION,
+    p_terms_version: TERMS_VERSION,
   });
+  // Before the database records the Terms version here too: as before.
+  if (error?.code === "PGRST202" || error?.code === "42883")
+    ({ error } = await supabase.rpc("give_sensitive_consent", {
+      p_privacy_version: PRIVACY_VERSION,
+    }));
   if (error) {
     console.error("consent: sensitive", error.code);
     return { error: app.consentUpdate.failed };

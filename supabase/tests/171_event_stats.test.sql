@@ -186,7 +186,7 @@ select is(pg_temp.mine(), '', 'then gone');
 -- Pay for me.
 reset role;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
-select public.save_payouts(pg_temp.u('o1'), 'ACCT_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
+select public.save_payout_recipient(pg_temp.u('o1'), 'RCP_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
 select pg_temp.event('ev3');
 select pg_temp.as_user(pg_temp.u('g6'));
 insert into v select 'buy', reference from public.start_event_checkout(pg_temp.v('ev3 regular')::uuid);

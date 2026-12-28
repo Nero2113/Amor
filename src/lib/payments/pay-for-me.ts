@@ -151,7 +151,9 @@ export async function payMatchesAction(): Promise<{ matchId: string; name: strin
 
 /**
  * The link page (anyone, signed out included): record the payment for the member's held ticket and open Paystack.
- * For organiser events Paystack splits it as for any ticket. The payer's email goes to Paystack; Amor keeps a hash.
+ * The whole amount goes to Amor's balance, as for any ticket (Amor pays an organiser their share after the event;
+ * only a database from before that change still names a subaccount to split to). The payer's email goes to
+ * Paystack; Amor keeps a hash.
  */
 export async function startPayRequestAction(
   token: string,

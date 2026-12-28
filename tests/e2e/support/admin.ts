@@ -346,11 +346,11 @@ export async function makeOrganiserOf(id: string, organisation = "Test Events") 
 
 /** Test-only: payouts set up for an organiser (the fake bank; no Paystack). */
 export async function setUpPayouts(organiser: string) {
-  await rest("rpc/save_payouts", {
+  await rest("rpc/save_payout_recipient", {
     method: "POST",
     body: JSON.stringify({
       p_user: organiser,
-      p_subaccount: "ACCT_test",
+      p_recipient: "RCP_test",
       p_bank: "Test Bank",
       p_name: "TEST ORGANISER",
       p_last4: "6789",
@@ -508,8 +508,23 @@ export async function checkinOf(planId: string, userId: string): Promise<string 
   return rows[0]?.answer ?? null;
 }
 
-/** Test-only: give an organiser payouts, as the bank account form would. */
-export async function savePayouts(userId: string) {
+/** Test-only: give an organiser payouts, as the bank account form would (a transfer recipient; one whose code
+ *  contains "fail" makes the stand-in Paystack fail its transfers). */
+export async function savePayouts(userId: string, recipient = `RCP_test_${userId.slice(0, 8)}`) {
+  await rest("rpc/save_payout_recipient", {
+    method: "POST",
+    body: JSON.stringify({
+      p_user: userId,
+      p_recipient: recipient,
+      p_bank: "Test Bank",
+      p_name: "TEST ACCOUNT",
+      p_last4: "6789",
+    }),
+  });
+}
+
+/** Test-only: payouts set up the old way, before organisers were paid after the event (a split subaccount only). */
+export async function saveOldPayouts(userId: string) {
   await rest("rpc/save_payouts", {
     method: "POST",
     body: JSON.stringify({
@@ -520,6 +535,44 @@ export async function savePayouts(userId: string) {
       p_last4: "6789",
     }),
   });
+}
+
+/** Test-only: an event's payout to its organiser (null before the release). */
+export async function payoutOf(eventId: string) {
+  const res = await rest(
+    `event_payouts?event_id=eq.${eventId}&select=reference,amount_kobo,status,attempts,recipient`,
+    {},
+  );
+  const [row] = (await res.json()) as {
+    reference: string;
+    amount_kobo: number;
+    status: string;
+    attempts: number;
+    recipient: string;
+  }[];
+  return row ?? null;
+}
+
+/** Test-only: a payout has had all its tries (as after 3 failed transfers). */
+export async function exhaustPayout(eventId: string) {
+  await rest(`event_payouts?event_id=eq.${eventId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ attempts: 3, status: "failed" }),
+  });
+}
+
+/** Test-only: what the app asked (stand-in) Paystack to transfer for a payout. */
+export async function fakePaystackTransfer(reference: string) {
+  const res = await fetch(`${FAKE_PAYSTACK}/test/transfers/${reference}`);
+  if (!res.ok) return null;
+  return (await res.json()) as {
+    amount: number;
+    recipient: string;
+    source: string;
+    reason: string;
+    status: string;
+    posts: number;
+  };
 }
 
 /** Test-only: the ticket types and promo codes saved for an event (by name). */

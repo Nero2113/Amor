@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
@@ -15,8 +16,10 @@ import {
 const P = app.studio.payouts;
 const input = "min-h-11 w-full rounded-md border border-line bg-app px-3 text-body-m text-ink";
 
-/** Studio's "Getting paid": choose a bank, check the account name, confirm it's yours. */
+/** Studio's "Getting paid": choose a bank, check the account name, confirm it's yours. An account saved before
+ *  payouts moved to after the event is asked to be confirmed again. */
 export function PayoutsCard({ initial }: { initial: Payouts | null }) {
+  const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [banks, setBanks] = useState<Bank[] | null>(null);
   const [bank, setBank] = useState("");
@@ -49,12 +52,23 @@ export function PayoutsCard({ initial }: { initial: Payouts | null }) {
         {P.title}
       </h2>
       {saved ? (
-        <p className="text-body-m break-words text-ink">
-          {P.saved
-            .replace("{bank}", saved.bank)
-            .replace("{last4}", saved.last4)
-            .replace("{name}", saved.accountName)}
-        </p>
+        <>
+          <p className="text-body-m break-words text-ink">
+            {P.saved
+              .replace("{bank}", saved.bank)
+              .replace("{last4}", saved.last4)
+              .replace("{name}", saved.accountName)}
+          </p>
+          {!saved.confirmed && (
+            <div
+              role="status"
+              className="flex flex-col gap-1 rounded-[3px] bg-[#FFE7B8] px-3 py-2 text-ink"
+            >
+              <p className="text-label-l">{P.needsConfirm}</p>
+              <p className="text-body-s">{P.needsConfirmHint}</p>
+            </div>
+          )}
+        </>
       ) : (
         <p className="text-body-s text-ink-muted">{P.lead}</p>
       )}
@@ -74,7 +88,7 @@ export function PayoutsCard({ initial }: { initial: Payouts | null }) {
               })
             }
           >
-            {saved ? P.change : P.add}
+            {saved ? (saved.confirmed ? P.change : P.confirmAccount) : P.add}
           </Button>
         </>
       ) : (
@@ -147,6 +161,8 @@ export function PayoutsCard({ initial }: { initial: Payouts | null }) {
                     if (r.payouts) {
                       setSaved(r.payouts);
                       close();
+                      // Each event's "Held" line names the account.
+                      router.refresh();
                     }
                     return r;
                   })

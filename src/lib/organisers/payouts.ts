@@ -5,12 +5,14 @@ import app from "@/content/app.json";
 import { paystack } from "@/lib/payments/paystack";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
+import { readPayoutAccount, savePayoutAccount, type Payouts } from "./payout-account";
+import type { EventPayout } from "./payout-line";
 
 /**
- * The bank account ticket money is paid to. The account number goes to Paystack and nowhere else: it is
- * never stored, logged or sent back (Amor keeps the last 4 digits).
+ * The bank account ticket money is paid to, after each event. The account number goes to Paystack and nowhere
+ * else: it is never stored, logged or sent back (Amor keeps the last 4 digits).
  */
-export type Payouts = { bank: string; accountName: string; last4: string };
+export type { Payouts } from "./payout-account";
 export type Bank = { code: string; name: string };
 
 const P = app.studio.payouts;
@@ -45,10 +47,25 @@ const looksRight = (bankCode: string, accountNumber: string) =>
 /** Null: none saved yet. Undefined: can't tell (e.g. the database isn't updated yet), so show nothing. */
 export async function myPayoutsAction(): Promise<Payouts | null | undefined> {
   const { supabase } = await signedIn();
-  const { data, error } = await supabase.rpc("my_payouts");
+  return readPayoutAccount((fn, args) => supabase.rpc(fn, args));
+}
+
+/** Each of my events with money held or paid out, by event id. Undefined until the database has payouts after
+ *  the event (then Studio shows nothing). */
+export async function myEventPayoutsAction(): Promise<Record<string, EventPayout> | undefined> {
+  const { supabase } = await signedIn();
+  const { data, error } = await supabase.rpc("my_event_payouts");
   if (error) return undefined;
-  const r = (data as { bank_name: string; account_name: string; last4: string }[])[0];
-  return r ? { bank: r.bank_name, accountName: r.account_name, last4: r.last4 } : null;
+  return Object.fromEntries(
+    (
+      (data ?? []) as {
+        event_id: string;
+        held_kobo: number;
+        status: EventPayout["status"];
+        paid_at: string | null;
+      }[]
+    ).map((r) => [r.event_id, { heldKobo: r.held_kobo, status: r.status, paidAt: r.paid_at }]),
+  );
 }
 
 export async function listBanksAction(): Promise<{ banks?: Bank[]; error?: string }> {
@@ -87,20 +104,23 @@ export async function savePayoutsAction(
     const { accountName } = await client.resolveAccount(bankCode, accountNumber);
     // Only the account the organiser was shown and said is theirs.
     if (!bank || accountName !== confirmedName) return { error: P.notFound };
-    const { code } = await client.createSubaccount({
-      businessName: me.organisation,
-      bankCode,
-      accountNumber,
-    });
-    const payouts = { bank: bank.name, accountName, last4: accountNumber.slice(-4) };
-    const { error } = await me.admin.rpc("save_payouts", {
-      p_user: me.userId,
-      p_subaccount: code,
-      p_bank: payouts.bank,
-      p_name: payouts.accountName,
-      p_last4: payouts.last4,
-    });
-    return error ? { error: P.failed } : { payouts };
+    const payouts = {
+      bank: bank.name,
+      accountName,
+      last4: accountNumber.slice(-4),
+      confirmed: true,
+    };
+    const ok = await savePayoutAccount(
+      {
+        paystack: client,
+        rpc: (fn, args) => me.admin.rpc(fn, args),
+        userId: me.userId,
+        organisation: me.organisation,
+      },
+      { bankCode, accountNumber, accountName },
+      { bank: payouts.bank, name: payouts.accountName, last4: payouts.last4 },
+    );
+    return ok ? { payouts } : { error: P.failed };
   } catch {
     return { error: P.failed };
   }

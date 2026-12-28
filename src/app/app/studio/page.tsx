@@ -22,7 +22,7 @@ import {
   saveEventAction,
   seenNoticeAction,
 } from "@/lib/organise/actions";
-import { myPayoutsAction } from "@/lib/organisers/payouts";
+import { myEventPayoutsAction, myPayoutsAction } from "@/lib/organisers/payouts";
 import { myTeamAction, myTeamsAction } from "@/lib/organisers/team";
 import {
   finishTrailerAction,
@@ -43,7 +43,9 @@ async function Body() {
     ? await Promise.all([organiserEventsAction(), myMediaAction()])
     : [[], []];
   // Undefined until the database has payouts: the card stays hidden.
-  const payouts = approved ? await myPayoutsAction() : undefined;
+  const [payouts, held] = approved
+    ? await Promise.all([myPayoutsAction(), myEventPayoutsAction()])
+    : [undefined, undefined];
   // Both empty until the database has door teams: nothing shows.
   const [team, teams] = await Promise.all([approved ? myTeamAction() : undefined, myTeamsAction()]);
   const supabase = await createServerClient();
@@ -64,6 +66,7 @@ async function Body() {
       areas={cityAreas}
       now={now}
       payouts={payouts !== undefined && <PayoutsCard initial={payouts} />}
+      money={held && { events: held, account: payouts ?? null }}
       team={team && <TeamCard initial={team} />}
       helping={<HelpingCard initial={teams} areas={cityAreas} now={now} />}
       onSeen={seenNoticeAction}

@@ -15,7 +15,7 @@ insert into public.profiles (id, first_name, dob, gender, interested_in, city_id
 insert into public.organisers (user_id, name, organisation, phone, link, status)
   values (pg_temp.u('o1'), 'Tobi', 'Vibes', '08031234567', 'https://vibes.example/o1', 'approved');
 insert into public.staff (user_id, role) values (pg_temp.u('f9'), 'admin');
-select public.save_payouts(pg_temp.u('o1'), 'ACCT_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
+select public.save_payout_recipient(pg_temp.u('o1'), 'RCP_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
 -- Matches that have chatted: r1–m1, r4–m2, o1–m1, m1–w1.
 insert into public.matches (user_a, user_b, first_message_at)
   select least(pg_temp.u(a), pg_temp.u(b)), greatest(pg_temp.u(a), pg_temp.u(b)), '2026-12-27 12:00+01'
@@ -109,7 +109,7 @@ select throws_ok($$ select * from public.start_pay_request_checkout(pg_temp.v('r
 -- Two people open the link and both pay: the first gets the member their ticket, the second is refunded.
 select pg_temp.start('r1', 'pay1');
 select results_eq($$ select price_kobo, amount_kobo, subaccount, amor_charge_kobo from public.start_pay_request_checkout(pg_temp.v('r1'), 'b@example.com') $$,
-  $$ values (1000000, pg_temp.v('amt')::int, 'ACCT_o1'::text, 100000 + pg_temp.v('amt')::int - 1000000) $$,
+  $$ values (1000000, pg_temp.v('amt')::int, null::text, null::int) $$,
   'the payer pays on Paystack with the organiser''s split');
 reset role;
 insert into v select 'pay2', reference from public.payments where pay_request_id = (pg_temp.req('r1')).id and reference <> pg_temp.v('pay1');

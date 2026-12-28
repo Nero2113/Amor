@@ -5,7 +5,7 @@ import { decisionPush } from "@/lib/studio/notice";
 import { notFound } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
-import type { AdminOrgEvent, Applicant } from "./organiser-types";
+import type { AdminOrgEvent, Applicant, PayoutProblem } from "./organiser-types";
 
 const G = app.moderation.organisers;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -115,4 +115,30 @@ export async function removeCheckinsAction(
     p_reason: reason.trim(),
   });
   return error ? { error: G.failed } : { ok: true };
+}
+
+/** Payouts staff need to look at. Empty until the database has payouts after the event. */
+export async function payoutProblemsAction(): Promise<PayoutProblem[]> {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("admin_payout_problems");
+  if (error) return [];
+  return (
+    (data ?? []) as {
+      event_id: string;
+      event_name: string;
+      organisation: string | null;
+      amount_kobo: number;
+      status: PayoutProblem["status"];
+      attempts: number;
+      reference: string;
+    }[]
+  ).map((r) => ({
+    eventId: r.event_id,
+    eventName: r.event_name,
+    organisation: r.organisation,
+    amountKobo: r.amount_kobo,
+    status: r.status,
+    attempts: r.attempts,
+    reference: r.reference,
+  }));
 }

@@ -14,7 +14,7 @@ insert into public.profiles (id, first_name, dob, gender, interested_in, city_id
     from unnest(array['o1','co','dr','a1']) n;
 insert into public.organisers (user_id, name, organisation, phone, link, status) select pg_temp.u(n), 'Tobi ' || n, 'Vibes ' || n,
   '08031234567', 'https://vibes.example/' || n, 'approved' from unnest(array['o1','o2']) n;
-select public.save_payouts(pg_temp.u('o1'), 'ACCT_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
+select public.save_payout_recipient(pg_temp.u('o1'), 'RCP_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', true);

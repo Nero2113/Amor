@@ -1,6 +1,7 @@
 import app from "@/content/app.json";
 import { jobAllowed } from "@/lib/jobs/secret";
 import { runMixerJob, type MixerPush } from "@/lib/mixers/job";
+import { purgeDoorTries, releasePayouts } from "@/lib/organisers/release-server";
 import { paystack } from "@/lib/payments/paystack";
 import { markRefund, serverApply } from "@/lib/payments/server";
 import { notify, type NotifyKind } from "@/lib/push/notify";
@@ -21,8 +22,9 @@ const PUSH_BATCH = 500;
 
 /**
  * Every 5 minutes: moves holds and waitlist offers on, sends due mixer pushes (each once), re-checks
- * payments still waiting after 10 minutes with Paystack, sends queued refunds, and tells followers about
- * organisers' new events.
+ * payments still waiting after 10 minutes with Paystack, sends queued refunds, tells followers about
+ * organisers' new events, pays organisers 24 hours after their events (Paystack Transfer) and clears old
+ * wrong-code tries at the door.
  * Called with `Authorization: Bearer <CRON_SECRET>`.
  */
 export async function POST(request: Request) {
@@ -73,7 +75,10 @@ export async function POST(request: Request) {
       markRefund: (ref, state) => markRefund(admin, ref, state),
     });
     await tellFollowers(admin);
-    return Response.json(result);
+    // After refunds (above): money owed back to buyers never waits behind payouts. Neither step fails the job.
+    const payouts = await releasePayouts(admin);
+    await purgeDoorTries(admin);
+    return Response.json({ ...result, payouts: payouts.sent });
   } catch (e) {
     console.error(`mixers job: ${(e as Error).message}`);
     return Response.json({ error: "failed" }, { status: 500 });

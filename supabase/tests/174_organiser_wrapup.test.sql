@@ -21,8 +21,8 @@ insert into public.profiles (id, first_name, dob, gender, interested_in, city_id
 insert into public.staff (user_id, role) values (pg_temp.u('ad'), 'admin'), (pg_temp.u('mo'), 'moderator');
 insert into public.organisers (user_id, name, organisation, phone, link, status)
   select pg_temp.u(n), 'T', 'Vibes ' || n, '08031234567', 'https://x.example', 'approved' from unnest(array['o1','o2']) n;
-insert into public.organiser_payouts (user_id, subaccount, bank_name, account_name, last4)
-  values (pg_temp.u('o1'), 'ACCT_test1', 'Test Bank', 'TOBI TEST', '6789');
+insert into public.organiser_payouts (user_id, recipient_code, bank_name, account_name, last4)
+  values (pg_temp.u('o1'), 'RCP_test1', 'Test Bank', 'TOBI TEST', '6789');
 
 select pg_temp.as_user(pg_temp.u('ad'));
 select results_eq($$ select * from public.admin_payouts_ready() $$, $$ select pg_temp.u('o1') $$,

@@ -1103,7 +1103,18 @@
       "removeCheckinsReason": "Why? (for example, the code was posted online)",
       "confirmRemoveCheckins": "Remove check-ins",
       "done": "Done.",
-      "failed": "That didn't save. Try again."
+      "failed": "That didn't save. Try again.",
+      "payouts": {
+        "title": "Payouts that need a look",
+        "lead": "Transfers to organisers that failed three times, or are still waiting after a day (Paystack may want an OTP). Look the reference up in Paystack's Transfers.",
+        "row": "{organisation} · {event} · {amount}",
+        "detail": "{status} after {attempts} of 3 tries · {reference}",
+        "status": {
+          "failed": "Failed",
+          "reversed": "Reversed",
+          "pending": "Still waiting"
+        }
+      }
     },
     "mixers": {
       "title": "Mixers",
@@ -1842,7 +1853,7 @@
     },
     "payouts": {
       "title": "Getting paid",
-      "lead": "Add your bank account to sell tickets. Buyers' money goes to you through Paystack, and Amor keeps 10% of each paid ticket.",
+      "lead": "Add your bank account to sell tickets. Amor holds buyers' money until 24 hours after your event, then sends it to your bank by transfer, less Amor's 10% of each ticket.",
       "add": "Add bank account",
       "bank": "Bank",
       "pickBank": "Choose your bank",
@@ -1853,10 +1864,19 @@
       "confirm": "This is my account",
       "saved": "Paid to {bank} ····{last4} ({name})",
       "change": "Change",
+      "needsConfirm": "Confirm your bank account to get paid",
+      "needsConfirmHint": "We now pay you by bank transfer 24 hours after each event. Check your account once more so we can; until then your paid tickets can't sell.",
+      "confirmAccount": "Confirm bank account",
       "cancel": "Cancel",
       "badNumber": "Enter the 10 digits of your account number.",
       "notFound": "We couldn't find that account. Check the bank and the number, then try again.",
-      "failed": "That didn't work. Please try again in a moment."
+      "failed": "That didn't work. Please try again in a moment.",
+      "held": "Held: {amount} — paid to {bank} ····{last4} 24 hours after the event",
+      "heldConfirm": "Held: {amount} — confirm your bank account to get paid",
+      "sending": "On its way to {bank} ····{last4}",
+      "paidOut": "Paid out on {date}",
+      "payoutFailed": "Payout failed — we're on it",
+      "transferReason": "Amor: ticket money for your event"
     },
     "notice": {
       "approvedTitle": "You're an Amor organiser 🎉",
@@ -1940,7 +1960,7 @@
     "upcoming": "Upcoming",
     "past": "Past and cancelled",
     "tickets": {
-      "needPayouts": "To sell tickets on Amor, first add your bank account.",
+      "needPayouts": "To sell tickets on Amor, first add (or confirm) your bank account.",
       "addPayouts": "Add bank account",
       "lead": "Buyers pay Paystack's fee on top. Amor keeps 10% of each ticket; the rest goes to your bank. One ticket per member, and sales stop when the event starts.",
       "types": "Ticket types",

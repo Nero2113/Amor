@@ -33,11 +33,21 @@ async function signedIn() {
 /** "off" until the database has organiser tickets (then Studio doesn't offer them). */
 export async function ticketStatusAction(): Promise<TicketStatus> {
   const supabase = await signedIn();
-  const [payouts, probe] = await Promise.all([
-    supabase.rpc("my_payouts"),
+  const [account, probe] = await Promise.all([
+    supabase.rpc("my_payout_account"),
     // No event has this id: a database with organiser tickets answers "not your event".
     supabase.rpc("organiser_ticket_setup", { p_event: NOBODY }),
   ]);
+  // Paid tickets need an account Amor can pay out to after the event (a transfer recipient).
+  if (!account.error) {
+    const rows = (account.data ?? []) as { confirmed: boolean }[];
+    return ticketStatus({ error: null, saved: rows[0]?.confirmed === true }, probe.error);
+  }
+  // Before the database knows transfer recipients: as before.
+  const payouts =
+    account.error.code === "PGRST202" || account.error.code === "42883"
+      ? await supabase.rpc("my_payouts")
+      : account;
   return ticketStatus(
     { error: payouts.error, saved: !!(payouts.data as unknown[] | null)?.length },
     probe.error,

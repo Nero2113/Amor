@@ -13,6 +13,8 @@ import { categoryLabel, priceLabel } from "@/lib/events/format";
 import type { EventStats as Stats, TicketActions } from "@/lib/events/studio-actions";
 import { saveEventTickets } from "@/lib/events/tickets";
 import type { OrgEvent, OrganiseActions, OrganiserStatus } from "@/lib/organise/types";
+import type { Payouts } from "@/lib/organisers/payout-account";
+import { payoutLine, type EventPayout } from "@/lib/organisers/payout-line";
 import type { MediaActions, MediaResult, StudioMedia } from "@/lib/studio/types";
 import { createBrowserClient } from "@/lib/supabase/browser";
 import { ApplyForm } from "./ApplyForm";
@@ -88,6 +90,7 @@ export function Studio({
   helping,
   tickets,
   stats,
+  money,
 }: {
   initialStatus: OrganiserStatus;
   initialEvents: OrgEvent[];
@@ -109,6 +112,8 @@ export function Studio({
   tickets?: TicketActions;
   /** Each event's numbers; absent in design previews. */
   stats?: (eventId: string) => Promise<Stats | null>;
+  /** Ticket money held for each paid event, or paid out; absent until the database has it. */
+  money?: { events: Record<string, EventPayout>; account: Payouts | null };
   /** Design previews only: trailers don't go to storage. */
   uploadTrailerOverride?: (eventId: string, file: File) => Promise<MediaResult>;
 }) {
@@ -271,6 +276,21 @@ export function Studio({
                     {O.cancel}
                   </Button>
                 </div>
+              )}
+              {money?.events[e.id] && (
+                <p
+                  data-testid="event-payout"
+                  className={cn(
+                    "w-fit rounded-[3px] px-2 py-1 text-label-m text-ink",
+                    money.events[e.id]!.status === "sent"
+                      ? "bg-[#DDF2E3]"
+                      : money.events[e.id]!.status === "failed"
+                        ? "bg-[#FFD9CC]"
+                        : "bg-[#FFE7B8]",
+                  )}
+                >
+                  {payoutLine(money.events[e.id]!, money.account)}
+                </p>
               )}
               {stats && <EventStats eventId={e.id} eventName={e.name} load={stats} />}
             </li>

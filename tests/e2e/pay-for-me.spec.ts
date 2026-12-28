@@ -114,12 +114,12 @@ test("a member shares a Pay for me link; someone signed out pays; the ticket is 
   const payer = await stranger(browser, page);
   await payer.goto(link);
   const reference = await payOnLink(payer, first, "₦5,177.67");
-  // Paid through the organiser's split, like any ticket.
+  // Like any ticket, not split: Amor holds it and pays the organiser after the event.
   expect(await fakePaystackRecord(reference)).toMatchObject({
     amount: 517_767,
-    subaccount: `ACCT_test_${event.organiser.slice(0, 8)}`,
-    transaction_charge: 50_000 + 17_767,
-    bearer: "account",
+    subaccount: null,
+    transaction_charge: null,
+    bearer: null,
   });
 
   // The ticket (with its QR) is the member's.

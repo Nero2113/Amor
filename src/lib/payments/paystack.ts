@@ -23,7 +23,8 @@ export type Paystack = {
     callbackUrl: string;
     /** Renew automatically: Paystack's page offers cards only (they're what can be charged again). */
     cardOnly?: boolean;
-    /** Split with an organiser: Amor keeps chargeKobo (and bears Paystack's fee), they get the rest. */
+    /** Split with an organiser: Amor keeps chargeKobo (and bears Paystack's fee), they get the rest. Only for a
+     *  database from before organisers were paid after the event; event tickets are no longer split. */
     split?: { subaccount: string; chargeKobo: number };
   }): Promise<{ authorizationUrl: string }>;
   /** Nigerian banks an organiser can be paid into. */
@@ -34,6 +35,26 @@ export type Paystack = {
     bankCode: string;
     accountNumber: string;
   }): Promise<{ code: string }>;
+  /** Payouts after the event: the organiser's bank account as a Paystack transfer recipient (type nuban). */
+  createTransferRecipient(p: {
+    name: string;
+    bankCode: string;
+    accountNumber: string;
+  }): Promise<{ code: string }>;
+  /**
+   * Send an organiser their payout from Amor's balance. `accepted: false`: Paystack refused it (4xx, e.g. not enough
+   * balance). Throws on an outage or no answer: then Paystack may or may not have it, so ask verifyTransfer later.
+   */
+  transfer(p: {
+    amountKobo: number;
+    recipient: string;
+    reference: string;
+    reason: string;
+  }): Promise<{ accepted: true; status: string; transferCode?: string } | { accepted: false }>;
+  /** What Paystack says about a payout: null if it has none with this reference. */
+  verifyTransfer(
+    reference: string,
+  ): Promise<{ status: string; amountKobo: number; transferCode?: string } | null>;
   verify(reference: string): Promise<Verified | null>;
   refund(reference: string): Promise<{ ok: boolean }>;
   /** Charge a saved card (an Amor Plus renewal). "pending" means Paystack hasn't decided yet. */
@@ -46,6 +67,8 @@ export type Paystack = {
 };
 
 const REFERENCE = /^[A-Za-z0-9._-]{1,100}$/;
+/** Payout references: Paystack wants transfer references in lower case. */
+const PAYOUT_REFERENCE = /^amor_payout_[0-9a-f-]{36}$/;
 
 export function createPaystack({
   apiUrl,
@@ -65,6 +88,10 @@ export function createPaystack({
     });
   const ref = (r: string) => {
     if (!REFERENCE.test(r)) throw new Error("bad payment reference");
+    return r;
+  };
+  const payoutRef = (r: string) => {
+    if (!PAYOUT_REFERENCE.test(r)) throw new Error("bad payout reference");
     return r;
   };
   const fail = async (what: string, res: Response) => {
@@ -131,6 +158,56 @@ export function createPaystack({
       });
       if (!data.subaccount_code) throw new Error("Paystack subaccount: no code");
       return { code: data.subaccount_code };
+    },
+    async createTransferRecipient({ name, bankCode, accountNumber }) {
+      const data = await privately<{ recipient_code?: string }>(
+        "transfer recipient",
+        "/transferrecipient",
+        {
+          type: "nuban",
+          name,
+          account_number: accountNumber,
+          bank_code: bankCode,
+          currency: "NGN",
+        },
+      );
+      if (!data.recipient_code) throw new Error("Paystack transfer recipient: no code");
+      return { code: data.recipient_code };
+    },
+    async transfer({ amountKobo, recipient, reference, reason }) {
+      const res = await call("/transfer", {
+        source: "balance",
+        amount: amountKobo,
+        recipient,
+        reference: payoutRef(reference),
+        reason,
+        currency: "NGN",
+      });
+      if (res.status >= 400 && res.status < 500) return { accepted: false };
+      if (!res.ok) return fail("transfer", res);
+      const { data } = (await res.json().catch(() => ({}))) as {
+        data?: { status?: string; transfer_code?: string };
+      };
+      return {
+        accepted: true,
+        status: String(data?.status ?? "pending"),
+        ...(data?.transfer_code ? { transferCode: data.transfer_code } : {}),
+      };
+    },
+    async verifyTransfer(reference) {
+      const res = await call(`/transfer/verify/${encodeURIComponent(payoutRef(reference))}`);
+      if (res.status === 404 || res.status === 400) return null;
+      if (!res.ok) return fail("transfer verify", res);
+      const { data } = (await res.json()) as {
+        data?: { status?: string; amount?: number; transfer_code?: string };
+      };
+      if (!data || typeof data.amount !== "number")
+        throw new Error("Paystack transfer verify: no data");
+      return {
+        status: String(data.status ?? "pending"),
+        amountKobo: data.amount,
+        ...(data.transfer_code ? { transferCode: data.transfer_code } : {}),
+      };
     },
     async verify(reference) {
       const res = await call(`/transaction/verify/${encodeURIComponent(ref(reference))}`);

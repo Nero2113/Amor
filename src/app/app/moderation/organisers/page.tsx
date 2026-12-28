@@ -7,6 +7,7 @@ import {
   decideOrganiserAction,
   listOrganisersAction,
   organiserEventsAdminAction,
+  payoutProblemsAction,
   removeCheckinsAction,
   removeOrganiserAction,
 } from "@/lib/moderation/organisers";
@@ -19,9 +20,11 @@ export const metadata: Metadata = {
 async function Body() {
   await connection();
   const initial = await listOrganisersAction(); // not-found for anyone but admins
+  const payouts = await payoutProblemsAction();
   return (
     <Organisers
       initial={initial}
+      payoutProblems={payouts}
       actions={{
         list: listOrganisersAction,
         decide: decideOrganiserAction,

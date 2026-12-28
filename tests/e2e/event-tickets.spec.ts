@@ -91,13 +91,13 @@ test("a member buys an organiser's ticket with a promo code and gets a QR ticket
 
   await expect(page).toHaveURL(/127\.0\.0\.1:4010\/checkout\//);
   const reference = page.url().split("/checkout/")[1]!;
-  // Paystack splits it: the organiser's subaccount, Amor's 10% plus the fee line, Amor bears Paystack's fee.
+  // Not split: the whole amount goes to Amor, which pays the organiser 24 hours after the event.
   const sent = await fakePaystackRecord(reference);
   expect(sent).toMatchObject({
     amount: 416_244,
-    subaccount: `ACCT_test_${event.organiser.slice(0, 8)}`,
-    transaction_charge: 40_000 + 16_244,
-    bearer: "account",
+    subaccount: null,
+    transaction_charge: null,
+    bearer: null,
   });
   await page.getByRole("button", { name: "Pay (test)" }).click();
   await expect(page).toHaveURL(new RegExp(`/events/${event.id}\\?paid=amor_`));
@@ -122,7 +122,7 @@ test("a member buys an organiser's ticket with a promo code and gets a QR ticket
   await expect(receipt).toContainText(P.status.paid);
   await axe(page);
 
-  // The organiser cancels: the whole payment goes back (Paystack takes it from both shares).
+  // The organiser cancels: the whole payment goes back (Amor still holds it all).
   await cancelEvent(event.id);
   await expect(async () => {
     // Straight to the server with the app's host (as Paystack's webhooks are sent), wherever *.localhost resolves.

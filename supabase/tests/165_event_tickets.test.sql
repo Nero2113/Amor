@@ -1,4 +1,5 @@
--- Organiser tickets: ticket types, promo codes, checkout with a Paystack split, issuing, refunds (organiser task 2).
+-- Organiser tickets: ticket types, promo codes, checkout, issuing, refunds (organiser task 2). Since
+-- 20261228000014_hold_payouts.sql payments aren't split: Amor holds the money and pays the organiser after the event.
 begin;
 select plan(73);
 
@@ -14,7 +15,7 @@ insert into public.profiles (id, first_name, dob, gender, interested_in, city_id
 insert into public.organisers (user_id, name, organisation, phone, link, status) select pg_temp.u(n), 'Tobi ' || n, 'Vibes ' || n,
   '08031234567', 'https://vibes.example/' || n, 'approved' from unnest(array['o1','o2','o3','o4']) n;
 insert into public.staff (user_id, role) values (pg_temp.u('d1'), 'admin');
-select public.save_payouts(pg_temp.u(n), 'ACCT_' || n, 'Test Bank', 'TEST ACCOUNT', '6789') from unnest(array['o1','o3','o4']) n;
+select public.save_payout_recipient(pg_temp.u(n), 'RCP_' || n, 'Test Bank', 'TEST ACCOUNT', '6789') from unnest(array['o1','o3','o4']) n;
 create or replace function pg_temp.as_user(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', true);
@@ -114,15 +115,15 @@ select pg_temp.buy('a1', 'Standard');
 reset role;
 select results_eq($$ select price_kobo, fee_kobo, amount_kobo, organiser_kobo, amor_kobo, subaccount, kind, mixer_name, class_name, status
   from public.payments where reference = pg_temp.v('a1') $$,
-  $$ values (800000, public.checkout_amount(800000) - 800000, public.checkout_amount(800000), 720000, 80000, 'ACCT_o1'::text,
+  $$ values (800000, public.checkout_amount(800000) - 800000, public.checkout_amount(800000), 720000, 80000, null::text,
      'event_ticket'::text, 'Games Night'::text, 'Standard'::text, 'initiated'::text) $$,
   'the payment: early-bird price plus the fee; the organiser gets 90%%');
 select is((select held_until from public.event_tickets t join public.payments p on p.event_ticket_id = t.id where p.reference = pg_temp.v('a1')),
   '2026-12-28 12:15:00+01'::timestamptz, 'the place is held for 15 minutes');
 select pg_temp.as_user(pg_temp.u('h1'));
 select results_eq(format($$ select price_kobo, amount_kobo, subaccount, amor_charge_kobo from public.start_event_checkout(%L) $$, pg_temp.type('VIP')),
-  $$ values (2500000, public.checkout_amount(2500000), 'ACCT_o1'::text, 250000 + public.checkout_amount(2500000) - 2500000) $$,
-  'checkout tells the app the subaccount and Amor''s charge: 10%% plus the fee line');
+  $$ values (2500000, public.checkout_amount(2500000), null::text, null::int) $$,
+  'checkout asks for no split: the whole amount goes to Amor, which pays the organiser after the event');
 reset role;
 select ok(exists (select 1 from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()
   and objid::bigint = (hashtext('event_type:' || pg_temp.type('VIP')) & 4294967295::bigint)), 'checkout takes the ticket type''s lock');

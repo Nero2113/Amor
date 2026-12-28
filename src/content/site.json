@@ -402,11 +402,11 @@
         },
         {
           "title": "What you do on Amor",
-          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); which event pages you open, at most once a day each, so organisers see a number, never who; mixer and event tickets, waitlists and requests to move city; when your ticket is scanned at the door, and who on the organiser's team scanned it (a first scan also checks you in); Pay for me requests you make; organisers you follow (an organiser sees only how many followers they have, once there are 10 or more, never who); reports and blocks you make. **If you organise events**: your organiser application (name, organisation, phone, a link and a note), your events, and the posters and trailers you upload. We remove location and camera data from them, and our team checks each one before members see it. You also see the email addresses of the people you add to your door team. **If you're on an organiser's door team**: the organiser sees your email address and role, and we record the tickets you scan and any wrong codes you type (wrong codes are deleted after a day)."
+          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); which event pages you open, at most once a day each, so organisers see a number, never who; mixer and event tickets, waitlists and requests to move city; when your ticket is scanned at the door, and who on the organiser's team scanned it (a first scan also checks you in); Pay for me requests you make; organisers you follow (an organiser sees only how many followers they have, once there are 10 or more, never who); reports and blocks you make. **If you organise events**: your organiser application (name, organisation, phone, a link and a note), your events, and the posters and trailers you upload. We remove location and camera data from them, and our team checks each one before members see it. You also see the email addresses of the people you add to your door team. **If you're on an organiser's door team**: the organiser sees your email address and role, and we record the tickets you scan and, each time a code you scan or type matches no ticket, that it was you and when (not the code itself), so a scanner can be paused after 10 wrong tries in an hour; those records are deleted after a day."
         },
         {
           "title": "Payments",
-          "body": "When you buy a mixer ticket, an event ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token. **If you're an organiser and add a bank account** to be paid for tickets, your bank and account number go to Paystack, which checks the account name and pays you; your organisation's name goes to Paystack with them. Amor keeps only the bank's name, the account name, the last 4 digits of the account number and Paystack's code for your account. We never store the full number."
+          "body": "When you buy a mixer ticket, an event ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token. **If you're an organiser and add a bank account** to be paid for tickets, your bank and account number go to Paystack, which checks the account name and sends your payouts (an account added before 28 December 2026 also gave Paystack your organisation's name). Amor holds ticket money until 24 hours after each event, then pays you your share through Paystack by bank transfer. Amor keeps only the bank's name, the account name, the last 4 digits of the account number and Paystack's code for your account. We never store the full number."
         },
         {
           "title": "Pay for me",
@@ -462,7 +462,7 @@
         },
         {
           "title": "Changes",
-          "body": "If we change this policy in a way that matters, we'll tell you in the app before it takes effect and, where the change needs it, ask for your consent again. Effective date: 28 December 2026."
+          "body": "If we change this policy in a way that matters, we'll tell you in the app when it changes, and the date at the top shows when. Where the change needs it, we'll ask for your consent again. Effective date: 28 December 2026."
         }
       ]
     },
@@ -498,7 +498,7 @@
         },
         {
           "title": "If you sell tickets to your events",
-          "body": "This is for approved organisers selling paid tickets on Amor. You add your own bank account first. Amor keeps 10% of each paid ticket's price (after any discount), and Paystack pays the rest to your bank account; Amor doesn't hold your money. Buyers pay Paystack's fee as a separate line. Tickets aren't refundable, except: if you or Amor cancel the event, everyone is refunded automatically, fee included; if you change the date, time or venue, ticket holders can ask for a refund within 48 hours; and a payment that arrives after the last place has gone is refunded automatically. Refunds go back to whoever paid, the way they paid. If you add people to your door team, they can scan tickets for your events (and co-hosts can also edit them and see their numbers); you can remove them at any time."
+          "body": "This is for approved organisers selling paid tickets on Amor. You add your own bank account first. Amor holds the ticket money until 24 hours after your event, then pays you your share (each paid ticket's price after any discount, minus Amor's 10%) by bank transfer to your account, through Paystack. If the event is cancelled, nothing is paid out because everyone is refunded, and a payment that arrives after your payout is refunded. Buyers pay Paystack's fee as a separate line. Tickets aren't refundable, except: if you or Amor cancel the event, everyone is refunded automatically, fee included; if you change the date, time or venue, ticket holders can ask for a refund within 48 hours; and a payment that arrives after the last place has gone is refunded automatically. Refunds go back to whoever paid, the way they paid. If you add people to your door team, they can scan tickets for your events (and co-hosts can also edit them and see their numbers); you can remove them at any time."
         },
         {
           "title": "Your content",
@@ -522,7 +522,7 @@
         },
         {
           "title": "Changes",
-          "body": "If we change these terms in a way that matters, we'll tell you in the app before they take effect."
+          "body": "If we change these terms in a way that matters, we'll tell you in the app when they change, and the date at the top shows when."
         },
         {
           "title": "Contact",

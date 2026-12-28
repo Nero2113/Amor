@@ -1,6 +1,6 @@
 -- Final review fixes: a banned or suspended organiser can't sell, run, scan or see stats for their events, and the
 -- events drop off What's on and their page, without being cancelled (lifting the ban brings it all back). And a Pay for
--- me payment splits to the organiser's payouts account as it is when the payer starts paying, not when the place was held.
+-- me payment can't be paid once the organiser can't sell (since 20261228000014 nothing is split).
 begin;
 select plan(24);
 
@@ -28,7 +28,7 @@ insert into public.profiles (id, first_name, dob, gender, interested_in, city_id
     from unnest(array['o1','m1','m2','d1','c1']) n;
 insert into public.organisers (user_id, name, organisation, phone, link, status)
   values (pg_temp.u('o1'), 'Tobi', 'Final Vibes', '08031234567', 'https://vibes.example/o1', 'approved');
-select public.save_payouts(pg_temp.u('o1'), 'ACCT_old', 'Test Bank', 'TEST ACCOUNT', '6789');
+select public.save_payout_recipient(pg_temp.u('o1'), 'RCP_old', 'Test Bank', 'TEST ACCOUNT', '6789');
 insert into public.organiser_team (organiser, member, role) values (pg_temp.u('o1'), pg_temp.u('d1'), 'door'),
   (pg_temp.u('o1'), pg_temp.u('c1'), 'cohost');
 insert into v select 'slug', slug from public.organisers where user_id = pg_temp.u('o1');
@@ -108,20 +108,21 @@ select is(public.can_run_event(pg_temp.v('ev')::uuid, pg_temp.u('d1'), 'scan'), 
 select is(public.can_run_event(pg_temp.v('ev')::uuid, pg_temp.u('o1'), 'scan'), true, 'their organiser still can');
 update public.profiles set status = 'active' where id = pg_temp.u('d1');
 
--- Pay for me: the place is held with the old payouts account, then the organiser changes it.
+-- Pay for me: the place is held, then the organiser changes their payouts account. Since 20261228000014_hold_payouts.sql
+-- nothing is split (Amor pays the organiser after the event), so neither the request nor the payment names an account.
 select pg_temp.as_user(pg_temp.u('m2'));
 insert into v select 'req', public.create_pay_request('event', pg_temp.v('type')::uuid, null, null);
 reset role;
-select is((select subaccount from public.pay_requests where token = pg_temp.v('req')), 'ACCT_old', 'held with the old account');
-select public.save_payouts(pg_temp.u('o1'), 'ACCT_new', 'Test Bank', 'TEST ACCOUNT', '4321');
+select is((select subaccount from public.pay_requests where token = pg_temp.v('req')), null, 'held with no split');
+select public.save_payout_recipient(pg_temp.u('o1'), 'RCP_new', 'Test Bank', 'TEST ACCOUNT', '4321');
 select pg_temp.as_anon();
 insert into v select 'pay', reference from public.start_pay_request_checkout(pg_temp.v('req'), 'payer@example.com');
-select is((select subaccount from public.start_pay_request_checkout(pg_temp.v('req'), 'payer@example.com')), 'ACCT_new',
-  'the payer''s checkout splits to the organiser''s account as it is now');
+select is((select subaccount from public.start_pay_request_checkout(pg_temp.v('req'), 'payer@example.com')), null,
+  'the payer''s checkout asks for no split');
 reset role;
-select is((select subaccount from public.payments where reference = pg_temp.v('pay')), 'ACCT_new',
-  'and the payment Amor expects says so');
-select is((select subaccount from public.pay_requests where token = pg_temp.v('req')), 'ACCT_new', 'as does the request');
+select is((select subaccount from public.payments where reference = pg_temp.v('pay')), null,
+  'and the payment Amor expects has none');
+select is((select subaccount from public.pay_requests where token = pg_temp.v('req')), null, 'nor does the request');
 select is((select organiser_kobo + amor_kobo from public.payments where reference = pg_temp.v('pay')), 1000000,
   'the amounts are unchanged');
 

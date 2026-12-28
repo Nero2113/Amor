@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PolicyUpdate } from "@/components/onboarding/PolicyUpdate";
-import { needsPolicyNotice, PRIVACY_VERSION } from "@/lib/onboarding/versions";
+import { needsPolicyNotice, PRIVACY_VERSION, TERMS_VERSION } from "@/lib/onboarding/versions";
 import app from "@/content/app.json";
 
 const P = app.policyUpdate;
@@ -21,7 +21,8 @@ describe("which members see the policy update notice", () => {
     expect(needsPolicyNotice({ privacy_version: "2026-11-draft", sensitive_at: null })).toBe(false);
   });
   it("the version is today's change", () => {
-    expect(PRIVACY_VERSION).toBe("2026-12-28");
+    expect(PRIVACY_VERSION).toBe("2026-12-28.2");
+    expect(TERMS_VERSION).toBe("2026-12-28.2");
   });
 });
 

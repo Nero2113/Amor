@@ -17,6 +17,16 @@ export type AdminOrgEvent = {
   status: string;
   checkins: number;
 };
+/** A payout to an organiser that needs a person (failed 3 times, or still waiting after a day). */
+export type PayoutProblem = {
+  eventId: string;
+  eventName: string;
+  organisation: string | null;
+  amountKobo: number;
+  status: "failed" | "reversed" | "pending";
+  attempts: number;
+  reference: string;
+};
 export type OrganiserAdminActions = {
   list: () => Promise<Applicant[]>;
   decide: (

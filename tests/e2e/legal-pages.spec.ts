@@ -128,9 +128,35 @@ test("organisers are told what happens to their bank details and ticket money", 
   await expect(
     main.getByRole("heading", { name: "If you sell tickets to your events" }),
   ).toBeVisible();
-  await expect(main).toContainText("Amor keeps 10%");
-  await expect(main).toContainText("Paystack pays the rest to your bank account");
+  // Amor holds the money until after the event (since 28 December 2026), then pays the organiser.
+  await expect(main).toContainText(
+    "Amor holds the ticket money until 24 hours after your event, then pays you your share",
+  );
+  await expect(main).toContainText("minus Amor's 10%");
+  await expect(main).toContainText("by bank transfer");
+  await expect(main).not.toContainText("Amor doesn't hold your money");
   await expect(main).toContainText("48 hours");
+  await expect(main).toContainText("Refunds go back to whoever paid");
+  await page.goto(`${SITE}/privacy`);
+  await expect(page.locator("main")).toContainText(
+    "Amor holds ticket money until 24 hours after each event",
+  );
+});
+
+test("the privacy policy says truthfully what door scans keep and how changes are told", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/privacy`);
+  const main = page.locator("main");
+  // door_tries keeps only who scanned and when (for the 10-an-hour pause), never the code typed.
+  await expect(main).not.toContainText("any wrong codes you type");
+  await expect(main).toContainText("not the code itself");
+  await expect(main).not.toContainText("before it takes effect");
+  await expect(main).toContainText(
+    "we'll tell you in the app when it changes, and the date at the top shows when",
+  );
+  await page.goto(`${SITE}/terms`);
+  await expect(page.locator("main")).not.toContainText("before they take effect");
 });
 
 test("the privacy policy covers Pay for me payers, door teams, ticket scans and follows, dated 28 December", async ({

@@ -32,9 +32,9 @@ const MESSAGES = {
 } as const;
 
 /**
- * Holds a place (15 minutes) and starts Paystack's split payment: the organiser's subaccount gets the price less
- * Amor's 10%; Amor's charge is its 10% plus the fee line, and Amor bears Paystack's fee. Returns the order to show
- * before Paystack's page. The amounts all come from the database.
+ * Holds a place (15 minutes) and starts the Paystack payment. The whole amount goes to Amor's balance: Amor pays
+ * the organiser their share (the price less Amor's 10%) 24 hours after the event. Returns the order to show before
+ * Paystack's page. The amounts all come from the database.
  */
 export async function startEventCheckout(
   typeId: string,
@@ -64,8 +64,8 @@ export async function startEventCheckout(
       price_kobo: number;
       fee_kobo: number;
       amount_kobo: number;
-      subaccount: string;
-      amor_charge_kobo: number;
+      subaccount: string | null;
+      amor_charge_kobo: number | null;
     }[]
   )[0];
   if (!row) return { error: MESSAGES.failed };
@@ -80,7 +80,11 @@ export async function startEventCheckout(
       callbackUrl: appUrl(
         eventId ? `/events/${eventId}?paid=${row.reference}` : "/settings/purchases",
       ),
-      split: { subaccount: row.subaccount, chargeKobo: row.amor_charge_kobo },
+      // Only a database from before payouts moved to after the event still names a subaccount: then the
+      // payment is split as it was, since that database can't pay the organiser later.
+      ...(row.subaccount && row.amor_charge_kobo != null
+        ? { split: { subaccount: row.subaccount, chargeKobo: row.amor_charge_kobo } }
+        : {}),
     });
     const order: EventOrder = {
       reference: row.reference,

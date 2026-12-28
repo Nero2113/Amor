@@ -25,7 +25,8 @@ select throws_ok($$ select pg_temp.save(pg_temp.u('a2'), name => 'TEST 012345678
 select throws_ok($$ select pg_temp.save(pg_temp.u('a2'), code => '0123456789') $$, '23514', null, 'nor as the subaccount code');
 reset role;
 
-select ok(public.payouts_ready(pg_temp.u('a1')), 'payouts are ready once saved');
+-- Since 20261228000014_hold_payouts.sql a subaccount alone isn't enough: payouts are sent by transfer, to a recipient.
+select ok(not public.payouts_ready(pg_temp.u('a1')), 'a subaccount alone no longer makes payouts ready');
 select ok(not public.payouts_ready(pg_temp.u('a2')), 'not without them');
 
 select pg_temp.as_user(pg_temp.u('a1'));
