@@ -1,7 +1,7 @@
 -- Pay for me (organiser task 4b): a member holds a ticket for 24 hours (never past the start) and someone else pays
 -- for it, through a link anyone can open or a request to one of their matches. The ticket goes to the member.
 begin;
-select plan(64);
+select plan(66);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -213,6 +213,22 @@ reset role;
 select is(pg_temp.pay('paymx', 'charge.success:paymx'), 'issued', 'the Mixer payment is confirmed');
 select results_eq($$ select user_id, status from public.tickets where id = (pg_temp.req('mx4')).ticket_id $$,
   $$ values (pg_temp.u('r1'), 'paid'::text) $$, 'the Mixer ticket is the member''s');
+
+-- A waitlist offer: the hold lasts until the offer ends, for Pay for me and for buying (one set of hold rules).
+reset role;
+insert into public.waitlist (mixer_id, class_id, user_id, status, offered_until)
+  select pg_temp.v('mx')::uuid, pg_temp.type('Mixer'), pg_temp.u(n), 'offered', '2026-12-29 15:01+01'
+    from unnest(array['r2', 'r3']) n;
+select pg_temp.as_user(pg_temp.u('r2'));
+insert into v select 'offer', public.create_pay_request('mixer', pg_temp.type('Mixer'), null, null);
+reset role;
+select is((select held_until from public.tickets where id = (pg_temp.req('offer')).ticket_id), '2026-12-29 15:01+01'::timestamptz,
+  'a Pay for me hold made from a waitlist offer ends when the offer ends');
+select pg_temp.as_user(pg_temp.u('r3'));
+insert into v select 'buy-offer', ticket_id from public.start_checkout(pg_temp.type('Mixer'));
+reset role;
+select is((select held_until from public.tickets where id = pg_temp.v('buy-offer')::uuid), '2026-12-29 15:01+01'::timestamptz,
+  'and so does buying from an offer');
 
 -- Blocked or unmatched: the card goes; the link lives on only if it was shared outside.
 select pg_temp.as_user(pg_temp.u('m1'));

@@ -2027,7 +2027,7 @@
       "fee": "Paystack fee",
       "total": "Total",
       "email": "Your email, for Paystack's receipt",
-      "emailHint": "Amor passes it to Paystack and doesn't keep it.",
+      "emailHint": "Paystack sends your receipt here. Amor keeps only a scrambled copy, never the address itself.",
       "pay": "Pay {amount} on Paystack",
       "badEmail": "Enter a valid email address.",
       "slowDown": "Too many tries on this link. Wait 15 minutes and try again.",

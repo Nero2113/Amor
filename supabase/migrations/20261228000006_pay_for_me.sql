@@ -54,7 +54,10 @@ alter table public.push_log add constraint push_log_kind_check
                   'plus_started', 'plus_renewed', 'plus_failed', 'plus_lapsed', 'plus_heads_up', 'plus_reminder',
                   'city_open', 'city_move', 'organiser_decision', 'event_media', 'pay_request'));
 
--- Internal: start_checkout's hold for p_user, for p_hold (never past the start). start_checkout itself is unchanged.
+-- Internal: the one implementation of a mixer hold (start_checkout and Pay for me): hold a place for p_user for
+-- p_hold, or until their waitlist offer ends if they have one (the offer's window is theirs), never past the start,
+-- and record the payment Amor expects. 42501-free: callers check who may buy. P0001 already have a ticket or a hold,
+-- or Plus early access; P0002 full (join the waitlist) or not on sale.
 create or replace function public.mixer_checkout_hold(p_class uuid, p_user uuid, p_hold interval)
 returns table (reference text, ticket_id uuid, price_kobo int, fee_kobo int, amount_kobo int)
 language plpgsql security definer set search_path = public as $$
@@ -89,12 +92,23 @@ begin
   end if;
   insert into public.tickets (mixer_id, class_id, user_id, side, status, held_until, created_at)
   values (m.id, p_class, p_user, (select gender from public.profiles where id = p_user), 'held',
-          least(public.app_now() + p_hold, m.starts_at), public.app_now())
+          least(coalesce(offer_until, public.app_now() + p_hold), m.starts_at), public.app_now())
   returning id into t;
   amt := public.checkout_amount(c.price_kobo);
   insert into public.payments (reference, user_id, ticket_id, mixer_name, class_name, price_kobo, fee_kobo, amount_kobo, status, created_at)
   values (ref, p_user, t, m.name, c.name, c.price_kobo, amt - c.price_kobo, amt, 'initiated', public.app_now());
   return query select ref, t, c.price_kobo, amt - c.price_kobo, amt;
+end $$;
+
+-- start_checkout (20261222000012_mixer_early_access.sql) as a thin wrapper over mixer_checkout_hold: same signature,
+-- grants, errors and return shape; a 15-minute hold, or until the member's waitlist offer ends.
+create or replace function public.start_checkout(p_class uuid)
+returns table (reference text, ticket_id uuid, price_kobo int, fee_kobo int, amount_kobo int)
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or not public.can_see_people(me) then raise exception 'can''t buy tickets' using errcode = '42501'; end if;
+  return query select * from public.mixer_checkout_hold(p_class, me, interval '15 minutes');
 end $$;
 
 -- A request as it stands now: 'open' until it's paid or cancelled, its 24 hours are up, its hold has gone (the
@@ -181,6 +195,8 @@ begin
     raise exception 'unknown kind' using errcode = '23514';
   end if;
   if target is null then raise exception 'no such ticket' using errcode = 'P0002'; end if;
+  -- One member's requests one at a time: the one-open rule and the 3-a-week count can't be raced.
+  perform pg_advisory_xact_lock(hashtext('pay_req:' || me::text));
   if p_match is not null then perform public.pay_request_match_ok(me, p_match); end if;
   update public.pay_requests x set status = 'expired'
    where x.requester = me and x.target_id = target and x.status = 'open' and public.pay_request_status(x) = 'expired';
@@ -215,6 +231,7 @@ declare
   r public.pay_requests;
   other uuid;
 begin
+  perform pg_advisory_xact_lock(hashtext('pay_req:' || me::text));
   select * into r from public.pay_requests where id = p_id and requester = me for update;
   if not found or public.pay_request_status(r) <> 'open' or r.match_id is not null then
     raise exception 'no such request' using errcode = 'P0002';
