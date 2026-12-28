@@ -50,7 +50,10 @@ export type Paystack = {
     recipient: string;
     reference: string;
     reason: string;
-  }): Promise<{ accepted: true; status: string; transferCode?: string } | { accepted: false }>;
+  }): Promise<
+    | { accepted: true; status: string; transferCode?: string }
+    | { accepted: false; message?: string }
+  >;
   /** What Paystack says about a payout: null if it has none with this reference. */
   verifyTransfer(
     reference: string,
@@ -183,7 +186,18 @@ export function createPaystack({
         reason,
         currency: "NGN",
       });
-      if (res.status >= 400 && res.status < 500) return { accepted: false };
+      if (res.status >= 400 && res.status < 500) {
+        // Paystack's reason, for staff: short, and never anything that could be an account number.
+        const body = (await res.json().catch(() => null)) as { message?: unknown } | null;
+        const message =
+          typeof body?.message === "string"
+            ? body.message
+                .replace(/\d{5,}/g, "…")
+                .trim()
+                .slice(0, 200)
+            : "";
+        return message ? { accepted: false, message } : { accepted: false };
+      }
       if (!res.ok) return fail("transfer", res);
       const { data } = (await res.json().catch(() => ({}))) as {
         data?: { status?: string; transfer_code?: string };

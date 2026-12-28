@@ -264,17 +264,20 @@ export function Studio({
                       {O.edit}
                     </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() =>
-                      void actions
-                        .cancel(e.id)
-                        .then((r) => (r.error ? setError(r.error) : void refresh()))
-                    }
-                  >
-                    {O.cancel}
-                  </Button>
+                  {/* Once it has ended it took place: nothing to cancel (and its money is the organiser's). */}
+                  {Date.parse(e.endsAt) > Date.parse(now) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() =>
+                        void actions
+                          .cancel(e.id)
+                          .then((r) => (r.error ? setError(r.error) : void refresh()))
+                      }
+                    >
+                      {O.cancel}
+                    </Button>
+                  )}
                 </div>
               )}
               {money?.events[e.id] && (

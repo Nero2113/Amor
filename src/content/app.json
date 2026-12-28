@@ -1106,14 +1106,24 @@
       "failed": "That didn't save. Try again.",
       "payouts": {
         "title": "Payouts that need a look",
-        "lead": "Transfers to organisers that failed three times, or are still waiting after a day (Paystack may want an OTP). Look the reference up in Paystack's Transfers.",
+        "lead": "Money owed to organisers that a person needs to sort out: transfers that failed three times or are still waiting after a day (Paystack may want an OTP), money stuck because the organiser deleted their account, and money waiting because the organiser can't be paid. Look the reference up in Paystack's Transfers.",
         "row": "{organisation} · {event} · {amount}",
-        "detail": "{status} after {attempts} of 3 tries · {reference}",
+        "detail": "{status} · {reference}",
         "status": {
           "failed": "Failed",
           "reversed": "Reversed",
-          "pending": "Still waiting"
-        }
+          "pending": "Still waiting",
+          "stuck": "Stuck: pay by hand",
+          "waiting": "Not sent yet"
+        },
+        "tries": "{attempts} of 3 tries",
+        "reasons": {
+          "erased": "The organiser deleted their account before the payout.",
+          "not_approved": "The organiser is no longer approved.",
+          "blocked": "The organiser is banned or suspended.",
+          "no_account": "The organiser hasn't confirmed a bank account."
+        },
+        "paystackSaid": "Paystack said: {message}"
       }
     },
     "mixers": {
@@ -1962,7 +1972,7 @@
     "tickets": {
       "needPayouts": "To sell tickets on Amor, first add (or confirm) your bank account.",
       "addPayouts": "Add bank account",
-      "lead": "Buyers pay Paystack's fee on top. Amor keeps 10% of each ticket; the rest goes to your bank. One ticket per member, and sales stop when the event starts.",
+      "lead": "Buyers pay Paystack's fee on top. Amor holds the ticket money and pays it to your bank 24 hours after the event, keeping 10% of each ticket. One ticket per member, and sales stop when the event starts.",
       "types": "Ticket types",
       "type": "Ticket {n}",
       "name": "Ticket name",

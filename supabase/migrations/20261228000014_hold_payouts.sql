@@ -15,6 +15,8 @@
 --   4. A payment Paystack confirms after the event has ended or its payout exists is refunded (late refund).
 --   5. The door's wrong-code tries are purged by the job too (not only when someone types a wrong code).
 --   6. Consenting to sensitive data records the Terms version as well as the Privacy version.
+--   7. Nothing owed goes unseen: staff see payouts that failed, are stuck, or wait because the organiser can't be
+--      paid; the ledger outlives the event and the organiser's account; an ended event can't be cancelled.
 -- Each redefined function is as in its latest migration (named above it), with only these changes. Existing pages read
 -- none of the new columns: the app reads them through new functions only and fails soft until this is applied.
 
@@ -23,20 +25,30 @@ alter table public.organiser_payouts
   add column recipient_code text check (recipient_code ~ '^RCP_[A-Za-z0-9_-]{1,60}$'),
   add constraint organiser_payouts_some_account check (subaccount is not null or recipient_code is not null);
 
+-- The payout ledger. Kept when the event or the organiser's account goes (event_id and organiser become null), so
+-- the event's name, the organisation and the amounts are plain columns. 'stuck': money was due but can't be sent
+-- (the organiser erased their account before it went), for staff to settle by hand.
 create table public.event_payouts (
-  event_id uuid primary key references public.events (id) on delete cascade,
-  organiser uuid not null references auth.users (id) on delete cascade,
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid unique references public.events (id) on delete set null,
+  organiser uuid references auth.users (id) on delete set null,
+  event_name text not null,
+  organisation text,
   amount_kobo int not null check (amount_kobo > 0),
   reference text not null unique check (reference ~ '^amor_payout_[0-9a-f-]{36}$'),
-  status text not null default 'pending' check (status in ('pending', 'sent', 'failed', 'reversed')),
-  recipient text not null check (recipient ~ '^RCP_[A-Za-z0-9_-]{1,60}$'),
+  status text not null default 'pending' check (status in ('pending', 'sent', 'failed', 'reversed', 'stuck')),
+  recipient text check (recipient ~ '^RCP_[A-Za-z0-9_-]{1,60}$'),
   attempts int not null default 1 check (attempts between 1 and 3),
   transfer_code text check (transfer_code ~ '^TRF_[A-Za-z0-9_-]{1,60}$'),
+  -- Paystack's refusal message (never account details: long digit runs are removed) or why it's stuck.
+  failure text check (char_length(failure) <= 200 and failure !~ '[0-9]{5}'),
   sent_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  check (status = 'stuck' or recipient is not null)
 );
 create index event_payouts_open on public.event_payouts (status, updated_at) where status <> 'sent';
+create index event_payouts_organiser on public.event_payouts (organiser);
 alter table public.event_payouts enable row level security;   -- functions only
 revoke all on public.event_payouts from anon, authenticated;
 
@@ -222,6 +234,8 @@ declare
   e record;
   owed int;
   rcp text;
+  org text;
+  nm text;
 begin
   for e in select x.id, x.organiser from public.events x
             where x.status = 'live' and x.ends_at + interval '24 hours' <= public.app_now()
@@ -236,17 +250,24 @@ begin
     owed := public.event_payout_due(e.id);
     select o.recipient_code into rcp from public.organiser_payouts o where o.user_id = e.organiser;
     if owed <= 0 or rcp is null then continue; end if;
-    insert into public.event_payouts (event_id, organiser, amount_kobo, reference, recipient, created_at, updated_at)
-    values (e.id, e.organiser, owed, 'amor_payout_' || e.id::text, rcp, public.app_now(), public.app_now())
+    select x.name into nm from public.events x where x.id = e.id;
+    select o.organisation into org from public.organisers o where o.user_id = e.organiser;
+    insert into public.event_payouts (event_id, organiser, event_name, organisation, amount_kobo, reference, recipient,
+                                      created_at, updated_at)
+    values (e.id, e.organiser, nm, org, owed, 'amor_payout_' || e.id::text, rcp, public.app_now(), public.app_now())
     on conflict do nothing;
     if found then
       event_id := e.id; amount_kobo := owed; reference := 'amor_payout_' || e.id::text; recipient := rcp; attempts := 1;
       return next;
     end if;
   end loop;
+  -- Retries go to the organiser's account as it is now (they may have fixed it), and only while they can be paid.
   return query
-    update public.event_payouts x set status = 'pending', attempts = x.attempts + 1, updated_at = public.app_now()
-     where x.status in ('failed', 'reversed') and x.attempts < 3 and x.updated_at <= public.app_now() - interval '1 hour'
+    update public.event_payouts x set status = 'pending', attempts = x.attempts + 1, updated_at = public.app_now(),
+           recipient = o.recipient_code
+      from public.organiser_payouts o
+     where o.user_id = x.organiser and o.recipient_code is not null and public.payouts_ready(x.organiser)
+       and x.status in ('failed', 'reversed') and x.attempts < 3 and x.updated_at <= public.app_now() - interval '1 hour'
     returning x.event_id, x.amount_kobo, x.reference, x.recipient, x.attempts;
 end $$;
 
@@ -263,7 +284,8 @@ $$;
 -- The server, with what Paystack's verify API said about a transfer: 'pending' (on its way), 'sent', 'failed' or
 -- 'reversed'. A success must be for the amount Amor sent. Once sent, only a reversal changes it. Returns 'ok',
 -- 'unknown' (not one of ours), 'mismatch' (another amount: not trusted) or 'ignored'.
-create function public.mark_payout(p_reference text, p_status text, p_amount int, p_transfer_code text) returns text
+create function public.mark_payout(p_reference text, p_status text, p_amount int, p_transfer_code text,
+                                    p_failure text default null) returns text
 language plpgsql security definer set search_path = public as $$
 declare x public.event_payouts;
 begin
@@ -273,12 +295,15 @@ begin
   select * into x from public.event_payouts where reference = p_reference for update;
   if not found then return 'unknown'; end if;
   if p_status in ('pending', 'sent') and p_amount is distinct from x.amount_kobo then return 'mismatch'; end if;
-  if x.status = 'sent' and p_status <> 'reversed' then return 'ignored'; end if;
+  if x.status = 'stuck' or (x.status = 'sent' and p_status <> 'reversed') then return 'ignored'; end if;
   update public.event_payouts
      set status = p_status, updated_at = public.app_now(),
          transfer_code = coalesce(p_transfer_code, transfer_code),
-         sent_at = case when p_status = 'sent' then public.app_now() else sent_at end
-   where event_id = x.event_id;
+         sent_at = case when p_status = 'sent' then public.app_now() else sent_at end,
+         failure = case when p_status in ('failed', 'reversed')
+                        then nullif(left(btrim(regexp_replace(coalesce(p_failure, ''), '[0-9]{5,}', '…', 'g')), 200), '')
+                        when p_status = 'sent' then null else failure end
+   where id = x.id;
   return 'ok';
 end $$;
 
@@ -295,23 +320,98 @@ language sql stable security definer set search_path = public as $$
    order by e.starts_at desc, e.id
 $$;
 
--- Staff (admins): payouts that need a person: failed or reversed after 3 tries, or still pending after a day (e.g.
--- Paystack is waiting for an OTP).
+-- Staff (admins): money owed to organisers that needs a person.
+--   failed / reversed   after 3 tries, or the organiser can't be paid now (so no retry); failure = Paystack's message
+--   pending             still not done after a day (e.g. Paystack is waiting for an OTP)
+--   stuck               due when the organiser erased their account (or the event was deleted) before it went
+--   waiting             not released 24 hours after the end because the organiser can't be paid: reason
+--                       'not_approved' (removed), 'blocked' (banned or suspended) or 'no_account' (no confirmed account)
 create function public.admin_payout_problems()
 returns table (event_id uuid, event_name text, organisation text, amount_kobo int, status text, attempts int,
-               reference text, updated_at timestamptz)
+               reference text, updated_at timestamptz, reason text, failure text)
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 begin
   perform public.require_admin();
   return query
-    select x.event_id, e.name, o.organisation, x.amount_kobo, x.status, x.attempts, x.reference, x.updated_at
-      from public.event_payouts x
-      join public.events e on e.id = x.event_id
-      left join public.organisers o on o.user_id = x.organiser
-     where (x.status in ('failed', 'reversed') and x.attempts >= 3)
-        or (x.status = 'pending' and x.created_at <= public.app_now() - interval '1 day')
-     order by x.updated_at, x.event_id;
+    select * from (
+      select x.event_id, x.event_name, x.organisation, x.amount_kobo, x.status, x.attempts, x.reference, x.updated_at,
+             case when x.status = 'stuck' then 'erased' end as reason, x.failure
+        from public.event_payouts x
+       where (x.status in ('failed', 'reversed') and (x.attempts >= 3 or x.organiser is null or not public.payouts_ready(x.organiser)))
+          or (x.status = 'pending' and x.created_at <= public.app_now() - interval '1 day')
+          or x.status = 'stuck'
+      union all
+      select e.id, e.name, o.organisation, public.event_payout_due(e.id), 'waiting', 0, 'amor_payout_' || e.id::text,
+             e.ends_at + interval '24 hours',
+             case when not public.is_organiser(e.organiser) then 'not_approved'
+                  when public.helper_blocked(e.organiser) then 'blocked' else 'no_account' end, null::text
+        from public.events e left join public.organisers o on o.user_id = e.organiser
+       where e.status = 'live' and e.ends_at + interval '24 hours' <= public.app_now()
+         and not exists (select 1 from public.event_payouts x where x.event_id = e.id)
+         and not public.payouts_ready(e.organiser) and public.event_payout_due(e.id) > 0
+    ) p
+    order by p.updated_at, p.reference;
+end $$;
+
+-- Internal: money due for an ended event that can no longer be sent (its organiser's account or the event is going):
+-- kept as a 'stuck' payout for staff. Not for events that hadn't ended: erasing refunds those.
+create function public.flag_stuck_payout(p_event uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  e public.events;
+  owed int;
+begin
+  select * into e from public.events where id = p_event;
+  if not found or e.status <> 'live' or e.ends_at > public.app_now()
+     or exists (select 1 from public.event_payouts x where x.event_id = p_event) then return; end if;
+  owed := public.event_payout_due(p_event);
+  if owed <= 0 then return; end if;
+  insert into public.event_payouts (event_id, organiser, event_name, organisation, amount_kobo, reference, status, failure,
+                                    created_at, updated_at)
+  select e.id, null, e.name, (select o.organisation from public.organisers o where o.user_id = e.organiser), owed,
+         'amor_payout_' || e.id::text, 'stuck', 'The organiser''s account was deleted before the payout',
+         public.app_now(), public.app_now()
+  on conflict do nothing;
+end $$;
+
+create function public.events_payout_erasure() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.flag_stuck_payout(old.id);
+  return old;
+end $$;
+create trigger events_payout_erasure before delete on public.events
+  for each row execute function public.events_payout_erasure();
+
+-- Erasing an account deletes its organisers row (possibly before its events): flag their events while the
+-- organisation's name is still there.
+create function public.organisers_payout_erasure() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare ev uuid;
+begin
+  for ev in select e.id from public.events e where e.organiser = old.user_id loop
+    perform public.flag_stuck_payout(ev);
+  end loop;
+  return old;
+end $$;
+create trigger organisers_payout_erasure before delete on public.organisers
+  for each row execute function public.organisers_payout_erasure();
+
+-- As in 20261205000002_events.sql, but not once the event has ended: it took place (nobody is refunded), and
+-- cancelling then would leave the organiser's money neither paid out nor refunded. During the event is still allowed.
+create or replace function public.organiser_cancel_event(p_event uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.require_organiser();
+begin
+  if exists (select 1 from public.events where id = p_event and organiser = me and status = 'live'
+               and ends_at <= public.app_now()) then
+    raise exception 'this event has ended' using errcode = 'P0001';
+  end if;
+  update public.events set status = 'cancelled', updated_at = public.app_now()
+   where id = p_event and organiser = me and status = 'live';
+  if not found then raise exception 'not your event' using errcode = 'P0002'; end if;
+  insert into public.event_log (event_id, actor, action, at) values (p_event, me, 'cancel', public.app_now());
 end $$;
 
 -- The job: wrong-code tries at the door are kept a day (the 10-an-hour pause needs only the last hour).
@@ -340,10 +440,11 @@ begin
 end $$;
 
 revoke execute on function public.save_payout_recipient(uuid, text, text, text, text), public.event_payout_due(uuid),
-  public.release_event_payouts(), public.payouts_to_check(), public.mark_payout(text, text, int, text),
-  public.purge_door_tries() from public, anon, authenticated;
+  public.release_event_payouts(), public.payouts_to_check(), public.mark_payout(text, text, int, text, text),
+  public.purge_door_tries(), public.flag_stuck_payout(uuid), public.events_payout_erasure(),
+  public.organisers_payout_erasure() from public, anon, authenticated;
 grant execute on function public.save_payout_recipient(uuid, text, text, text, text), public.release_event_payouts(),
-  public.payouts_to_check(), public.mark_payout(text, text, int, text), public.purge_door_tries() to service_role;
+  public.payouts_to_check(), public.mark_payout(text, text, int, text, text), public.purge_door_tries() to service_role;
 revoke execute on function public.my_payout_account(), public.my_event_payouts(), public.admin_payout_problems(),
   public.give_sensitive_consent(text, text) from public, anon;
 grant execute on function public.my_payout_account(), public.my_event_payouts(), public.admin_payout_problems(),

@@ -8,6 +8,15 @@ type Rpc = (
 const answers = (map: Record<string, { data: unknown; error: { code?: string } | null }>) =>
   vi.fn<Rpc>(async (fn) => map[fn] ?? { data: null, error: { code: "PGRST202" } });
 const missing = { data: null, error: { code: "PGRST202" } };
+/** A database with save_payout_recipient: the check (no such organiser) is refused, a real save answers `real`. */
+const withRecipients = (real: { data: unknown; error: { code?: string } | null }) =>
+  vi.fn<Rpc>(async (fn, args) =>
+    fn !== "save_payout_recipient"
+      ? missing
+      : args?.p_user === "00000000-0000-0000-0000-000000000000"
+        ? { data: null, error: { code: "42501" } }
+        : real,
+  );
 
 describe("the organiser's payout account", () => {
   it("is confirmed once it's a transfer recipient; an older subaccount-only one needs confirming", async () => {
@@ -63,7 +72,7 @@ describe("saving the payout account", () => {
 
   it("makes a transfer recipient and saves it (only the last 4 digits)", async () => {
     const p = paystack();
-    const rpc = answers({ save_payout_recipient: { data: null, error: null } });
+    const rpc = withRecipients({ data: null, error: null });
     expect(
       await savePayoutAccount(
         { paystack: p, rpc, userId: "u1", organisation: "Vibes" },
@@ -87,7 +96,7 @@ describe("saving the payout account", () => {
     expect(JSON.stringify(rpc.mock.calls)).not.toContain("0123456789");
   });
 
-  it("before the database is updated, it saves a subaccount as before", async () => {
+  it("before the database is updated, it saves a subaccount as before (no transfer recipient is made)", async () => {
     const p = paystack();
     const rpc = answers({
       save_payout_recipient: missing,
@@ -100,6 +109,7 @@ describe("saving the payout account", () => {
         saved,
       ),
     ).toBe(true);
+    expect(p.createTransferRecipient).not.toHaveBeenCalled();
     expect(p.createSubaccount).toHaveBeenCalledWith({
       businessName: "Vibes",
       bankCode: "001",
@@ -115,7 +125,7 @@ describe("saving the payout account", () => {
   });
 
   it("any other database error is a failure", async () => {
-    const rpc = answers({ save_payout_recipient: { data: null, error: { code: "42501" } } });
+    const rpc = withRecipients({ data: null, error: { code: "57014" } });
     expect(
       await savePayoutAccount(
         { paystack: paystack(), rpc, userId: "u1", organisation: "V" },

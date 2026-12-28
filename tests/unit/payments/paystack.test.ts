@@ -301,7 +301,13 @@ describe("Paystack client", () => {
     const p = { amountKobo: 1, recipient: "RCP_abc", reference: REF, reason: "x" };
     expect(
       await make(stub(400, { status: false, message: "Insufficient balance" })).transfer(p),
-    ).toEqual({ accepted: false });
+    ).toEqual({ accepted: false, message: "Insufficient balance" });
+    // Paystack's message is kept for staff, but never an account number in it.
+    expect(
+      await make(stub(422, { status: false, message: "Account 0123456789 is invalid" })).transfer(
+        p,
+      ),
+    ).toEqual({ accepted: false, message: "Account … is invalid" });
     await expect(make(stub(503, {})).transfer(p)).rejects.toThrow(/503/);
     await expect(
       make(stub(200, {})).transfer({ ...p, reference: "amor_payout_NOT ok" }),

@@ -124,13 +124,15 @@ export async function payoutProblemsAction(): Promise<PayoutProblem[]> {
   if (error) return [];
   return (
     (data ?? []) as {
-      event_id: string;
+      event_id: string | null;
       event_name: string;
       organisation: string | null;
       amount_kobo: number;
       status: PayoutProblem["status"];
       attempts: number;
       reference: string;
+      reason: PayoutProblem["reason"];
+      failure: string | null;
     }[]
   ).map((r) => ({
     eventId: r.event_id,
@@ -140,5 +142,7 @@ export async function payoutProblemsAction(): Promise<PayoutProblem[]> {
     status: r.status,
     attempts: r.attempts,
     reference: r.reference,
+    reason: r.reason,
+    failure: r.failure,
   }));
 }

@@ -21,6 +21,8 @@ export type ReleaseDeps = {
     status: PayoutStatus,
     amountKobo: number | null,
     transferCode: string | null,
+    /** Paystack's refusal message, kept for staff. */
+    failure?: string,
   ) => Promise<string>;
   /** The transfer's narration. */
   reason: string;
@@ -58,7 +60,7 @@ async function send(row: PayoutRow, d: ReleaseDeps) {
   }
   // Refused: but if Paystack already has this reference, what it says about it wins.
   if ((await settlePayout(row.reference, d)) === "unknown")
-    await d.mark(row.reference, "failed", null, null);
+    await d.mark(row.reference, "failed", null, null, ...(r.message ? [r.message] : []));
   return false;
 }
 

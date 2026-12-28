@@ -55,11 +55,18 @@ describe("releasing organisers' money after the event", () => {
   it("a refused transfer is checked with Paystack before it's called failed", async () => {
     const d = deps({
       due: vi.fn(async () => [row]),
-      transfer: vi.fn(async () => ({ accepted: false as const })),
+      transfer: vi.fn(async () => ({ accepted: false as const, message: "Insufficient balance" })),
     });
     await runPayoutRelease(d);
     expect(d.verify).toHaveBeenCalledWith(REF);
-    expect(d.mark).toHaveBeenCalledExactlyOnceWith(REF, "failed", null, null);
+    // Paystack's reason goes with it, for staff.
+    expect(d.mark).toHaveBeenCalledExactlyOnceWith(
+      REF,
+      "failed",
+      null,
+      null,
+      "Insufficient balance",
+    );
 
     // Paystack already had this reference (it went before): what it says wins, nothing is sent twice.
     const again = deps({

@@ -19,13 +19,18 @@ export type AdminOrgEvent = {
 };
 /** A payout to an organiser that needs a person (failed 3 times, or still waiting after a day). */
 export type PayoutProblem = {
-  eventId: string;
+  /** Null once the event is gone (the ledger keeps its name). */
+  eventId: string | null;
   eventName: string;
   organisation: string | null;
   amountKobo: number;
-  status: "failed" | "reversed" | "pending";
+  status: "failed" | "reversed" | "pending" | "stuck" | "waiting";
   attempts: number;
   reference: string;
+  /** Why it's stuck or waiting. */
+  reason: "erased" | "not_approved" | "blocked" | "no_account" | null;
+  /** Paystack's message for a failed transfer. */
+  failure: string | null;
 };
 export type OrganiserAdminActions = {
   list: () => Promise<Applicant[]>;

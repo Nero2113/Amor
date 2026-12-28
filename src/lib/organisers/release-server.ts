@@ -21,12 +21,13 @@ export function payoutDeps(admin: Admin): ReleaseDeps {
     toCheck: () => rows("payouts_to_check"),
     transfer: (p) => paystack().transfer(p),
     verify: (ref) => paystack().verifyTransfer(ref),
-    mark: async (ref, status, amount, code) => {
+    mark: async (ref, status, amount, code, failure) => {
       const { data, error } = await admin.rpc("mark_payout", {
         p_reference: ref,
         p_status: status,
         p_amount: amount,
         p_transfer_code: code,
+        p_failure: failure ?? null,
       });
       if (error) throw new Error(`mark_payout: ${error.code}`);
       return String(data);

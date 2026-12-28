@@ -63,7 +63,7 @@ function PayoutProblems({ items }: { items: PayoutProblem[] }) {
       <p className="text-body-s text-ink-muted">{Y.lead}</p>
       <ul className="flex flex-col gap-2">
         {items.map((x) => (
-          <li key={x.eventId} data-testid="payout-problem" className="flex flex-col">
+          <li key={x.reference} data-testid="payout-problem" className="flex flex-col">
             <span className="text-label-l break-words text-ink">
               {Y.row
                 .replace("{organisation}", () => x.organisation ?? "—")
@@ -71,11 +71,17 @@ function PayoutProblems({ items }: { items: PayoutProblem[] }) {
                 .replace("{amount}", naira(x.amountKobo))}
             </span>
             <span className="text-body-s break-all text-ink-muted">
-              {Y.detail
-                .replace("{status}", Y.status[x.status])
-                .replace("{attempts}", String(x.attempts))
-                .replace("{reference}", x.reference)}
+              {Y.detail.replace("{status}", Y.status[x.status]).replace("{reference}", x.reference)}
+              {x.status !== "stuck" &&
+                x.status !== "waiting" &&
+                ` · ${Y.tries.replace("{attempts}", String(x.attempts))}`}
             </span>
+            {x.reason && <span className="text-body-s text-ink">{Y.reasons[x.reason]}</span>}
+            {x.failure && (
+              <span className="text-body-s break-words text-ink">
+                {Y.paystackSaid.replace("{message}", () => x.failure!)}
+              </span>
+            )}
           </li>
         ))}
       </ul>

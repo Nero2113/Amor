@@ -4,7 +4,7 @@
 -- reversed transfers are retried up to 3 times, then shown to staff. Plus: the door-tries purge, and consent to
 -- sensitive data records both policy versions.
 begin;
-select plan(71);
+select plan(82);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -26,12 +26,12 @@ grant select, insert, update on v to authenticated, anon, service_role;
 create or replace function pg_temp.v(key text) returns text language sql as $$ select val from v where k = key $$;
 
 insert into auth.users (id, email) select pg_temp.u(n), n || '@test.amor'
-  from unnest(array['o1','o2','o3','a1','b1','c1','e1','m1','d1']) n;
+  from unnest(array['o1','o2','o3','o4','a1','b1','c1','e1','m1','d1']) n;
 insert into public.profiles (id, first_name, dob, gender, interested_in, city_id, area_id, status)
   select pg_temp.u(n), initcap(n), '1996-01-01', 'woman', '{men}', 'lagos', pg_temp.area('Yaba'), 'active'
-    from unnest(array['o1','o2','o3','a1','b1','c1','e1','m1']) n;
+    from unnest(array['o1','o2','o3','o4','a1','b1','c1','e1','m1']) n;
 insert into public.organisers (user_id, name, organisation, phone, link, status) select pg_temp.u(n), 'Tobi ' || n, 'Vibes ' || n,
-  '08031234567', 'https://vibes.example/' || n, 'approved' from unnest(array['o1','o2','o3']) n;
+  '08031234567', 'https://vibes.example/' || n, 'approved' from unnest(array['o1','o2','o3','o4']) n;
 insert into public.staff (user_id, role) values (pg_temp.u('d1'), 'admin');
 
 -- An event with one ticket type (₦10,000, 9 places), straight into the tables.
@@ -169,12 +169,13 @@ select pg_temp.at('2027-01-11 23:00+01');
 select results_eq($$ select * from pg_temp.release() $$,
   $$ values (pg_temp.ev('ev1'), 1800000, 'amor_payout_' || pg_temp.ev('ev1'), 'RCP_o1'::text, 1) $$,
   '24 hours after the end: one transfer of the organiser''s share to their recipient');
-select results_eq($$ select status, amount_kobo, organiser from public.event_payouts $$,
-  $$ values ('pending'::text, 1800000, pg_temp.u('o1')) $$, 'recorded as pending');
+select results_eq($$ select status, amount_kobo, organiser, event_name, organisation from public.event_payouts $$,
+  $$ values ('pending'::text, 1800000, pg_temp.u('o1'), 'Night ev1'::text, 'Vibes o1'::text) $$,
+  'recorded as pending, with the event''s and organisation''s names');
 select is_empty($$ select * from pg_temp.release() $$, 'asking again releases nothing more');
 select is((select count(*)::int from public.event_payouts), 1, 'one payout per event, ever');
-select throws_ok(format($$ insert into public.event_payouts (event_id, organiser, amount_kobo, reference, recipient)
-                           values (%L, %L, 1, 'amor_payout_' || gen_random_uuid(), 'RCP_o1') $$, pg_temp.ev('ev1'), pg_temp.u('o1')),
+select throws_ok(format($$ insert into public.event_payouts (event_id, organiser, event_name, amount_kobo, reference, recipient)
+                           values (%L, %L, 'x', 1, 'amor_payout_' || gen_random_uuid(), 'RCP_o1') $$, pg_temp.ev('ev1'), pg_temp.u('o1')),
   '23505', null, 'the table itself refuses a second');
 
 -- A payment that arrives after the release is refunded.
@@ -221,30 +222,49 @@ select is(pg_temp.pay('a1:3'), 'issued', 'a ticket to o3''s event');
 update public.profiles set status = 'banned' where id = pg_temp.u('o3');
 select pg_temp.at('2027-01-12 00:00+01');
 select is_empty($$ select * from pg_temp.release() $$, 'not while the organiser is banned');
+select pg_temp.as_user(pg_temp.u('d1'));
+select results_eq($$ select event_name, amount_kobo, status, reason from public.admin_payout_problems() $$,
+  $$ values ('Night ev3'::text, 900000, 'waiting'::text, 'blocked'::text) $$,
+  'staff see money that is due but waiting, and why');
+reset role;
+update public.organisers set status = 'removed' where user_id = pg_temp.u('o3');
+select pg_temp.as_user(pg_temp.u('d1'));
+select is((select reason from public.admin_payout_problems()), 'not_approved', 'a removed organiser too');
+reset role;
+update public.organisers set status = 'approved' where user_id = pg_temp.u('o3');
 update public.profiles set status = 'active' where id = pg_temp.u('o3');
 
 -- Failed and reversed transfers: retried with the same reference, at most 3 times, an hour apart; then staff look.
 select results_eq($$ select reference, amount_kobo, attempts from pg_temp.release() $$,
   $$ values ('amor_payout_' || pg_temp.ev('ev3'), 900000, 1) $$, 'once they can be paid, it goes');
-select is(public.mark_payout('amor_payout_' || pg_temp.ev('ev3'), 'failed', null, null), 'ok', 'the transfer fails');
+select is(public.mark_payout('amor_payout_' || pg_temp.ev('ev3'), 'failed', null, null,
+  'Insufficient balance (account 0123456789)'), 'ok', 'the transfer fails');
+select is((pg_temp.payout('ev3')).failure, 'Insufficient balance (account …)', 'Paystack''s reason is kept, never an account number');
 select pg_temp.as_user(pg_temp.u('o3'));
 select is((select status from public.my_event_payouts()), 'failed', 'Studio shows it failed');
 reset role;
 select pg_temp.at('2027-01-12 00:30+01');
 select is_empty($$ select * from pg_temp.release() $$, 'not retried straight away');
+-- The organiser fixes their account meanwhile.
+set local role service_role;
+select public.save_payout_recipient(pg_temp.u('o3'), 'RCP_o3new', 'Other Bank', 'TEST ACCOUNT', '3333');
+reset role;
 select pg_temp.at('2027-01-12 01:00+01');
-select results_eq($$ select reference, amount_kobo, attempts from pg_temp.release() $$,
-  $$ values ('amor_payout_' || pg_temp.ev('ev3'), 900000, 2) $$, 'an hour later: the same transfer again, same reference');
+select results_eq($$ select reference, amount_kobo, attempts, recipient from pg_temp.release() $$,
+  $$ values ('amor_payout_' || pg_temp.ev('ev3'), 900000, 2, 'RCP_o3new'::text) $$,
+  'an hour later: the same transfer again, same reference, to the account as it is now');
 select is((pg_temp.payout('ev3')).status, 'pending', 'pending again');
 select is(public.mark_payout('amor_payout_' || pg_temp.ev('ev3'), 'reversed', null, null), 'ok', 'this time it''s reversed');
 select pg_temp.at('2027-01-12 02:00+01');
 select results_eq($$ select attempts from pg_temp.release() $$, $$ values (3) $$, 'a reversed transfer is retried too');
-select is(public.mark_payout('amor_payout_' || pg_temp.ev('ev3'), 'failed', null, null), 'ok', 'and fails a third time');
+select is(public.mark_payout('amor_payout_' || pg_temp.ev('ev3'), 'failed', null, null, 'Recipient account is invalid'), 'ok',
+  'and fails a third time');
 select pg_temp.at('2027-01-13 02:00+01');
 select is_empty($$ select * from pg_temp.release() $$, 'three tries, then no more');
 select pg_temp.as_user(pg_temp.u('d1'));
-select results_eq($$ select event_name, organisation, amount_kobo, status, attempts from public.admin_payout_problems() $$,
-  $$ values ('Night ev3'::text, 'Vibes o3'::text, 900000, 'failed'::text, 3) $$, 'staff see the failed payout');
+select results_eq($$ select event_name, organisation, amount_kobo, status, attempts, failure from public.admin_payout_problems() $$,
+  $$ values ('Night ev3'::text, 'Vibes o3'::text, 900000, 'failed'::text, 3, 'Recipient account is invalid'::text) $$,
+  'staff see the failed payout and Paystack''s reason');
 select pg_temp.as_user(pg_temp.u('o1'));
 select throws_ok($$ select * from public.admin_payout_problems() $$, '42501', null, 'organisers don''t');
 reset role;
@@ -266,12 +286,48 @@ select results_eq($$ select reference, amount_kobo, recipient from public.payout
 select is(public.mark_payout('amor_payout_' || pg_temp.ev('ev4'), 'pending', 900000, 'TRF_4'), 'ok', 'still on its way');
 select is_empty($$ select * from public.payouts_to_check() $$, 'checked again 15 minutes after that');
 
+-- An ended event can't be cancelled (it took place: nothing to refund, and the money is the organiser's); during the
+-- event it still can.
+select pg_temp.as_user(pg_temp.u('o1'));
+select throws_ok(format($$ select public.organiser_cancel_event(%L) $$, pg_temp.ev('ev4')), 'P0001', null,
+  'an organiser can''t cancel an event that has ended');
+reset role;
+select is((select status from public.events where id = pg_temp.ev('ev4')), 'live', 'it stays live');
+select pg_temp.event('ev5', 'o1', '2027-01-16 23:00+01');
+select pg_temp.as_user(pg_temp.u('o1'));
+select lives_ok(format($$ select public.organiser_cancel_event(%L) $$, pg_temp.ev('ev5')), 'during the event, they still can');
+reset role;
+
+-- An organiser erases their account with money not yet paid out: staff see it, stuck; the ledger outlives them.
+select pg_temp.at('2026-12-28 12:00+01');
+set local role service_role;
+select public.save_payout_recipient(pg_temp.u('o4'), 'RCP_o4', 'Test Bank', 'TEST ACCOUNT', '4444');
+reset role;
+select pg_temp.event('ev6', 'o4', '2027-01-16 19:00+01');
+select pg_temp.buy('a1:6', 'ev6');
+select is(pg_temp.pay('a1:6'), 'issued', 'a ticket to o4''s event');
+select pg_temp.at('2027-01-17 00:15+01');
+delete from auth.users where id = pg_temp.u('o4');
+select results_eq($$ select event_id, organiser, event_name, organisation, amount_kobo, status from public.event_payouts
+                     where reference = 'amor_payout_' || pg_temp.ev('ev6') $$,
+  $$ values (null::uuid, null::uuid, 'Night ev6'::text, 'Vibes o4'::text, 900000, 'stuck'::text) $$,
+  'their ended event''s money is kept as a stuck payout, with the names');
+select pg_temp.as_user(pg_temp.u('d1'));
+select results_eq($$ select event_name, organisation, status, reason from public.admin_payout_problems() $$,
+  $$ values ('Night ev6'::text, 'Vibes o4'::text, 'stuck'::text, 'erased'::text) $$, 'staff see it, to settle by hand');
+reset role;
+select is_empty($$ select * from pg_temp.release() $$, 'and it''s never sent');
+delete from auth.users where id = pg_temp.u('o1');
+select results_eq($$ select event_id, organiser, event_name, status from public.event_payouts
+                     where reference = 'amor_payout_' || pg_temp.ev('ev1') $$,
+  $$ values (null::uuid, null::uuid, 'Night ev1'::text, 'sent'::text) $$, 'a sent payout''s record stays when the organiser goes');
+
 -- Door tries are kept a day; the job purges them.
-insert into public.door_tries (user_id, at) values (pg_temp.u('o1'), '2027-01-15 00:00+01'), (pg_temp.u('o1'), '2027-01-16 12:00+01');
+insert into public.door_tries (user_id, at) values (pg_temp.u('a1'), '2027-01-15 00:00+01'), (pg_temp.u('a1'), '2027-01-16 12:00+01');
 set local role service_role;
 select is(public.purge_door_tries(), 1, 'the purge deletes tries older than a day');
 reset role;
-select is((select count(*)::int from public.door_tries where user_id = pg_temp.u('o1')), 1, 'and keeps the rest');
+select is((select count(*)::int from public.door_tries where user_id = pg_temp.u('a1')), 1, 'and keeps the rest');
 select pg_temp.as_user(pg_temp.u('a1'));
 select throws_ok($$ select public.purge_door_tries() $$, '42501', null, 'only the job purges');
 reset role;

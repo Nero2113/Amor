@@ -1,7 +1,7 @@
 -- Organiser tickets: ticket types, promo codes, checkout, issuing, refunds (organiser task 2). Since
 -- 20261228000014_hold_payouts.sql payments aren't split: Amor holds the money and pays the organiser after the event.
 begin;
-select plan(73);
+select plan(74);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -281,8 +281,11 @@ reset role;
 select pg_temp.pay('h1-5', 'charge.success:h1-5');
 select set_config('amor.now', '2027-01-11 09:00:00+01', true);
 select pg_temp.as_user(pg_temp.u('o1'));
-select public.organiser_cancel_event(pg_temp.v('ev5')::uuid);
+-- Since 20261228000014 the organiser can't cancel an ended event at all; the trigger still refunds nothing if it is.
+select throws_ok(format($$ select public.organiser_cancel_event(%L) $$, pg_temp.v('ev5')), 'P0001', null,
+  'an organiser can''t cancel an event that has ended');
 reset role;
+update public.events set status = 'cancelled' where id = pg_temp.v('ev5')::uuid;
 select is((select t.status from public.event_tickets t join public.payments p on p.event_ticket_id = t.id where p.reference = pg_temp.v('h1-5')),
   'paid', 'cancelling after the end leaves tickets paid');
 select is(pg_temp.pstatus('h1-5'), 'paid', 'and queues no refund');

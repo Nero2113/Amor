@@ -11,6 +11,7 @@ type Rpc = (
   fn: string,
   args?: Record<string, unknown>,
 ) => PromiseLike<{ data: unknown; error: { code?: string } | null }>;
+const NOBODY = "00000000-0000-0000-0000-000000000000";
 const missing = (code?: string) => code === "PGRST202" || code === "42883";
 type Row = { bank_name: string; account_name: string; last4: string; confirmed?: boolean };
 const toPayouts = (r: Row | undefined, confirmed: boolean): Payouts | null =>
@@ -46,14 +47,25 @@ export async function savePayoutAccount(
   saved: { bank: string; name: string; last4: string },
 ): Promise<boolean> {
   const keep = { p_user: d.userId, p_bank: saved.bank, p_name: saved.name, p_last4: saved.last4 };
-  const { code } = await d.paystack.createTransferRecipient({
-    name: account.accountName,
-    bankCode: account.bankCode,
-    accountNumber: account.accountNumber,
+  // Does the database take transfer recipients? Asked for nobody, so it saves nothing: "approved organisers
+  // only" means yes. Only then is a recipient made at Paystack.
+  const probe = await d.rpc("save_payout_recipient", {
+    p_user: NOBODY,
+    p_recipient: "RCP_check",
+    p_bank: "-",
+    p_name: "-",
+    p_last4: "0000",
   });
-  const { error } = await d.rpc("save_payout_recipient", { ...keep, p_recipient: code });
-  if (!error) return true;
-  if (!missing(error.code)) return false;
+  if (probe.error?.code === "42501") {
+    const { code } = await d.paystack.createTransferRecipient({
+      name: account.accountName,
+      bankCode: account.bankCode,
+      accountNumber: account.accountNumber,
+    });
+    const { error } = await d.rpc("save_payout_recipient", { ...keep, p_recipient: code });
+    return !error;
+  }
+  if (!missing(probe.error?.code)) return false;
   const sub = await d.paystack.createSubaccount({
     businessName: d.organisation,
     bankCode: account.bankCode,

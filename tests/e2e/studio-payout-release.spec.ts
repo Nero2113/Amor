@@ -103,6 +103,10 @@ test("ticket money is held until 24 hours after the event, then paid to the orga
     posts: 1,
   });
   expect(await payoutOf(event.id)).toMatchObject({ status: "sent", amount_kobo: 900_000 });
+  // It took place: it can't be cancelled any more.
+  await expect(
+    card(page, name).getByRole("button", { name: app.organise.cancel, exact: true }),
+  ).toHaveCount(0);
   await axe(page);
 
   // The job runs again: nothing is sent twice.
@@ -148,6 +152,7 @@ test("a failed payout says so, and staff see it once its tries are used up", asy
 });
 
 test("an organiser who hasn't confirmed their account is asked to, and nothing is paid until they do", async ({
+  browser,
   page,
   request,
 }) => {
@@ -161,4 +166,20 @@ test("an organiser who hasn't confirmed their account is asked to, and nothing i
   await ended(event.id);
   await runJob(request);
   expect(await payoutOf(event.id)).toBeNull();
+
+  // Staff see the money waiting, and why.
+  const staff = await (await browser.newContext()).newPage();
+  const adminEmail = newEmail("payout-admin2");
+  await signIn(staff, adminEmail);
+  await makeStaff(adminEmail, "admin");
+  await staff.goto(`${APP}/moderation/organisers`);
+  const row = staff
+    .getByRole("region", { name: G.payouts.title })
+    .getByTestId("payout-problem")
+    .filter({ hasText: name });
+  await expect(row).toContainText(G.payouts.status.waiting);
+  await expect(row).toContainText(G.payouts.reasons.no_account);
+  await expect(row).toContainText("₦9,000");
+  await axe(staff);
+  await staff.context().close();
 });
