@@ -17,7 +17,7 @@ export function TicketScanner({
   children,
 }: {
   title: string;
-  labels: { token: string; scan: string; camera: string };
+  labels: { token: string; scan: string; camera: string; cameraFailed: string };
   scan: (token: string) => Promise<ScanOutcome>;
   /** Shown when the scan itself throws (e.g. no connection). */
   failed: string;
@@ -70,7 +70,7 @@ export function TicketScanner({
           </Button>
         )}
       </form>
-      {camera && <Camera onCode={check} />}
+      {camera && <Camera onCode={check} failed={labels.cameraFailed} />}
       <p
         role="status"
         className={cn(
@@ -85,9 +85,16 @@ export function TicketScanner({
   );
 }
 
-/** The back camera, read a few times a second (see qrReader). */
-function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> }) {
+/** The back camera, read a few times a second (see qrReader). If it won't start (refused, none, in use), says so. */
+function Camera({
+  onCode,
+  failed,
+}: {
+  onCode: (code: string) => Promise<boolean>;
+  failed: string;
+}) {
   const video = useRef<HTMLVideoElement>(null);
+  const [broken, setBroken] = useState(false);
   // Kept in a ref so the camera isn't restarted (and the code in view read again) after every scan.
   const handler = useRef(onCode);
   useEffect(() => {
@@ -119,13 +126,22 @@ function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> }) {
       };
       timer = setTimeout(() => void look(), 400);
     };
-    void start().catch(() => {});
+    void start().catch(() => {
+      if (live) setBroken(true);
+    });
     return () => {
       live = false;
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, []);
+  if (broken) {
+    return (
+      <p role="alert" className="rounded-[3px] bg-[#FFD9CC] px-4 py-2 text-label-l text-ink">
+        {failed}
+      </p>
+    );
+  }
   return (
     <video
       ref={video}
