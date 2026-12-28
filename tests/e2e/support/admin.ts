@@ -330,6 +330,20 @@ export async function makeOrganiserOf(id: string, organisation = "Test Events") 
   return id;
 }
 
+/** Test-only: payouts set up for an organiser (the fake bank; no Paystack). */
+export async function setUpPayouts(organiser: string) {
+  await rest("rpc/save_payouts", {
+    method: "POST",
+    body: JSON.stringify({
+      p_user: organiser,
+      p_subaccount: "ACCT_test",
+      p_bank: "Test Bank",
+      p_name: "TEST ORGANISER",
+      p_last4: "6789",
+    }),
+  });
+}
+
 /** Test-only: put an account on an organiser's team (as add_team_member would). */
 export async function addToTeam(organiser: string, email: string, role: "door" | "cohost") {
   await rest("organiser_team", {

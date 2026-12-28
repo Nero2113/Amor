@@ -16,6 +16,9 @@ const KINDS: Record<string, { kind: NotifyKind; copy: { title: string; body: str
   day: { kind: "mixer_day", copy: app.push.mixers.day },
 };
 
+/** The most organiser_pushes_due() returns in one call. */
+const PUSH_BATCH = 500;
+
 /**
  * Every 5 minutes: moves holds and waitlist offers on, sends due mixer pushes (each once), re-checks
  * payments still waiting after 10 minutes with Paystack, sends queued refunds, and tells followers about
@@ -80,22 +83,26 @@ export async function POST(request: Request) {
 /** New events from organisers people follow. After the money, and never fails the job (including before
  *  organiser pages are in the database). */
 async function tellFollowers(admin: NonNullable<ReturnType<typeof createAdminClient>>) {
-  const { data, error } = await admin.rpc("organiser_pushes_due");
-  if (error) return console.error(`mixers job: organiser_pushes_due: ${error.code}`);
-  const due = (data ?? []) as {
-    user_id: string;
-    event_id: string;
-    event_name: string;
-    organisation: string;
-  }[];
   const copy = app.push.organiserEvent;
-  // notify() never throws.
-  for (const d of due)
-    await notify(d.user_id, "organiser_event", {
-      title: copy.title
-        .replace("{organisation}", () => d.organisation)
-        .replace("{event}", () => d.event_name),
-      body: copy.body,
-      url: `/events/${d.event_id}`,
-    });
+  // Claimed in batches, so the API's row cap can't lose any.
+  for (;;) {
+    const { data, error } = await admin.rpc("organiser_pushes_due");
+    if (error) return console.error(`mixers job: organiser_pushes_due: ${error.code}`);
+    const due = (data ?? []) as {
+      user_id: string;
+      event_id: string;
+      event_name: string;
+      organisation: string;
+    }[];
+    // notify() never throws.
+    for (const d of due)
+      await notify(d.user_id, "organiser_event", {
+        title: copy.title
+          .replace("{organisation}", () => d.organisation)
+          .replace("{event}", () => d.event_name),
+        body: copy.body,
+        url: `/events/${d.event_id}`,
+      });
+    if (due.length < PUSH_BATCH) return;
+  }
 }

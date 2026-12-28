@@ -15,6 +15,12 @@ export async function listOrganisersAction(): Promise<Applicant[]> {
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("admin_organisers", { p_status: null });
   if (error) notFound();
+  // Fails soft: before the database has this, the list shows without it.
+  const payouts = await supabase.rpc("admin_payouts_ready");
+  if (payouts.error) console.error(`organisers: admin_payouts_ready: ${payouts.error.code}`);
+  const ready = payouts.error
+    ? null
+    : new Set(((payouts.data ?? []) as { user_id: string }[]).map((p) => p.user_id));
   return (
     (data ?? []) as {
       user_id: string;
@@ -35,6 +41,7 @@ export async function listOrganisersAction(): Promise<Applicant[]> {
     note: r.note,
     status: r.status,
     reason: r.reason,
+    payoutsReady: ready?.has(r.user_id),
   }));
 }
 

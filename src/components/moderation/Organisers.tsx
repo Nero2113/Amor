@@ -92,6 +92,9 @@ function Row({
           {p.link.replace(/^https:\/\//, "")}
         </a>
       </p>
+      {p.status === "approved" && p.payoutsReady !== undefined && (
+        <p className="text-body-s text-ink">{p.payoutsReady ? G.payoutsYes : G.payoutsNo}</p>
+      )}
       {p.note && <p className="text-body-s text-ink-muted">{p.note}</p>}
       {p.reason && <p className="text-body-s text-ink-muted">{p.reason}</p>}
       <FormError message={error} />

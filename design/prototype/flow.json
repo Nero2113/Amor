@@ -404,6 +404,12 @@
         "go": "organise-apply"
       }
     ],
+    [
+      "Mixers and events",
+      {
+        "toast": "Pushes about your mixers, and new events from organisers you follow."
+      }
+    ],
     ["Events", "whats-on"],
     ["See purchases", "purchases"],
     ["^Amor Plus$", "plus"],

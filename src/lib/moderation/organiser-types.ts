@@ -7,6 +7,8 @@ export type Applicant = {
   note: string | null;
   status: "pending" | "approved" | "declined" | "removed";
   reason: string | null;
+  /** Has set up where ticket money goes (never the details). Absent while that can't be read. */
+  payoutsReady?: boolean;
 };
 export type AdminOrgEvent = {
   id: string;
