@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
+import { doorLinkOpen } from "@/lib/events/door-window";
 import { categoryLabel, priceLabel } from "@/lib/events/format";
 import type { TicketActions } from "@/lib/events/studio-actions";
 import { saveEventTickets } from "@/lib/events/tickets";
@@ -16,6 +17,7 @@ import type { MediaActions, MediaResult, StudioMedia } from "@/lib/studio/types"
 import { createBrowserClient } from "@/lib/supabase/browser";
 import { ApplyForm } from "./ApplyForm";
 import { DecisionNotice } from "./DecisionNotice";
+import { DoorLink } from "./DoorLink";
 import { EventSheet, type PickedFiles } from "./EventSheet";
 
 const O = app.organise;
@@ -231,6 +233,7 @@ export function Studio({
               </p>
               {e.status === "live" && (
                 <div className="flex flex-wrap gap-2">
+                  {doorLinkOpen(e.startsAt, e.endsAt, now) && <DoorLink event={e} />}
                   <Button type="button" variant="secondary" onClick={() => setPoster(e)}>
                     {O.poster}
                   </Button>

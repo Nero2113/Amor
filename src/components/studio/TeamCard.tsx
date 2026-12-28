@@ -5,6 +5,7 @@ import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
+import { doorLinkOpen } from "@/lib/events/door-window";
 import {
   savePromosAction,
   saveTicketTypesAction,
@@ -23,6 +24,7 @@ import {
   type TeamMember,
   type TeamRole,
 } from "@/lib/organisers/team";
+import { DoorLink } from "./DoorLink";
 import { EventSheet } from "./EventSheet";
 
 const O = app.organise;
@@ -232,6 +234,7 @@ export function HelpingCard({
                       {e.venue} · {e.area} · {lagosLabel(e.startsAt)}
                     </p>
                   </div>
+                  {doorLinkOpen(e.startsAt, e.endsAt, now) && <DoorLink event={e} />}
                   {/* As for the organiser: fixed once check-in opens, an hour before the start. */}
                   {t.role === "cohost" && Date.parse(e.startsAt) - HOUR > Date.parse(now) && (
                     <Button type="button" variant="secondary" onClick={() => setEditing(e)}>

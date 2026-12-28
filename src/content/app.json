@@ -1973,6 +1973,24 @@
       "full": "Your team is full (10 people). Remove someone first.",
       "failed": "That didn't work. Please try again in a moment."
     },
+    "door": {
+      "open": "Open door scanner",
+      "title": "Door: {event}",
+      "lead": "Scan each guest's QR code, or type the ticket code. A scan also checks them in.",
+      "back": "Back to Studio",
+      "token": "Ticket code",
+      "scan": "Check ticket",
+      "camera": "Scan with camera",
+      "ok": "{name} · {ticket}: welcome in!",
+      "already": "Already scanned: {name} · {ticket}",
+      "wrongEvent": "That ticket is for a different event.",
+      "unknown": "That isn't a ticket for this event. Check the code and try again.",
+      "notOpen": "Scanning is open from an hour before the start until an hour after the end.",
+      "paused": "Too many wrong codes, so scanning is paused for you for up to an hour. Someone else on the team can carry on.",
+      "refused": "You can't scan tickets for this event any more.",
+      "failed": "That didn't go through. Check your connection and try again.",
+      "off": "Door scanning isn't available yet. Please check back soon."
+    },
     "helping": {
       "title": "Events I help with",
       "noEvents": "No upcoming events just now.",

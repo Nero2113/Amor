@@ -618,3 +618,14 @@ export async function expirePayRequest(token: string) {
     body: JSON.stringify({ held_until: past }),
   });
 }
+
+/** Test-only: the code inside a member's ticket QR, and whether a check-in was written for them. */
+export async function doorTicketOf(eventId: string, userId: string) {
+  const who = `event_id=eq.${eventId}&user_id=eq.${userId}`;
+  const [ticket] = (await (await rest(`event_tickets?${who}&select=qr_token`, {})).json()) as {
+    qr_token: string;
+  }[];
+  const checkins = (await (await rest(`checkins?${who}&select=at`, {})).json()) as unknown[];
+  if (!ticket) throw new Error(`no ticket for ${userId}`);
+  return { token: ticket.qr_token, checkedIn: checkins.length === 1 };
+}
