@@ -7,10 +7,13 @@ import { APP, signIn } from "./support/sign-in";
 
 const S = app.onboarding.steps;
 const R = S.area;
-const serious = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations
+const serious = async (page: Page) => {
+  // The opening splash fades out over a moment; check the page itself, not the fading title.
+  await page.locator("#amor-splash").waitFor({ state: "hidden" });
+  return (await new AxeBuilder({ page }).analyze()).violations
     .filter((v) => ["serious", "critical"].includes(v.impact ?? ""))
     .map((v) => v.id);
+};
 const noSideways = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 const city = (page: Page, name: string) => page.getByText(name, { exact: true }).first();
