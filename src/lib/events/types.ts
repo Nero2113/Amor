@@ -21,6 +21,17 @@ export type EventCard = {
   /** Tickets are sold on Amor (its link is What's on): "Get tickets" opens the event's own page. */
   onAmor?: boolean;
 };
+export type OrganiserPageData = {
+  slug: string;
+  organisation: string;
+  /** It's my own page: nothing to follow. */
+  mine: boolean;
+  following: boolean;
+  /** Only from 10. */
+  followers: number | null;
+  upcoming: EventCard[];
+  past: { name: string; startsAt: string }[];
+};
 export type CheckInResult = { result: "ok" | "wrong" | "own" | "paused"; name?: string };
 export type EventsActions = { checkIn: (code: string) => Promise<CheckInResult> };
 

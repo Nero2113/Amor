@@ -666,3 +666,19 @@ export async function checkInTo(eventId: string, userIds: string[]) {
     body: JSON.stringify(userIds.map((user_id) => ({ event_id: eventId, user_id }))),
   });
 }
+
+/** Test-only: members following an organiser (what follow_organiser records). */
+export async function followersOf(organiserId: string, memberIds: string[]) {
+  await rest("organiser_follows", {
+    method: "POST",
+    body: JSON.stringify(memberIds.map((member) => ({ organiser: organiserId, member }))),
+  });
+}
+
+/** Test-only: the organiser is removed (their page goes). */
+export async function removeOrganiser(id: string) {
+  await rest(`organisers?user_id=eq.${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status: "removed" }),
+  });
+}

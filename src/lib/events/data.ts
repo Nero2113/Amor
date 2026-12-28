@@ -4,12 +4,15 @@ import { mediaUrls } from "@/lib/studio/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { eventsLink } from "@/lib/site/urls";
 import { loadOptional, toMyEventTicket, toOption } from "./buy";
-import type { EventCard, MyEventTicket, TicketOption } from "./types";
+import type { EventCard, MyEventTicket, OrganiserPageData, TicketOption } from "./types";
 
 type Client = Awaited<ReturnType<typeof createServerClient>>;
 
 /** Upcoming and ongoing events in the member's city, soonest first (or just `only`). Never who's going. */
-export async function loadWhatsOn(supabase: Client, only?: string): Promise<EventCard[]> {
+export async function loadWhatsOn(
+  supabase: Client,
+  only?: string | string[],
+): Promise<EventCard[]> {
   const { data, error } = await supabase.rpc("whats_on");
   if (error) throw new Error(`events: could not load (${error.code})`);
   const cards = (
@@ -53,7 +56,7 @@ export async function loadWhatsOn(supabase: Client, only?: string): Promise<Even
       trailerUrl: null as string | null,
       onAmor: r.link === eventsLink(),
     }))
-    .filter((c) => !only || c.id === only);
+    .filter((c) => !only || [only].flat().includes(c.id));
   if (cards.length === 0) return cards;
   await markSoldOnAmor(supabase, cards);
   // Approved posters and trailers only (the database decides); a failure just means plain cards.
@@ -100,4 +103,38 @@ export async function loadTicketOptions(
 /** My organiser-event tickets ([] before organiser tickets are in the database). */
 export async function loadMyEventTickets(supabase: Client): Promise<MyEventTicket[]> {
   return (await loadOptional(() => supabase.rpc("my_event_tickets"), toMyEventTicket)) ?? [];
+}
+
+/** An organiser's page (/o/<slug>), or null: unknown or removed organiser, or the database has no pages yet. */
+export async function loadOrganiserPage(
+  supabase: Client,
+  slug: string,
+): Promise<OrganiserPageData | null> {
+  const { data, error } = await supabase.rpc("organiser_page", { p_slug: slug });
+  if (error) console.error(`organiser page: could not load (${error.code})`);
+  if (error || !data) return null;
+  const r = data as {
+    slug: string;
+    organisation: string;
+    mine: boolean;
+    following: boolean;
+    followers: number | null;
+    upcoming: { id: string }[];
+    past: { name: string; starts_at: string }[];
+  };
+  return {
+    slug: r.slug,
+    organisation: r.organisation,
+    mine: r.mine,
+    following: r.following,
+    followers: r.followers,
+    // The same cards as What's on (posters, prices, Get tickets), for this organiser's ids.
+    upcoming: r.upcoming.length
+      ? await loadWhatsOn(
+          supabase,
+          r.upcoming.map((e) => e.id),
+        )
+      : [],
+    past: r.past.map((e) => ({ name: e.name, startsAt: e.starts_at })),
+  };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import {
@@ -40,8 +41,11 @@ export function EventPage({
   actions,
   payRequest: initialPayRequest = null,
   payActions,
+  organiserSlug = null,
 }: {
   event: EventPageEvent;
+  /** The organiser's page (/o/<slug>), when they have one. */
+  organiserSlug?: string | null;
   options: TicketOption[] | null;
   ticket: MyEventTicket | null;
   /** Back from Paystack: wait for the ticket (Paystack's confirmation reaches Amor in seconds). */
@@ -102,7 +106,20 @@ export function EventPage({
           </p>
           {event.organiser && (
             <p className="text-body-s text-ink-muted">
-              {B.byOrganiser.replace("{organiser}", event.organiser)}
+              {organiserSlug ? (
+                <>
+                  {B.byOrganiser.split("{organiser}")[0]}
+                  <Link
+                    href={`/o/${organiserSlug}`}
+                    className="inline-flex min-h-11 items-center text-ink-brand underline decoration-dashed underline-offset-4"
+                  >
+                    {event.organiser}
+                  </Link>
+                  {B.byOrganiser.split("{organiser}")[1]}
+                </>
+              ) : (
+                B.byOrganiser.replace("{organiser}", event.organiser)
+              )}
             </p>
           )}
         </div>

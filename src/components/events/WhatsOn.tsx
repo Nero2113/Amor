@@ -25,6 +25,8 @@ export function WhatsOn({
   mixers = [],
   city = "Lagos",
   embedded = false,
+  bare = false,
+  empty,
   now,
 }: {
   events: EventCard[];
@@ -35,6 +37,9 @@ export function WhatsOn({
   mixers?: MixerSummary[];
   /** Inside the Dates tab: no page title of its own. */
   embedded?: boolean;
+  /** Just the list (an organiser's page), with its own words for none. */
+  bare?: boolean;
+  empty?: string;
   /** The server's time (sales stop at the start). */
   now?: string;
 }) {
@@ -43,7 +48,7 @@ export function WhatsOn({
   const [open, setOpen] = useState<EventCard | null>(null);
   return (
     <div className="flex w-full max-w-[44rem] flex-col gap-5">
-      {embedded ? (
+      {bare ? null : embedded ? (
         <p className="text-body-m text-ink-muted">{cityText(E.lead, city)}</p>
       ) : (
         <div>
@@ -88,7 +93,7 @@ export function WhatsOn({
         </ul>
       )}
       {events.length === 0 ? (
-        <p className="text-body-m text-ink-muted">{E.none}</p>
+        <p className="text-body-m text-ink-muted">{empty ?? E.none}</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {events.map((e, i) => (

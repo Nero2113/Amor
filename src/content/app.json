@@ -397,7 +397,7 @@
       "expiry": "Match about to expire",
       "dates": "Date plans and reminders",
       "dateNight": "Friday date night",
-      "mixers": "Mixers",
+      "mixers": "Mixers and events",
       "body": "Choose what Amor tells you about. Notifications arrive on your phone once chats launch.",
       "save": "Save",
       "saved": "Saved.",
@@ -973,6 +973,10 @@
     "payRequest": {
       "title": "{name} asked you to pay for a ticket",
       "body": "{ticket} for {event}. Only pay if you know and trust {name}."
+    },
+    "organiserEvent": {
+      "title": "New from {organisation}: {event}",
+      "body": "Tap to see the details."
     }
   },
   "moderation": {
@@ -2107,5 +2111,17 @@
       "refunds": "Tickets aren't refundable unless the event is cancelled or its date, time or venue changes. Any refund goes back to the card that paid.",
       "about": "Amor is a dating app for meeting people in Nigeria."
     }
+  },
+  "organiserPage": {
+    "title": "Organiser",
+    "badge": "Approved organiser",
+    "follow": "Follow",
+    "following": "Following",
+    "followers": "{n} followers",
+    "followHint": "Follow to hear when they add a new event.",
+    "failed": "That didn’t work. Please try again.",
+    "upcoming": "Coming up",
+    "none": "Nothing coming up in {city} yet.",
+    "past": "Past events"
   }
 }

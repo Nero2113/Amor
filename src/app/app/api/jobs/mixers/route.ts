@@ -18,7 +18,8 @@ const KINDS: Record<string, { kind: NotifyKind; copy: { title: string; body: str
 
 /**
  * Every 5 minutes: moves holds and waitlist offers on, sends due mixer pushes (each once), re-checks
- * payments still waiting after 10 minutes with Paystack, and sends queued refunds.
+ * payments still waiting after 10 minutes with Paystack, sends queued refunds, and tells followers about
+ * organisers' new events.
  * Called with `Authorization: Bearer <CRON_SECRET>`.
  */
 export async function POST(request: Request) {
@@ -68,9 +69,33 @@ export async function POST(request: Request) {
       refund: (ref) => paystack().refund(ref),
       markRefund: (ref, state) => markRefund(admin, ref, state),
     });
+    await tellFollowers(admin);
     return Response.json(result);
   } catch (e) {
     console.error(`mixers job: ${(e as Error).message}`);
     return Response.json({ error: "failed" }, { status: 500 });
   }
+}
+
+/** New events from organisers people follow. After the money, and never fails the job (including before
+ *  organiser pages are in the database). */
+async function tellFollowers(admin: NonNullable<ReturnType<typeof createAdminClient>>) {
+  const { data, error } = await admin.rpc("organiser_pushes_due");
+  if (error) return console.error(`mixers job: organiser_pushes_due: ${error.code}`);
+  const due = (data ?? []) as {
+    user_id: string;
+    event_id: string;
+    event_name: string;
+    organisation: string;
+  }[];
+  const copy = app.push.organiserEvent;
+  // notify() never throws.
+  for (const d of due)
+    await notify(d.user_id, "organiser_event", {
+      title: copy.title
+        .replace("{organisation}", () => d.organisation)
+        .replace("{event}", () => d.event_name),
+      body: copy.body,
+      url: `/events/${d.event_id}`,
+    });
 }

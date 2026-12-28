@@ -23,7 +23,7 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
   await connection();
   if (!UUID.test(id)) notFound();
   const supabase = await createServerClient();
-  const [cards, mine, requests] = await Promise.all([
+  const [cards, mine, requests, organiserSlug] = await Promise.all([
     loadWhatsOn(supabase, id).catch((e: Error) => {
       console.error(e.message);
       return [];
@@ -32,6 +32,10 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
     loadMyEventTickets(supabase).catch(() => []),
     // null before Pay for me is in the database: no "Pay for me" button then.
     loadMyPayRequests(supabase).catch(() => null),
+    // No link to the organiser's page before it's in the database (or for a removed organiser).
+    Promise.resolve(supabase.rpc("event_organiser_slug", { p_event: id }))
+      .then((r) => (r.data as string | null) ?? null)
+      .catch(() => null),
     // The organiser's page-view count (once a day). Alongside the reads, and nothing if it fails.
     Promise.resolve(supabase.rpc("note_event_view", { p_event: id })).catch(() => null),
   ]);
@@ -56,6 +60,7 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
   return (
     <EventPage
       event={event}
+      organiserSlug={organiserSlug}
       options={options}
       ticket={ticket}
       paidRef={paid}

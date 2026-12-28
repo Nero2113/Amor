@@ -12,6 +12,7 @@ const TABS = [
   "/people",
   "/events",
   "/check-in",
+  "/o",
   "/mixers",
   "/plus",
   "/city",
