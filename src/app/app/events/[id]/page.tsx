@@ -12,6 +12,8 @@ import {
 } from "@/lib/events/checkout";
 import { loadMyEventTickets, loadTicketOptions, loadWhatsOn } from "@/lib/events/data";
 import { paymentAction } from "@/lib/mixers/actions";
+import { payForMeActions } from "@/lib/payments/pay-for-me-actions";
+import { loadMyPayRequests } from "@/lib/payments/pay-for-me-data";
 import { createServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: app.events.title };
@@ -21,13 +23,15 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
   await connection();
   if (!UUID.test(id)) notFound();
   const supabase = await createServerClient();
-  const [cards, mine] = await Promise.all([
+  const [cards, mine, requests] = await Promise.all([
     loadWhatsOn(supabase, id).catch((e: Error) => {
       console.error(e.message);
       return [];
     }),
     // Before organiser tickets are in the database this is just [].
     loadMyEventTickets(supabase).catch(() => []),
+    // null before Pay for me is in the database: no "Pay for me" button then.
+    loadMyPayRequests(supabase).catch(() => null),
   ]);
   const card = cards[0];
   const ticket = mine.find((t) => t.eventId === id && t.status !== "held") ?? null;
@@ -61,6 +65,8 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
         payment: paymentAction,
         changeRefund: eventChangeRefundAction,
       }}
+      payRequest={requests?.find((r) => r.kind === "event" && r.targetId === id) ?? null}
+      payActions={requests ? payForMeActions : undefined}
     />
   );
 }

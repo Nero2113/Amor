@@ -2,6 +2,11 @@
 
 import { useEffect, useId, useState } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
+import {
+  PayForMeButton,
+  PayForMePanel,
+  type PayForMeActions,
+} from "@/components/payments/PayForMe";
 import { ChangeRefund, Ticket } from "@/components/tickets/Ticket";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -10,6 +15,7 @@ import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { salesOpen } from "@/lib/events/buy";
 import type { EventBuyActions, EventOrder, MyEventTicket, TicketOption } from "@/lib/events/types";
+import type { MyPayRequest } from "@/lib/payments/pay-for-me-core";
 import { naira } from "@/lib/mixers/types";
 import { EventFacts, EventPoster, type EventLook } from "./EventView";
 
@@ -32,6 +38,8 @@ export function EventPage({
   paidRef,
   now,
   actions,
+  payRequest: initialPayRequest = null,
+  payActions,
 }: {
   event: EventPageEvent;
   options: TicketOption[] | null;
@@ -40,8 +48,15 @@ export function EventPage({
   paidRef: string | null;
   now: string;
   actions: EventBuyActions;
+  /** My open Pay for me request for this event (someone else is to pay for my held ticket). */
+  payRequest?: MyPayRequest | null;
+  /** Pay for me (absent before it's in the database: no button then). */
+  payActions?: PayForMeActions;
 }) {
   const [ticket, setTicket] = useState(initialTicket);
+  const [payRequest, setPayRequest] = useState(initialPayRequest);
+  // Whether I hold a place (paying, or waiting for someone to pay): changes when I ask or cancel.
+  const [holding, setHolding] = useState(() => !!options?.some((o) => o.mine));
   const [waitedLong, setWaitedLong] = useState(false);
   const [lateRefund, setLateRefund] = useState(false);
   const confirming = !!paidRef && !ticket && !lateRefund;
@@ -125,10 +140,28 @@ export function EventPage({
               <p className="text-label-l">{B.closed}</p>
               <p className="text-body-s text-ink-muted">{B.closedBody}</p>
             </div>
-          ) : options.some((o) => o.mine) ? (
+          ) : payRequest && payActions ? (
+            <PayForMePanel
+              request={payRequest}
+              eventName={event.name}
+              actions={payActions}
+              onCancelled={() => {
+                setPayRequest(null);
+                setHolding(false);
+              }}
+            />
+          ) : holding ? (
             <p className="text-body-m text-ink">{M.held}</p>
           ) : (
-            <Buy options={options} actions={actions} />
+            <Buy
+              options={options}
+              actions={actions}
+              payActions={payActions}
+              onPayRequest={(r) => {
+                setPayRequest(r);
+                setHolding(true);
+              }}
+            />
           )}
           <p className="text-body-s text-ink-muted">{B.noRefunds}</p>
         </section>
@@ -149,7 +182,17 @@ export function EventPage({
 }
 
 /** Pick a type, an optional promo code, then the order: ticket, fee, total, and on to Paystack. */
-function Buy({ options, actions }: { options: TicketOption[]; actions: EventBuyActions }) {
+function Buy({
+  options,
+  actions,
+  payActions,
+  onPayRequest,
+}: {
+  options: TicketOption[];
+  actions: EventBuyActions;
+  payActions?: PayForMeActions;
+  onPayRequest: (r: MyPayRequest) => void;
+}) {
   const pickId = useId();
   const [types, setTypes] = useState(options);
   const [picked, setPicked] = useState<string | null>(
@@ -296,9 +339,34 @@ function Buy({ options, actions }: { options: TicketOption[]; actions: EventBuyA
         className="max-w-[16rem]"
       />
       <FormError message={error} />
-      <Button type="submit" variant="gold" className="self-start" disabled={busy || !chosen}>
-        {B.continue}
-      </Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" variant="gold" disabled={busy || !chosen}>
+          {B.continue}
+        </Button>
+        {payActions && (
+          <PayForMeButton
+            kind="event"
+            typeId={chosen?.id ?? null}
+            promo={promo}
+            disabled={busy}
+            actions={payActions}
+            onCreated={onPayRequest}
+            onError={(r) => {
+              setError(undefined);
+              setPromoError(undefined);
+              if (r.soldOut && chosen) {
+                setTypes((all) =>
+                  all.map((t) => (t.id === chosen.id ? { ...t, placesLeft: 0 } : t)),
+                );
+                setPicked(null);
+              }
+              if (r.promoError) setPromoError(r.error);
+              else setError(r.error);
+            }}
+          />
+        )}
+      </div>
+      {payActions && <p className="text-body-s text-ink-muted">{app.payForMe.lead}</p>}
     </form>
   );
 }

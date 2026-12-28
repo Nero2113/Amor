@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -17,6 +17,12 @@ import {
   type SitRequest,
 } from "@/lib/mixers/types";
 import { ChangeRefund, Ticket } from "@/components/tickets/Ticket";
+import {
+  PayForMeButton,
+  PayForMePanel,
+  type PayForMeActions,
+} from "@/components/payments/PayForMe";
+import type { MyPayRequest } from "@/lib/payments/pay-for-me-core";
 
 const M = app.mixers;
 const V = M.vip;
@@ -33,6 +39,8 @@ export function MixerPage({
   actions,
   now,
   early = null,
+  payRequest: initialPayRequest = null,
+  payActions,
 }: {
   mixer: MixerSummary;
   classes: MixerClass[];
@@ -45,6 +53,10 @@ export function MixerPage({
   now: string;
   /** Amor Plus early access: when the general sale opens (if it hasn't yet), and whether I have Plus. */
   early?: { until: string; plus: boolean } | null;
+  /** My open Pay for me request for this mixer (someone else is to pay for my held ticket). */
+  payRequest?: MyPayRequest | null;
+  /** Pay for me (absent before it's in the database: no button then). */
+  payActions?: PayForMeActions;
 }) {
   const waiting = !!early && !early.plus && Date.parse(early.until) > Date.parse(now);
   const [classes, setClasses] = useState(initialClasses);
@@ -53,6 +65,7 @@ export function MixerPage({
   const [lateRefund, setLateRefund] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<string | null>(null);
+  const [payRequest, setPayRequest] = useState(initialPayRequest);
   const confirming = !!paidRef && !ticket && !lateRefund;
 
   useEffect(() => {
@@ -191,6 +204,17 @@ export function MixerPage({
                 )}
               </div>
             )}
+            {payRequest && payActions && (
+              <PayForMePanel
+                request={payRequest}
+                eventName={mixer.name}
+                actions={payActions}
+                onCancelled={() => {
+                  setState(payRequest.typeId, "available");
+                  setPayRequest(null);
+                }}
+              />
+            )}
             <p className="text-body-m text-ink-muted">{M.lead}</p>
             <ul className="flex flex-col gap-4">
               {classes.map((c, i) => (
@@ -249,6 +273,27 @@ export function MixerPage({
                       else setState(c.id, "full");
                       setBusy(null);
                     }}
+                    waitingForPayer={payRequest?.typeId === c.id}
+                    payForMe={
+                      payActions &&
+                      !payRequest && (
+                        <PayForMeButton
+                          kind="mixer"
+                          typeId={c.id}
+                          disabled={busy === c.id || waiting}
+                          actions={payActions}
+                          onCreated={(r) => {
+                            setError(undefined);
+                            setState(c.id, "mine");
+                            setPayRequest(r);
+                          }}
+                          onError={(r) => {
+                            if (r.soldOut) setState(c.id, "full");
+                            setError(r.error);
+                          }}
+                        />
+                      )
+                    }
                   />
                 </li>
               ))}
@@ -279,14 +324,21 @@ function ClassAction({
   onBuy,
   onJoin,
   onLeave,
+  payForMe,
+  waitingForPayer = false,
 }: {
   c: MixerClass;
   busy: boolean;
   onBuy: () => void;
   onJoin: () => void;
   onLeave: () => void;
+  /** "Pay for me", next to "Get a ticket". */
+  payForMe?: ReactNode;
+  /** Held for someone else to pay (Pay for me). */
+  waitingForPayer?: boolean;
 }) {
-  if (c.state === "mine") return <p className="text-body-s text-ink">{M.held}</p>;
+  if (c.state === "mine")
+    return <p className="text-body-s text-ink">{waitingForPayer ? app.payForMe.title : M.held}</p>;
   if (c.state === "waiting")
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -308,9 +360,12 @@ function ClassAction({
           {M.join}
         </Button>
       ) : (
-        <Button type="button" variant="gold" disabled={busy} onClick={onBuy}>
-          {M.buy}
-        </Button>
+        <>
+          <Button type="button" variant="gold" disabled={busy} onClick={onBuy}>
+            {M.buy}
+          </Button>
+          {payForMe}
+        </>
       )}
       <span className="text-body-s text-ink-muted">
         {M.youPay.replace("{amount}", naira(c.amountKobo))}

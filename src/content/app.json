@@ -969,6 +969,10 @@
       "removedTitle": "You can no longer run events on Amor",
       "mediaDeclinedTitle": "Your {kind} for {event} wasn't approved",
       "mediaApprovedTitle": "Your {kind} for {event} is live"
+    },
+    "payRequest": {
+      "title": "{name} asked you to pay for a ticket",
+      "body": "{ticket} for {event}. Only pay if you know and trust {name}."
     }
   },
   "moderation": {
@@ -1969,5 +1973,72 @@
     "alreadyOpen": "You started paying a few minutes ago. Finish that payment, or wait 15 minutes to start again.",
     "cantBuy": "Super Likes can be bought once your profile is live.",
     "failed": "That didn't work. Try again."
+  },
+  "payForMe": {
+    "button": "Pay for me",
+    "title": "Pay for me",
+    "lead": "Ask someone to pay for this ticket. We hold your place for 24 hours (or until sales close), and the ticket comes to you.",
+    "waiting": "Waiting for someone to pay {amount} for your {ticket} ticket.",
+    "heldUntil": "Your place is held until {time}.",
+    "sentTo": "Sent to {name} in your chat.",
+    "link": "Your link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "Share on WhatsApp",
+    "shareText": "Hi! Could you pay for my {ticket} ticket to {event} on Amor? It comes straight to me. {link}",
+    "sendToMatch": "Send to a match",
+    "pickMatch": "Choose a match",
+    "send": "Send",
+    "sent": "Sent to {name}.",
+    "noMatches": "You have no chats to send it to yet. Share the link instead.",
+    "cancel": "Cancel request",
+    "cancelled": "Request cancelled. Your place has been released.",
+    "onlyTicket": "The money only pays for this ticket: it goes to the organiser (or Amor), never to you, and tickets can't be passed on or cashed.",
+    "safety": "Only pay if you know and trust {name}. Amor will never ask you to pay for someone you haven't met.",
+    "errors": {
+      "promo": "That code doesn't work for this event. Check it, or carry on without one.",
+      "soldOut": "That ticket has just sold out.",
+      "notOnSale": "Tickets aren't on sale right now.",
+      "own": "You can't ask anyone to pay for your own event.",
+      "limit": "You can send 3 requests to matches a week. Share your link instead.",
+      "plusFirst": "Tickets are on sale to Amor Plus members first.",
+      "alreadyHave": "You already have a ticket or an open request for this.",
+      "notMatch": "You can only send a request to one of your matches.",
+      "cantBuy": "Tickets are for members who can see people on Amor.",
+      "failed": "That didn't work. Try again."
+    },
+    "card": {
+      "label": "Pay for me request",
+      "mine": "You asked {name} to pay for your ticket",
+      "theirs": "{name} asked you to pay for their ticket",
+      "pay": "Pay for {name}",
+      "paid": "Paid. The ticket is {name}'s.",
+      "paidMine": "Paid. Your ticket is ready.",
+      "open": "See your ticket"
+    },
+    "page": {
+      "metaTitle": "Pay for a ticket on Amor",
+      "title": "Pay for {name}'s ticket",
+      "lead": "{name} asked you to pay for their ticket. The ticket goes to {name}; you don't need an Amor account.",
+      "event": "Event",
+      "when": "When",
+      "where": "Where",
+      "ticket": "Ticket",
+      "fee": "Paystack fee",
+      "total": "Total",
+      "email": "Your email, for Paystack's receipt",
+      "emailHint": "Amor passes it to Paystack and doesn't keep it.",
+      "pay": "Pay {amount} on Paystack",
+      "badEmail": "Enter a valid email address.",
+      "slowDown": "Too many tries on this link. Wait 15 minutes and try again.",
+      "paystackDown": "Paystack couldn't be reached. Nothing was charged; try again in a moment.",
+      "ended": "This request has ended",
+      "endedBody": "It was cancelled, paid already, or its time ran out. Nothing was charged.",
+      "paid": "Paid. Thank you!",
+      "paidBody": "{name}'s ticket is ready. Paystack has emailed you a receipt.",
+      "confirming": "Confirming your payment…",
+      "refunds": "Tickets aren't refundable unless the event is cancelled or its date, time or venue changes. Any refund goes back to the card that paid.",
+      "about": "Amor is a dating app for meeting people in Nigeria."
+    }
   }
 }

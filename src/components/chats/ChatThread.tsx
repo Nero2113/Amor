@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SafetyButton, type SafetyActions } from "@/components/safety/SafetyButton";
+import { PayRequestCard } from "@/components/payments/PayForMe";
+import type { ChatPayRequest } from "@/lib/payments/pay-for-me-core";
+import { cancelPayRequestAction, reportPayRequestAction } from "@/lib/payments/pay-for-me";
+import { blockAction } from "@/lib/safety/actions";
+import type { ReportState } from "@/lib/safety/reasons";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import app from "@/content/app.json";
 import {
@@ -80,6 +85,13 @@ const DATES: DateActions = {
 };
 const HOUR = 60 * 60 * 1000;
 
+/** What Pay for me cards in a chat save through. */
+export type PayCardActions = {
+  cancel: (id: string) => Promise<{ error?: string }>;
+  report: (id: string, prev: ReportState, form: FormData) => Promise<ReportState>;
+};
+const PAY: PayCardActions = { cancel: cancelPayRequestAction, report: reportPayRequestAction };
+
 /**
  * Design: a chat, WhatsApp-style. One header (back, their photo and name, "typing…", Plan a
  * date, report or block), a slim bar for the current date, the conversation with day separators,
@@ -107,6 +119,8 @@ export function ChatThread({
   prompts = [],
   startWithPrompts = false,
   clock,
+  payRequests: initialPayRequests = [],
+  payActions = PAY,
 }: {
   matchId: string;
   person: ChatPerson;
@@ -142,8 +156,12 @@ export function ChatThread({
   startWithPrompts?: boolean;
   /** A new match's 72-hour clock (until someone writes); Amor Plus can add 24 hours once. */
   clock?: { expiresAt: string; extended: boolean; plus: boolean };
+  /** Pay for me requests sent in this chat (a card each, after the messages). */
+  payRequests?: ChatPayRequest[];
+  payActions?: PayCardActions;
 }) {
   const router = useRouter();
+  const [payRequests, setPayRequests] = useState(initialPayRequests);
   const [messages, setMessages] = useState(initial);
   const [reactions, setReactions] = useState<Reaction[]>(initialExtras?.reactions ?? []);
   const [theirs, setTheirs] = useState<Ticks>(
@@ -567,6 +585,27 @@ export function ChatThread({
               </DayGroup>
             ))}
             {plan && !planAnchor && dateCard}
+            {payRequests.map((r) => (
+              <li key={r.id} className="w-full max-w-[34rem] self-center">
+                <PayRequestCard
+                  request={r}
+                  personId={person.deleted ? null : person.id}
+                  onCancel={async () => {
+                    setError(undefined);
+                    const res = await payActions.cancel(r.id).catch(() => ({
+                      error: app.payForMe.errors.failed,
+                    }));
+                    if (res.error) setError(res.error);
+                    else setPayRequests((all) => all.filter((x) => x.id !== r.id));
+                  }}
+                  reportActions={{
+                    report: (prev, form) => payActions.report(r.id, prev, form),
+                    block: safety?.block ?? blockAction,
+                  }}
+                  onBlocked={() => router.push("/chats")}
+                />
+              </li>
+            ))}
             <li ref={end} aria-hidden="true" />
           </ol>
         </div>

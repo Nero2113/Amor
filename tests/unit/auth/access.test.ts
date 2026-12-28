@@ -27,6 +27,13 @@ describe("appAccess (who can open which app page)", () => {
     },
   );
 
+  it("lets anyone open a Pay for me link: signed out, signed in, or mid sign-up", () => {
+    const path = `/pay/${"a".repeat(64)}`;
+    expect(appAccess({ ...out, path, search: "?paid=1" })).toBe("allow");
+    expect(appAccess({ ...inn, path, search: "" })).toBe("allow");
+    expect(appAccess({ ...inn, onboarded: false, path, search: "" })).toBe("allow");
+  });
+
   it("does not treat look-alike paths as protected (/discovery is not /discover)", () => {
     expect(appAccess({ ...out, path: "/discovery", search: "" })).toBe("allow");
   });

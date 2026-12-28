@@ -7,6 +7,7 @@ export type NotifyKind =
   | "match"
   | "organiser_decision"
   | "event_media"
+  | "pay_request"
   | "message"
   | "expiry"
   | "urgent_report"
@@ -64,6 +65,8 @@ export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   // Organisers: the answer to their application, and to their event poster or trailer.
   organiser_decision: null,
   event_media: null,
+  // Someone asked you, in your chat, to pay for their ticket: like a message.
+  pay_request: "messages",
 };
 
 export type PushDeps = {

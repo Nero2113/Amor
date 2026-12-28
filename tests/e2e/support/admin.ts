@@ -595,3 +595,18 @@ export async function fakePaystackRecord(reference: string) {
     refunds: { amount: number | null }[];
   };
 }
+
+/** Test-only: a Pay for me request's 24 hours run out now (its link token from the member's page). */
+export async function expirePayRequest(token: string) {
+  const past = new Date(Date.now() - 60_000).toISOString();
+  const res = await rest(`pay_requests?token=eq.${token}&select=ticket_id,kind`, {
+    method: "PATCH",
+    prefer: "return=representation",
+    body: JSON.stringify({ expires_at: past }),
+  });
+  const [r] = (await res.json()) as { ticket_id: string; kind: "event" | "mixer" }[];
+  await rest(`${r!.kind === "event" ? "event_tickets" : "tickets"}?id=eq.${r!.ticket_id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ held_until: past }),
+  });
+}

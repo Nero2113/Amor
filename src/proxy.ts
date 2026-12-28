@@ -10,7 +10,7 @@ import { SOURCE_COOKIE, SOURCE_MAX_AGE, sourceFrom } from "@/lib/marketing/sourc
  * Runs before every request. Sends the website host to src/app/(site) and the
  * app host to the internal src/app/app segment. See src/lib/routing/host.ts.
  * On the app host it also refreshes the member's session and sends signed-out
- * visitors to sign-in (src/lib/auth/access.ts).
+ * visitors to sign-in (src/lib/auth/access.ts), except on pages open to all (Pay for me links, /pay/<token>).
  */
 export async function proxy(request: NextRequest) {
   return rememberSource(request, await route(request));

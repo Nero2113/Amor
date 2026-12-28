@@ -25,6 +25,8 @@ import {
   loadMyTickets,
   loadSitRequests,
 } from "@/lib/mixers/data";
+import { payForMeActions } from "@/lib/payments/pay-for-me-actions";
+import { loadMyPayRequests } from "@/lib/payments/pay-for-me-data";
 import { createServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: app.mixers.title };
@@ -51,7 +53,7 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
     });
   if (!shown) notFound();
   const paidTicket = ticket?.status === "paid";
-  const [classes, guests, requests, generalSale, plus] = await Promise.all([
+  const [classes, guests, requests, generalSale, plus, payRequests] = await Promise.all([
     mixer ? loadClasses(supabase, id) : Promise.resolve([]),
     paidTicket && ticket.vipSee ? loadGuests(supabase, id) : Promise.resolve([]),
     paidTicket ? loadSitRequests(supabase, id) : Promise.resolve([]),
@@ -61,6 +63,8 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
           .then((r) => (r.data as string | null) ?? null)
       : Promise.resolve(null),
     loadPlus(supabase).catch(() => NO_PLUS),
+    // null before Pay for me is in the database: no "Pay for me" button then.
+    mixer ? loadMyPayRequests(supabase).catch(() => null) : Promise.resolve(null),
   ]);
   return (
     <MixerPage
@@ -85,6 +89,8 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
         changeRefund: changeRefundAction,
         payment: paymentAction,
       }}
+      payRequest={payRequests?.find((r) => r.kind === "mixer" && r.targetId === id) ?? null}
+      payActions={payRequests ? payForMeActions : undefined}
     />
   );
 }

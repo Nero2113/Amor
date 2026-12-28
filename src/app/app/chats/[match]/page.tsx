@@ -7,6 +7,7 @@ import app from "@/content/app.json";
 import { NO_PLUS, loadPlus } from "@/lib/plus/data";
 import { loadChatExtras, loadIdeas, loadTheirPrompts, loadThread } from "@/lib/chats/data";
 import { loadDatePlan } from "@/lib/dates/data";
+import { loadChatPayRequests } from "@/lib/payments/pay-for-me-data";
 import type { DatePlan } from "@/lib/dates/types";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -49,11 +50,13 @@ async function Thread({
     }
   }
   // Their prompts (to reply to one), and the reactions and ticks already on this chat.
-  const [prompts, extras] = await Promise.all([
+  const [prompts, extras, payRequests] = await Promise.all([
     thread.person.id && !thread.person.deleted
       ? loadTheirPrompts(supabase, thread.person.id).catch(() => [])
       : Promise.resolve([]),
     loadChatExtras(supabase, match, me).catch(() => undefined),
+    // [] before Pay for me is in the database.
+    loadChatPayRequests(supabase, match),
   ]);
   // A new match's clock: deadline, whether it was already extended, and whether I have Plus.
   let clock: { expiresAt: string; extended: boolean; plus: boolean } | undefined;
@@ -101,6 +104,7 @@ async function Thread({
       startWithPrompts={startWithPrompts}
       clock={clock}
       initialExtras={extras}
+      payRequests={payRequests}
     />
   );
 }
