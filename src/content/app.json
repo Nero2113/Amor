@@ -1998,6 +1998,7 @@
       "leave": "Leave {organisation}'s team",
       "mediaNote": "Only the organiser can change the poster and trailer.",
       "needPayouts": "The organiser needs to add their bank account before tickets can be sold.",
+      "fixedNote": "Only the organiser can change the date, time or venue",
       "failed": "That didn't work. Please try again in a moment."
     }
   },

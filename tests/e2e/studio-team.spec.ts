@@ -122,6 +122,12 @@ test("a co-host edits an organiser's event and tickets; the door only sees the l
   await row.getByRole("button", { name: app.organise.edit }).click();
   const sheet = page.getByRole("dialog", { name: app.organise.form.title });
   const newName = `${eventName} II`;
+  // Moving an event opens refunds, so the date, time and venue stay with the organiser.
+  await expect(sheet.getByText(H.fixedNote)).toBeVisible();
+  const F = app.organise.form;
+  for (const fixed of [F.venue, F.area, F.date, F.start, F.length])
+    await expect(sheet.getByLabel(fixed)).toBeDisabled();
+  await axe(page);
   await sheet.getByLabel(app.organise.form.name).fill(newName);
   await sheet.getByRole("button", { name: app.studio.next }).click();
   await expect(sheet.getByText(H.mediaNote)).toBeVisible();

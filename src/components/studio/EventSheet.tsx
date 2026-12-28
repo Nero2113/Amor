@@ -40,7 +40,8 @@ type Area = { id: number; name: string; cityId?: string };
 export type PickedFiles = { poster: File | null; trailer: File | null };
 type Mode = "free" | "sell" | "link";
 
-const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m";
+const input =
+  "min-h-11 rounded-md border border-line bg-app px-3 text-body-m disabled:text-ink-muted";
 const HOUR = 60 * 60 * 1000;
 const lagosDate = (d: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(d);
@@ -77,12 +78,14 @@ export function EventSheet({
   media: StudioMedia[];
   /** Absent in design previews: no tickets on Amor there. */
   tickets?: TicketActions;
-  /** A co-host editing: the poster, trailer and bank account are the organiser's. */
+  /** A co-host editing: the date, time, venue, poster, trailer and bank account are the organiser's. */
   coHost?: boolean;
   onClose: () => void;
   onPublish: (f: EventFields, files: PickedFiles, plan?: TicketPlan) => Promise<{ error?: string }>;
 }) {
   const existing = event && event !== "new" ? event : null;
+  // Moving an event opens refunds, so a co-host saves these exactly as they are.
+  const fixed = coHost ? existing : null;
   const days = useMemo(() => {
     const out: { value: string; label: string }[] = [];
     for (let i = 0; i < 90; i++) {
@@ -187,6 +190,12 @@ export function EventSheet({
       ageMin: num(f.ageMin),
       ageMax: num(f.ageMax),
       capacity: num(f.capacity),
+      ...(fixed && {
+        venue: fixed.venue,
+        areaId: fixed.areaId,
+        startsAt: fixed.startsAt,
+        endsAt: fixed.endsAt,
+      }),
     };
   };
   const stepProblem = (): string | undefined => {
@@ -297,71 +306,74 @@ export function EventSheet({
                 ))}
               </select>,
             )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {label(
-                O.form.venue,
-                <input
-                  className={input}
-                  maxLength={80}
-                  value={f.venue}
-                  onChange={(e) => set("venue", e.target.value)}
-                />,
-              )}
-              {label(
-                O.form.area,
-                <select
-                  className={input}
-                  value={f.areaId}
-                  onChange={(e) => set("areaId", Number(e.target.value))}
-                >
-                  <AreaOptions areas={areas} />
-                </select>,
-              )}
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {label(
-                O.form.date,
-                <select
-                  className={input}
-                  value={f.day}
-                  onChange={(e) => set("day", e.target.value)}
-                >
-                  {days.map((d) => (
-                    <option key={d.value} value={d.value}>
-                      {d.label}
-                    </option>
-                  ))}
-                </select>,
-              )}
-              {label(
-                O.form.start,
-                <select
-                  className={input}
-                  value={f.minutes}
-                  onChange={(e) => set("minutes", Number(e.target.value))}
-                >
-                  {Array.from({ length: 48 }, (_, i) => i * 30).map((m) => (
-                    <option key={m} value={m}>
-                      {timeLabel(m)}
-                    </option>
-                  ))}
-                </select>,
-              )}
-              {label(
-                O.form.length,
-                <select
-                  className={input}
-                  value={f.hours}
-                  onChange={(e) => set("hours", Number(e.target.value))}
-                >
-                  {Array.from({ length: 18 }, (_, i) => i + 1).map((h) => (
-                    <option key={h} value={h}>
-                      {O.form.hours.replace("{n}", String(h))}
-                    </option>
-                  ))}
-                </select>,
-              )}
-            </div>
+            <fieldset disabled={!!fixed} className="flex min-w-0 flex-col gap-3">
+              {fixed && <p className="text-body-s text-ink-muted">{S.helping.fixedNote}</p>}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {label(
+                  O.form.venue,
+                  <input
+                    className={input}
+                    maxLength={80}
+                    value={f.venue}
+                    onChange={(e) => set("venue", e.target.value)}
+                  />,
+                )}
+                {label(
+                  O.form.area,
+                  <select
+                    className={input}
+                    value={f.areaId}
+                    onChange={(e) => set("areaId", Number(e.target.value))}
+                  >
+                    <AreaOptions areas={areas} />
+                  </select>,
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {label(
+                  O.form.date,
+                  <select
+                    className={input}
+                    value={f.day}
+                    onChange={(e) => set("day", e.target.value)}
+                  >
+                    {days.map((d) => (
+                      <option key={d.value} value={d.value}>
+                        {d.label}
+                      </option>
+                    ))}
+                  </select>,
+                )}
+                {label(
+                  O.form.start,
+                  <select
+                    className={input}
+                    value={f.minutes}
+                    onChange={(e) => set("minutes", Number(e.target.value))}
+                  >
+                    {Array.from({ length: 48 }, (_, i) => i * 30).map((m) => (
+                      <option key={m} value={m}>
+                        {timeLabel(m)}
+                      </option>
+                    ))}
+                  </select>,
+                )}
+                {label(
+                  O.form.length,
+                  <select
+                    className={input}
+                    value={f.hours}
+                    onChange={(e) => set("hours", Number(e.target.value))}
+                  >
+                    {Array.from({ length: 18 }, (_, i) => i + 1).map((h) => (
+                      <option key={h} value={h}>
+                        {O.form.hours.replace("{n}", String(h))}
+                      </option>
+                    ))}
+                  </select>,
+                )}
+              </div>
+            </fieldset>
           </>
         )}
 
