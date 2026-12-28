@@ -1,7 +1,7 @@
 -- Organiser stats (organiser task 7): page views, tickets sold, earnings, check-ins and matches made. Counts only:
 -- never who. The organiser and co-hosts see them; the door and everyone else don't.
 begin;
-select plan(38);
+select plan(45);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -210,6 +210,36 @@ delete from auth.users where id in (pg_temp.u('g6'), pg_temp.u('g7'));
 select is_empty($$ select 1 from public.event_tickets where event_id = pg_temp.v('ev3')::uuid $$, 'their tickets are gone');
 select pg_temp.as_user(pg_temp.u('o1'));
 select is((pg_temp.stats('ev3') - 'views')::text, pg_temp.v('before'), 'sold and earnings stay');
+
+-- Cancelling refunds every paid payment, the erased buyers' too: Paystack sends it back to the card that paid.
+reset role;
+select is((select count(*)::int from public.payments where event_id = pg_temp.v('ev3')::uuid and status = 'paid'), 2,
+  'erasing an account refunds nothing by itself');
+select pg_temp.as_user(pg_temp.u('g5'));
+insert into v select 'stays', reference from public.start_event_checkout(pg_temp.v('ev3 regular')::uuid);
+reset role;
+select public.apply_payment(pg_temp.v('stays'), (select amount_kobo from public.payments where reference = pg_temp.v('stays')),
+  'NGN', 1000, 'k171stays');
+select pg_temp.as_user(pg_temp.u('o1'));
+select public.organiser_cancel_event(pg_temp.v('ev3')::uuid);
+select is(pg_temp.stats('ev3') ->> 'earnings_kobo', '0', 'a cancelled event earns nothing');
+select is(pg_temp.stats('ev3') -> 'types', '[{"name": "Regular", "sold": 0}, {"name": "VIP", "sold": 0}]'::jsonb,
+  'and has sold nothing');
+reset role;
+select results_eq($$ select status, count(*)::int from public.payments where event_id = pg_temp.v('ev3')::uuid group by 1 $$,
+  $$ values ('refund_pending', 3) $$, 'all three payments are to be refunded');
+select is((select count(*)::int from public.refunds_due() d join public.payments p using (reference)
+            where p.event_id = pg_temp.v('ev3')::uuid), 3, 'each once');
+select is((select status from public.event_tickets where event_id = pg_temp.v('ev3')::uuid and user_id = pg_temp.u('g5')),
+  'refunded', 'and the ticket that''s left is marked refunded');
+
+-- The same when the event goes with its organiser's account.
+select pg_temp.event('ev4');
+select pg_temp.sale('g4', 'ev4', 'regular', 'paid', 'paid', 500000);
+delete from auth.users where id = pg_temp.u('g4');
+delete from public.events where id = pg_temp.v('ev4')::uuid;
+select is((select status from public.payments where reference = 't171_g4ev4'), 'refund_pending',
+  'an erased buyer is refunded when the event is deleted');
 
 select * from finish();
 rollback;

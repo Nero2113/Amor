@@ -177,3 +177,30 @@ language sql stable security definer set search_path = public as $$
   where t.member = auth.uid() and not public.helper_blocked(t.member)
   order by o.organisation, t.organiser
 $$;
+
+-- As in 20261228000002_event_tickets.sql, but the refunds find payments by their own event_id, not through the ticket:
+-- a buyer who erased their account has no ticket left, and must still get their money back.
+create or replace function public.events_ticket_changes() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.status = 'live' and new.status = 'cancelled' then
+    if old.ends_at <= public.app_now() then return null; end if;
+    update public.payments set status = 'refund_pending' where event_id = new.id and status = 'paid';
+    update public.event_tickets set status = 'refunded' where event_id = new.id and status = 'paid';
+    update public.event_tickets set status = 'expired' where event_id = new.id and status = 'held';
+  elsif new.status = 'live'
+        and (old.starts_at, old.ends_at, old.venue, old.area_id) is distinct from (new.starts_at, new.ends_at, new.venue, new.area_id) then
+    update public.event_tickets set change_refund_until = public.app_now() + interval '48 hours'
+     where event_id = new.id and status = 'paid';
+  end if;
+  return null;
+end $$;
+
+create or replace function public.events_ticket_erasure() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.status = 'live' and old.ends_at > public.app_now() then
+    update public.payments set status = 'refund_pending' where event_id = old.id and status = 'paid';
+  end if;
+  return old;
+end $$;
