@@ -3,13 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
-
-type Detector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
-declare global {
-  interface Window {
-    BarcodeDetector?: new (o: { formats: string[] }) => Detector;
-  }
-}
+import { canScanWithCamera, qrReader } from "@/lib/tickets/qr-reader";
 
 /** `retry`: the check didn't happen, so the camera may read the same code again. */
 export type ScanOutcome = { ok: boolean; message: string; retry?: boolean };
@@ -35,8 +29,7 @@ export function TicketScanner({
   const [camera, setCamera] = useState(false);
   const [hasCamera, setHasCamera] = useState(false);
   useEffect(() => {
-    // Only offered where the browser can read QR codes itself.
-    queueMicrotask(() => setHasCamera(typeof window !== "undefined" && !!window.BarcodeDetector));
+    queueMicrotask(() => setHasCamera(canScanWithCamera(navigator)));
   }, []);
   const check = async (value: string) => {
     if (!value.trim()) return true;
@@ -92,7 +85,7 @@ export function TicketScanner({
   );
 }
 
-/** The back camera, read a few times a second with the browser's own QR reader. */
+/** The back camera, read a few times a second (see qrReader). */
 function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> }) {
   const video = useRef<HTMLVideoElement>(null);
   // Kept in a ref so the camera isn't restarted (and the code in view read again) after every scan.
@@ -101,35 +94,35 @@ function Camera({ onCode }: { onCode: (code: string) => Promise<boolean> }) {
     handler.current = onCode;
   });
   useEffect(() => {
+    let live = true;
     let stream: MediaStream | null = null;
-    let timer: ReturnType<typeof setInterval> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let last = "";
-    const Detector = window.BarcodeDetector;
-    if (!Detector) return;
-    const detector = new Detector({ formats: ["qr_code"] });
-    void navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: "environment" } })
-      .then((s) => {
-        stream = s;
-        if (!video.current) return;
-        video.current.srcObject = s;
-        void video.current.play();
-        timer = setInterval(() => {
-          if (!video.current) return;
-          void detector.detect(video.current).then((codes) => {
-            const code = codes[0]?.rawValue;
-            if (code && code !== last) {
-              last = code;
-              void handler.current(code).then((done) => {
-                if (!done) last = "";
-              });
-            }
+    const start = async () => {
+      const read = await qrReader(window);
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      const el = video.current;
+      // Switched off while the permission prompt was up.
+      if (!live || !el) return stream.getTracks().forEach((t) => t.stop());
+      el.srcObject = stream;
+      void el.play();
+      const look = async () => {
+        const code = await read(el).catch(() => null);
+        if (!live) return;
+        if (code && code !== last) {
+          last = code;
+          void handler.current(code).then((done) => {
+            if (!done) last = "";
           });
-        }, 400);
-      })
-      .catch(() => {});
+        }
+        timer = setTimeout(() => void look(), 400);
+      };
+      timer = setTimeout(() => void look(), 400);
+    };
+    void start().catch(() => {});
     return () => {
-      clearInterval(timer);
+      live = false;
+      clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
   }, []);

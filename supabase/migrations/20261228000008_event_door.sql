@@ -1,7 +1,8 @@
 -- Organiser features, task 6: the door. The organiser, their co-hosts and door team (can_run_event 'scan') scan a
 -- ticket holder's personal QR from an hour before the start to an hour after the end, the same window as check-in
--- codes. A first scan is a check-in, so "You were both at" works. A ticket scans once. Ten wrong codes in an hour
--- pause that scanner (nobody else).
+-- codes. A first scan is a check-in, so "You were both at" works. A ticket scans once. A banned or suspended holder is
+-- turned away. Under the QR the ticket prints the first 8 characters of its token, for typing when the camera can't
+-- read it. Ten wrong codes in an hour pause that scanner (nobody else).
 
 create table public.door_tries (
   user_id uuid not null references auth.users (id) on delete cascade,   -- door staff needn't have a profile
@@ -19,11 +20,14 @@ language sql stable security definer set search_path = public as $$
    where e.id = p_event and public.can_run_event(e.id, auth.uid(), 'scan')
 $$;
 
--- Scan (or type) a ticket's code. 42501 if you may not scan this event; otherwise always one row:
+-- Scan a ticket's QR (the whole token) or type its printed code (the first 8 characters, matched only within this
+-- event's paid and held tickets; capitals and spaces don't matter). 42501 if you may not scan this event; otherwise always one row:
 --   'ok'          a paid ticket, first time: marked scanned and checked in; first name and ticket type
 --   'already'     scanned before; first name and ticket type
+--   'refused'     a paid ticket whose holder is banned or suspended: no name, not marked scanned, no check-in
 --   'wrong_event' a paid ticket for some other event (says nothing about whose)
---   'unknown'     anything else, including held, refunded and removed tickets (counted as a wrong try)
+--   'unknown'     anything else, including held, refunded and removed tickets, and a printed code that matches no
+--                 ticket or more than one (counted as a wrong try)
 --   'not_open'    outside the window, or the event is cancelled (nothing is looked up)
 --   'paused'      10 wrong tries by you in the last hour (nothing is looked up)
 create or replace function public.scan_event_ticket(p_event uuid, p_token text)
@@ -33,6 +37,7 @@ declare
   me uuid := auth.uid();
   tok text := lower(regexp_replace(coalesce(p_token, ''), '\s', '', 'g'));
   t public.event_tickets;
+  hits uuid[];
   fresh boolean;
 begin
   if not public.can_run_event(p_event, me, 'scan') then raise exception 'not your door' using errcode = '42501'; end if;
@@ -45,14 +50,25 @@ begin
     return query select 'paused'::text, null::text, null::text;
     return;
   end if;
-  select * into t from public.event_tickets x where x.qr_token = tok and x.status = 'paid';
-  if not found then
+  if tok ~ '^[0-9a-f]{8}$' then
+    select array_agg(x.id) into hits from public.event_tickets x
+     where x.event_id = p_event and x.status in ('paid', 'held') and left(x.qr_token, 8) = tok;
+    select * into t from public.event_tickets x where cardinality(hits) = 1 and x.id = hits[1] and x.status = 'paid';
+  else
+    select * into t from public.event_tickets x where x.qr_token = tok and x.status = 'paid';
+  end if;
+  if t.id is null then
+    delete from public.door_tries d where d.at < public.app_now() - interval '1 day';
     insert into public.door_tries (user_id, at) values (me, public.app_now());
     return query select 'unknown'::text, null::text, null::text;
     return;
   end if;
   if t.event_id <> p_event then
     return query select 'wrong_event'::text, null::text, null::text;
+    return;
+  end if;
+  if not public.can_attend(t.user_id) then
+    return query select 'refused'::text, null::text, null::text;
     return;
   end if;
   -- One statement, so two phones scanning the same ticket can't both let it in.
@@ -90,3 +106,36 @@ language sql stable security definer set search_path = public as $$
   where t.member = auth.uid() and not public.helper_blocked(t.member)
   order by o.organisation, t.organiser
 $$;
+
+-- As in 20261207000005_review_fixes.sql, but the mixer door also takes the 8-character code printed under the QR
+-- (the same Ticket), matched only within this mixer's paid and held tickets; none or several is 'wrong'.
+create or replace function public.admin_scan(p_mixer uuid, p_token text)
+returns table (result text, first_name text, class_name text, mixer_name text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare
+  t public.tickets;
+  tok text := lower(regexp_replace(coalesce(p_token, ''), '\s', '', 'g'));
+  hits uuid[];
+begin
+  perform public.require_admin();
+  if tok ~ '^[0-9a-f]{8}$' then
+    select array_agg(x.id) into hits from public.tickets x
+     where x.mixer_id = p_mixer and x.status in ('paid', 'held') and left(x.qr_token, 8) = tok;
+    select * into t from public.tickets x where cardinality(hits) = 1 and x.id = hits[1] and x.status = 'paid' for update;
+  else
+    select * into t from public.tickets x where x.qr_token = btrim(p_token) and x.status = 'paid' for update;
+  end if;
+  if t.id is null then return query select 'wrong'::text, null::text, null::text, null::text; return; end if;
+  if t.mixer_id <> p_mixer then
+    return query select 'other_mixer'::text, null::text, null::text, m.name from public.mixers m where m.id = t.mixer_id;
+    return;
+  end if;
+  if not public.can_attend(t.user_id) then
+    return query select 'refused'::text, null::text, null::text, null::text;
+    return;
+  end if;
+  if t.scanned_at is null then update public.tickets set scanned_at = public.app_now() where id = t.id; end if;
+  return query select case when t.scanned_at is null then 'ok' else 'used' end, p.first_name, c.name, null::text
+    from public.profiles p, public.mixer_classes c where p.id = t.user_id and c.id = t.class_id;
+end $$;

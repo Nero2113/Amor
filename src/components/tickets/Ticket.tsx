@@ -10,6 +10,9 @@ import { lagosLabel } from "@/lib/dates/times";
 
 const M = app.mixers;
 
+/** The first 8 characters of the ticket's token, as "ABCD 1234" (the door functions match on them). */
+const shortCode = (token: string) => `${token.slice(0, 4)} ${token.slice(4, 8)}`.toUpperCase();
+
 /** A printed ticket: what it's for, then its personal QR stub (only once paid). Mixers and organiser events. */
 export function Ticket({
   kind,
@@ -61,6 +64,10 @@ export function Ticket({
             label={M.showAtDoor}
             className="size-40 bg-white p-1 [&_svg]:size-full"
           />
+          {/* For typing at the door when the camera can't read the QR. */}
+          <p data-testid="ticket-code" className="font-mono text-heading-m tracking-wider text-ink">
+            {shortCode(qrToken)}
+          </p>
           <p className="max-w-40 text-center text-body-s text-ink">{M.showAtDoor}</p>
         </div>
       )}

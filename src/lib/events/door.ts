@@ -42,9 +42,10 @@ export async function scanEventTicketAction(
     p_token: token,
   });
   if (error) {
-    const message =
-      error.code === "42501" ? D.refused : missingFunction(error.code) ? D.off : D.failed;
-    return { ok: false, message, retry: true };
+    if (error.code === "42501") return { ok: false, message: D.refused };
+    if (missingFunction(error.code)) return { ok: false, message: D.off };
+    // Only a passing failure lets the camera read the same code again.
+    return { ok: false, message: D.failed, retry: true };
   }
   const [r] = data as { result: string; first_name: string | null; ticket_name: string | null }[];
   const named = (text: string) =>
@@ -56,6 +57,8 @@ export async function scanEventTicketAction(
       return { ok: false, message: named(D.already) };
     case "wrong_event":
       return { ok: false, message: D.wrongEvent };
+    case "refused":
+      return { ok: false, message: D.holderRefused };
     case "not_open":
       return { ok: false, message: D.notOpen };
     case "paused":
@@ -63,6 +66,6 @@ export async function scanEventTicketAction(
     case "unknown":
       return { ok: false, message: D.unknown };
     default:
-      return { ok: false, message: D.failed, retry: true };
+      return { ok: false, message: D.failed };
   }
 }

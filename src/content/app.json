@@ -1976,7 +1976,7 @@
     "door": {
       "open": "Open door scanner",
       "title": "Door: {event}",
-      "lead": "Scan each guest's QR code, or type the ticket code. A scan also checks them in.",
+      "lead": "Scan each guest's QR code, or type the code printed under it. A scan also checks them in.",
       "back": "Back to Studio",
       "token": "Ticket code",
       "scan": "Check ticket",
@@ -1988,6 +1988,7 @@
       "notOpen": "Scanning is open from an hour before the start until an hour after the end.",
       "paused": "Too many wrong codes, so scanning is paused for you for up to an hour. Someone else on the team can carry on.",
       "refused": "You can't scan tickets for this event any more.",
+      "holderRefused": "This person can't come in: their account is banned or suspended.",
       "failed": "That didn't go through. Check your connection and try again.",
       "off": "Door scanning isn't available yet. Please check back soon."
     },

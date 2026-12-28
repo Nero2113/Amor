@@ -103,11 +103,15 @@ test("the organiser and their door scan tickets at the door", async ({ page, bro
   const row = door.locator(`#helping-event-${event.id}`);
   await axe(door);
   await row.getByRole("link", { name: D.open }).click();
+  // Typed from what's printed under the holder's QR.
+  const printed = (await doorTicketOf(event.id, bola)).token.slice(0, 8).toUpperCase();
   await check(
     door,
-    (await doorTicketOf(event.id, bola)).token,
+    `${printed.slice(0, 4)} ${printed.slice(4)}`,
     D.ok.replace("{name}", "Bola").replace("{ticket}", "VIP"),
   );
+  // Every browser with a camera can scan: its own QR reader, or ours.
+  await expect(door.getByRole("button", { name: D.camera })).toBeVisible();
   await axe(door);
   await doorContext.close();
 });

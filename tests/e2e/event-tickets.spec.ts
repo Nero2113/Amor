@@ -107,6 +107,7 @@ test("a member buys an organiser's ticket with a promo code and gets a QR ticket
   await expect(ticket).toContainText(name);
   await expect(ticket.getByRole("img", { name: M.showAtDoor })).toBeVisible();
   await expect(ticket.locator("svg")).toBeVisible();
+  await expect(ticket.getByTestId("ticket-code")).toHaveText(/^[0-9A-F]{4} [0-9A-F]{4}$/);
   await axe(page);
 
   // Purchases: the ticket (with its QR) and the receipt.

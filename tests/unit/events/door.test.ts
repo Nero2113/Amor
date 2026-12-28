@@ -76,12 +76,27 @@ describe("scanEventTicketAction", () => {
     row(result);
     expect(await scanEventTicketAction("e1", "t")).toEqual({ ok: false, message });
   });
+  test("turns away a banned or suspended holder, unnamed", async () => {
+    row("refused");
+    expect(await scanEventTicketAction("e1", "t")).toEqual({ ok: false, message: D.holderRefused });
+  });
   test.each([
     ["42501", D.refused],
     ["PGRST202", D.off],
-    ["57014", D.failed],
-  ])("error %s", async (code, message) => {
+  ])("lasting error %s: the camera doesn't ask again", async (code, message) => {
     rpc.mockResolvedValue({ data: null, error: { code } });
-    expect(await scanEventTicketAction("e1", "t")).toEqual({ ok: false, message, retry: true });
+    expect(await scanEventTicketAction("e1", "t")).toEqual({ ok: false, message });
+  });
+  test("a passing failure can be read again", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "57014" } });
+    expect(await scanEventTicketAction("e1", "t")).toEqual({
+      ok: false,
+      message: D.failed,
+      retry: true,
+    });
+  });
+  test("an empty answer isn't asked again", async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    expect(await scanEventTicketAction("e1", "t")).toEqual({ ok: false, message: D.failed });
   });
 });
