@@ -7,6 +7,7 @@ import { HelpingCard, TeamCard } from "@/components/studio/TeamCard";
 import app from "@/content/app.json";
 import { byCity, CITY_IDS } from "@/lib/cities/types";
 import {
+  eventStatsAction,
   savePromosAction,
   saveTicketTypesAction,
   ticketSetupAction,
@@ -66,6 +67,7 @@ async function Body() {
       team={team && <TeamCard initial={team} />}
       helping={<HelpingCard initial={teams} areas={cityAreas} now={now} />}
       onSeen={seenNoticeAction}
+      stats={eventStatsAction}
       tickets={{
         status: ticketStatusAction,
         setup: ticketSetupAction,

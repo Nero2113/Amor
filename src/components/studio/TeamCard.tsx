@@ -7,6 +7,7 @@ import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { doorLinkOpen } from "@/lib/events/door-window";
 import {
+  eventStatsAction,
   savePromosAction,
   saveTicketTypesAction,
   ticketSetupAction,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/organisers/team";
 import { DoorLink } from "./DoorLink";
 import { EventSheet } from "./EventSheet";
+import { EventStats } from "./EventStats";
 
 const O = app.organise;
 const S = app.studio;
@@ -240,6 +242,9 @@ export function HelpingCard({
                     <Button type="button" variant="secondary" onClick={() => setEditing(e)}>
                       {O.edit}
                     </Button>
+                  )}
+                  {t.role === "cohost" && (
+                    <EventStats eventId={e.id} eventName={e.name} load={eventStatsAction} />
                   )}
                 </li>
               ))}

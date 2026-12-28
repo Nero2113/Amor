@@ -10,7 +10,7 @@ import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { doorLinkOpen } from "@/lib/events/door-window";
 import { categoryLabel, priceLabel } from "@/lib/events/format";
-import type { TicketActions } from "@/lib/events/studio-actions";
+import type { EventStats as Stats, TicketActions } from "@/lib/events/studio-actions";
 import { saveEventTickets } from "@/lib/events/tickets";
 import type { OrgEvent, OrganiseActions, OrganiserStatus } from "@/lib/organise/types";
 import type { MediaActions, MediaResult, StudioMedia } from "@/lib/studio/types";
@@ -19,6 +19,7 @@ import { ApplyForm } from "./ApplyForm";
 import { DecisionNotice } from "./DecisionNotice";
 import { DoorLink } from "./DoorLink";
 import { EventSheet, type PickedFiles } from "./EventSheet";
+import { EventStats } from "./EventStats";
 
 const O = app.organise;
 const S = app.studio;
@@ -86,6 +87,7 @@ export function Studio({
   team,
   helping,
   tickets,
+  stats,
 }: {
   initialStatus: OrganiserStatus;
   initialEvents: OrgEvent[];
@@ -105,6 +107,8 @@ export function Studio({
   helping?: ReactNode;
   /** Selling tickets on Amor; absent in design previews. */
   tickets?: TicketActions;
+  /** Each event's numbers; absent in design previews. */
+  stats?: (eventId: string) => Promise<Stats | null>;
   /** Design previews only: trailers don't go to storage. */
   uploadTrailerOverride?: (eventId: string, file: File) => Promise<MediaResult>;
 }) {
@@ -268,6 +272,7 @@ export function Studio({
                   </Button>
                 </div>
               )}
+              {stats && <EventStats eventId={e.id} eventName={e.name} load={stats} />}
             </li>
           ))}
         </ul>

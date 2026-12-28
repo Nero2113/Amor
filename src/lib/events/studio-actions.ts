@@ -71,3 +71,19 @@ export async function savePromosAction(
   const key = ticketError(error.code, error.message);
   return { error: key === "check" ? E.checkPromos : E[key] };
 }
+
+/** How an event did: counts only. checkins is null until it ends, matches until 5 people have checked in. */
+export type EventStats = {
+  views: number;
+  types: { name: string; sold: number }[];
+  earnings_kobo: number;
+  checkins: number | null;
+  matches: number | null;
+};
+
+/** Null: couldn't load (e.g. the database isn't updated yet). */
+export async function eventStatsAction(eventId: string): Promise<EventStats | null> {
+  const supabase = await signedIn();
+  const { data, error } = await supabase.rpc("event_stats", { p_event: eventId });
+  return error ? null : (data as EventStats);
+}

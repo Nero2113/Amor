@@ -629,3 +629,38 @@ export async function doorTicketOf(eventId: string, userId: string) {
   if (!ticket) throw new Error(`no ticket for ${userId}`);
   return { token: ticket.qr_token, checkedIn: checkins.length === 1 };
 }
+
+/** Test-only: a paid ticket with its payment, the organiser's share being 90% (as apply_payment would leave them). */
+export async function paidTicketFor(eventId: string, typeId: string, userId: string, kobo: number) {
+  const res = await rest("event_tickets", {
+    method: "POST",
+    prefer: "return=representation",
+    body: JSON.stringify({ event_id: eventId, type_id: typeId, user_id: userId, status: "paid" }),
+  });
+  const [ticket] = (await res.json()) as { id: string }[];
+  await rest("payments", {
+    method: "POST",
+    body: JSON.stringify({
+      reference: `t_${ticket!.id}`,
+      user_id: userId,
+      kind: "event_ticket",
+      event_ticket_id: ticket!.id,
+      mixer_name: "Test event",
+      class_name: "Ticket",
+      price_kobo: kobo,
+      fee_kobo: 0,
+      amount_kobo: kobo,
+      organiser_kobo: (kobo * 9) / 10,
+      amor_kobo: kobo / 10,
+      status: "paid",
+    }),
+  });
+}
+
+/** Test-only: members checked in to an event (as a code or a door scan would). */
+export async function checkInTo(eventId: string, userIds: string[]) {
+  await rest("checkins", {
+    method: "POST",
+    body: JSON.stringify(userIds.map((user_id) => ({ event_id: eventId, user_id }))),
+  });
+}

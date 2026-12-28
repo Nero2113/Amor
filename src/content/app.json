@@ -1805,6 +1805,26 @@
     "failed": "That didn't save. Try again."
   },
   "studio": {
+    "stats": {
+      "show": "See how it did",
+      "hide": "Hide numbers",
+      "showLabel": "See how it did: {event}",
+      "hideLabel": "Hide numbers: {event}",
+      "label": "Numbers for {event}",
+      "loading": "Counting…",
+      "failed": "We couldn't load these numbers. Please try again later.",
+      "views": "Page views",
+      "viewsHint": "One per member per day",
+      "sold": "{type} tickets sold",
+      "earnings": "Ticket earnings",
+      "earningsHint": "After Amor's 10%, refunds left out",
+      "checkins": "Check-ins",
+      "later": "After the event",
+      "matches": "Matches made",
+      "matchesHint": "Between people who checked in, up to 7 days after",
+      "tooFew": "Needs 5 check-ins",
+      "note": "Counts only. We never show who."
+    },
     "payouts": {
       "title": "Getting paid",
       "lead": "Add your bank account to sell tickets. Buyers' money goes to you through Paystack, and Amor keeps 10% of each paid ticket.",

@@ -32,6 +32,8 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
     loadMyEventTickets(supabase).catch(() => []),
     // null before Pay for me is in the database: no "Pay for me" button then.
     loadMyPayRequests(supabase).catch(() => null),
+    // The organiser's page-view count (once a day). Alongside the reads, and nothing if it fails.
+    Promise.resolve(supabase.rpc("note_event_view", { p_event: id })).catch(() => null),
   ]);
   const card = cards[0];
   const ticket = mine.find((t) => t.eventId === id && t.status !== "held") ?? null;
