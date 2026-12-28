@@ -5,14 +5,15 @@ import { timeLeft } from "@/lib/chats/time";
 import type { ChatSummary } from "@/lib/chats/types";
 import { Avatar } from "./Avatar";
 
+import { chatClock } from "@/lib/chats/clock";
+
 const C = app.chats;
 const when = (iso: string, now: Date) => {
+  const day = (x: Date) => x.toLocaleDateString("en-GB", { timeZone: "Africa/Lagos" });
   const d = new Date(iso);
-  const sameDay = d.toDateString() === now.toDateString();
-  return d.toLocaleString("en-NG", {
-    timeZone: "Africa/Lagos",
-    ...(sameDay ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short" }),
-  });
+  // Today (in Lagos): the time, 24-hour like inside the chat; otherwise the date.
+  if (day(d) === day(now)) return chatClock(iso);
+  return d.toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short" });
 };
 
 /** Design: the Chats tab. Each chat is a taped strip: their polaroid, name, the last message;

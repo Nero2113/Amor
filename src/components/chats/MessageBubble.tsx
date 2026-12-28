@@ -6,14 +6,10 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { Tick } from "@/lib/chats/thread";
 import type { ChatMessage } from "@/lib/chats/types";
+import { chatClock } from "@/lib/chats/clock";
 
 const C = app.chats;
-const clock = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-NG", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Africa/Lagos",
-  });
+const clock = chatClock;
 
 /** ✓ sent · ✓✓ delivered · blue ✓✓ read. */
 function Ticks({ tick }: { tick: Tick }) {

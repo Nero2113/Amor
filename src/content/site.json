@@ -534,7 +534,7 @@
       "navLabel": "Refunds",
       "title": "Refund policy",
       "draft": "Draft — needs a Nigerian lawyer's review before launch.",
-      "intro": "When you can get your money back for Amor Plus and mixer tickets.",
+      "intro": "When you can get your money back for Amor Plus, mixer tickets and tickets to organisers’ events.",
       "legal": [
         {
           "title": "Amor Plus",
@@ -547,6 +547,14 @@
         {
           "title": "Mixer tickets: when you don't",
           "body": "Otherwise tickets aren't refundable: not if you change your mind or don't come, not if staff remove your ticket for breaking our rules, and not if your account is banned or deleted (the delete screen warns you)."
+        },
+        {
+          "title": "Event tickets from organisers",
+          "body": "The same rules as mixer tickets. If the organiser or Amor cancels the event before it ends, everyone gets a full refund automatically, Paystack's fee included. If the date, time or venue changes, you can ask for a full refund in the app within 48 hours of being told. If your payment arrives after the last place has gone, it's refunded automatically. Otherwise tickets aren't refundable, including if you delete your account (unless the event is later cancelled, when you're refunded too)."
+        },
+        {
+          "title": "Tickets someone paid for (Pay for me)",
+          "body": "Any refund goes back to the card or account that paid, not to the member the ticket is for."
         },
         {
           "title": "How refunds are paid",
@@ -697,9 +705,9 @@
     "name": "[placeholder: registered company name]",
     "cac": "[placeholder: CAC RC number]",
     "address": "[placeholder: registered office address], Lagos, Nigeria",
-    "email": "[placeholder: hello email]",
+    "email": "amor.nigeria@gmail.com",
     "privacyEmail": "amor.nigeria@gmail.com",
-    "legalEmail": "[placeholder: legal email]",
+    "legalEmail": "amor.nigeria@gmail.com",
     "label": "Who runs Amor",
     "line": "Amor is run by {name} (CAC {cac}), {address}. Email {email}."
   }

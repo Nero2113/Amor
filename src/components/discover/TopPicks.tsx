@@ -36,7 +36,11 @@ export function TopPicks({ picks, onOpen }: { picks: DeckCard[]; onOpen: (id: st
                 aria-hidden="true"
                 className="absolute -top-2 left-1/2 h-4 w-10 -translate-x-1/2 -rotate-3 bg-highlight/70"
               />
-              <span className="relative block aspect-[4/5] overflow-hidden bg-surface-sunken">
+              <span
+                data-testid="top-pick-photo"
+                // No photo (shouldn't happen once onboarding is done): the sunset, like chat avatars.
+                className="relative block aspect-[4/5] overflow-hidden bg-[linear-gradient(160deg,#FF9A6B_0%,#E0482B_38%,#8A3346_72%,#2E0A14_100%)]"
+              >
                 {p.photo && (
                   <CroppedPhoto
                     src={p.photo.url}
