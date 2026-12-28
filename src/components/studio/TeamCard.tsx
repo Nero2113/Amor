@@ -6,14 +6,28 @@ import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import {
+  savePromosAction,
+  saveTicketTypesAction,
+  ticketSetupAction,
+  type TicketActions,
+} from "@/lib/events/studio-actions";
+import { saveEventTickets, type TicketPlan } from "@/lib/events/tickets";
+import { saveEventAction } from "@/lib/organise/actions";
+import type { EventFields, OrgEvent } from "@/lib/organise/types";
+import {
   addTeamMemberAction,
   leaveTeamAction,
+  myTeamsAction,
   removeTeamMemberAction,
   type HelpingTeam,
   type TeamMember,
   type TeamRole,
 } from "@/lib/organisers/team";
+import { EventSheet } from "./EventSheet";
 
+const O = app.organise;
+const S = app.studio;
+const HOUR = 60 * 60 * 1000;
 const T = app.studio.team;
 const H = app.studio.helping;
 const input = "min-h-11 w-full rounded-md border border-line bg-app px-3 text-body-m text-ink";
@@ -123,9 +137,56 @@ export function TeamCard({ initial }: { initial: TeamMember[] }) {
   );
 }
 
-/** Studio's "Events I help with", for anyone on an organiser's team. Nothing if you're on none. */
-export function HelpingCard({ initial }: { initial: HelpingTeam[] }) {
+/** Tickets for someone else's event: whether selling is possible is about the organiser's bank account. */
+const coHostTickets = (eventId: string): TicketActions => ({
+  status: async () => {
+    const setup = await ticketSetupAction(eventId);
+    return !setup ? "error" : setup.payouts_ready ? "ready" : "no-payouts";
+  },
+  setup: ticketSetupAction,
+  saveTypes: saveTicketTypesAction,
+  savePromos: savePromosAction,
+});
+
+/** A co-host's save: as the organiser's own, without the poster and trailer. */
+async function saveAsCoHost(
+  id: string,
+  f: EventFields,
+  plan: TicketPlan | undefined,
+): Promise<{ error?: string }> {
+  const tickets = coHostTickets(id);
+  // Taking tickets off goes first: it's refused once any have sold.
+  if (plan && !plan.sell) {
+    const r = await saveEventTickets(tickets, id, plan);
+    if (r.part) return { error: r.error || S.tickets.errors.failed };
+  }
+  const saved = await saveEventAction(id, f);
+  if (saved.error) return { error: saved.error };
+  if (plan?.sell) {
+    const r = await saveEventTickets(tickets, id, plan);
+    if (r.part) {
+      const reason = r.error || S.tickets.errors.failed;
+      return { error: S.tickets.notSaved[r.part].replace("{reason}", reason) };
+    }
+  }
+  return {};
+}
+
+/**
+ * Studio's "Events I help with", for anyone on an organiser's team. Co-hosts can edit an event and its tickets
+ * (cancelling, the poster and the trailer stay with the organiser). Nothing if you're on no team.
+ */
+export function HelpingCard({
+  initial,
+  areas,
+  now,
+}: {
+  initial: HelpingTeam[];
+  areas: { id: number; name: string; cityId?: string }[];
+  now: string;
+}) {
   const [teams, setTeams] = useState(initial);
+  const [editing, setEditing] = useState<OrgEvent | null>(null);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   if (teams.length === 0) return null;
@@ -136,6 +197,11 @@ export function HelpingCard({ initial }: { initial: HelpingTeam[] }) {
     if (!r.error) setTeams((all) => all.filter((t) => t.organiser !== organiser));
     setError(r.error);
     setBusy(false);
+  };
+  const close = () => {
+    setEditing(null);
+    // Some of a half-failed save may have landed.
+    void myTeamsAction().then(setTeams);
   };
 
   return (
@@ -155,11 +221,23 @@ export function HelpingCard({ initial }: { initial: HelpingTeam[] }) {
           ) : (
             <ul className="flex flex-col gap-2">
               {t.events.map((e) => (
-                <li key={e.id}>
-                  <p className="text-body-m break-words text-ink">{e.name}</p>
-                  <p className="text-body-s text-ink-muted">
-                    {e.venue} · {e.area} · {lagosLabel(e.startsAt)}
-                  </p>
+                <li
+                  key={e.id}
+                  id={`helping-event-${e.id}`}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-body-m break-words text-ink">{e.name}</p>
+                    <p className="text-body-s text-ink-muted">
+                      {e.venue} · {e.area} · {lagosLabel(e.startsAt)}
+                    </p>
+                  </div>
+                  {/* As for the organiser: fixed once check-in opens, an hour before the start. */}
+                  {t.role === "cohost" && Date.parse(e.startsAt) - HOUR > Date.parse(now) && (
+                    <Button type="button" variant="secondary" onClick={() => setEditing(e)}>
+                      {O.edit}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -175,6 +253,23 @@ export function HelpingCard({ initial }: { initial: HelpingTeam[] }) {
           </Button>
         </div>
       ))}
+      {editing && (
+        <EventSheet
+          key={editing.id}
+          coHost
+          event={editing}
+          areas={areas}
+          now={now}
+          media={[]}
+          tickets={coHostTickets(editing.id)}
+          onClose={close}
+          onPublish={async (f, _files, plan) => {
+            const r = await saveAsCoHost(editing.id, f, plan);
+            if (!r.error) close();
+            return r;
+          }}
+        />
+      )}
     </section>
   );
 }

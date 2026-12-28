@@ -1,7 +1,7 @@
 -- Door team (organiser task 5): organisers add existing Amor accounts as door or co-host; who can scan, edit and see
 -- stats; adding by email never says whether an account exists; 10 per organiser; leaving; Pay for me.
 begin;
-select plan(53);
+select plan(59);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -99,6 +99,10 @@ select lives_ok(format($$ select public.organiser_ticket_setup(%L) $$, pg_temp.v
 select lives_ok(format($$ select public.organiser_new_code(%L) $$, pg_temp.v('ev1')), 'and changes the code');
 select throws_ok($$ select public.organiser_save_event(null, pg_temp.ev()) $$, '42501', null,
   'but can''t create events in the organiser''s name');
+select throws_ok(format($$ select public.organiser_cancel_event(%L) $$, pg_temp.v('ev1')), '42501', null,
+  'a co-host can''t cancel');
+select results_eq($$ select events -> 0 ->> 'category', (events -> 0 ->> 'area_id')::int, events -> 0 ->> 'link' from public.my_teams() $$,
+  $$ values ('other', pg_temp.area('Victoria Island'), 'https://vibes.example/g') $$, 'my_teams has what the event editor needs');
 select throws_ok(format($$ select public.organiser_save_event(%L, pg_temp.ev()) $$, pg_temp.v('ev2')),
   '42501', null, 'or touch another organiser''s');
 
@@ -124,6 +128,19 @@ select throws_ok(format($$ select public.send_pay_request(%L, %L) $$, pg_temp.v(
 select lives_ok($$ select public.leave_team(pg_temp.u('o1')) $$, 'people can leave');
 select is_empty($$ select * from public.my_teams() $$, 'and it''s gone');
 select throws_ok($$ select public.leave_team(pg_temp.u('o1')) $$, 'P0002', null, 'once');
+
+-- A banned or suspended helper can do nothing; the access comes back when the suspension ends.
+reset role;
+update public.profiles set suspended_until = '2027-01-01 00:00+01' where id = pg_temp.u('co');
+select is(pg_temp.can('co', 'ev1'), '', 'a suspended helper has no access');
+select pg_temp.as_user(pg_temp.u('co'));
+select is_empty($$ select * from public.my_teams() $$, 'and no team listed');
+reset role;
+update public.profiles set suspended_until = '2026-12-01 00:00+01' where id = pg_temp.u('co');
+select is(pg_temp.can('co', 'ev1'), 'scan,edit,stats', 'until the suspension ends');
+update public.profiles set status = 'banned', suspended_until = null where id = pg_temp.u('co');
+select is(pg_temp.can('co', 'ev1'), '', 'a banned helper has no access');
+update public.profiles set status = 'active' where id = pg_temp.u('co');
 
 -- Removed: access goes at once.
 select pg_temp.as_user(pg_temp.u('o2'));

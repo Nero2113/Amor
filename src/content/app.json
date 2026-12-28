@@ -1957,7 +1957,7 @@
     },
     "team": {
       "title": "Your team",
-      "lead": "Add up to 10 people who already have an Amor account. Door scans tickets. Co-host scans tickets, edits events and sees stats.",
+      "lead": "Add up to 10 people who already have an Amor account. Door: scans tickets. Co-host: edits events and tickets, scans tickets, sees stats.",
       "email": "Their email",
       "role": "Role",
       "roles": {
@@ -1977,6 +1977,8 @@
       "title": "Events I help with",
       "noEvents": "No upcoming events just now.",
       "leave": "Leave {organisation}'s team",
+      "mediaNote": "Only the organiser can change the poster and trailer.",
+      "needPayouts": "The organiser needs to add their bank account before tickets can be sold.",
       "failed": "That didn't work. Please try again in a moment."
     }
   },

@@ -67,6 +67,7 @@ export function EventSheet({
   now,
   media,
   tickets,
+  coHost = false,
   onClose,
   onPublish,
 }: {
@@ -76,6 +77,8 @@ export function EventSheet({
   media: StudioMedia[];
   /** Absent in design previews: no tickets on Amor there. */
   tickets?: TicketActions;
+  /** A co-host editing: the poster, trailer and bank account are the organiser's. */
+  coHost?: boolean;
   onClose: () => void;
   onPublish: (f: EventFields, files: PickedFiles, plan?: TicketPlan) => Promise<{ error?: string }>;
 }) {
@@ -362,7 +365,11 @@ export function EventSheet({
           </>
         )}
 
-        {step === 2 && (
+        {step === 2 && coHost && (
+          <p className="text-body-s text-ink-muted">{S.helping.mediaNote}</p>
+        )}
+
+        {step === 2 && !coHost && (
           <>
             <p className="-rotate-[0.4deg] rounded-[3px] bg-[#FFE7B8] px-3 py-2 text-body-s text-ink">
               {S.form.checkNote}
@@ -448,7 +455,10 @@ export function EventSheet({
                   </label>
                 ))}
               </div>
-              {locked && (
+              {locked && coHost && (
+                <p className="text-body-s text-ink-muted">{S.helping.needPayouts}</p>
+              )}
+              {locked && !coHost && (
                 <p className="text-body-s text-ink-muted">
                   {S.tickets.needPayouts}{" "}
                   <a

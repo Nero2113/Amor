@@ -1,7 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import app from "../../src/content/app.json";
-import { hasDataApi, makeOrganiser, makeTicketedEvent } from "./support/admin";
+import {
+  addToTeam,
+  hasDataApi,
+  makeOrganiser,
+  makeOrganiserOf,
+  makeTicketedEvent,
+  createMember,
+  savePayouts,
+  ticketSetupOf,
+} from "./support/admin";
 import { newEmail } from "./support/mailbox";
 import { APP, signIn } from "./support/sign-in";
 
@@ -87,4 +96,61 @@ test("an organiser adds their door team, who see the events they help with and c
   await helper.reload();
   await expect(helper.getByRole("region", { name: H.title })).toHaveCount(0);
   await helperContext.close();
+});
+
+test("a co-host edits an organiser's event and tickets; the door only sees the list", async ({
+  page,
+  browser,
+}) => {
+  const tag = Math.random().toString(36).slice(2, 6);
+  const eventName = `Cohost Night ${tag}`;
+  const organisation = `Crew ${tag}`;
+  const organiser = await createMember({ firstName: "Organiser", area: "Ikoyi" });
+  await makeOrganiserOf(organiser, organisation);
+  await savePayouts(organiser);
+  const event = await makeTicketedEvent(organiser, eventName);
+
+  const cohostEmail = newEmail(`cohost${tag}`);
+  await signIn(page, cohostEmail);
+  await addToTeam(organiser, cohostEmail, "cohost");
+  await page.goto(`${APP}/studio`);
+  const row = page.locator(`#helping-event-${event.id}`);
+  await expect(row).toContainText(eventName);
+  await expect(row.getByRole("button", { name: app.organise.cancel })).toHaveCount(0);
+  await axe(page);
+
+  await row.getByRole("button", { name: app.organise.edit }).click();
+  const sheet = page.getByRole("dialog", { name: app.organise.form.title });
+  const newName = `${eventName} II`;
+  await sheet.getByLabel(app.organise.form.name).fill(newName);
+  await sheet.getByRole("button", { name: app.studio.next }).click();
+  await expect(sheet.getByText(H.mediaNote)).toBeVisible();
+  await expect(sheet.locator('input[type="file"]')).toHaveCount(0);
+  await axe(page);
+  await sheet.getByRole("button", { name: app.studio.next }).click();
+  const T2 = app.studio.tickets;
+  const vip = sheet.getByRole("group", { name: T2.type.replace("{n}", "2") });
+  await expect(vip.getByLabel(T2.price)).toHaveValue("15000");
+  await vip.getByLabel(T2.price).fill("16000");
+  await sheet.getByRole("button", { name: app.studio.next }).click();
+  await sheet.getByRole("button", { name: app.studio.saveChanges }).click();
+  await expect(sheet).toBeHidden();
+  await expect(row).toContainText(newName);
+  const setup = await ticketSetupOf(newName);
+  expect(setup.types.map((t) => [t.name, t.price_kobo])).toEqual([
+    ["Standard", 500_000],
+    ["VIP", 1_600_000],
+  ]);
+
+  const doorContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const door = await doorContext.newPage();
+  const doorEmail = newEmail(`scan${tag}`);
+  await signIn(door, doorEmail);
+  await addToTeam(organiser, doorEmail, "door");
+  await door.goto(`${APP}/studio`);
+  const doorRow = door.locator(`#helping-event-${event.id}`);
+  await expect(doorRow).toContainText(newName);
+  await expect(doorRow.getByRole("button")).toHaveCount(0);
+  await axe(door);
+  await doorContext.close();
 });

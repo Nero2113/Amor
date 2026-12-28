@@ -51,18 +51,20 @@ async function Body() {
     .select("id, name, city_id")
     .in("city_id", [...CITY_IDS])
     .order("name");
+  const cityAreas = ((areas ?? []) as { id: number; name: string; city_id: string }[])
+    .map((a) => ({ id: a.id, name: a.name, cityId: a.city_id }))
+    .sort(byCity);
+  const now = new Date().toISOString();
   return (
     <Studio
       initialStatus={status}
       initialEvents={events}
       initialMedia={media}
-      areas={((areas ?? []) as { id: number; name: string; city_id: string }[])
-        .map((a) => ({ id: a.id, name: a.name, cityId: a.city_id }))
-        .sort(byCity)}
-      now={new Date().toISOString()}
+      areas={cityAreas}
+      now={now}
       payouts={payouts !== undefined && <PayoutsCard initial={payouts} />}
       team={team && <TeamCard initial={team} />}
-      helping={<HelpingCard initial={teams} />}
+      helping={<HelpingCard initial={teams} areas={cityAreas} now={now} />}
       onSeen={seenNoticeAction}
       tickets={{
         status: ticketStatusAction,

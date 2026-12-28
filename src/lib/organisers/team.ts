@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
+import type { OrgEvent } from "@/lib/organise/types";
 import { createServerClient } from "@/lib/supabase/server";
 
 /** The organiser's door team, and the teams you're on. The database checks who you are and every rule. */
@@ -11,10 +12,28 @@ export type HelpingTeam = {
   organiser: string;
   organisation: string;
   role: TeamRole;
-  events: { id: string; name: string; venue: string; area: string; startsAt: string }[];
+  /** Upcoming events, as the event editor takes them (no check-in code). */
+  events: OrgEvent[];
 };
 
 const T = app.studio.team;
+type EventRow = {
+  id: string;
+  name: string;
+  venue: string;
+  area: string;
+  area_id: number;
+  starts_at: string;
+  ends_at: string;
+  link: string;
+  description: string | null;
+  category: string;
+  price_naira: number | null;
+  dress_code: string | null;
+  age_min: number | null;
+  age_max: number | null;
+  capacity: number | null;
+};
 
 async function signedIn() {
   const supabase = await createServerClient();
@@ -50,7 +69,13 @@ export async function addTeamMemberAction(
       error: error.code === "23514" ? T.badEmail : error.code === "P0001" ? T.full : T.failed,
     };
   }
-  return { team: await team(supabase) };
+  return fresh(supabase);
+}
+
+/** After a change: the new list, or a failure rather than success beside a stale list. */
+async function fresh(supabase: Db) {
+  const list = await team(supabase);
+  return list ? { team: list } : { error: T.failed };
 }
 
 export async function removeTeamMemberAction(
@@ -60,7 +85,7 @@ export async function removeTeamMemberAction(
   const { error } = await supabase.rpc("remove_team_member", { p_member: member });
   // P0002: they've already gone (they left); the fresh list says so.
   if (error && error.code !== "P0002") return { error: T.failed };
-  return { team: await team(supabase) };
+  return fresh(supabase);
 }
 
 /** The teams you're on. Empty if none, or if the database isn't updated yet. */
@@ -73,13 +98,32 @@ export async function myTeamsAction(): Promise<HelpingTeam[]> {
       organiser: string;
       organisation: string;
       role: TeamRole;
-      events: { id: string; name: string; venue: string; area: string; starts_at: string }[];
+      events: EventRow[];
     }[]
   ).map((t) => ({
     organiser: t.organiser,
     organisation: t.organisation,
     role: t.role,
-    events: t.events.map((e) => ({ ...e, startsAt: e.starts_at })),
+    events: t.events.map((e) => ({
+      id: e.id,
+      name: e.name,
+      venue: e.venue,
+      areaId: e.area_id,
+      area: e.area,
+      startsAt: e.starts_at,
+      endsAt: e.ends_at,
+      link: e.link,
+      description: e.description,
+      code: "",
+      status: "live",
+      checkins: null,
+      category: e.category,
+      priceNaira: e.price_naira,
+      dressCode: e.dress_code,
+      ageMin: e.age_min,
+      ageMax: e.age_max,
+      capacity: e.capacity,
+    })),
   }));
 }
 

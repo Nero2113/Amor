@@ -330,6 +330,14 @@ export async function makeOrganiserOf(id: string, organisation = "Test Events") 
   return id;
 }
 
+/** Test-only: put an account on an organiser's team (as add_team_member would). */
+export async function addToTeam(organiser: string, email: string, role: "door" | "cohost") {
+  await rest("organiser_team", {
+    method: "POST",
+    body: JSON.stringify({ organiser, member: await userIdFor(email), role }),
+  });
+}
+
 /** Test-only: move an event's times (for example to make it end), as time passing would. */
 export async function setEventTimes(id: string, startsAt: Date, endsAt: Date) {
   await rest(`events?id=eq.${id}`, {

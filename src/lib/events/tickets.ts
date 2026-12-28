@@ -189,7 +189,12 @@ export function ticketError(code: string | undefined, message: string) {
 }
 
 export type TicketStatus = "ready" | "no-payouts" | "off" | "error";
-export type TicketSetup = { types: SavedType[]; promos: SavedPromo[] };
+export type TicketSetup = {
+  types: SavedType[];
+  promos: SavedPromo[];
+  /** Whether the event's organiser has a bank account for the money. */
+  payouts_ready?: boolean;
+};
 /** What to do with Amor tickets on save: set them, or (sell false) take them off. */
 export type TicketPlan = { sell: boolean; types: TypePayload[]; promos: PromoPayload[] };
 

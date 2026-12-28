@@ -1,5 +1,5 @@
 -- Organiser features, task 5: the door team. An approved organiser adds existing Amor accounts, by email, as
--- "door" (scan tickets) or "cohost" (scan, edit the organiser's events, see stats): up to 10 people, removable any
+-- "door" (scan tickets) or "cohost" (scan, edit the organiser's events, see stats; not cancel): up to 10 people, removable any
 -- time, and people can leave. Permissions are read at the time of each call, so removal takes effect at once, and a
 -- team does nothing while its organiser isn't approved. Posters and trailers stay with the organiser.
 
@@ -15,16 +15,24 @@ create index organiser_team_member on public.organiser_team (member);
 alter table public.organiser_team enable row level security;   -- functions only
 revoke all on public.organiser_team from anon, authenticated;
 
+-- A banned or suspended helper gets nothing until that ends.
+create or replace function public.helper_blocked(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles p where p.id = p_user
+                  and (p.status = 'banned' or p.suspended_until > public.app_now()))
+$$;
+
 -- May p_user do p_need ('scan' | 'edit' | 'stats') for this event? Its approved organiser and their co-hosts: all
--- three. Their door team: 'scan'. Nobody else.
+-- three. Their door team: 'scan'. Nobody else, and no banned or suspended helper.
 create or replace function public.can_run_event(p_event uuid, p_user uuid, p_need text) returns boolean
 language sql stable security definer set search_path = public as $$
   select coalesce(p_need in ('scan', 'edit', 'stats'), false) and exists (
     select 1 from public.events e
      where e.id = p_event and public.is_organiser(e.organiser)
        and (e.organiser = p_user
-            or exists (select 1 from public.organiser_team t where t.organiser = e.organiser and t.member = p_user
-                         and (t.role = 'cohost' or p_need = 'scan'))))
+            or (not public.helper_blocked(p_user)
+                and exists (select 1 from public.organiser_team t where t.organiser = e.organiser and t.member = p_user
+                              and (t.role = 'cohost' or p_need = 'scan')))))
 $$;
 
 -- Every ticket and promo code function asks this one: co-hosts are now in.
@@ -87,29 +95,33 @@ begin
   if not found then raise exception 'not on that team' using errcode = 'P0002'; end if;
 end $$;
 
--- The teams you're on, each with its organiser's live events that haven't ended (never the check-in code).
+-- The teams you're on, each with its organiser's live events that haven't ended: what the co-hosts' event editor
+-- needs (never the check-in code). None while you're banned or suspended.
 create or replace function public.my_teams()
 returns table (organiser uuid, organisation text, role text, events jsonb)
 language sql stable security definer set search_path = public as $$
   select t.organiser, o.organisation, t.role,
     coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'venue', e.venue, 'area', a.name,
-                'starts_at', e.starts_at, 'ends_at', e.ends_at) order by e.starts_at, e.id)
+                'area_id', e.area_id, 'starts_at', e.starts_at, 'ends_at', e.ends_at, 'link', e.link,
+                'description', e.description, 'category', e.category, 'price_naira', e.price_naira,
+                'dress_code', e.dress_code, 'age_min', e.age_min, 'age_max', e.age_max, 'capacity', e.capacity) order by e.starts_at, e.id)
        from public.events e join public.areas a on a.id = e.area_id
       where e.organiser = t.organiser and e.status = 'live' and e.ends_at > public.app_now()), '[]'::jsonb)
   from public.organiser_team t
   join public.organisers o on o.user_id = t.organiser and o.status = 'approved'
-  where t.member = auth.uid()
+  where t.member = auth.uid() and not public.helper_blocked(t.member)
   order by o.organisation, t.organiser
 $$;
 
-revoke execute on function public.can_run_event(uuid, uuid, text) from public, anon, authenticated;
+revoke execute on function public.can_run_event(uuid, uuid, text), public.helper_blocked(uuid) from public, anon, authenticated;
 revoke execute on function public.add_team_member(text, text), public.organiser_team_list(), public.remove_team_member(uuid),
   public.leave_team(uuid), public.my_teams() from public, anon;
 grant execute on function public.add_team_member(text, text), public.organiser_team_list(), public.remove_team_member(uuid),
   public.leave_team(uuid), public.my_teams() to authenticated;
 
--- Co-hosts edit, cancel and re-code events. The three functions are as before, with "your event" now meaning
--- can_run_event(..., 'edit'); only approved organisers still create events.
+-- Co-hosts edit and re-code events. The two functions are as before, with "your event" now meaning
+-- can_run_event(..., 'edit'); only approved organisers still create events. Cancelling (which refunds everyone)
+-- stays the organiser's alone: organiser_cancel_event is unchanged.
 create or replace function public.organiser_save_event(p_event uuid, p jsonb) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare
@@ -157,17 +169,6 @@ begin
     if not found then raise exception 'not your event' using errcode = 'P0002'; end if;
   end if;
   return id_;
-end $$;
-
-create or replace function public.organiser_cancel_event(p_event uuid) returns void
-language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid();
-begin
-  if not public.can_run_event(p_event, me, 'edit') then perform public.require_organiser(); end if;
-  update public.events set status = 'cancelled', updated_at = public.app_now()
-   where id = p_event and public.can_run_event(id, me, 'edit') and status = 'live';
-  if not found then raise exception 'not your event' using errcode = 'P0002'; end if;
-  insert into public.event_log (event_id, actor, action, at) values (p_event, me, 'cancel', public.app_now());
 end $$;
 
 create or replace function public.organiser_new_code(p_event uuid) returns text
