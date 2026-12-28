@@ -132,3 +132,38 @@ test("organisers are told what happens to their bank details and ticket money", 
   await expect(main).toContainText("Paystack pays the rest to your bank account");
   await expect(main).toContainText("48 hours");
 });
+
+test("the privacy policy covers Pay for me payers, door teams, ticket scans and follows, dated 28 December", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/privacy`);
+  const main = page.locator("main");
+  await expect(main.getByRole("heading", { name: "Pay for me" })).toBeVisible();
+  for (const fact of [
+    "you don't need an Amor account",
+    "Amor keeps only a scrambled form of it (a hash)",
+    "Anyone who has the link",
+    "door team",
+    "the organiser sees your email address and role",
+    "when your ticket is scanned at the door",
+    "organisers you follow",
+    "Effective 28 December 2026.",
+    "Effective date: 28 December 2026.",
+  ])
+    await expect(main).toContainText(fact);
+  await expect(main).not.toContainText("22 December 2026");
+});
+
+test("the terms say Pay for me tickets are the member's and refunds go back to whoever paid", async ({
+  page,
+}) => {
+  await page.goto(`${SITE}/terms`);
+  const main = page.locator("main");
+  await expect(main.getByRole("heading", { name: "Pay for me" })).toBeVisible();
+  await expect(main).toContainText(
+    "can't be transferred to someone else, resold or exchanged for money",
+  );
+  await expect(main).toContainText("Refunds go back to whoever paid");
+  await expect(main).not.toContainText("both your share and Amor's");
+  await expect(main).toContainText("Effective 28 December 2026.");
+});

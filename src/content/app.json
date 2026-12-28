@@ -1811,6 +1811,14 @@
     "agree": "I agree",
     "failed": "That didn't save. Try again."
   },
+  "policyUpdate": {
+    "title": "We've updated our Privacy policy and Terms",
+    "body": "From 28 December 2026 they also cover event tickets, Pay for me, door teams and following organisers. Nothing changes about what other members see on your profile.",
+    "privacy": "Read the Privacy policy",
+    "terms": "Read the Terms",
+    "ok": "Got it",
+    "failed": "That didn't save. Try again."
+  },
   "studio": {
     "stats": {
       "show": "See how it did",

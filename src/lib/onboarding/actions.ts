@@ -10,6 +10,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { advance } from "./progress";
 import { isSkippable, STEPS, stepToFix, type Step } from "./steps";
 import { validateAbout, validateCity, validatePrompts } from "./validate";
+import { PRIVACY_VERSION, TERMS_VERSION } from "./versions";
 
 export type StepState = {
   error?: string;
@@ -22,9 +23,6 @@ export type StepState = {
 const valuesOf = (form: FormData) =>
   Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
 const S = app.onboarding.steps;
-/** Versions of the documents people agree to (bump when the legal text changes). */
-const TERMS_VERSION = "2026-11-draft";
-const PRIVACY_VERSION = "2026-12-24";
 
 async function member() {
   const supabase = await createServerClient();
@@ -198,6 +196,20 @@ export async function giveSensitiveConsent(): Promise<{ error?: string }> {
   if (error) {
     console.error("consent: sensitive", error.code);
     return { error: app.consentUpdate.failed };
+  }
+  return {};
+}
+
+/** The "We've updated our Privacy policy and Terms" notice: seen, so it doesn't show again. */
+export async function seenPolicyUpdate(): Promise<{ error?: string }> {
+  const { supabase, uid } = await member();
+  const { error } = await supabase
+    .from("consents")
+    .update({ privacy_version: PRIVACY_VERSION, terms_version: TERMS_VERSION })
+    .eq("user_id", uid);
+  if (error) {
+    console.error("consent: policy update", error.code);
+    return { error: app.policyUpdate.failed };
   }
   return {};
 }

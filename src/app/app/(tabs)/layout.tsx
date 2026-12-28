@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ChatsDotSeed } from "@/components/ui/ChatsDotSeed";
 import { ConsentUpdate } from "@/components/onboarding/ConsentUpdate";
-import { giveSensitiveConsent } from "@/lib/onboarding/actions";
+import { PolicyUpdate } from "@/components/onboarding/PolicyUpdate";
+import { giveSensitiveConsent, seenPolicyUpdate } from "@/lib/onboarding/actions";
+import { needsPolicyNotice } from "@/lib/onboarding/versions";
 import { loadUnseenMatchIds } from "@/lib/matches/data";
 import { createServerClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui/Logo";
@@ -28,6 +30,28 @@ async function SensitiveConsent() {
     // asked next time
   }
   return needed ? <ConsentUpdate save={giveSensitiveConsent} /> : null;
+}
+
+/** The Privacy policy or Terms changed in a way that matters: members who agreed to an older version are told once. */
+async function PolicyNotice() {
+  await connection();
+  let needed = false;
+  try {
+    const supabase = await createServerClient();
+    const { data: claims } = await supabase.auth.getClaims();
+    const uid = claims?.claims?.sub;
+    if (uid) {
+      const { data } = await supabase
+        .from("consents")
+        .select("privacy_version, sensitive_at")
+        .eq("user_id", uid)
+        .maybeSingle();
+      needed = needsPolicyNotice(data);
+    }
+  } catch {
+    // told next time
+  }
+  return needed ? <PolicyUpdate save={seenPolicyUpdate} /> : null;
 }
 
 /** A match you haven't opened yet puts a dot on Chats. */
@@ -72,6 +96,9 @@ export default function TabsLayout({ children }: LayoutProps<"/app">) {
             <PageBack />
             <Suspense>
               <SensitiveConsent />
+            </Suspense>
+            <Suspense>
+              <PolicyNotice />
             </Suspense>
             <PushPrompt />
             <Suspense>

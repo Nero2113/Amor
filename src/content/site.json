@@ -378,7 +378,7 @@
       "navLabel": "Privacy",
       "title": "Privacy policy",
       "draft": "Draft — needs a Nigerian lawyer's review before launch.",
-      "intro": "How Amor collects, uses, shares and protects your personal data, and your rights over it, under the Nigeria Data Protection Act 2023 (NDPA) and the NDPC's General Application and Implementation Directive (GAID) 2025. Effective 22 December 2026.",
+      "intro": "How Amor collects, uses, shares and protects your personal data, and your rights over it, under the Nigeria Data Protection Act 2023 (NDPA) and the NDPC's General Application and Implementation Directive (GAID) 2025. Effective 28 December 2026.",
       "legal": [
         {
           "title": "Who we are",
@@ -402,11 +402,15 @@
         },
         {
           "title": "What you do on Amor",
-          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); which event pages you open, at most once a day each, so organisers see a number, never who; mixer tickets, waitlists and requests to move city; reports and blocks you make. **If you organise events**: your organiser application (name, organisation, phone, a link and a note), your events, and the posters and trailers you upload. We remove location and camera data from them, and our team checks each one before members see it."
+          "body": "Your likes, passes, notes and Super Likes; your matches; your messages, voice notes, photos and videos in chats, replies, reactions and when messages were delivered and read (\"typing…\" is shown live and never stored); date plans; events you check in to (by code, never by location); which event pages you open, at most once a day each, so organisers see a number, never who; mixer and event tickets, waitlists and requests to move city; when your ticket is scanned at the door, and who on the organiser's team scanned it (a first scan also checks you in); Pay for me requests you make; organisers you follow (an organiser sees only how many followers they have, once there are 10 or more, never who); reports and blocks you make. **If you organise events**: your organiser application (name, organisation, phone, a link and a note), your events, and the posters and trailers you upload. We remove location and camera data from them, and our team checks each one before members see it. You also see the email addresses of the people you add to your door team. **If you're on an organiser's door team**: the organiser sees your email address and role, and we record the tickets you scan and any wrong codes you type (wrong codes are deleted after a day)."
         },
         {
           "title": "Payments",
-          "body": "When you buy a mixer ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token. **If you're an organiser and add a bank account** to be paid for tickets, your bank and account number go to Paystack, which checks the account name and pays you; your organisation's name goes to Paystack with them. Amor keeps only the bank's name, the account name, the last 4 digits of the account number and Paystack's code for your account. We never store the full number."
+          "body": "When you buy a mixer ticket, an event ticket or Amor Plus, Paystack handles your card, bank or USSD payment; we never see your card number. We keep a record of each payment (reference, amount, what it was for, status). If you choose to renew Plus automatically, we keep Paystack's reusable card token and the card's type and last 4 digits so we can show you which card renews; cancelling auto-renew deletes the token. **If you're an organiser and add a bank account** to be paid for tickets, your bank and account number go to Paystack, which checks the account name and pays you; your organisation's name goes to Paystack with them. Amor keeps only the bank's name, the account name, the last 4 digits of the account number and Paystack's code for your account. We never store the full number."
+        },
+        {
+          "title": "Pay for me",
+          "body": "If you ask someone to pay for your ticket, we make a link for you to share. **Anyone who has the link** can see your first name, the event, its date and venue, the ticket and what it costs, but never your photos, profile or contact details, so share it only with the person you're asking. If you send the request to a match, they see it in your chat too. **If you pay through someone's link**, you don't need an Amor account: your email address goes to Paystack for the payment and its receipt, and Amor keeps only a scrambled form of it (a hash), never the address itself. The ticket goes to the member who asked. If it's refunded, the money goes back to you, the way you paid."
         },
         {
           "title": "Devices and technical data",
@@ -418,7 +422,7 @@
         },
         {
           "title": "Why we use your data, and the legal basis",
-          "body": "**To run Amor for you** (your account, profile, Discover, matching, chats, dates, events, mixers and Amor Plus): needed for our contract with you (NDPA s.25(1)(b)). **To match you using sensitive data**: your explicit consent (s.30). **To keep members safe** (moderation, scam and money warnings, suspensions and bans, keeping banned emails out): our legitimate interest and yours in a safe service (s.25(1)(e)), and protecting vital interests when someone is at risk. **To send push notifications you turned on**: your consent, which you can withdraw in Settings at any time. **To keep payment and tax records**: our legal obligations (s.25(1)(c))."
+          "body": "**To run Amor for you** (your account, profile, Discover, matching, chats, dates, events, mixers and Amor Plus): needed for our contract with you (NDPA s.25(1)(b)). **To match you using sensitive data**: your explicit consent (s.30). **To keep members safe** (moderation, scam and money warnings, suspensions and bans, keeping banned emails out): our legitimate interest and yours in a safe service (s.25(1)(e)), and protecting vital interests when someone is at risk. **To send push notifications you turned on**: your consent, which you can withdraw in Settings at any time. **To take a Pay for me payment from someone without an account**: needed to make the payment they ask for (s.25(1)(b)). **To keep payment and tax records**: our legal obligations (s.25(1)(c))."
         },
         {
           "title": "Automated matching",
@@ -430,7 +434,7 @@
         },
         {
           "title": "Who sees your data",
-          "body": "**Other members** see only what the app shows: your first name, age, area and travel time, photos and clips, prompts, voice intro, loves and the like; never your birthday, email or exact location. With Amor Plus incognito on, only people you've liked see you. **Our moderators** see what's needed to handle a report. **Our service providers** (data processors) handle data for us under contract: Supabase (database and file storage), Netlify (hosting the app and website, and running scheduled jobs), Brevo (sending sign-in emails: it sees your email address and the code), Google (delivering notifications on Chrome and Android), Apple and Mozilla (delivering notifications on their browsers) and Paystack (payments). **\"Tell a friend\"** and share-my-date open WhatsApp with a message you send yourself. We may share data with the police or a court only when Nigerian law requires it. We never sell your data or use it for advertising."
+          "body": "**Other members** see only what the app shows: your first name, age, area and travel time, photos and clips, prompts, voice intro, loves and the like; never your birthday, email or exact location. With Amor Plus incognito on, only people you've liked see you. **An organiser and their door team** see your first name and ticket type when they scan your ticket. **Our moderators** see what's needed to handle a report. **Our service providers** (data processors) handle data for us under contract: Supabase (database and file storage), Netlify (hosting the app and website, and running scheduled jobs), Brevo (sending sign-in emails: it sees your email address and the code), Google (delivering notifications on Chrome and Android), Apple and Mozilla (delivering notifications on their browsers) and Paystack (payments). **\"Tell a friend\"** and share-my-date open WhatsApp with a message you send yourself. We may share data with the police or a court only when Nigerian law requires it. We never sell your data or use it for advertising."
         },
         {
           "title": "Where your data is stored",
@@ -458,7 +462,7 @@
         },
         {
           "title": "Changes",
-          "body": "If we change this policy in a way that matters, we'll tell you in the app before it takes effect and, where the change needs it, ask for your consent again. Effective date: 22 December 2026."
+          "body": "If we change this policy in a way that matters, we'll tell you in the app before it takes effect and, where the change needs it, ask for your consent again. Effective date: 28 December 2026."
         }
       ]
     },
@@ -466,7 +470,7 @@
       "navLabel": "Terms",
       "title": "Terms",
       "draft": "Draft — needs a Nigerian lawyer's review before launch.",
-      "intro": "The rules for using Amor. By joining, you agree to them.",
+      "intro": "The rules for using Amor. By joining, you agree to them. Effective 28 December 2026.",
       "legal": [
         {
           "title": "Who runs Amor",
@@ -482,15 +486,19 @@
         },
         {
           "title": "Safety and moderation",
-          "body": "Real people review reports. We may warn, suspend or permanently ban accounts that break these rules, and we may remove content. A banned email can't sign up again (and, once verification is on, nor can the NIN). You can appeal a ban once; a different moderator decides."
+          "body": "Real people review reports. We may warn, suspend or permanently ban accounts that break these rules, and we may remove content. A banned email can't sign up again (and, once verification is on, nor can the NIN). You can appeal a ban once; a different moderator decides. While an organiser is banned or suspended, their events are hidden and their tickets aren't on sale; nothing is cancelled, and it all comes back if the ban or suspension ends."
         },
         {
           "title": "Paid features",
-          "body": "Amor Plus costs ₦20,000 a month plus Paystack's fee, shown as its own line before you pay. You can renew automatically by card or pay for one month at a time; cancel anytime and Plus lasts until the end of the month you paid for. Mixer tickets are priced per mixer. Refunds are explained in our refund policy. Safety tools are never paid."
+          "body": "Amor Plus costs ₦20,000 a month plus Paystack's fee, shown as its own line before you pay. You can renew automatically by card or pay for one month at a time; cancel anytime and Plus lasts until the end of the month you paid for. Mixer tickets are priced per mixer, and event tickets by the organiser. Refunds are explained in our refund policy. Safety tools are never paid."
+        },
+        {
+          "title": "Pay for me",
+          "body": "You can ask someone to pay for your event or mixer ticket with Pay for me: we hold your place for up to 24 hours (never past the start) and give you a link to share, or you can send the request to one of your matches. Only ask people you know and trust. A ticket paid for this way belongs to you: it can't be transferred to someone else, resold or exchanged for money. If it's refunded, the money goes back to whoever paid, the way they paid. Pay for me is the only way to ask someone on Amor to pay for something, and only ever for a ticket; asking for money any other way breaks these rules."
         },
         {
           "title": "If you sell tickets to your events",
-          "body": "This is for approved organisers selling paid tickets on Amor. You add your own bank account first. Amor keeps 10% of each paid ticket's price (after any discount), and Paystack pays the rest to your bank account; Amor doesn't hold your money. Buyers pay Paystack's fee as a separate line. Tickets aren't refundable, except: if you or Amor cancel the event, everyone is refunded automatically, fee included; if you change the date, time or venue, ticket holders can ask for a refund within 48 hours; and a payment that arrives after the last place has gone is refunded automatically. Refunds come out of both your share and Amor's."
+          "body": "This is for approved organisers selling paid tickets on Amor. You add your own bank account first. Amor keeps 10% of each paid ticket's price (after any discount), and Paystack pays the rest to your bank account; Amor doesn't hold your money. Buyers pay Paystack's fee as a separate line. Tickets aren't refundable, except: if you or Amor cancel the event, everyone is refunded automatically, fee included; if you change the date, time or venue, ticket holders can ask for a refund within 48 hours; and a payment that arrives after the last place has gone is refunded automatically. Refunds go back to whoever paid, the way they paid. If you add people to your door team, they can scan tickets for your events (and co-hosts can also edit them and see their numbers); you can remove them at any time."
         },
         {
           "title": "Your content",

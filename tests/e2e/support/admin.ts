@@ -44,6 +44,20 @@ export async function markOnboarded(email: string) {
   if (!res.ok) throw new Error(`admin update user: ${res.status} ${await res.text()}`);
 }
 
+/** A member who agreed to an older Privacy policy and Terms (sensitive-data consent already given). */
+export async function agreedToOldPolicy(id: string) {
+  await rest("consents", {
+    method: "POST",
+    prefer: "resolution=merge-duplicates,return=minimal",
+    body: JSON.stringify({
+      user_id: id,
+      terms_version: "2026-11-draft",
+      privacy_version: "2026-12-24",
+      sensitive_at: new Date().toISOString(),
+    }),
+  });
+}
+
 /** Is the Supabase data API (PostgREST) running? It is in CI; this sandbox has only auth. */
 export async function hasDataApi() {
   try {
