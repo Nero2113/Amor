@@ -466,3 +466,38 @@ export async function checkinOf(planId: string, userId: string): Promise<string 
   const rows = (await res.json()) as { answer: string }[];
   return rows[0]?.answer ?? null;
 }
+
+/** Test-only: give an organiser payouts, as the bank account form would. */
+export async function savePayouts(userId: string) {
+  await rest("rpc/save_payouts", {
+    method: "POST",
+    body: JSON.stringify({
+      p_user: userId,
+      p_subaccount: `ACCT_test_${userId.slice(0, 8)}`,
+      p_bank: "Test Bank",
+      p_name: "TEST ACCOUNT",
+      p_last4: "6789",
+    }),
+  });
+}
+
+/** Test-only: the ticket types and promo codes saved for an event (by name). */
+export async function ticketSetupOf(name: string) {
+  const { id } = await eventByName(name);
+  const rows = async <T>(path: string) => (await (await rest(path, {})).json()) as T[];
+  return {
+    types: await rows<{
+      id: string;
+      name: string;
+      price_kobo: number;
+      early_price_kobo: number | null;
+      places: number;
+    }>(
+      `event_ticket_types?event_id=eq.${id}&archived=is.false&order=position` +
+        "&select=id,name,price_kobo,early_price_kobo,places",
+    ),
+    promos: await rows<{ code: string; percent_off: number }>(
+      `event_promos?event_id=eq.${id}&order=code&select=code,percent_off`,
+    ),
+  };
+}

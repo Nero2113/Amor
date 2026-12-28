@@ -47,6 +47,8 @@ export type EventFields = {
   ageMin: number | null;
   ageMax: number | null;
   capacity: number | null;
+  /** Tickets are sold on Amor, so the link is optional. */
+  sellOnAmor?: boolean;
 };
 
 /** What the organiser screen saves through (the design preview passes stand-ins). */

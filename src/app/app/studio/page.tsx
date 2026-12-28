@@ -6,6 +6,12 @@ import { Studio } from "@/components/studio/Studio";
 import app from "@/content/app.json";
 import { byCity, CITY_IDS } from "@/lib/cities/types";
 import {
+  savePromosAction,
+  saveTicketTypesAction,
+  ticketSetupAction,
+  ticketStatusAction,
+} from "@/lib/events/studio-actions";
+import {
   applyAction,
   cancelEventAction,
   newCodeAction,
@@ -52,6 +58,12 @@ async function Body() {
       now={new Date().toISOString()}
       payouts={payouts !== undefined && <PayoutsCard initial={payouts} />}
       onSeen={seenNoticeAction}
+      tickets={{
+        status: ticketStatusAction,
+        setup: ticketSetupAction,
+        saveTypes: saveTicketTypesAction,
+        savePromos: savePromosAction,
+      }}
       actions={{
         apply: applyAction,
         save: saveEventAction,

@@ -9,6 +9,7 @@ import {
   priceLabel,
   type Category,
 } from "@/lib/events/format";
+import { currentPrice } from "@/lib/events/tickets";
 
 export type EventLook = {
   name: string;
@@ -23,6 +24,14 @@ export type EventLook = {
   ageMin?: number | null;
   ageMax?: number | null;
   capacity?: number | null;
+  /** Ticket types sold on Amor. */
+  tickets?: {
+    name: string;
+    price_kobo: number;
+    early_price_kobo: number | null;
+    early_until: string | null;
+    perks: string | null;
+  }[];
   /** Only once staff have approved it (or the organiser's own preview). */
   posterUrl?: string | null;
   trailerUrl?: string | null;
@@ -79,6 +88,42 @@ export function EventFacts({ e }: { e: EventLook }) {
   );
 }
 
+function EventTickets({ tickets }: { tickets: NonNullable<EventLook["tickets"]> }) {
+  const now = new Date().toISOString();
+  return (
+    <ul aria-label={app.studio.tickets.view} className="flex flex-col gap-2">
+      {tickets.map((t, i) => {
+        const price = currentPrice(
+          {
+            priceKobo: t.price_kobo,
+            earlyPriceKobo: t.early_price_kobo,
+            earlyUntil: t.early_until,
+          },
+          now,
+        );
+        return (
+          <li key={i} className="rounded-[4px] border border-line bg-surface px-3 py-2">
+            <p className="flex justify-between gap-3 text-label-l text-ink">
+              <span className="min-w-0 break-words">{t.name}</span>
+              <span>{priceLabel(price / 100)}</span>
+            </p>
+            {price !== t.price_kobo && (
+              <p className="text-body-s text-ink-muted">
+                {app.studio.tickets.earlyNow.replace("{when}", lagosLabel(t.early_until!))} ·{" "}
+                {app.studio.tickets.regular.replace(
+                  "{amount}",
+                  (t.price_kobo / 100).toLocaleString("en-NG"),
+                )}
+              </p>
+            )}
+            {t.perks && <p className="text-body-s text-ink">{t.perks}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** The whole event as members see it (also the organiser's preview before publishing). */
 export function EventView({ e }: { e: EventLook }) {
   return (
@@ -92,6 +137,7 @@ export function EventView({ e }: { e: EventLook }) {
         </p>
       </div>
       <EventFacts e={e} />
+      {!!e.tickets?.length && <EventTickets tickets={e.tickets} />}
       {e.description && <p className="text-body-m whitespace-pre-line text-ink">{e.description}</p>}
       {e.trailerUrl && (
         // eslint-disable-next-line jsx-a11y/media-has-caption -- an organiser's trailer; no captions exist

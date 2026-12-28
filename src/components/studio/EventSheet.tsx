@@ -10,13 +10,31 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { CATEGORIES, categoryLabel } from "@/lib/events/format";
+import type { TicketActions, TicketSetup, TicketStatus } from "@/lib/events/studio-actions";
+import {
+  blankType,
+  lowestNaira,
+  promoRows,
+  promosPayload,
+  typeRows,
+  typesPayload,
+  type PromoPayload,
+  type PromoRow,
+  type TypePayload,
+  type TypeRow,
+} from "@/lib/events/tickets";
 import type { EventFields, OrgEvent } from "@/lib/organise/types";
 import type { StudioMedia } from "@/lib/studio/types";
+import { PromosEditor } from "./PromosEditor";
+import { TicketTypesEditor } from "./TicketTypesEditor";
 
 const O = app.organise;
 const S = app.studio;
 type Area = { id: number; name: string; cityId?: string };
 export type PickedFiles = { poster: File | null; trailer: File | null };
+/** What to do with Amor tickets on save: set them, or (sell false) take them off. */
+export type TicketPlan = { sell: boolean; types: TypePayload[]; promos: PromoPayload[] };
+type Mode = "free" | "sell" | "link";
 
 const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m";
 const HOUR = 60 * 60 * 1000;
@@ -44,6 +62,7 @@ export function EventSheet({
   areas,
   now,
   media,
+  tickets,
   onClose,
   onPublish,
 }: {
@@ -51,8 +70,10 @@ export function EventSheet({
   areas: Area[];
   now: string;
   media: StudioMedia[];
+  /** Absent in design previews: no tickets on Amor there. */
+  tickets?: TicketActions;
   onClose: () => void;
-  onPublish: (f: EventFields, files: PickedFiles) => Promise<{ error?: string }>;
+  onPublish: (f: EventFields, files: PickedFiles, plan?: TicketPlan) => Promise<{ error?: string }>;
 }) {
   const existing = event && event !== "new" ? event : null;
   const days = useMemo(() => {
@@ -86,7 +107,7 @@ export function EventSheet({
       : 4,
     link: existing?.link ?? "https://",
     description: existing?.description ?? "",
-    paid: (existing?.priceNaira ?? 0) > 0,
+    mode: ((existing?.priceNaira ?? 0) > 0 ? "link" : "free") as Mode,
     amount: existing?.priceNaira ? String(existing.priceNaira) : "",
     dressCode: existing?.dressCode ?? "",
     ageMin: existing?.ageMin != null ? String(existing.ageMin) : "",
@@ -98,6 +119,40 @@ export function EventSheet({
   const [busy, setBusy] = useState(false);
   const posterUrl = useObjectUrl(files.poster);
   const trailerUrl = useObjectUrl(files.trailer);
+  const [ticketStatus, setTicketStatus] = useState<TicketStatus>("off");
+  const [saved, setSaved] = useState<TicketSetup | null>(null);
+  const [types, setTypes] = useState<TypeRow[]>(() => [blankType("first")]);
+  const [promos, setPromos] = useState<PromoRow[]>([]);
+  // An event being edited may already sell on Amor: don't let it be saved before we know.
+  const [loading, setLoading] = useState(!!existing && !!tickets);
+  const open = !!event;
+  const eventId = existing?.id;
+  useEffect(() => {
+    if (!open || !tickets) return;
+    let live = true;
+    void (async () => {
+      const status = await tickets.status();
+      const setup = status !== "off" && eventId ? await tickets.setup(eventId) : null;
+      if (!live) return;
+      setTicketStatus(status);
+      if (setup) {
+        setSaved(setup);
+        setPromos(promoRows(setup.promos));
+        if (setup.types.length) {
+          setTypes(typeRows(setup.types));
+          setF((x) => ({ ...x, mode: "sell" }));
+        }
+      }
+      setLoading(false);
+    })().catch(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+    // Once per opening: a page refresh hands down new action objects, which must not undo typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, eventId]);
+  const selling = f.mode === "sell";
+  const hadTickets = !!saved?.types.length;
   const current = (k: "poster" | "trailer") => media.find((m) => m.kind === k);
   const set = (k: keyof typeof f, v: string | number | boolean) => setF((x) => ({ ...x, [k]: v }));
 
@@ -111,10 +166,11 @@ export function EventSheet({
       areaId: Number(f.areaId),
       startsAt: start.toISOString(),
       endsAt: new Date(start.getTime() + f.hours * HOUR).toISOString(),
-      link: f.link.trim(),
+      link: selling && f.link.trim() === "https://" ? "" : f.link.trim(),
+      ...(selling && { sellOnAmor: true }),
       description: f.description.trim(),
       category: f.category,
-      priceNaira: f.paid ? num(f.amount) : 0,
+      priceNaira: selling ? lowestNaira(types) : f.mode === "link" ? num(f.amount) : 0,
       dressCode: f.dressCode.trim() || null,
       ageMin: num(f.ageMin),
       ageMax: num(f.ageMax),
@@ -127,9 +183,11 @@ export function EventSheet({
     if (step === 3) {
       const bad = (n: number | null, lo: number, hi: number) =>
         n !== null && (!Number.isInteger(n) || n < lo || n > hi);
+      if (selling && !typesPayload(types, x.startsAt)) return S.tickets.errors.checkTypes;
+      if (selling && !promosPayload(promos)) return S.tickets.errors.checkPromos;
       if (
-        !/^https:\/\//.test(x.link) ||
-        (f.paid && (x.priceNaira === null || bad(x.priceNaira, 1, 1_000_000)))
+        (!/^https:\/\//.test(x.link) && !(selling && !x.link)) ||
+        (f.mode === "link" && (x.priceNaira === null || bad(x.priceNaira, 1, 1_000_000)))
       )
         return O.form.invalid;
       if (bad(x.ageMin, 18, 99) || bad(x.ageMax, 18, 99) || bad(x.capacity, 1, 10_000))
@@ -137,6 +195,19 @@ export function EventSheet({
       if (x.ageMin !== null && x.ageMax !== null && x.ageMin > x.ageMax) return O.form.invalid;
     }
   };
+  const plan = (): TicketPlan | undefined => {
+    if (ticketStatus === "off") return undefined;
+    if (selling)
+      return {
+        sell: true,
+        types: typesPayload(types, fields().startsAt) ?? [],
+        promos: promosPayload(promos, saved?.promos) ?? [],
+      };
+    return hadTickets || saved?.promos.length ? { sell: false, types: [], promos: [] } : undefined;
+  };
+  const modes: Mode[] = ticketStatus === "off" ? ["free", "link"] : ["free", "sell", "link"];
+  // Selling needs a bank account for the money (unless this event already sells).
+  const locked = ticketStatus === "no-payouts" && !hadTickets;
   const area = areas.find((a) => a.id === Number(f.areaId))?.name ?? "";
   const label = (text: string, control: ReactNode, hint?: string) => (
     <div className="flex flex-col gap-1">
@@ -158,7 +229,7 @@ export function EventSheet({
           setError(undefined);
           if (step < 4) return setStep(step + 1);
           setBusy(true);
-          void onPublish(fields(), files).then((r) => {
+          void onPublish(fields(), files, plan()).then((r) => {
             setBusy(false);
             if (r.error) setError(r.error);
           });
@@ -338,26 +409,43 @@ export function EventSheet({
               />,
               S.form.descriptionHint,
             )}
-            <fieldset className="flex flex-col gap-2">
+            {/* Disabled until we know whether it sells on Amor, so loading can't undo a choice. */}
+            <fieldset disabled={loading} className="flex min-w-0 flex-col gap-2">
               <legend className="text-label-m text-ink">{S.form.price}</legend>
-              <div className="flex gap-4">
-                {([false, true] as const).map((paid) => (
+              <div className="flex flex-wrap gap-x-4">
+                {modes.map((mode) => (
                   <label
-                    key={String(paid)}
-                    className="flex min-h-11 items-center gap-2 text-body-m text-ink"
+                    key={mode}
+                    className={cn(
+                      "flex min-h-11 items-center gap-2 text-body-m text-ink",
+                      mode === "sell" && locked && "text-ink-muted",
+                    )}
                   >
                     <input
                       type="radio"
                       name="price"
-                      checked={f.paid === paid}
-                      onChange={() => set("paid", paid)}
+                      checked={f.mode === mode}
+                      disabled={mode === "sell" && locked}
+                      onChange={() => set("mode", mode)}
                       className="size-5 accent-[#6B1D2F]"
                     />
-                    {paid ? S.form.paid : S.form.free}
+                    {mode === "free" ? S.form.free : mode === "sell" ? S.form.sell : S.form.paid}
                   </label>
                 ))}
               </div>
-              {f.paid &&
+              {locked && (
+                <p className="text-body-s text-ink-muted">
+                  {S.tickets.needPayouts}{" "}
+                  <a
+                    href="#payouts-title"
+                    onClick={onClose}
+                    className="inline-flex min-h-11 items-center text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+                  >
+                    {S.tickets.addPayouts}
+                  </a>
+                </p>
+              )}
+              {f.mode === "link" &&
                 label(
                   S.form.amount,
                   <input
@@ -368,12 +456,20 @@ export function EventSheet({
                   />,
                 )}
             </fieldset>
+            {selling && (
+              <>
+                <p className="text-body-s text-ink-muted">{S.tickets.lead}</p>
+                <TicketTypesEditor rows={types} onChange={setTypes} />
+                <PromosEditor rows={promos} onChange={setPromos} />
+              </>
+            )}
             {label(
-              O.form.link,
+              selling ? S.form.sellLink : O.form.link,
               <input
                 className={input}
                 type="url"
-                value={f.link}
+                // A bare "https://" is not a URL to the browser: an optional link starts empty.
+                value={selling && f.link === "https://" ? "" : f.link}
                 onChange={(e) => set("link", e.target.value)}
               />,
             )}
@@ -423,6 +519,7 @@ export function EventSheet({
           <EventView
             e={{
               ...fields(),
+              ...(selling && { tickets: typesPayload(types, fields().startsAt) ?? [] }),
               area,
               posterUrl: posterUrl ?? current("poster")?.url ?? null,
               trailerUrl: trailerUrl ?? current("trailer")?.url ?? null,
@@ -430,6 +527,11 @@ export function EventSheet({
           />
         )}
 
+        {loading && (
+          <p role="status" className="text-body-s text-ink-muted">
+            {S.tickets.loading}
+          </p>
+        )}
         <FormError message={error} />
         <div className="flex justify-between gap-2">
           {step > 1 ? (
@@ -443,7 +545,7 @@ export function EventSheet({
           ) : (
             <span />
           )}
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || (loading && step >= 3)}>
             {busy ? S.uploading : step < 4 ? S.next : existing ? S.saveChanges : S.publish}
           </Button>
         </div>

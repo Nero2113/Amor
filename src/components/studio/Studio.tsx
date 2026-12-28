@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Sheet } from "@/components/discover/Sheet";
 import { Poster } from "@/components/organise/Poster";
 import { FormError } from "@/components/onboarding/SubmitButton";
@@ -9,6 +9,7 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
 import { categoryLabel, priceLabel } from "@/lib/events/format";
+import type { TicketActions } from "@/lib/events/studio-actions";
 import type { OrgEvent, OrganiseActions, OrganiserStatus } from "@/lib/organise/types";
 import type { MediaActions, MediaResult, StudioMedia } from "@/lib/studio/types";
 import { createBrowserClient } from "@/lib/supabase/browser";
@@ -79,6 +80,7 @@ export function Studio({
   previewApprove,
   uploadTrailerOverride,
   payouts,
+  tickets,
 }: {
   initialStatus: OrganiserStatus;
   initialEvents: OrgEvent[];
@@ -92,6 +94,8 @@ export function Studio({
   previewApprove?: () => void;
   /** The "Getting paid" card, shown to approved organisers. */
   payouts?: ReactNode;
+  /** Selling tickets on Amor; absent in design previews. */
+  tickets?: TicketActions;
   /** Design previews only: trailers don't go to storage. */
   uploadTrailerOverride?: (eventId: string, file: File) => Promise<MediaResult>;
 }) {
@@ -101,6 +105,8 @@ export function Studio({
   const [editing, setEditing] = useState<OrgEvent | "new" | null>(null);
   const [poster, setPoster] = useState<OrgEvent | null>(null);
   const [error, setError] = useState<string>();
+  // The event this sheet has already saved: if its tickets then fail, trying again edits it.
+  const savedId = useRef<string | null>(null);
   const refresh = async () => {
     setStatus(await actions.status());
     setEvents(await actions.events());
@@ -258,10 +264,32 @@ export function Studio({
         areas={areas}
         now={now}
         media={editing && editing !== "new" ? items.filter((m) => m.eventId === editing.id) : []}
-        onClose={() => setEditing(null)}
-        onPublish={async (f, files: PickedFiles) => {
-          const saved = await actions.save(editing && editing !== "new" ? editing.id : null, f);
+        tickets={tickets}
+        onClose={() => {
+          setEditing(null);
+          if (savedId.current) void refresh();
+          savedId.current = null;
+        }}
+        onPublish={async (f, files: PickedFiles, plan) => {
+          const id = editing && editing !== "new" ? editing.id : savedId.current;
+          const saveTickets = async (eventId: string) => {
+            if (!plan || !tickets) return {};
+            const r = await tickets.saveTypes(eventId, plan.types);
+            return r.error ? r : tickets.savePromos(eventId, plan.promos);
+          };
+          // Taking tickets off goes first: it's refused once any have sold.
+          if (id && plan && !plan.sell) {
+            const r = await saveTickets(id);
+            if (r.error) return r;
+          }
+          const saved = await actions.save(id, f);
           if (saved.error || !saved.id) return { error: saved.error ?? O.failed };
+          savedId.current = saved.id;
+          if (plan?.sell) {
+            const r = await saveTickets(saved.id);
+            if (r.error) return r;
+          }
+          savedId.current = null;
           const problems: string[] = [];
           if (files.poster) {
             const form = new FormData();
