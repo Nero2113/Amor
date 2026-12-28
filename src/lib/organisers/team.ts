@@ -13,7 +13,10 @@ export type HelpingTeam = {
   organisation: string;
   role: TeamRole;
   /** Upcoming events, as the event editor takes them (no check-in code). */
-  events: OrgEvent[];
+  events: (OrgEvent & {
+    /** Its door has closed; co-hosts keep it for 30 days, for the numbers only. */
+    past?: boolean;
+  })[];
 };
 
 const T = app.studio.team;
@@ -33,6 +36,7 @@ type EventRow = {
   age_min: number | null;
   age_max: number | null;
   capacity: number | null;
+  past?: boolean;
 };
 
 async function signedIn() {
@@ -123,6 +127,7 @@ export async function myTeamsAction(): Promise<HelpingTeam[]> {
       ageMin: e.age_min,
       ageMax: e.age_max,
       capacity: e.capacity,
+      past: e.past,
     })),
   }));
 }

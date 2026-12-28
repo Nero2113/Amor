@@ -233,16 +233,19 @@ export function HelpingCard({
                   <div className="min-w-0">
                     <p className="text-body-m break-words text-ink">{e.name}</p>
                     <p className="text-body-s text-ink-muted">
+                      {e.past && `${H.past} · `}
                       {e.venue} · {e.area} · {lagosLabel(e.startsAt)}
                     </p>
                   </div>
-                  {doorLinkOpen(e.startsAt, e.endsAt, now) && <DoorLink event={e} />}
+                  {!e.past && doorLinkOpen(e.startsAt, e.endsAt, now) && <DoorLink event={e} />}
                   {/* As for the organiser: fixed once check-in opens, an hour before the start. */}
-                  {t.role === "cohost" && Date.parse(e.startsAt) - HOUR > Date.parse(now) && (
-                    <Button type="button" variant="secondary" onClick={() => setEditing(e)}>
-                      {O.edit}
-                    </Button>
-                  )}
+                  {t.role === "cohost" &&
+                    !e.past &&
+                    Date.parse(e.startsAt) - HOUR > Date.parse(now) && (
+                      <Button type="button" variant="secondary" onClick={() => setEditing(e)}>
+                        {O.edit}
+                      </Button>
+                    )}
                   {t.role === "cohost" && (
                     <EventStats eventId={e.id} eventName={e.name} load={eventStatsAction} />
                   )}

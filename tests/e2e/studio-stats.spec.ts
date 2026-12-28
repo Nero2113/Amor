@@ -80,11 +80,11 @@ test("an organiser and co-host see how an event did, in counts only", async ({ p
   await expect(value(panel, S.sold.replace("{type}", "VIP"))).toHaveText("1");
   await expect(value(panel, S.earnings)).toHaveText("₦22,500");
   await expect(value(panel, S.checkins)).toHaveText(S.later);
-  await expect(value(panel, S.matches)).toHaveText(S.tooFew);
+  await expect(value(panel, S.matches)).toHaveText(S.later);
   await axe(page);
 
-  // It's over: five checked in and two of them matched.
-  await setEventTimes(event.id, new Date(Date.now() - 4 * HOUR), new Date(Date.now() - HOUR / 2));
+  // It's over, past the door's last hour: five checked in and two of them matched.
+  await setEventTimes(event.id, new Date(Date.now() - 4 * HOUR), new Date(Date.now() - 2 * HOUR));
   await checkInTo(event.id, guests);
   await makeMatch(ada, bola, 1);
   await page.reload();
@@ -106,16 +106,19 @@ test("an organiser and co-host see how an event did, in counts only", async ({ p
     await addToTeam(organiser, helperEmail, role);
     await helper.goto(`${APP}/studio`);
     const row = helper.locator(`#helping-event-${event.id}`);
-    await expect(row).toContainText(name);
     if (role === "cohost") {
+      // Ended, so kept for its numbers only: no edit, no door.
+      await expect(row).toContainText(app.studio.helping.past);
+      await expect(row.getByRole("button", { name: app.organise.edit })).toHaveCount(0);
+      await expect(row.getByRole("link", { name: app.studio.door.open })).toHaveCount(0);
       const theirs = await numbers(row, name);
       await expect(value(theirs, S.matches)).toHaveText("1");
       await expect(value(theirs, S.earnings)).toHaveText("₦22,500");
       await axe(helper);
     } else {
-      await expect(
-        row.getByRole("button", { name: S.showLabel.replace("{event}", name) }),
-      ).toHaveCount(0);
+      // The door's list is as it was: ended events drop off.
+      await expect(helper.getByRole("region", { name: app.studio.helping.title })).toBeVisible();
+      await expect(row).toHaveCount(0);
     }
     await context.close();
   }

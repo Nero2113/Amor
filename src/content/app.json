@@ -2013,6 +2013,7 @@
       "off": "Door scanning isn't available yet. Please check back soon."
     },
     "helping": {
+      "past": "Past",
       "title": "Events I help with",
       "noEvents": "No upcoming events just now.",
       "leave": "Leave {organisation}'s team",

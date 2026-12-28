@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useId, useState } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import type { EventStats as Stats } from "@/lib/events/studio-actions";
@@ -22,14 +22,19 @@ export function EventStats({
   const [open, setOpen] = useState(false);
   // Undefined: loading. Null: couldn't load.
   const [stats, setStats] = useState<Stats | null>();
+  // Closed and reopened quickly, an older answer can arrive last: only the newest counts.
+  const latest = useRef(0);
 
   const toggle = () => {
     setOpen(!open);
     if (open) return;
     setStats(undefined);
+    const request = ++latest.current;
     void load(eventId)
       .catch(() => null)
-      .then(setStats);
+      .then((answer) => {
+        if (request === latest.current) setStats(answer);
+      });
   };
   const row = (label: string, value: string | number, hint?: string) => (
     <div className="flex items-baseline justify-between gap-3 border-b border-line py-1">
@@ -69,7 +74,12 @@ export function EventStats({
               {stats.types.length > 0 &&
                 row(S.earnings, naira(stats.earnings_kobo), S.earningsHint)}
               {row(S.checkins, stats.checkins ?? S.later)}
-              {row(S.matches, stats.matches ?? S.tooFew, S.matchesHint)}
+              {row(
+                S.matches,
+                // Check-ins are held back until the end, and so are matches.
+                stats.matches ?? (stats.checkins === null ? S.later : S.tooFew),
+                S.matchesHint,
+              )}
             </dl>
             <p className="pt-1 text-label-s text-ink-muted">{S.note}</p>
           </>

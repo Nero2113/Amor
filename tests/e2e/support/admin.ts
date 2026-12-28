@@ -645,6 +645,8 @@ export async function paidTicketFor(eventId: string, typeId: string, userId: str
       user_id: userId,
       kind: "event_ticket",
       event_ticket_id: ticket!.id,
+      event_id: eventId,
+      event_type_id: typeId,
       mixer_name: "Test event",
       class_name: "Ticket",
       price_kobo: kobo,

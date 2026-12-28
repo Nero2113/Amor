@@ -1,7 +1,7 @@
 -- Organiser stats (organiser task 7): page views, tickets sold, earnings, check-ins and matches made. Counts only:
 -- never who. The organiser and co-hosts see them; the door and everyone else don't.
 begin;
-select plan(27);
+select plan(38);
 
 update public.app_settings set require_verification = false;
 select set_config('amor.now', '2026-12-28 12:00:00+01', true);
@@ -24,7 +24,7 @@ begin
 end $$;
 
 create temp table v (k text primary key, val text);
-grant select on v to authenticated;
+grant select, insert on v to authenticated;
 create or replace function pg_temp.v(key text) returns text language sql as $$ select val from v where k = key $$;
 create or replace function pg_temp.event(n text) returns void language plpgsql as $$
 declare e uuid; k uuid;
@@ -47,9 +47,10 @@ declare t uuid;
 begin
   insert into public.event_tickets (event_id, type_id, user_id, status)
   values (pg_temp.v(ev)::uuid, pg_temp.v(ev || ' ' || typ)::uuid, pg_temp.u(who), ticket_status) returning id into t;
-  insert into public.payments (reference, user_id, kind, event_ticket_id, mixer_name, class_name, price_kobo, fee_kobo,
-                               amount_kobo, organiser_kobo, amor_kobo, status)
-  values ('t171_' || who || ev, pg_temp.u(who), 'event_ticket', t, ev, typ, kobo, 0, kobo, kobo - kobo / 10, kobo / 10, pay_status);
+  insert into public.payments (reference, user_id, kind, event_ticket_id, event_id, event_type_id, mixer_name, class_name,
+                               price_kobo, fee_kobo, amount_kobo, organiser_kobo, amor_kobo, status)
+  values ('t171_' || who || ev, pg_temp.u(who), 'event_ticket', t, pg_temp.v(ev)::uuid, pg_temp.v(ev || ' ' || typ)::uuid, ev,
+          typ, kobo, 0, kobo, kobo - kobo / 10, kobo / 10, pay_status);
 end $$;
 create or replace function pg_temp.stats(ev text default 'ev1') returns jsonb language sql as $$
   select public.event_stats(pg_temp.v(ev)::uuid)
@@ -81,6 +82,16 @@ select throws_ok($$ select public.note_event_view(gen_random_uuid()) $$, '42501'
 select throws_ok($$ select public.event_stats(gen_random_uuid()) $$, '42501', null, 'nor stats');
 reset role;
 select is((select count(*)::int from public.event_views where event_id = pg_temp.v('ev1')::uuid), 3, 'nothing else added');
+
+-- The organiser's and their team's own visits don't count.
+insert into public.organiser_team (organiser, member, role) values (pg_temp.u('o1'), pg_temp.u('g8'), 'door');
+select pg_temp.as_user(pg_temp.u('o1'));
+select pg_temp.view();
+select pg_temp.as_user(pg_temp.u('g8'));
+select pg_temp.view();
+reset role;
+select is((select count(*)::int from public.event_views where event_id = pg_temp.v('ev1')::uuid), 3,
+  'the organiser and their team aren''t counted');
 
 -- Who may see them.
 select pg_temp.as_user(pg_temp.u('o1'));
@@ -130,6 +141,11 @@ select set_config('amor.now', '2027-01-10 22:00:00+01', true);
 select pg_temp.as_user(pg_temp.u('o1'));
 select is(pg_temp.stats() -> 'checkins', 'null'::jsonb, 'check-ins wait for the event to end, as in Studio');
 reset role;
+insert into public.checkins (event_id, user_id, at) values (pg_temp.v('ev1')::uuid, pg_temp.u('g5'), '2027-01-10 19:30+01');
+select pg_temp.as_user(pg_temp.u('o1'));
+select is(pg_temp.stats() -> 'matches', 'null'::jsonb, 'and so do matches, five checked in or not');
+reset role;
+delete from public.checkins where user_id = pg_temp.u('g5');
 select set_config('amor.now', '2027-01-18 12:00:00+01', true);
 select pg_temp.as_user(pg_temp.u('o1'));
 select is(pg_temp.stats() ->> 'checkins', '4', 'check-ins');
@@ -145,6 +161,55 @@ select is(pg_temp.stats('ev2') -> 'matches', 'null'::jsonb, 'another event count
 select results_eq($$ select k from jsonb_object_keys(pg_temp.stats()) k order by 1 $$,
   $$ values ('checkins'), ('earnings_kobo'), ('matches'), ('types'), ('views') $$, 'these numbers and nothing else');
 select unalike(pg_temp.stats()::text, '%00000000-0000-0000-0171-%', 'never a member''s id');
+
+-- Co-hosts keep an ended event for 30 days, marked past, for its numbers. The door doesn't.
+reset role;
+update public.profiles set status = 'active' where id = pg_temp.u('co');
+create or replace function pg_temp.mine() returns text language sql as $$
+  select coalesce(string_agg((x ->> 'name') || ':' || (x ->> 'past'), ',' order by n), '')
+    from public.my_teams() t, jsonb_array_elements(t.events) with ordinality j(x, n)
+$$;
+select set_config('amor.now', '2027-01-11 00:00:00+01', true);
+select pg_temp.as_user(pg_temp.u('co'));
+select matches(pg_temp.mine(), '^ev[12]:false,ev[12]:false$', 'not past until the door closes');
+select set_config('amor.now', '2027-01-11 00:00:01+01', true);
+select matches(pg_temp.mine(), '^ev[12]:true,ev[12]:true$', 'then past, for the co-host');
+select pg_temp.as_user(pg_temp.u('dr'));
+select is(pg_temp.mine(), '', 'and gone for the door');
+select set_config('amor.now', '2027-02-09 23:00:00+01', true);
+select pg_temp.as_user(pg_temp.u('co'));
+select matches(pg_temp.mine(), '^ev[12]:true,ev[12]:true$', 'still there 30 days after the end');
+select set_config('amor.now', '2027-02-09 23:00:01+01', true);
+select is(pg_temp.mine(), '', 'then gone');
+
+-- A buyer erasing their account takes their ticket, not the organiser's numbers. Through the real checkout and
+-- Pay for me.
+reset role;
+select set_config('amor.now', '2026-12-28 12:00:00+01', true);
+select public.save_payouts(pg_temp.u('o1'), 'ACCT_o1', 'Test Bank', 'TEST ACCOUNT', '6789');
+select pg_temp.event('ev3');
+select pg_temp.as_user(pg_temp.u('g6'));
+insert into v select 'buy', reference from public.start_event_checkout(pg_temp.v('ev3 regular')::uuid);
+select pg_temp.as_user(pg_temp.u('g7'));
+insert into v select 'token', public.create_pay_request('event', pg_temp.v('ev3 vip')::uuid, null, null);
+insert into v select 'payfor', reference from public.start_pay_request_checkout(pg_temp.v('token'), 'payer@example.com');
+reset role;
+select public.apply_payment(reference, amount_kobo, 'NGN', 1000, 'k171' || reference) from public.payments
+ where reference in (pg_temp.v('buy'), pg_temp.v('payfor'));
+select is((select count(*)::int from public.payments where event_id = pg_temp.v('ev3')::uuid and status = 'paid'
+            and event_type_id in (pg_temp.v('ev3 regular')::uuid, pg_temp.v('ev3 vip')::uuid)), 2,
+  'checkout and Pay for me record the event and ticket type on the payment');
+select pg_temp.as_user(pg_temp.u('o1'));
+insert into v select 'before', (pg_temp.stats('ev3') - 'views')::text;
+select is(pg_temp.stats('ev3') ->> 'earnings_kobo', '1350000', '90% of both');
+reset role;
+-- Only because this test is one transaction: Postgres then rechecks a payment's request link part-way through the
+-- erasure. With the rows committed, as they are in use, erasing alone works.
+delete from public.pay_requests where requester = pg_temp.u('g7');
+delete from auth.users where id in (pg_temp.u('g6'), pg_temp.u('g7'));
+select is_empty($$ select 1 from public.event_tickets where event_id = pg_temp.v('ev3')::uuid $$, 'their tickets are gone');
+select pg_temp.as_user(pg_temp.u('o1'));
+select is((pg_temp.stats('ev3') - 'views')::text, pg_temp.v('before'), 'sold and earnings stay');
 
 select * from finish();
 rollback;
