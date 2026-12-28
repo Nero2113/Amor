@@ -58,6 +58,12 @@ test("an organiser sells two ticket types with an early-bird price and a promo c
   const name = `Ticket Night ${Math.random().toString(36).slice(2, 6)}`;
   const sheet = await toDetails(page, name);
   await sheet.getByRole("radio", { name: S.form.sell }).check();
+  // A link typed by hand stays as typed, from the first "https://".
+  const link = sheet.getByLabel(S.form.sellLink);
+  await expect(link).toHaveValue("");
+  await link.pressSequentially("https://ab");
+  await expect(link).toHaveValue("https://ab");
+  await link.fill("");
 
   const one = sheet.getByRole("group", { name: T.type.replace("{n}", "1") });
   await one.getByLabel(T.name).fill("Standard");
@@ -129,6 +135,9 @@ test("an organiser sells two ticket types with an early-bird price and a promo c
   await sheet.getByRole("button", { name: S.next }).click();
   await sheet.getByRole("button", { name: S.next }).click();
   await sheet.getByRole("radio", { name: S.form.free }).check();
+  // Amor's What's on link isn't theirs: they give their own.
+  await expect(sheet.getByLabel(O.form.link)).toHaveValue("");
+  await sheet.getByLabel(O.form.link).fill("https://example.com/mine");
   await sheet.getByRole("button", { name: S.next }).click();
   await sheet.getByRole("button", { name: S.saveChanges }).click();
   await expect(sheet).toBeHidden();

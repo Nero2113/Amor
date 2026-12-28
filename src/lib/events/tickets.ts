@@ -260,6 +260,9 @@ export async function saveEventTickets(
   }
 }
 
-/** The "More info link" field while selling: empty rather than the What's on link Amor filled in. */
-export const shownLink = (link: string, selling: boolean, ours: string) =>
-  selling && (link === "https://" || link === ours) ? "" : link;
+/** A saved link as the sheet opens it: the What's on link Amor filled in isn't the organiser's own. */
+export const shownLink = (link: string, ours: string) => (link === ours ? "" : link);
+
+/** Selling makes the link optional, and the browser rejects a bare "https://": start it empty. */
+export const linkOnMode = (link: string, selling: boolean) =>
+  selling && link === "https://" ? "" : link;

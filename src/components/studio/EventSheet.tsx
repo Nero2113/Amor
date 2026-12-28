@@ -13,6 +13,7 @@ import { CATEGORIES, categoryLabel } from "@/lib/events/format";
 import type { TicketActions } from "@/lib/events/studio-actions";
 import {
   blankType,
+  linkOnMode,
   loadTickets,
   lowestNaira,
   promoRows,
@@ -108,7 +109,7 @@ export function EventSheet({
     hours: existing
       ? Math.round((Date.parse(existing.endsAt) - Date.parse(existing.startsAt)) / HOUR)
       : 4,
-    link: existing?.link ?? "https://",
+    link: existing ? shownLink(existing.link, eventsLink()) : "https://",
     description: existing?.description ?? "",
     mode: ((existing?.priceNaira ?? 0) > 0 ? "link" : "free") as Mode,
     amount: existing?.priceNaira ? String(existing.priceNaira) : "",
@@ -174,7 +175,7 @@ export function EventSheet({
       areaId: Number(f.areaId),
       startsAt: start.toISOString(),
       endsAt: new Date(start.getTime() + f.hours * HOUR).toISOString(),
-      link: shownLink(f.link.trim(), selling, eventsLink()),
+      link: linkOnMode(f.link.trim(), selling),
       ...(selling && { sellOnAmor: true }),
       description: f.description.trim(),
       category: f.category,
@@ -438,7 +439,9 @@ export function EventSheet({
                       name="price"
                       checked={f.mode === mode}
                       disabled={mode === "sell" && locked}
-                      onChange={() => set("mode", mode)}
+                      onChange={() =>
+                        setF((x) => ({ ...x, mode, link: linkOnMode(x.link, mode === "sell") }))
+                      }
                       className="size-5 accent-[#6B1D2F]"
                     />
                     {mode === "free" ? S.form.free : mode === "sell" ? S.form.sell : S.form.paid}
@@ -480,8 +483,7 @@ export function EventSheet({
               <input
                 className={input}
                 type="url"
-                // A bare "https://" is not a URL to the browser: an optional link starts empty.
-                value={shownLink(f.link, selling, eventsLink())}
+                value={f.link}
                 onChange={(e) => set("link", e.target.value)}
               />,
             )}

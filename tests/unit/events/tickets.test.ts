@@ -3,6 +3,7 @@ import {
   blankPromo,
   blankType,
   currentPrice,
+  linkOnMode,
   loadTickets,
   lowestNaira,
   organiserShare,
@@ -230,10 +231,20 @@ describe("saveEventTickets", () => {
   });
 });
 
-test("the link Amor filled in for a selling event isn't shown as the organiser's own", () => {
+describe("the event's link", () => {
   const ours = "https://app.example/events";
-  expect(shownLink(ours, true, ours)).toBe("");
-  expect(shownLink("https://", true, ours)).toBe("");
-  expect(shownLink("https://mine.example", true, ours)).toBe("https://mine.example");
-  expect(shownLink("https://", false, ours)).toBe("https://");
+  test("only our own What's on link is hidden, so switching away from selling shows it empty", () => {
+    expect(shownLink(ours, ours)).toBe("");
+    expect(shownLink("https://mine.example", ours)).toBe("https://mine.example");
+    expect(shownLink(`${ours}/mine`, ours)).toBe(`${ours}/mine`);
+  });
+  test("typing https:// keeps it", () => {
+    expect(shownLink("https://", ours)).toBe("https://");
+  });
+  test("choosing to sell empties the untouched https://, and nothing else", () => {
+    expect(linkOnMode("https://", true)).toBe("");
+    expect(linkOnMode("https://mine.example", true)).toBe("https://mine.example");
+    expect(linkOnMode("https://", false)).toBe("https://");
+    expect(linkOnMode("", false)).toBe("");
+  });
 });
