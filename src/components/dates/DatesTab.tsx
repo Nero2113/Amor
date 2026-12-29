@@ -71,7 +71,9 @@ export function DatesTab({
         </h2>
         {matches.length === 0 ? (
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-body-m text-ink-muted">{T.noMatches}</p>
+            <p className="text-body-m text-ink-muted">
+              {dates.length ? T.allPlanned : T.noMatches}
+            </p>
             <Button href="/discover" variant="secondary">
               {T.findPeople}
             </Button>

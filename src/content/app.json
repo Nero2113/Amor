@@ -1474,7 +1474,8 @@
     "summary": {
       "noSpot": "Pick a spot",
       "noTimes": "Pick up to 3 times",
-      "times": "{n} time(s)"
+      "time": "1 time",
+      "times": "{n} times"
     }
   },
   "venues": {
@@ -1797,6 +1798,7 @@
     "plan": "Plan a date",
     "planWith": "Plan a date with {name}",
     "noMatches": "Match with someone first, then plan your date here.",
+    "allPlanned": "Every match you have already has a date plan. Meet someone new to plan another.",
     "findPeople": "Go to Discover",
     "mixers": "Mixers & events"
   },

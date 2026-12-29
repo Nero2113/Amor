@@ -47,7 +47,7 @@ export function WhatsOn({
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState<EventCard | null>(null);
   return (
-    <div className="flex w-full max-w-[44rem] flex-col gap-5">
+    <div className={`flex w-full max-w-[44rem] flex-col gap-5 ${embedded || bare ? "" : "flex-1"}`}>
       {bare ? null : embedded ? (
         <p className="text-body-m text-ink-muted">{cityText(E.lead, city)}</p>
       ) : (

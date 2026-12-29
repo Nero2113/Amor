@@ -195,7 +195,9 @@ export function PlanSheet({
             <span>
               🕒{" "}
               {times.length
-                ? D.summary.times.replace("{n}", String(times.length))
+                ? times.length === 1
+                  ? D.summary.time
+                  : D.summary.times.replace("{n}", String(times.length))
                 : D.summary.noTimes}
             </span>
           </p>

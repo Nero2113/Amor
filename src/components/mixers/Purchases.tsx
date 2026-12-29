@@ -19,7 +19,7 @@ export function Purchases({
   tickets?: MyEventTicket[];
 }) {
   return (
-    <div className="flex w-full max-w-[40rem] flex-col gap-5 self-center">
+    <div className="flex w-full max-w-[40rem] flex-1 flex-col gap-5 self-center">
       <h1 className="text-heading-l text-ink lg:text-display-l">{P.title}</h1>
       {tickets.length > 0 && (
         <section aria-labelledby="event-tickets" className="flex flex-col gap-3">
