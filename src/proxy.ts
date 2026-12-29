@@ -4,14 +4,36 @@ import { appAccess } from "@/lib/auth/access";
 import { PENDING_COOKIE } from "@/lib/auth/pending";
 import { resolveHostRoute, toPublicAppPath } from "@/lib/routing/host";
 import { readSession } from "@/lib/supabase/proxy-session";
+import { SOURCE_COOKIE, SOURCE_MAX_AGE, sourceFrom } from "@/lib/marketing/source";
 
 /**
  * Runs before every request. Sends the website host to src/app/(site) and the
  * app host to the internal src/app/app segment. See src/lib/routing/host.ts.
  * On the app host it also refreshes the member's session and sends signed-out
- * visitors to sign-in (src/lib/auth/access.ts).
+ * visitors to sign-in (src/lib/auth/access.ts), except on pages open to all (Pay for me links, /pay/<token>).
  */
 export async function proxy(request: NextRequest) {
+  return rememberSource(request, await route(request));
+}
+
+/** A link tagged `?from=` (or utm): remember the first tag for 90 days, so a sign-up can be
+ *  credited to the post that brought them (saved at the consent step). First tag wins. */
+function rememberSource(request: NextRequest, response: NextResponse) {
+  const source = sourceFrom(request.nextUrl.searchParams);
+  if (source && !request.cookies.has(SOURCE_COOKIE)) {
+    response.cookies.set(SOURCE_COOKIE, source, {
+      maxAge: SOURCE_MAX_AGE,
+      path: "/",
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      // Readable by the website's own script, which passes it on to the app's Join links.
+      httpOnly: false,
+    });
+  }
+  return response;
+}
+
+async function route(request: NextRequest): Promise<NextResponse> {
   const route = resolveHostRoute({
     host: request.headers.get("host") ?? "",
     pathname: request.nextUrl.pathname,

@@ -5,6 +5,7 @@ import app from "@/content/app.json";
 import { notify } from "@/lib/push/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
+import { moveRequestError } from "./move-errors";
 import { CITY_NAMES, isCityId, type AdminMove, type MoveReason, type MyMove } from "./types";
 
 const M = app.settings.move;
@@ -46,7 +47,7 @@ export async function requestMoveAction(
   });
   if (error) {
     if (error.code !== "23505") console.error(`moves: request failed (${error.code})`);
-    return { error: error.code === "23514" ? M.needArea : M.failed };
+    return { error: moveRequestError(error.code) };
   }
   return { move: (await loadMyMove()) ?? undefined };
 }
@@ -85,7 +86,7 @@ export async function decideMoveAction(
   id: string,
   approve: boolean,
   reason: MoveReason | null,
-): Promise<{ ok: boolean }> {
+): Promise<{ ok: boolean; gone?: boolean }> {
   if (!UUID.test(id) || (!approve && !REASONS.includes(reason as MoveReason))) return { ok: false };
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("admin_decide_move", {
@@ -93,7 +94,8 @@ export async function decideMoveAction(
     p_approve: approve,
     p_reason: approve ? null : reason,
   });
-  if (error || data !== true) return { ok: false };
+  if (error) return { ok: false };
+  if (data !== true) return { ok: false, gone: true };
   const admin = createAdminClient();
   const { data: row } = admin
     ? await admin.from("city_moves").select("user_id, to_city").eq("id", id).maybeSingle()

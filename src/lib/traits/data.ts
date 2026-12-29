@@ -11,23 +11,36 @@ export async function loadMyTraits(
   const [{ data: t }, { data: m }] = await Promise.all([
     supabase
       .from("profile_traits")
-      .select("height, build, style, personality")
+      .select("height_in, build, style, personality")
       .eq("user_id", uid)
       .maybeSingle(),
     supabase
       .from("my_type")
-      .select("heights, builds, styles, personalities, loves")
+      .select(
+        "height_min_in, height_max_in, age_min, age_max, builds, styles, personalities, loves",
+      )
       .eq("user_id", uid)
       .maybeSingle(),
   ]);
   return {
     about: {
-      ...(t?.height ? { height: t.height as string } : {}),
+      ...(t?.height_in ? { heightIn: t.height_in as number } : {}),
       ...(t?.build ? { build: t.build as string } : {}),
       ...(t?.style ? { style: t.style as string } : {}),
       personality: (t?.personality as string[]) ?? [],
     },
-    type: m ? (m as MyType) : EMPTY_TYPE,
+    type: m
+      ? {
+          ...(m.height_min_in ? { heightMin: m.height_min_in as number } : {}),
+          ...(m.height_max_in ? { heightMax: m.height_max_in as number } : {}),
+          ...(m.age_min ? { ageMin: m.age_min as number } : {}),
+          ...(m.age_max ? { ageMax: m.age_max as number } : {}),
+          builds: m.builds as string[],
+          styles: m.styles as string[],
+          personalities: m.personalities as string[],
+          loves: m.loves as string[],
+        }
+      : EMPTY_TYPE,
   };
 }
 

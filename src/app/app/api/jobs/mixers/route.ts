@@ -1,6 +1,7 @@
 import app from "@/content/app.json";
 import { jobAllowed } from "@/lib/jobs/secret";
 import { runMixerJob, type MixerPush } from "@/lib/mixers/job";
+import { purgeDoorTries, releasePayouts } from "@/lib/organisers/release-server";
 import { paystack } from "@/lib/payments/paystack";
 import { markRefund, serverApply } from "@/lib/payments/server";
 import { notify, type NotifyKind } from "@/lib/push/notify";
@@ -16,9 +17,14 @@ const KINDS: Record<string, { kind: NotifyKind; copy: { title: string; body: str
   day: { kind: "mixer_day", copy: app.push.mixers.day },
 };
 
+/** The most organiser_pushes_due() returns in one call. */
+const PUSH_BATCH = 500;
+
 /**
  * Every 5 minutes: moves holds and waitlist offers on, sends due mixer pushes (each once), re-checks
- * payments still waiting after 10 minutes with Paystack, and sends queued refunds.
+ * payments still waiting after 10 minutes with Paystack, sends queued refunds, tells followers about
+ * organisers' new events, pays organisers 24 hours after their events (Paystack Transfer) and clears old
+ * wrong-code tries at the door.
  * Called with `Authorization: Bearer <CRON_SECRET>`.
  */
 export async function POST(request: Request) {
@@ -68,9 +74,40 @@ export async function POST(request: Request) {
       refund: (ref) => paystack().refund(ref),
       markRefund: (ref, state) => markRefund(admin, ref, state),
     });
-    return Response.json(result);
+    await tellFollowers(admin);
+    // After refunds (above): money owed back to buyers never waits behind payouts. Neither step fails the job.
+    const payouts = await releasePayouts(admin);
+    await purgeDoorTries(admin);
+    return Response.json({ ...result, payouts: payouts.sent });
   } catch (e) {
     console.error(`mixers job: ${(e as Error).message}`);
     return Response.json({ error: "failed" }, { status: 500 });
+  }
+}
+
+/** New events from organisers people follow. After the money, and never fails the job (including before
+ *  organiser pages are in the database). */
+async function tellFollowers(admin: NonNullable<ReturnType<typeof createAdminClient>>) {
+  const copy = app.push.organiserEvent;
+  // Claimed in batches, so the API's row cap can't lose any.
+  for (;;) {
+    const { data, error } = await admin.rpc("organiser_pushes_due");
+    if (error) return console.error(`mixers job: organiser_pushes_due: ${error.code}`);
+    const due = (data ?? []) as {
+      user_id: string;
+      event_id: string;
+      event_name: string;
+      organisation: string;
+    }[];
+    // notify() never throws.
+    for (const d of due)
+      await notify(d.user_id, "organiser_event", {
+        title: copy.title
+          .replace("{organisation}", () => d.organisation)
+          .replace("{event}", () => d.event_name),
+        body: copy.body,
+        url: `/events/${d.event_id}`,
+      });
+    if (due.length < PUSH_BATCH) return;
   }
 }

@@ -22,3 +22,37 @@ describe("picking loves and can't-stands", () => {
     expect(togglePick(s, "hate", "jollof")).toEqual({ loves: ["suya"], hates: ["jollof"] });
   });
 });
+
+describe("which stickers each list shows", () => {
+  it("loves show love and either items; can't-stands show hate and either items", async () => {
+    const { offeredFor } = await import("@/lib/tastes/pick");
+    const list = [
+      { id: "jollof", label: "Jollof", emoji: "🍛", side: "love" as const },
+      { id: "ghosting", label: "Ghosting", emoji: "👻", side: "hate" as const },
+      { id: "late-nights", label: "Late nights", emoji: "🌙", side: "both" as const },
+    ];
+    expect(offeredFor(list, "love").map((t) => t.id)).toEqual(["jollof", "late-nights"]);
+    expect(offeredFor(list, "hate").map((t) => t.id)).toEqual(["ghosting", "late-nights"]);
+  });
+  it("keeps something you already picked, even if it moved sides", async () => {
+    const { offeredFor } = await import("@/lib/tastes/pick");
+    const list = [{ id: "smoking", label: "Smoking", emoji: "🚬", side: "hate" as const }];
+    expect(offeredFor(list, "love", ["smoking"]).map((t) => t.id)).toEqual(["smoking"]);
+  });
+});
+
+describe("sticker order", () => {
+  it("shows a list's own side first, then the either-way ones", async () => {
+    const { offeredFor } = await import("@/lib/tastes/pick");
+    const list = [
+      { id: "spicy-food", label: "Spicy food", emoji: "🌶️", side: "both" as const },
+      { id: "ghosting", label: "Ghosting", emoji: "👻", side: "hate" as const },
+      { id: "traffic", label: "Traffic", emoji: "🚦", side: "hate" as const },
+    ];
+    expect(offeredFor(list, "hate").map((t) => t.id)).toEqual([
+      "ghosting",
+      "traffic",
+      "spicy-food",
+    ]);
+  });
+});

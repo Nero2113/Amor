@@ -10,19 +10,23 @@ import type {
   AdminOrgEvent,
   Applicant,
   OrganiserAdminActions,
+  PayoutProblem,
 } from "@/lib/moderation/organiser-types";
+import { naira } from "@/lib/mixers/types";
 
 const G = app.moderation.organisers;
 const input = "min-h-11 rounded-md border border-line bg-app px-3 text-body-m";
 
-/** Design: Organisers (admins). Applications first; approve, decline with a reason, remove; an
- *  organiser's events, and removing an event's check-ins if its code leaked. */
+/** Design: Organisers (admins). Payouts that need a look first; then applications; approve, decline with a
+ *  reason, remove; an organiser's events, and removing an event's check-ins if its code leaked. */
 export function Organisers({
   initial,
   actions,
+  payoutProblems = [],
 }: {
   initial: Applicant[];
   actions: OrganiserAdminActions;
+  payoutProblems?: PayoutProblem[];
 }) {
   const [people, setPeople] = useState(initial);
   const refresh = async () => setPeople(await actions.list());
@@ -32,6 +36,7 @@ export function Organisers({
         <h1 className="text-heading-l text-ink">{G.title}</h1>
         <p className="text-body-m text-ink-muted">{G.lead}</p>
       </div>
+      {payoutProblems.length > 0 && <PayoutProblems items={payoutProblems} />}
       {people.length === 0 ? (
         <p className="text-body-m text-ink-muted">{G.none}</p>
       ) : (
@@ -42,6 +47,45 @@ export function Organisers({
         </ul>
       )}
     </div>
+  );
+}
+
+function PayoutProblems({ items }: { items: PayoutProblem[] }) {
+  const Y = G.payouts;
+  return (
+    <section
+      aria-labelledby="payout-problems"
+      className="flex flex-col gap-2 rounded-[4px] border-l-8 border-highlight bg-surface p-4 shadow-[0_1px_4px_rgba(46,10,20,0.1)]"
+    >
+      <h2 id="payout-problems" className="text-heading-m text-ink">
+        {Y.title}
+      </h2>
+      <p className="text-body-s text-ink-muted">{Y.lead}</p>
+      <ul className="flex flex-col gap-2">
+        {items.map((x) => (
+          <li key={x.reference} data-testid="payout-problem" className="flex flex-col">
+            <span className="text-label-l break-words text-ink">
+              {Y.row
+                .replace("{organisation}", () => x.organisation ?? "—")
+                .replace("{event}", () => x.eventName)
+                .replace("{amount}", naira(x.amountKobo))}
+            </span>
+            <span className="text-body-s break-all text-ink-muted">
+              {Y.detail.replace("{status}", Y.status[x.status]).replace("{reference}", x.reference)}
+              {x.status !== "stuck" &&
+                x.status !== "waiting" &&
+                ` · ${Y.tries.replace("{attempts}", String(x.attempts))}`}
+            </span>
+            {x.reason && <span className="text-body-s text-ink">{Y.reasons[x.reason]}</span>}
+            {x.failure && (
+              <span className="text-body-s break-words text-ink">
+                {Y.paystackSaid.replace("{message}", () => x.failure!)}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -92,6 +136,9 @@ function Row({
           {p.link.replace(/^https:\/\//, "")}
         </a>
       </p>
+      {p.status === "approved" && p.payoutsReady !== undefined && (
+        <p className="text-body-s text-ink">{p.payoutsReady ? G.payoutsYes : G.payoutsNo}</p>
+      )}
       {p.note && <p className="text-body-s text-ink-muted">{p.note}</p>}
       {p.reason && <p className="text-body-s text-ink-muted">{p.reason}</p>}
       <FormError message={error} />

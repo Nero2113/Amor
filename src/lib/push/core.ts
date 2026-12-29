@@ -5,6 +5,10 @@
  */
 export type NotifyKind =
   | "match"
+  | "organiser_decision"
+  | "event_media"
+  | "pay_request"
+  | "organiser_event"
   | "message"
   | "expiry"
   | "urgent_report"
@@ -59,6 +63,13 @@ export const PREF_FOR: Record<NotifyKind, NotifyPref | null> = {
   // One-off service messages: a city opening, and the answer to a move request.
   city_open: null,
   city_move: null,
+  // Organisers: the answer to their application, and to their event poster or trailer.
+  organiser_decision: null,
+  event_media: null,
+  // Someone asked you, in your chat, to pay for their ticket: like a message.
+  pay_request: "messages",
+  // An organiser you follow published a new event: the "Mixers and events" switch.
+  organiser_event: "mixers",
 };
 
 export type PushDeps = {

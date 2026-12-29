@@ -1,5 +1,7 @@
+import { PlusProfileCard } from "@/components/plus/PlusProfileCard";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FinishProfileCard } from "@/components/profile/FinishProfileCard";
 import { ProfileScrapbook } from "@/components/profile/ProfileScrapbook";
 import { SAMPLE_PROFILE } from "@/components/profile/sample";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +19,7 @@ export default function ProfilePreviewPage() {
       <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">
         {app.profile.title}
       </h1>
+      <FinishProfileCard missing={["values", "voice"]} />
       <ProfileScrapbook
         profile={SAMPLE_PROFILE}
         actions={
@@ -26,6 +29,7 @@ export default function ProfilePreviewPage() {
           </Button>
         }
       />
+      <PlusProfileCard />
     </div>
   );
 }

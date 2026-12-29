@@ -1,9 +1,11 @@
 "use server";
 
+import { notify } from "@/lib/push/notify";
+import { decisionPush } from "@/lib/studio/notice";
 import { notFound } from "next/navigation";
 import app from "@/content/app.json";
 import { createServerClient } from "@/lib/supabase/server";
-import type { AdminOrgEvent, Applicant } from "./organiser-types";
+import type { AdminOrgEvent, Applicant, PayoutProblem } from "./organiser-types";
 
 const G = app.moderation.organisers;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,6 +15,12 @@ export async function listOrganisersAction(): Promise<Applicant[]> {
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("admin_organisers", { p_status: null });
   if (error) notFound();
+  // Fails soft: before the database has this, the list shows without it.
+  const payouts = await supabase.rpc("admin_payouts_ready");
+  if (payouts.error) console.error(`organisers: admin_payouts_ready: ${payouts.error.code}`);
+  const ready = payouts.error
+    ? null
+    : new Set(((payouts.data ?? []) as { user_id: string }[]).map((p) => p.user_id));
   return (
     (data ?? []) as {
       user_id: string;
@@ -33,6 +41,7 @@ export async function listOrganisersAction(): Promise<Applicant[]> {
     note: r.note,
     status: r.status,
     reason: r.reason,
+    payoutsReady: ready?.has(r.user_id),
   }));
 }
 
@@ -49,7 +58,13 @@ export async function decideOrganiserAction(
     p_approve: approve,
     p_reason: reason.trim() || null,
   });
-  return error ? { error: G.failed } : { ok: true };
+  if (error) return { error: G.failed };
+  await notify(
+    userId,
+    "organiser_decision",
+    decisionPush(approve ? "approved" : "declined", reason.trim() || null),
+  );
+  return { ok: true };
 }
 
 export async function removeOrganiserAction(
@@ -62,7 +77,9 @@ export async function removeOrganiserAction(
     p_user: userId,
     p_reason: reason.trim(),
   });
-  return error ? { error: G.failed } : { ok: true };
+  if (error) return { error: G.failed };
+  await notify(userId, "organiser_decision", decisionPush("removed", reason.trim()));
+  return { ok: true };
 }
 
 export async function organiserEventsAdminAction(userId: string): Promise<AdminOrgEvent[]> {
@@ -98,4 +115,34 @@ export async function removeCheckinsAction(
     p_reason: reason.trim(),
   });
   return error ? { error: G.failed } : { ok: true };
+}
+
+/** Payouts staff need to look at. Empty until the database has payouts after the event. */
+export async function payoutProblemsAction(): Promise<PayoutProblem[]> {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("admin_payout_problems");
+  if (error) return [];
+  return (
+    (data ?? []) as {
+      event_id: string | null;
+      event_name: string;
+      organisation: string | null;
+      amount_kobo: number;
+      status: PayoutProblem["status"];
+      attempts: number;
+      reference: string;
+      reason: PayoutProblem["reason"];
+      failure: string | null;
+    }[]
+  ).map((r) => ({
+    eventId: r.event_id,
+    eventName: r.event_name,
+    organisation: r.organisation,
+    amountKobo: r.amount_kobo,
+    status: r.status,
+    attempts: r.attempts,
+    reference: r.reference,
+    reason: r.reason,
+    failure: r.failure,
+  }));
 }

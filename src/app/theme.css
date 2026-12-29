@@ -1,0 +1,140 @@
+/* Dark appearance (owner, 2026-12-22): the night colours of the features overview. Chosen in
+ * Settings → Appearance (Light / Dark / Match my phone), kept on the device (amor-theme), applied
+ * to <html data-theme> before the first paint. Not generated: tokens.css is, from the design file. */
+:root[data-theme="dark"] {
+  --color-bg-app: #1c0c12;
+  --color-bg-surface: #2a141c;
+  --color-bg-brand: #8a3346;
+  --color-bg-brand-strong: #120408;
+  --color-bg-brand-soft: #6b1d2f;
+  --color-bg-accent: #ff6b4a;
+  --color-bg-accent-soft: #41191a;
+  --color-bg-highlight: #ffb547;
+  --color-bg-danger-soft: #41191a;
+  --color-text-primary: #fbe9e2;
+  --color-text-secondary: #c9a3ab;
+  --color-text-brand: #f3a3b5;
+  --color-text-on-brand: #ffffff;
+  --color-text-accent-on-brand: #ffb547;
+  --color-text-on-accent: #2e0a14;
+  --color-text-danger: #ff9d8c;
+  --color-text-success: #6fd3a0;
+  --color-border-default: #8a5a66;
+  --color-border-subtle: #43222c;
+  --color-border-strong: #f3a3b5;
+  --color-border-focus: #ff8466;
+  --color-border-danger: #ff9d8c;
+  --doodles: url("/patterns/doodles-dark.svg");
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --color-bg-app: #1c0c12;
+    --color-bg-surface: #2a141c;
+    --color-bg-brand: #8a3346;
+    --color-bg-brand-strong: #120408;
+    --color-bg-brand-soft: #6b1d2f;
+    --color-bg-accent: #ff6b4a;
+    --color-bg-accent-soft: #41191a;
+    --color-bg-highlight: #ffb547;
+    --color-bg-danger-soft: #41191a;
+    --color-text-primary: #fbe9e2;
+    --color-text-secondary: #c9a3ab;
+    --color-text-brand: #f3a3b5;
+    --color-text-on-brand: #ffffff;
+    --color-text-accent-on-brand: #ffb547;
+    --color-text-on-accent: #2e0a14;
+    --color-text-danger: #ff9d8c;
+    --color-text-success: #6fd3a0;
+    --color-border-default: #8a5a66;
+    --color-border-subtle: #43222c;
+    --color-border-strong: #f3a3b5;
+    --color-border-focus: #ff8466;
+    --color-border-danger: #ff9d8c;
+    --doodles: url("/patterns/doodles-dark.svg");
+    color-scheme: dark;
+  }
+}
+/* Paper stays paper: sticky notes, tape-yellow and coral cards keep dark writing in the dark,
+ * like the notes on the overview. */
+:root[data-theme="dark"]
+  :is(
+    .bg-white,
+    .bg-accent,
+    .bg-highlight,
+    .bg-\[\#D6ECF0\],
+    .bg-\[\#D8F0DF\],
+    .bg-\[\#D9F2DF\],
+    .bg-\[\#DDEBDD\],
+    .bg-\[\#E8E0F5\],
+    .bg-\[\#F3C6D0\],
+    .bg-\[\#FBE3D6\],
+    .bg-\[\#FFD66B\],
+    .bg-\[\#FFD9CC\],
+    .bg-\[\#FFDDA0\],
+    .bg-\[\#FFE7B8\],
+    .bg-\[\#FFEDE4\],
+    .bg-\[\#FFF4EF\],
+    .bg-\[\#FFF6E0\],
+    .bg-\[\#FFF8EC\],
+    .bg-\[\#FFF8F3\],
+    .bg-\[\#ffc06a\],
+    .bg-\[\#ff8466\],
+    .bg-\[\#ffefcc\]
+  ) {
+  --color-bg-surface: #ffffff;
+  --color-text-primary: #2e0a14;
+  --color-text-secondary: #7a4a42;
+  --color-text-brand: #6b1d2f;
+  --color-text-danger: #b42318;
+  --color-text-success: #16794c;
+  --color-border-default: #a97a6e;
+  --color-border-subtle: #f3ddd5;
+  --color-border-strong: #6b1d2f;
+  --color-bg-brand: #6b1d2f;
+  --color-bg-accent-soft: #ffd9cc;
+  color: var(--color-text-primary);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"]
+    :is(
+      .bg-white,
+      .bg-accent,
+      .bg-highlight,
+      .bg-\[\#D6ECF0\],
+      .bg-\[\#D8F0DF\],
+      .bg-\[\#D9F2DF\],
+      .bg-\[\#DDEBDD\],
+      .bg-\[\#E8E0F5\],
+      .bg-\[\#F3C6D0\],
+      .bg-\[\#FBE3D6\],
+      .bg-\[\#FFD66B\],
+      .bg-\[\#FFD9CC\],
+      .bg-\[\#FFDDA0\],
+      .bg-\[\#FFE7B8\],
+      .bg-\[\#FFEDE4\],
+      .bg-\[\#FFF4EF\],
+      .bg-\[\#FFF6E0\],
+      .bg-\[\#FFF8EC\],
+      .bg-\[\#FFF8F3\],
+      .bg-\[\#ffc06a\],
+      .bg-\[\#ff8466\],
+      .bg-\[\#ffefcc\]
+    ) {
+    --color-bg-surface: #ffffff;
+    --color-text-primary: #2e0a14;
+    --color-text-secondary: #7a4a42;
+    --color-text-brand: #6b1d2f;
+    --color-text-danger: #b42318;
+    --color-text-success: #16794c;
+    --color-border-default: #a97a6e;
+    --color-border-subtle: #f3ddd5;
+    --color-border-strong: #6b1d2f;
+    --color-bg-brand: #6b1d2f;
+    --color-bg-accent-soft: #ffd9cc;
+    color: var(--color-text-primary);
+  }
+}
+body {
+  background: var(--color-bg-app);
+}

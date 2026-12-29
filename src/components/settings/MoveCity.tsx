@@ -57,11 +57,11 @@ export function MoveCity({
     const r = await actions.cancel(move.id);
     setBusy(false);
     if (r.ok) setMove({ ...move, status: "cancelled" });
-    else setError(M.failed);
+    else setError(M.alreadyAnswered);
   }
 
   return (
-    <Card title={M.title} index={index}>
+    <Card id="move-city" title={M.title} index={index}>
       <p className="text-body-m text-ink">
         {area ? M.current.replace("{area}", area).replace("{city}", city.name) : M.lead}
       </p>
@@ -73,6 +73,11 @@ export function MoveCity({
           <Button type="button" variant="ghost" disabled={busy} onClick={cancel}>
             {M.cancel}
           </Button>
+          {error && (
+            <p role="alert" className="text-body-s text-danger">
+              {error}
+            </p>
+          )}
         </>
       ) : asking ? (
         <div className="flex flex-col gap-3">

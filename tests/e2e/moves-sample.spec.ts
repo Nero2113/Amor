@@ -54,6 +54,14 @@ test("staff see move requests with what to mention, and approve or decline with 
     fullPage: true,
   });
   await first.getByRole("button", { name: S.approve }).click();
+  await expect(page.getByTestId("move")).toHaveCount(2);
+  // Someone else already decided Femi's: it leaves the list, saying so.
+  await page
+    .getByTestId("move")
+    .filter({ hasText: "Femi" })
+    .getByRole("button", { name: S.approve })
+    .click();
+  await expect(page.getByRole("status")).toHaveText(S.alreadyDecided);
   await expect(page.getByTestId("move")).toHaveCount(1);
   const second = page.getByTestId("move").filter({ hasText: "Ikenna" });
   await second.getByRole("button", { name: S.decline }).click();

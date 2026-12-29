@@ -20,6 +20,11 @@ async function Body() {
   const status = await loadCityStatus(supabase);
   if (!status) notFound();
   if (status.cityId !== "elsewhere") redirect("/discover");
+  // Only the city they typed, and cities that are open (the database checks this too).
+  const { data: open } = await supabase.from("cities").select("id").eq("active", true);
+  const cities = CITY_IDS.filter(
+    (c) => c === status.suggestedCity || (open ?? []).some((o: { id: string }) => o.id === c),
+  );
   const { data, error } = await supabase
     .from("areas")
     .select("id, name, lat, lng, city_id")
@@ -40,6 +45,7 @@ async function Body() {
       initialAreaId={null}
       save={pickAreaAction}
       allowElsewhere={false}
+      cities={cities}
     />
   );
 }

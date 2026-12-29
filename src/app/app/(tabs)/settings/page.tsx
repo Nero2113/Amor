@@ -1,4 +1,9 @@
+import { ReadReceiptsCard } from "@/components/settings/ReadReceiptsCard";
+import { IncognitoCard } from "@/components/settings/IncognitoCard";
+import { NO_PLUS, loadPerks, loadPlus } from "@/lib/plus/data";
 import type { Metadata } from "next";
+import { StaffCard } from "@/components/settings/StaffCard";
+import { DataCard } from "@/components/settings/DataCard";
 import { cityText } from "@/lib/cities/copy";
 import { MoveCity } from "@/components/settings/MoveCity";
 import { cancelMoveAction, loadMyMove, requestMoveAction } from "@/lib/cities/moves";
@@ -14,6 +19,7 @@ import {
 } from "@/components/settings/SettingsCards";
 import { BlockedCard } from "@/components/settings/BlockedCard";
 import { PushCard } from "@/components/settings/PushCard";
+import { AppearanceCard } from "@/components/settings/AppearanceCard";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
 import { signOut } from "@/lib/auth/actions";
@@ -57,17 +63,25 @@ async function Body() {
     { data: blocks },
     { data: staff },
     { data: venues },
+    { data: admin },
+    { data: org },
     unusedTickets,
     place,
     move,
+    plus,
+    perks,
   ] = await Promise.all([
     loadSettings(supabase, uid),
     supabase.rpc("my_blocks"),
     supabase.rpc("i_am_staff"),
     supabase.rpc("i_manage_spots"),
+    supabase.rpc("i_am_admin"),
+    supabase.rpc("my_organiser"),
     hasUnusedTickets(supabase),
     loadPlace(supabase, uid),
     loadMyMove().catch(() => null),
+    loadPlus(supabase).catch(() => NO_PLUS),
+    loadPerks(supabase).catch(() => null),
   ]);
 
   const blocked = ((blocks ?? []) as { person_id: string; first_name: string }[]).map((b) => ({
@@ -83,7 +97,10 @@ async function Body() {
         <>
           <PauseCard paused={settings.status === "paused"} index={0} />
           <PushCard />
+          <AppearanceCard />
           <NotificationsCard values={settings.notifications} index={1} />
+          <ReadReceiptsCard on={settings.readReceipts} index={2} />
+          <IncognitoCard plus={plus.active} on={!!perks?.incognito} index={0} />
           <BlockedCard people={blocked} index={2} />
           {place && (
             <MoveCity
@@ -98,13 +115,7 @@ async function Body() {
           <DeleteCard erasesOn={null} index={3} unusedTickets={unusedTickets} />
         </>
       )}
-      {staff === true && (
-        <Card title={app.moderation.title} index={4}>
-          <Button href="/moderation" variant="secondary">
-            {app.moderation.queue}
-          </Button>
-        </Card>
-      )}
+      <StaffCard staff={staff === true} admin={admin === true} venues={venues === true} index={4} />
       <Card title={app.plus.settingsTitle} index={4} tone="bg-[#FFE7B8]">
         <p className="text-body-m text-ink-muted">{app.plus.settingsBody}</p>
         <Button href="/plus" variant="gold">
@@ -125,22 +136,24 @@ async function Body() {
           {app.settings.events.open}
         </Button>
       </Card>
-      <Card title={app.settings.organise.title} index={7}>
-        <p className="text-body-m text-ink-muted">
-          {cityText(app.settings.organise.body, place?.city.name ?? "Lagos")}
-        </p>
-        <Button href="/organise" variant="secondary">
-          {app.settings.organise.open}
-        </Button>
-      </Card>
-      {venues === true && (
-        <Card title={app.settings.venues.title} index={5}>
-          <p className="text-body-m text-ink-muted">{app.settings.venues.body}</p>
-          <Button href="/venues" variant="secondary">
-            {app.settings.venues.open}
+      {(org as { status: string }[] | null)?.[0]?.status === "approved" ? (
+        <Card title={app.studio.title} index={7}>
+          <p className="text-body-m text-ink-muted">{app.studio.notice.approvedBody}</p>
+          <Button href="/studio" variant="secondary">
+            {app.studio.notice.open}
+          </Button>
+        </Card>
+      ) : (
+        <Card title={app.settings.organise.title} index={7}>
+          <p className="text-body-m text-ink-muted">
+            {cityText(app.settings.organise.body, place?.city.name ?? "Lagos")}
+          </p>
+          <Button href="/studio" variant="secondary">
+            {app.settings.organise.open}
           </Button>
         </Card>
       )}
+      <DataCard index={2} />
       <Card title={S.account} index={3}>
         <form action={signOut}>
           <Button type="submit" variant="secondary">

@@ -42,7 +42,7 @@ test("a chat: bubbles, a safety tip on a money request, sending", async ({ page 
   await expect(log.getByTestId("voice-note")).toContainText("0:24");
   const box = page.getByLabel(C.messageLabel.replace("{name}", "Tolu"));
   const send = page.getByRole("button", { name: C.send });
-  await expect(send).toBeDisabled(); // empty
+  await expect(send).toHaveCount(0); // empty: the round button is the mic, as on WhatsApp
   await box.fill("x".repeat(1001));
   await expect(page.getByText(C.tooLong)).toBeVisible();
   await expect(send).toBeDisabled();

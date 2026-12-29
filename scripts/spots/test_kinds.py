@@ -21,7 +21,7 @@ def test_date_spot_kinds():
 
 
 def test_never_a_first_date_spot():
-    for category in ["hotel", "resort", "christian_place_of_worship", "religious_organization",
+    for category in ["christian_place_of_worship", "religious_organization",
                      "night_club", "parking", None]:
         assert kind_for(category, None) is None, category
 
@@ -47,3 +47,32 @@ def test_never_hotels_homes_or_places_of_worship():
         assert not sittable(name), name
     assert sittable("Crossroads")
     assert sittable("Suya Spot")
+
+
+def test_hotels_are_their_own_kind():
+    # Owner, 2026-12-23: hotels on the date map, as hotels.
+    assert kind_for("hotel", None) == "hotel"
+    assert kind_for("resort", None) == "hotel"
+
+
+def test_hotel_names():
+    assert sittable("Eko Hotels and Suites", "hotel")
+    assert sittable("Transcorp Hilton Abuja", "hotel")
+    # Not really hotels: short stays and rooms by the hour.
+    for name in ["Sunrise Guest House", "Cozy Motel", "Lekki Short Let Apartments", "Backpackers Hostel"]:
+        assert not sittable(name, "hotel"), name
+    # Other kinds still never take a hotel's name.
+    assert not sittable("Eko Hotel Bar", "bar")
+
+
+def test_hotel_names_must_look_like_hotels():
+    # Overture files some offices and guest houses as hotels.
+    assert not sittable("AECC Study Abroad Consultants in Lagos", "hotel")
+    assert not sittable("A1guesthouse & Bar", "hotel")
+    for name in ["Radisson Blu Anchorage", "Lagos Oriental Hotel", "AXOR Suites Hotel", "La Campagne Tropicana Beach Resort", "Four Points by Sheraton"]:
+        assert sittable(name, "hotel"), name
+
+
+def test_room_listings_are_not_places():
+    assert not sittable("BOSS HOTELS SUITES - Standard Double Room", "hotel")
+    assert not sittable("Royal Hotel Deluxe King Bedroom", "hotel")

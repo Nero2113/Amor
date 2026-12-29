@@ -11,9 +11,22 @@ import { resendCode, verifyCode } from "@/lib/auth/actions";
  * Design: "Enter code" with six boxes. It is ONE real input (so paste, phone auto-fill
  * from the email and screen readers all just work) drawn over six boxes for the look.
  */
+type Stamped = { error?: string; notice?: string; at?: number };
+
 export function CodeForm() {
-  const [state, verify, verifying] = useActionState(verifyCode, {});
-  const [resent, resend, resending] = useActionState(resendCode, {});
+  // Each answer is stamped, so the screen shows the newest one (a "wait a minute" from Send a new
+  // code mustn't hide behind an older "That code didn't work").
+  const [state, verify, verifying] = useActionState(
+    async (prev: Stamped, form: FormData): Promise<Stamped> => ({
+      ...(await verifyCode(prev, form)),
+      at: Date.now(),
+    }),
+    {},
+  );
+  const [resent, resend, resending] = useActionState(
+    async (): Promise<Stamped> => ({ ...(await resendCode()), at: Date.now() }),
+    {},
+  );
   const [code, setCode] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const clean = (v: string) => v.replace(/\D/g, "").slice(0, 6);
@@ -23,7 +36,9 @@ export function CodeForm() {
     if (input.current) setCode(clean(input.current.value));
   }, []);
   const [focused, setFocused] = useState(false);
-  const error = state.error ?? resent.error;
+  const newestIsResend = (resent.at ?? 0) > (state.at ?? 0);
+  const error = newestIsResend ? resent.error : (state.error ?? resent.error);
+  const notice = newestIsResend ? resent.notice : undefined;
   return (
     <form action={verify} onReset={() => setCode("")} className="flex flex-col gap-6">
       <div className="relative">
@@ -92,7 +107,7 @@ export function CodeForm() {
           {app.code.resend}
         </Button>
         <p role="status" className="text-body-s text-ink-muted">
-          {resent.notice ?? ""}
+          {notice ?? ""}
         </p>
         <Link
           href="/sign-in"

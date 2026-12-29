@@ -41,6 +41,8 @@ insert into kv select 'm2', public.admin_save_mixer(null, pg_temp.mx('Weeknight 
 insert into kv select 'm3', public.admin_save_mixer(null, pg_temp.mx('January Mixer', '2026-12-30 18:00+01', '2026-12-30 23:00+01',
   jsonb_build_array(jsonb_build_object('name', 'Early bird', 'price_kobo', 800000, 'places', 5, 'perks', '[]'::jsonb), pg_temp.std(5))))::text;
 reset role;
+-- Open the general sale at once (Plus early access has its own test, 150).
+update public.mixers set general_sale_at = created_at;
 insert into kv select 'm1-std', id::text from public.mixer_classes where mixer_id = pg_temp.v('m1')::uuid and name = 'Standard';
 insert into kv select 'm1-vip', id::text from public.mixer_classes where mixer_id = pg_temp.v('m1')::uuid and name = 'VIP';
 insert into kv select 'm2-std', id::text from public.mixer_classes where mixer_id = pg_temp.v('m2')::uuid;

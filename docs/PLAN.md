@@ -110,7 +110,7 @@ Owner decisions: **email + 6-digit code login now** (SMS later); **NIN verificat
 
 🛑 Security/privacy review on location, share-my-date and payments → approval
 
-## Phase 7 — Grow + Amor Plus — split 2026-12-09 into 7A Amor Plus (built, see `docs/superpowers/plans/2026-12-09-phase-7a-amor-plus.md`), 7B Abuja and Port Harcourt (built, see `docs/superpowers/plans/2026-12-10-phase-7b-cities.md`), 7C Passport (waits for Dojah)
+## Phase 7 — Grow + Amor Plus — split 2026-12-09 into 7A Amor Plus (built, see `docs/superpowers/plans/2026-12-09-phase-7a-amor-plus.md`), 7B Abuja and Port Harcourt (built, see `docs/superpowers/plans/2026-12-10-phase-7b-cities.md`), 7C Passport (deferred by the owner, 2026-12-11)
 1. Abuja + Port Harcourt: city switching, city decks, waitlist promotion (plus each city's areas, travel times and date spots)
 2. Passport + selfie flow (Dojah) for Nigerians abroad
 3. Amor Plus ₦6,000/mo via Paystack subscriptions: see who liked you, 5 Super Likes/week, 1 Boost/week. Cancel flow, receipts, history.

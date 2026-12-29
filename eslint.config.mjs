@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
   },
   prettier,
   globalIgnores([
+    "video/**",
     ".next/**",
     "out/**",
     "build/**",

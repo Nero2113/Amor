@@ -6,15 +6,20 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import {
   addPhoto,
+  finishClip,
   finishPhotos,
   makeMainPhoto,
   removePhoto,
   setPhotoCrop,
+  startClip,
   type PhotosState,
 } from "@/lib/photos/actions";
+import { MAX_CLIPS } from "@/lib/photos/clips";
+import { createBrowserClient } from "@/lib/supabase/browser";
+import { Clip } from "./Clip";
 import { DEFAULT_CROP, type Crop } from "@/lib/photos/crop";
 import type { MemberPhoto } from "@/lib/photos/data";
-import { preparePhoto, type PreparedPhoto } from "@/lib/photos/shrink";
+import { preparePhoto, rotateQuarter, type PreparedPhoto } from "@/lib/photos/shrink";
 import { CroppedPhoto } from "./CroppedPhoto";
 import { PhotoEditor } from "./PhotoEditor";
 
@@ -34,7 +39,24 @@ const LOOK: Record<number, { tilt: string; tape: string }> = {
 const MAX_BYTES = 15 * 1024 * 1024;
 const isImage = (f: File) => f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name);
 
-type Pending = { src: string; width: number; height: number; crop: Crop };
+type Pending = { src: string; width: number; height: number; crop: Crop; clip?: true };
+const MAX_CLIP_BYTES = 25 * 1024 * 1024;
+const isClip = (f: File) =>
+  ["video/mp4", "video/quicktime"].includes(f.type) || /\.(mp4|mov)$/i.test(f.name);
+/** A clip's length, read on the phone before uploading (null if the browser can't tell). */
+const clipSeconds = (file: File) =>
+  new Promise<number | null>((resolve) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const done = (n: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve(n);
+    };
+    v.preload = "metadata";
+    v.onloadedmetadata = () => done(Number.isFinite(v.duration) ? v.duration : null);
+    v.onerror = () => done(null);
+    v.src = url;
+  });
 type Editing =
   | {
       mode: "new";
@@ -52,7 +74,16 @@ type Editing =
  * computer) and the photo opens full screen in the "darkroom": choose the crop, get a friendly
  * note if it looks blurry or dark, then tape it in. Tap a filled frame to edit it.
  */
-export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
+export function PhotoBoard({
+  initial,
+  save = finishPhotos,
+  saveLabel = app.onboarding.next,
+}: {
+  initial: MemberPhoto[];
+  /** What the bottom button does: the onboarding "Next", or "Save changes" on Edit profile. */
+  save?: typeof finishPhotos;
+  saveLabel?: string;
+}) {
   const [photos, setPhotos] = useState(initial);
   const [pending, setPending] = useState<Record<number, Pending>>({}); // uploading, by frame
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -60,11 +91,15 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const [over, setOver] = useState<number>();
   const [busy, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
+  const clipInput = useRef<HTMLInputElement>(null);
   const target = useRef(1);
   const uploads = useRef<Promise<void>>(Promise.resolve());
-  const [next, finish] = useActionState(finishPhotos, {});
+  const [next, finish] = useActionState(save, {});
 
   const byFrame = new Map(photos.map((p) => [p.position, p]));
+  const clips =
+    photos.filter((p) => p.kind === "video").length +
+    Object.values(pending).filter((p) => p.clip).length;
   const apply = (r: PhotosState) => {
     setPhotos(r.photos);
     setError(r.error);
@@ -89,6 +124,36 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
           Object.fromEntries(Object.entries(p).filter(([k]) => k !== String(frame))),
         );
         if (preview) URL.revokeObjectURL(preview.src);
+      }
+    });
+  }
+
+  /** A clip goes straight to storage from the phone, then the server checks and cleans it. */
+  async function addClip(file: File, frame: number) {
+    if (!isClip(file)) return setError(P.videoNotVideo);
+    if (file.size > MAX_CLIP_BYTES) return setError(P.videoTooBig);
+    const seconds = await clipSeconds(file);
+    if (seconds !== null && seconds > 15.5) return setError(P.videoTooLong);
+    setError(undefined);
+    const preview: Pending = { src: "", width: 9, height: 16, crop: DEFAULT_CROP, clip: true };
+    setPending((p) => ({ ...p, [frame]: preview }));
+    uploads.current = uploads.current.then(async () => {
+      try {
+        const start = await startClip(frame, file.size);
+        if (start.error || !start.path || !start.token) return setError(start.error);
+        const up = await createBrowserClient()
+          .storage.from("photos")
+          .uploadToSignedUrl(start.path, start.token, file, {
+            contentType: file.type || "video/mp4",
+          });
+        if (up.error) return setError(P.clipFailed);
+        apply(await finishClip(frame, start.path));
+      } catch {
+        setError(P.clipFailed);
+      } finally {
+        setPending((p) =>
+          Object.fromEntries(Object.entries(p).filter(([k]) => k !== String(frame))),
+        );
       }
     });
   }
@@ -136,6 +201,33 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
   const pick = (frame: number) => {
     target.current = frame;
     input.current?.click();
+  };
+  const pickClip = (frame: number) => {
+    target.current = frame;
+    clipInput.current?.click();
+  };
+  /** Turn the photo in the darkroom a quarter clockwise. A photo already in a frame becomes a
+   *  replacement that's taped back into the same frame. */
+  const rotate = async () => {
+    if (!editing) return;
+    try {
+      const source =
+        editing.mode === "new"
+          ? editing.prepared.blob
+          : await (await fetch(editing.photo.url)).blob();
+      const turned = await rotateQuarter(source);
+      if (editing.mode === "new") URL.revokeObjectURL(editing.src);
+      setEditing({
+        mode: "new",
+        frame: editing.frame,
+        prepared: { blob: turned.blob, width: turned.width, height: turned.height, issues: [] },
+        src: URL.createObjectURL(turned.blob),
+        queue: editing.mode === "new" ? editing.queue : { i: 1, total: 1 },
+        rest: editing.mode === "new" ? editing.rest : [],
+      });
+    } catch {
+      setError(P.rotateFailed);
+    }
   };
   const closeEditor = () => {
     if (editing?.mode === "new") URL.revokeObjectURL(editing.src);
@@ -202,7 +294,20 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
               style={{ animationDelay: `${(n - 1) * 90}ms` }}
             >
               <div className="relative aspect-[4/5] overflow-hidden rounded-[2px]">
-                {photo ? (
+                {photo?.kind === "video" ? (
+                  <>
+                    <Clip src={photo.url} label={fill(P.clipAlt, n)} />
+                    <button
+                      type="button"
+                      aria-label={fill(P.removeClipLabel, n)}
+                      disabled={busy}
+                      onClick={() => run(() => removePhoto(photo.id))}
+                      className="absolute top-1 right-1 grid size-11 place-items-center rounded-full bg-ink/60 text-heading-s text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      <span aria-hidden="true">✕</span>
+                    </button>
+                  </>
+                ) : photo ? (
                   <>
                     <CroppedPhoto
                       src={photo.url}
@@ -218,6 +323,13 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
                       className="absolute inset-0 cursor-pointer"
                     />
                   </>
+                ) : preview?.clip ? (
+                  <div className="absolute inset-0 grid animate-pulse place-items-center bg-[#FFD9CC] text-heading-m">
+                    <span aria-hidden="true">🎬</span>
+                    <span role="status" className="sr-only">
+                      {P.uploadingClip}
+                    </span>
+                  </div>
                 ) : preview ? (
                   <>
                     <CroppedPhoto
@@ -245,6 +357,16 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
                     <span className="text-label-s">{P.add}</span>
                   </button>
                 )}
+                {!photo && !preview && n > 1 && clips < MAX_CLIPS && (
+                  <button
+                    type="button"
+                    onClick={() => pickClip(n)}
+                    aria-label={fill(P.addClipLabel, n)}
+                    className="absolute inset-x-1 bottom-1 z-10 flex min-h-8 items-center justify-center gap-1 rounded-full bg-surface text-label-s text-ink-brand shadow-[0_1px_4px_rgba(46,10,20,0.2)] hover:bg-[#FFE7B8] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    <span aria-hidden="true">🎬</span> {P.addClip}
+                  </button>
+                )}
                 {over === n && (
                   <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-[2px] border-[3px] border-dashed border-accent bg-surface text-label-s text-ink-brand">
                     {P.dropHere}
@@ -267,7 +389,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
                   {P.main}
                 </span>
               )}
-              {photo && (
+              {photo && photo.kind !== "video" && (
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0.5 text-center text-[0.7rem] font-bold text-ink-muted"
@@ -280,6 +402,18 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
         })}
       </ol>
 
+      <input
+        ref={clipInput}
+        type="file"
+        accept="video/mp4,video/quicktime,.mp4,.mov"
+        hidden
+        data-testid="clip-input"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) void addClip(file, target.current);
+        }}
+      />
       <input
         ref={input}
         type="file"
@@ -308,7 +442,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
       <div className="flex-1" />
       <form action={finish} className="flex flex-col gap-3">
         <FormError message={next.error} />
-        <SubmitButton>{app.onboarding.next}</SubmitButton>
+        <SubmitButton>{saveLabel}</SubmitButton>
       </form>
 
       <PhotoEditor
@@ -338,6 +472,7 @@ export function PhotoBoard({ initial }: { initial: MemberPhoto[] }) {
             run(() => setPhotoCrop(photo.id, crop));
           }
         }}
+        onRotate={() => void rotate()}
         onChooseAnother={() => {
           const frame = editing?.frame ?? 1;
           closeEditor();

@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { myCity } from "@/lib/cities/data";
-import { answerCheckinAction } from "@/lib/dates/actions";
 import { createServerClient } from "@/lib/supabase/server";
 import { HomeSafe, type Checkin } from "./HomeSafe";
 
@@ -18,5 +17,5 @@ export async function HomeSafeBanner() {
     spotName: r.spot_name,
   }));
   const city = await myCity(supabase);
-  return <HomeSafe checkins={checkins} answer={answerCheckinAction} cityId={city.id} />;
+  return <HomeSafe checkins={checkins} cityId={city.id} />;
 }

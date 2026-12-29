@@ -140,7 +140,14 @@ export default function HomePage() {
             <PlanCard plan={site.plans.free} dark={false} />
           </Reveal>
           <Reveal delay={0.12} className="flex flex-1">
-            <PlanCard plan={site.plans.plus} dark />
+            <PlanCard plan={site.plans.plus} dark>
+              <Link
+                href="/plus"
+                className="mt-auto inline-flex min-h-11 items-center self-start border-b-2 border-dashed border-on-brand-accent text-label-m text-on-brand-accent hover:border-solid"
+              >
+                {site.plans.more}
+              </Link>
+            </PlanCard>
           </Reveal>
         </div>
       </Band>

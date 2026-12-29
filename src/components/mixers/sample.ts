@@ -81,7 +81,7 @@ export function sampleTicket(now: string, vip: boolean, changed: boolean): MyTic
     status: "paid",
     heldUntil: null,
     showToVip: false,
-    qrToken: "sample-ticket-token-for-design-previews-only",
+    qrToken: "4f2a9c1e-sample-ticket-for-design-previews-only",
     changeRefundUntil: changed ? new Date(Date.parse(now) + 30 * 3600000).toISOString() : null,
   };
 }

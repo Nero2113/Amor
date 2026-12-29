@@ -53,3 +53,23 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.9));
   return { blob: blob && blob.size < file.size ? blob : file, width: w, height: h, issues };
 }
+
+/** Turn a photo a quarter clockwise on the device (as a JPEG, ready to upload). */
+export async function rotateQuarter(
+  blob: Blob,
+): Promise<{ blob: Blob; width: number; height: number }> {
+  const bitmap = await createImageBitmap(blob, { imageOrientation: "from-image" });
+  const { width: w, height: h } = bitmap;
+  const canvas = document.createElement("canvas");
+  canvas.width = h;
+  canvas.height = w;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("photos: can't rotate here");
+  ctx.translate(h, 0);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const out = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.92));
+  if (!out) throw new Error("photos: can't rotate here");
+  return { blob: out, width: h, height: w };
+}

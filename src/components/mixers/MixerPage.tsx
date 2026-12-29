@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
 import { FormError } from "@/components/onboarding/SubmitButton";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
@@ -15,7 +16,13 @@ import {
   type MyTicket,
   type SitRequest,
 } from "@/lib/mixers/types";
-import { Qr } from "./Qr";
+import { ChangeRefund, Ticket } from "@/components/tickets/Ticket";
+import {
+  PayForMeButton,
+  PayForMePanel,
+  type PayForMeActions,
+} from "@/components/payments/PayForMe";
+import type { MyPayRequest } from "@/lib/payments/pay-for-me-core";
 
 const M = app.mixers;
 const V = M.vip;
@@ -31,6 +38,9 @@ export function MixerPage({
   requests: initialRequests,
   actions,
   now,
+  early = null,
+  payRequest: initialPayRequest = null,
+  payActions,
 }: {
   mixer: MixerSummary;
   classes: MixerClass[];
@@ -41,13 +51,21 @@ export function MixerPage({
   requests: SitRequest[];
   actions: MixerActions;
   now: string;
+  /** Amor Plus early access: when the general sale opens (if it hasn't yet), and whether I have Plus. */
+  early?: { until: string; plus: boolean } | null;
+  /** My open Pay for me request for this mixer (someone else is to pay for my held ticket). */
+  payRequest?: MyPayRequest | null;
+  /** Pay for me (absent before it's in the database: no button then). */
+  payActions?: PayForMeActions;
 }) {
+  const waiting = !!early && !early.plus && Date.parse(early.until) > Date.parse(now);
   const [classes, setClasses] = useState(initialClasses);
   const [ticket, setTicket] = useState(initialTicket);
   const [waitedLong, setWaitedLong] = useState(false);
   const [lateRefund, setLateRefund] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState<string | null>(null);
+  const [payRequest, setPayRequest] = useState(initialPayRequest);
   const confirming = !!paidRef && !ticket && !lateRefund;
 
   useEffect(() => {
@@ -156,11 +174,54 @@ export function MixerPage({
       <FormError message={error} />
 
       {ticket ? (
-        <TicketView ticket={ticket} actions={actions} now={now} onChange={setTicket} />
+        <TicketView
+          ticket={ticket}
+          actions={actions}
+          now={now}
+          onChange={setTicket}
+          // Only worth asking when someone at this mixer could actually see you.
+          hasVip={classes.some((c) => c.vipSee || c.vipSit)}
+        />
       ) : (
         !confirming &&
         !lateRefund && (
           <>
+            {early && Date.parse(early.until) > Date.parse(now) && (
+              <div
+                data-testid="early-access"
+                className="flex flex-col gap-1 rounded-[4px] bg-[#FFE7B8] px-4 py-3 text-ink shadow-[0_2px_8px_rgba(46,10,20,0.1)]"
+              >
+                <p className="text-label-l">
+                  {early.plus
+                    ? app.mixers.early.plusTitle
+                    : app.mixers.early.waitTitle.replace("{when}", lagosLabel(early.until))}
+                </p>
+                <p className="text-body-s">
+                  {early.plus
+                    ? app.mixers.early.plusBody.replace("{when}", lagosLabel(early.until))
+                    : app.mixers.early.waitBody}
+                </p>
+                {!early.plus && (
+                  <Link
+                    href="/plus?from=mixers"
+                    className="inline-flex min-h-11 items-center self-start text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+                  >
+                    {app.mixers.early.getPlus}
+                  </Link>
+                )}
+              </div>
+            )}
+            {payRequest && payActions && (
+              <PayForMePanel
+                request={payRequest}
+                eventName={mixer.name}
+                actions={payActions}
+                onCancelled={() => {
+                  setState(payRequest.typeId, "available");
+                  setPayRequest(null);
+                }}
+              />
+            )}
             <p className="text-body-m text-ink-muted">{M.lead}</p>
             <ul className="flex flex-col gap-4">
               {classes.map((c, i) => (
@@ -193,7 +254,7 @@ export function MixerPage({
                   )}
                   <ClassAction
                     c={c}
-                    busy={busy === c.id}
+                    busy={busy === c.id || waiting}
                     onBuy={async () => {
                       setBusy(c.id);
                       setError(undefined);
@@ -219,6 +280,27 @@ export function MixerPage({
                       else setState(c.id, "full");
                       setBusy(null);
                     }}
+                    waitingForPayer={payRequest?.typeId === c.id}
+                    payForMe={
+                      payActions &&
+                      !payRequest && (
+                        <PayForMeButton
+                          kind="mixer"
+                          typeId={c.id}
+                          disabled={busy === c.id || waiting}
+                          actions={payActions}
+                          onCreated={(r) => {
+                            setError(undefined);
+                            setState(c.id, "mine");
+                            setPayRequest(r);
+                          }}
+                          onError={(r) => {
+                            if (r.soldOut) setState(c.id, "full");
+                            setError(r.error);
+                          }}
+                        />
+                      )
+                    }
                   />
                 </li>
               ))}
@@ -249,14 +331,21 @@ function ClassAction({
   onBuy,
   onJoin,
   onLeave,
+  payForMe,
+  waitingForPayer = false,
 }: {
   c: MixerClass;
   busy: boolean;
   onBuy: () => void;
   onJoin: () => void;
   onLeave: () => void;
+  /** "Pay for me", next to "Get a ticket". */
+  payForMe?: ReactNode;
+  /** Held for someone else to pay (Pay for me). */
+  waitingForPayer?: boolean;
 }) {
-  if (c.state === "mine") return <p className="text-body-s text-ink">{M.held}</p>;
+  if (c.state === "mine")
+    return <p className="text-body-s text-ink">{waitingForPayer ? app.payForMe.title : M.held}</p>;
   if (c.state === "waiting")
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -278,9 +367,12 @@ function ClassAction({
           {M.join}
         </Button>
       ) : (
-        <Button type="button" variant="gold" disabled={busy} onClick={onBuy}>
-          {M.buy}
-        </Button>
+        <>
+          <Button type="button" variant="gold" disabled={busy} onClick={onBuy}>
+            {M.buy}
+          </Button>
+          {payForMe}
+        </>
       )}
       <span className="text-body-s text-ink-muted">
         {M.youPay.replace("{amount}", naira(c.amountKobo))}
@@ -294,91 +386,52 @@ function TicketView({
   actions,
   now,
   onChange,
+  hasVip,
 }: {
   ticket: MyTicket;
   actions: MixerActions;
   now: string;
   onChange: (t: MyTicket) => void;
+  hasVip: boolean;
 }) {
-  const [refundAsked, setRefundAsked] = useState(false);
-  const [error, setError] = useState<string>();
-  const canRefund =
-    ticket.status === "paid" &&
-    !!ticket.changeRefundUntil &&
-    Date.parse(ticket.changeRefundUntil) > Date.parse(now);
+  // Offered once (date, time or venue changed); stays shown after asking, to say it's on its way.
+  const [canRefund] = useState(
+    () =>
+      ticket.status === "paid" &&
+      !!ticket.changeRefundUntil &&
+      Date.parse(ticket.changeRefundUntil) > Date.parse(now),
+  );
   return (
     <section aria-labelledby="ticket-title" className="flex flex-col gap-4">
-      {(canRefund || refundAsked) && (
-        <div data-testid="changed" className="flex flex-col gap-2 rounded-[3px] bg-[#FFD9CC] p-4">
-          <p className="text-label-l text-ink">{M.changed.title}</p>
-          {refundAsked ? (
-            <p role="status" className="text-body-s text-ink">
-              {M.changed.requested}
-            </p>
-          ) : (
-            <>
-              <p className="text-body-s text-ink">
-                {M.changed.body.replace("{time}", lagosLabel(ticket.changeRefundUntil!))}
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                className="self-start"
-                onClick={() =>
-                  void actions.changeRefund(ticket.id).then((r) => {
-                    if (r.error) setError(r.error);
-                    else {
-                      setRefundAsked(true);
-                      onChange({ ...ticket, status: "refunded" });
-                    }
-                  })
-                }
-              >
-                {M.changed.refund}
-              </Button>
-            </>
-          )}
-          <FormError message={error} />
-        </div>
+      {canRefund && (
+        <ChangeRefund
+          until={ticket.changeRefundUntil}
+          onRefund={async () => {
+            const r = await actions.changeRefund(ticket.id);
+            if (!r.error) onChange({ ...ticket, status: "refunded" });
+            return r;
+          }}
+        />
       )}
-      <article
-        data-testid="ticket"
-        className="flex flex-col overflow-hidden rounded-[6px] bg-surface shadow-[0_6px_18px_rgba(46,10,20,0.18)] sm:flex-row"
-      >
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          <h2 id="ticket-title" className="text-label-s text-ink-muted uppercase">
-            {M.ticketTitle}
-          </h2>
-          <p className="text-heading-m text-ink">{ticket.className}</p>
-          <p className="text-body-s text-ink-muted">
-            {ticket.mixerName} · {lagosLabel(ticket.startsAt)}
-          </p>
-          {ticket.perks.length > 0 && (
-            <ul className="flex list-disc flex-col gap-0.5 pl-5 text-body-s text-ink">
-              {ticket.perks.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
-          {ticket.status === "removed" && <p className="text-label-m text-danger">{M.removed}</p>}
-          {ticket.status === "refunded" && (
-            <p className="text-label-m text-ink">
-              {ticket.mixerStatus === "cancelled" ? M.cancelled : M.refunded}
-            </p>
-          )}
-        </div>
-        {ticket.status === "paid" && ticket.qrToken && (
-          <div className="flex flex-col items-center gap-2 border-t-2 border-dashed border-line bg-[#FFE7B8] p-5 sm:border-t-0 sm:border-l-2">
-            <Qr
-              value={ticket.qrToken}
-              label={M.showAtDoor}
-              className="size-40 bg-white p-1 [&_svg]:size-full"
-            />
-            <p className="max-w-40 text-center text-body-s text-ink">{M.showAtDoor}</p>
-          </div>
-        )}
-      </article>
-      {ticket.status === "paid" && <VipSwitch ticket={ticket} actions={actions} />}
+      <Ticket
+        headingId="ticket-title"
+        kind={ticket.className}
+        title={ticket.mixerName}
+        startsAt={ticket.startsAt}
+        perks={ticket.perks}
+        qrToken={ticket.status === "paid" ? ticket.qrToken : null}
+        note={
+          <>
+            {ticket.status === "removed" && <p className="text-label-m text-danger">{M.removed}</p>}
+            {ticket.status === "refunded" && (
+              <p className="text-label-m text-ink">
+                {ticket.mixerStatus === "cancelled" ? M.cancelled : M.refunded}
+              </p>
+            )}
+          </>
+        }
+      />
+      {ticket.status === "paid" && hasVip && <VipSwitch ticket={ticket} actions={actions} />}
     </section>
   );
 }

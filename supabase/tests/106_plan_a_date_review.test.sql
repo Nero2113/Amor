@@ -87,10 +87,12 @@ select ok(public.i_manage_spots(), 'a venue admin does');
 reset role;
 select is((select array_agg(user_id) from public.staff_to_alert()), array[pg_temp.u('e1')], 'urgent reports go to moderators and admins, not venue admins');
 
--- 6. The imported spots never include hotels, homes or places of worship.
+-- 6. The imported spots never include homes or places of worship; hotels only as the hotel kind
+--    (owner, 2026-12-23).
 select is((select count(*)::int from public.spots where source = 'overture'
-             and name ~* '\m(hotel|suites?|guest ?house|apartments?|motel|lodge|church|mosque|chapel|cathedral|roundabout)\M'), 0,
-  'no hotels, apartments, churches or roundabouts');
+             and (name ~* '\m(guest ?house|apartments?|motel|lodge|church|mosque|chapel|cathedral|roundabout)\M'
+                  or (kind <> 'hotel' and name ~* '\m(hotel|suites?)\M'))), 0,
+  'no apartments, churches or roundabouts, and hotels only as hotels');
 
 select * from finish();
 rollback;

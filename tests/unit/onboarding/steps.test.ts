@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STEPS, currentStep, nextStep, canOpen } from "@/lib/onboarding/steps";
+import { isSkippable, missingParts } from "@/lib/onboarding/steps";
 
 describe("onboarding steps", () => {
   it("has the 10 approved steps in order", () => {
@@ -85,5 +86,29 @@ describe("when finishing is refused", () => {
       "consent",
     );
     expect(stepToFix("something else")).toBeNull();
+  });
+});
+
+describe("skippable steps", () => {
+  it("only the bare minimum is required: consent, about you, city and photos", () => {
+    for (const s of ["consent", "about", "area", "photos", "review"] as const)
+      expect(isSkippable(s)).toBe(false);
+  });
+  it("everything else can be skipped and added later from Edit profile", () => {
+    for (const s of ["verify", "prompts", "tastes", "values", "voice"] as const)
+      expect(isSkippable(s)).toBe(true);
+  });
+});
+
+describe("what's missing from a profile", () => {
+  it("lists the skipped parts, in order (not verification, which isn't open yet)", () => {
+    expect(missingParts({ prompts: 0, loves: 2, values: 5, voice: false })).toEqual([
+      "prompts",
+      "tastes",
+      "voice",
+    ]);
+  });
+  it("is empty for a complete profile", () => {
+    expect(missingParts({ prompts: 3, loves: 3, values: 5, voice: true })).toEqual([]);
   });
 });

@@ -59,6 +59,44 @@ describe("prompts", () => {
   });
 });
 
+describe("own prompts", () => {
+  const listed = [
+    { promptId: 3, answer: "Party jollof" },
+    { promptId: 7, answer: "Words of affirmation" },
+  ];
+  it("one of the 3 can be a question you wrote (10 to 80 characters)", () => {
+    const r = validatePrompts([
+      { ownQuestion: "  Best place for small chops? ", answer: "Ikeja" },
+      ...listed,
+    ]);
+    expect(r).toEqual({
+      ok: true,
+      value: [
+        { position: 1, own_question: "Best place for small chops?", answer: "Ikeja" },
+        { position: 2, prompt_id: 3, answer: "Party jollof" },
+        { position: 3, prompt_id: 7, answer: "Words of affirmation" },
+      ],
+    });
+  });
+  it("only one, and the right length", () => {
+    const own = { ownQuestion: "Best place for small chops?", answer: "Ikeja" };
+    expect(
+      validatePrompts([own, { ...own, ownQuestion: "Favourite Nollywood movie ever?" }, listed[0]!])
+        .ok,
+    ).toBe(false);
+    expect(validatePrompts([{ ...own, ownQuestion: "Too short" }, ...listed]).ok).toBe(false);
+    expect(validatePrompts([{ ...own, ownQuestion: "x".repeat(81) }, ...listed]).ok).toBe(false);
+  });
+  it("no links, phone numbers or money in a question", () => {
+    for (const q of [
+      "Follow me on www.example.com?",
+      "Call me on 08031234567 ok?",
+      "Can you send me 5k for transport?",
+    ])
+      expect(validatePrompts([{ ownQuestion: q, answer: "Hi" }, ...listed]).ok).toBe(false);
+  });
+});
+
 describe("waitlist city", () => {
   it("accepts a real city name", () => {
     expect(validateCity("  Ibadan ")).toEqual({ ok: true, value: "Ibadan" });

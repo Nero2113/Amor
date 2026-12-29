@@ -198,10 +198,13 @@ export function PlanCard({
   plan,
   dark,
   large,
+  children,
 }: {
   plan: { title: string; price: string; items: string[] };
   dark: boolean;
   large?: boolean;
+  /** Extra at the bottom (e.g. a link to the Amor Plus page). */
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -231,6 +234,7 @@ export function PlanCard({
           </li>
         ))}
       </ul>
+      {children}
     </div>
   );
 }

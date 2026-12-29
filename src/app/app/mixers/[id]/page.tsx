@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { MixerPage } from "@/components/mixers/MixerPage";
+import { NO_PLUS, loadPlus } from "@/lib/plus/data";
 import app from "@/content/app.json";
 import {
   answerSitAction,
@@ -24,6 +25,8 @@ import {
   loadMyTickets,
   loadSitRequests,
 } from "@/lib/mixers/data";
+import { payForMeActions } from "@/lib/payments/pay-for-me-actions";
+import { loadMyPayRequests } from "@/lib/payments/pay-for-me-data";
 import { createServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: app.mixers.title };
@@ -50,10 +53,18 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
     });
   if (!shown) notFound();
   const paidTicket = ticket?.status === "paid";
-  const [classes, guests, requests] = await Promise.all([
+  const [classes, guests, requests, generalSale, plus, payRequests] = await Promise.all([
     mixer ? loadClasses(supabase, id) : Promise.resolve([]),
     paidTicket && ticket.vipSee ? loadGuests(supabase, id) : Promise.resolve([]),
     paidTicket ? loadSitRequests(supabase, id) : Promise.resolve([]),
+    mixer
+      ? supabase
+          .rpc("mixer_general_sale", { p_id: id })
+          .then((r) => (r.data as string | null) ?? null)
+      : Promise.resolve(null),
+    loadPlus(supabase).catch(() => NO_PLUS),
+    // null before Pay for me is in the database: no "Pay for me" button then.
+    mixer ? loadMyPayRequests(supabase).catch(() => null) : Promise.resolve(null),
   ]);
   return (
     <MixerPage
@@ -64,6 +75,7 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
       guests={guests}
       requests={requests}
       now={new Date().toISOString()}
+      early={generalSale ? { until: generalSale, plus: plus.active } : null}
       actions={{
         checkout: checkoutAction,
         joinWaitlist: joinWaitlistAction,
@@ -77,6 +89,8 @@ async function Body({ id, paid }: { id: string; paid: string | null }) {
         changeRefund: changeRefundAction,
         payment: paymentAction,
       }}
+      payRequest={payRequests?.find((r) => r.kind === "mixer" && r.targetId === id) ?? null}
+      payActions={payRequests ? payForMeActions : undefined}
     />
   );
 }

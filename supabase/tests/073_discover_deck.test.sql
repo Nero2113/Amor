@@ -70,11 +70,11 @@ select is((select array[first_name, area_name, main_photo_path, prompt_answer] f
 select is((select array[crop_x, crop_y, crop_zoom] from public.discover_deck(100) where id = pg_temp.u(10)),
   array[0.4, 0.3, 1.5]::numeric[], 'and the photo''s chosen crop');
 
--- Age range.
+-- Age range: a soft preference since the tester fixes (My Type), so an old filter hides nobody.
 reset role;
 insert into public.discovery_prefs (user_id, age_min, age_max) values (pg_temp.u(1), 25, 35);
 select pg_temp.as_user(pg_temp.u(1));
-select ok(not pg_temp.u(57) = any(pg_temp.deck_ids()), 'outside her age range: not shown');
+select ok(pg_temp.u(57) = any(pg_temp.deck_ids()), 'outside her old age filter: still shown');
 
 -- Swiped and matched people leave the deck; a rewound pass comes back.
 select public.pass_user(pg_temp.u(11));
@@ -99,9 +99,9 @@ select is((select note from public.discover_deck(100) where id = pg_temp.u(38)),
 reset role;
 
 -- An empty deck is just empty; and nobody on the waitlist sees anyone.
-update public.discovery_prefs set age_min = 18, age_max = 19 where user_id = pg_temp.u(1);
+update public.profiles set interested_in = '{women}' where id = pg_temp.u(1);
 select pg_temp.as_user(pg_temp.u(1));
-select is(cardinality(pg_temp.deck_ids()), 0, 'an age range nobody fits gives an empty deck, not an error');
+select is(cardinality(pg_temp.deck_ids()), 0, 'a deck nobody fits is empty, not an error');
 reset role;
 select pg_temp.as_user(pg_temp.u(54));
 select is(cardinality(pg_temp.deck_ids()), 0, 'someone on the waitlist sees nobody');

@@ -9,20 +9,66 @@ import { safetyFlags } from "@/lib/safety/patterns";
 import { sampleDateActions } from "@/components/dates/sample";
 
 /** A chat for design previews: sending works on screen, nothing is saved, no server calls. */
-export function SampleThread({ now, quiet = false }: { now: string; quiet?: boolean }) {
+export function SampleThread({
+  now,
+  quiet = false,
+  openPlan = false,
+}: {
+  now: string;
+  quiet?: boolean;
+  openPlan?: boolean;
+}) {
   const actions = useMemo<ChatActions>(
     () => ({
-      sendText: async (_m, body) => ({
+      sendText: async (_m, body, replyTo, quote) => ({
         message: {
           id: crypto.randomUUID(),
           mine: true,
           kind: "text",
           body,
+          ...(replyTo ? { replyTo } : {}),
+          ...(quote ? { promptQuote: quote } : {}),
           flags: safetyFlags(body),
           at: new Date().toISOString(),
         },
       }),
       newerThan: async () => [],
+      // Previews keep everything on screen: nothing is uploaded or saved.
+      sendPhoto: async (form) => {
+        const file = form.get("photo") as File;
+        const caption = String(form.get("caption") ?? "");
+        return {
+          message: {
+            id: crypto.randomUUID(),
+            mine: true,
+            kind: "photo",
+            mediaUrl: URL.createObjectURL(file),
+            width: 800,
+            height: 1000,
+            ...(caption ? { body: caption } : {}),
+            flags: [],
+            at: new Date().toISOString(),
+          },
+        };
+      },
+      // The real chat has voice notes, so the preview shows the mic too (kept on screen only).
+      sendVoice: async (form) => {
+        const file = form.get("voice") as File;
+        return {
+          message: {
+            id: crypto.randomUUID(),
+            mine: true,
+            kind: "voice",
+            voiceUrl: URL.createObjectURL(file),
+            seconds: Number(form.get("seconds")) || 1,
+            flags: [],
+            at: new Date().toISOString(),
+          },
+        };
+      },
+      react: async () => ({}),
+      hide: async () => ({}),
+      unsend: async () => ({}),
     }),
     [],
   );
@@ -36,6 +82,15 @@ export function SampleThread({ now, quiet = false }: { now: string; quiet?: bool
       dateActions={sampleDateActions("Tolu")}
       actions={actions}
       live={false}
+      prompts={[
+        { question: "My toxic trait is…", answer: "I'll say 5 minutes and mean 25." },
+        {
+          question: "Best suya spot, fight me:",
+          answer: "Glover Court. I will not be taking questions.",
+        },
+      ]}
+      initialExtras={{ reactions: [], theirs: { deliveredUpTo: now, readUpTo: now } }}
+      openPlan={openPlan}
       safety={{
         report: async (_p, form) => {
           const reason = String(form.get("reason") ?? "");

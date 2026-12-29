@@ -38,6 +38,7 @@ const PEOPLE: Applicant[] = [
     note: null,
     status: "approved",
     reason: null,
+    payoutsReady: false,
   },
 ];
 

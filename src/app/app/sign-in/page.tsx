@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SignInForm } from "@/components/auth/SignInForm";
 import app from "@/content/app.json";
 import { siteUrl } from "@/lib/site/urls";
+import { RememberPlus } from "@/components/app/RememberPlus";
 
 export const metadata: Metadata = { title: app.signIn.title };
 
@@ -12,6 +13,8 @@ export default function SignInPage() {
   const [middle = "", after = ""] = rest.split("Privacy policy");
   return (
     <main className="bg-doodle-dark lg:bg-doodle-light flex min-h-dvh flex-col justify-center gap-8 bg-brand px-4 py-10 lg:items-center lg:bg-app lg:px-16">
+      {/* Signed-out page: forget this device's Plus status (the opening title's gold heart). */}
+      <RememberPlus active={false} />
       <p className="text-display-l text-on-brand-accent lg:hidden" aria-hidden="true">
         amor
       </p>

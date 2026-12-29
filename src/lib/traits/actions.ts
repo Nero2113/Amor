@@ -11,10 +11,14 @@ export async function saveTraits(_prev: TraitsState, form: FormData): Promise<Tr
   const supabase = await createServerClient();
   const one = (k: string) => String(form.get(k) ?? "") || null;
   const many = (k: string) => form.getAll(k).map(String);
+  const num = (k: string) => {
+    const n = Number(form.get(k) ?? "");
+    return form.get(k) && Number.isInteger(n) ? n : null;
+  };
   const [a, b] = await Promise.all([
     supabase.rpc("save_traits", {
       t: {
-        height: one("height"),
+        height_in: num("heightIn"),
         build: one("build"),
         style: one("style"),
         personality: many("personality"),
@@ -22,7 +26,10 @@ export async function saveTraits(_prev: TraitsState, form: FormData): Promise<Tr
     }),
     supabase.rpc("save_my_type", {
       t: {
-        heights: many("heights"),
+        height_min_in: num("heightMin"),
+        height_max_in: num("heightMax"),
+        age_min: num("ageMin"),
+        age_max: num("ageMax"),
         builds: many("builds"),
         styles: many("styles"),
         personalities: many("personalities"),

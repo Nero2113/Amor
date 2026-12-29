@@ -116,4 +116,7 @@ export const DOODLES = {
     '<path d="M3 3h9v6a4.5 4.5 0 0 1-9 0z"/><path d="M5.5 6h.01M9.5 6h.01"/><path d="M5.5 10c1 1 3 1 4 0"/><path d="M12 9h9v6a4.5 4.5 0 0 1-9 0z"/><path d="M14.5 12h.01M18.5 12h.01"/><path d="M14.5 17c1-1 3-1 4 0"/>',
   "shopping-bags":
     '<path d="M3 9h11l-1 12H4z"/><path d="M6 9V7a2.5 2.5 0 0 1 5 0v2"/><path d="M14 12h7l-1 9h-6"/><path d="M16 12v-1.5a1.5 1.5 0 0 1 3 0V12"/>',
+  // Hotels on the date map (owner, 2026-12-23).
+  "hotel-stay":
+    '<path d="M5 21V6h14v15"/><path d="M3 21h18"/><path d="M9.5 21v-3.5h5V21M8.5 17.5h7"/><path d="M8 9h2M14 9h2M8 12.5h2M14 12.5h2"/><path d="M12 6V2.5l3 1.2-3 1.2"/>',
 };

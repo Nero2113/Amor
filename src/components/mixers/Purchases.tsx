@@ -1,14 +1,57 @@
+import Link from "next/link";
+import { TicketNote } from "@/components/events/EventPage";
+import { Ticket } from "@/components/tickets/Ticket";
 import app from "@/content/app.json";
 import { lagosLabel } from "@/lib/dates/times";
+import type { MyEventTicket } from "@/lib/events/types";
 import { naira, type Purchase } from "@/lib/mixers/types";
 
 const P = app.settings.purchases;
 
-/** Design: Settings → Purchases. Each payment as a till receipt: ticket, Paystack's fee, total, reference. */
-export function Purchases({ purchases }: { purchases: Purchase[] }) {
+/** Design: Settings → Purchases. Upcoming event tickets (with their QR), then each payment as a till receipt:
+ *  ticket, Paystack's fee, total, reference. */
+export function Purchases({
+  purchases,
+  tickets = [],
+}: {
+  purchases: Purchase[];
+  /** Organiser-event tickets for events that haven't ended. */
+  tickets?: MyEventTicket[];
+}) {
   return (
-    <div className="flex w-full max-w-[40rem] flex-col gap-5 self-center">
+    <div className="flex w-full max-w-[40rem] flex-1 flex-col gap-5 self-center">
       <h1 className="text-heading-l text-ink lg:text-display-l">{P.title}</h1>
+      {tickets.length > 0 && (
+        <section aria-labelledby="event-tickets" className="flex flex-col gap-3">
+          <h2 id="event-tickets" className="text-heading-m text-ink">
+            {P.tickets}
+          </h2>
+          <ul className="flex flex-col gap-4">
+            {tickets.map((t) => (
+              <li key={t.id} className="flex flex-col gap-1">
+                <Ticket
+                  kind={t.typeName}
+                  title={t.eventName}
+                  startsAt={t.startsAt}
+                  perks={t.perks ? [t.perks] : []}
+                  qrToken={t.status === "paid" ? t.qrToken : null}
+                  note={<TicketNote ticket={t} />}
+                />
+                <Link
+                  href={`/events/${t.eventId}`}
+                  className="inline-flex min-h-11 items-center self-start text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+                >
+                  {P.openEvent}
+                  <span className="sr-only">: {t.eventName}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {tickets.length > 0 && purchases.length > 0 && (
+        <h2 className="text-heading-m text-ink">{P.receipts}</h2>
+      )}
       {purchases.length === 0 ? (
         <p className="text-body-m text-ink-muted">{P.none}</p>
       ) : (

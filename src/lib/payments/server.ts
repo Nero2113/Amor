@@ -54,10 +54,23 @@ export function serverApply(admin: Admin) {
         return;
       }
       const t = app.push.mixers.ticket;
+      let url = row.tickets ? `/mixers/${row.tickets.mixer_id}` : "/settings/purchases";
+      if (row.kind === "event_ticket") {
+        // An organiser's event (mixer_name holds its name): the ticket is on the event's page. Asked only for
+        // these payments, so payments without the event-ticket columns never read them.
+        const { data: e } = await admin
+          .from("payments")
+          .select("event_tickets(event_id)")
+          .eq("reference", ref)
+          .maybeSingle();
+        const eventId = (e as { event_tickets: { event_id: string } | null } | null)?.event_tickets
+          ?.event_id;
+        if (eventId) url = `/events/${eventId}`;
+      }
       await notify(row.user_id, "mixer_ticket", {
         title: t.title,
         body: t.body.replace("{mixer}", row.mixer_name),
-        url: row.tickets ? `/mixers/${row.tickets.mixer_id}` : "/settings/purchases",
+        url,
       });
     },
   };

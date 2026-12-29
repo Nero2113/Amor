@@ -5,12 +5,14 @@ import { safeNextPath } from "./next-path";
 const TABS = [
   "/discover",
   "/likes",
+  "/dates",
   "/chats",
   "/profile",
   "/settings",
   "/people",
   "/events",
   "/check-in",
+  "/o",
   "/mixers",
   "/plus",
   "/city",
@@ -23,9 +25,13 @@ const MEMBERS_ONLY = [
   "/moderation",
   "/venues",
   "/organise",
+  "/studio",
   "/banned",
   "/suspended",
 ];
+/** Pages for anyone, signed out or not, never redirected: Pay for me links (/pay/<token>), opened by people
+ *  without an Amor account. */
+const OPEN_TO_ALL = ["/pay"];
 /** Screens that only make sense when signed out. */
 const SIGNED_OUT_ONLY = ["/", "/sign-in"];
 
@@ -51,6 +57,7 @@ export function appAccess({
   /** From the login token (app_metadata.onboarded, set by the database). */
   onboarded?: boolean;
 }): "allow" | { redirect: string } {
+  if (OPEN_TO_ALL.some((p) => under(path, p))) return "allow";
   if (!signedIn && MEMBERS_ONLY.some((p) => under(path, p))) {
     return { redirect: `/sign-in?next=${encodeURIComponent(path + search)}` };
   }

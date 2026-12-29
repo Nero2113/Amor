@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import app from "@/content/app.json";
 import {
@@ -214,6 +215,22 @@ export function Deck({
       <p role="status" className="min-h-6 max-w-[22rem] text-center text-body-s text-ink-brand">
         {message ?? ""}
       </p>
+      {(message === D.limit || message === D.rewindLimit) && (
+        <Link
+          href={`/plus?from=${message === D.limit ? "likes" : "rewind"}`}
+          className="-mt-2 inline-flex min-h-11 items-center text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+        >
+          ✨ {D.seePlus}
+        </Link>
+      )}
+      {message === D.superLimit && (
+        <Link
+          href="/plus?from=super#super-likes"
+          className="-mt-2 inline-flex min-h-11 items-center text-label-m text-ink-brand underline decoration-dashed underline-offset-4"
+        >
+          ⭐ {D.getMoreSuper}
+        </Link>
+      )}
       <p className="hidden text-body-s text-ink-muted pointer-fine:block">{D.keysHint}</p>
       <ProfileSheet
         card={profileOpen && !noting ? (subject ?? null) : null}

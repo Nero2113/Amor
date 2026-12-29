@@ -1,5 +1,6 @@
 "use server";
 
+import { cleanCode } from "@/lib/auth/code";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import app from "@/content/app.json";
@@ -52,6 +53,8 @@ export async function sendCode(_prev: FormState, form: FormData): Promise<FormSt
   }
   const failed = await requestCode(email);
   if (failed) return { ...failed, email };
+  // A new code: the wrong-code count starts again (so nobody can lock someone else out).
+  await noteResult(admin, email, true);
   // Where the person was going: the sign-in page's own ?next= (sent as the Referer by the
   // browser for same-site form posts). Always re-checked by safeNextPath.
   const referer = (await headers()).get("referer");
@@ -73,9 +76,28 @@ export async function resendCode(): Promise<FormState> {
   if (!pending) redirect("/sign-in");
   const failed = await requestCode(pending.email);
   if (failed) return failed;
+  await noteResult(createAdminClient(), pending.email, true);
   // A new code is valid for 10 minutes from now, so the sign-in window restarts too.
   jar.set(PENDING_COOKIE, JSON.stringify(pending), PENDING_OPTIONS);
   return { notice: app.code.resent };
+}
+
+type Admin = ReturnType<typeof createAdminClient>;
+/** Wrong-code tries left for this email. If the count can't be read, sign-in still works
+ *  (Supabase's own limits still apply) and the problem is logged. */
+async function triesLeft(admin: Admin, email: string): Promise<number> {
+  if (!admin) return 5;
+  const { data, error } = await admin.rpc("code_tries_left", { p_email: email });
+  if (error) {
+    console.error(`auth: could not read code tries (${error.code})`);
+    return 5;
+  }
+  return typeof data === "number" ? data : 5;
+}
+async function noteResult(admin: Admin, email: string, ok: boolean) {
+  if (!admin) return;
+  const { error } = await admin.rpc("note_code_result", { p_email: email, p_ok: ok });
+  if (error) console.error(`auth: could not note a code try (${error.code})`);
 }
 
 /** Step 2: check the code. On success Supabase sets the session cookies. */
@@ -83,14 +105,18 @@ export async function verifyCode(_prev: FormState, form: FormData): Promise<Form
   const jar = await cookies();
   const pending = readPending(jar.get(PENDING_COOKIE)?.value);
   if (!pending) redirect("/sign-in");
-  const token = String(form.get("code") ?? "").replace(/\s/g, "");
-  if (!/^\d{6}$/.test(token)) return { error: app.code.errors.format };
+  const token = cleanCode(String(form.get("code") ?? ""));
+  if (!token) return { error: app.code.errors.format };
+  // Guessing protection: 5 wrong codes per email per 15 minutes (on top of Supabase's own limits).
+  const admin = createAdminClient();
+  if ((await triesLeft(admin, pending.email)) <= 0) return { error: app.code.errors.tooMany };
   const supabase = await createServerClient();
   const { data, error } = await supabase.auth.verifyOtp({
     email: pending.email,
     token,
     type: "email",
   });
+  await noteResult(admin, pending.email, !error);
   if (error) return { error: app.code.errors.invalid };
   jar.delete(PENDING_COOKIE);
   // Next.js renders the redirect target in this same response (the proxy doesn't see it),

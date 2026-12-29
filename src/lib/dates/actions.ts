@@ -141,18 +141,6 @@ export async function cancelDateAction(matchId: string, planId: string): Promise
   return { plan: null };
 }
 
-/** "Home safe?": safe or help. */
-export async function answerCheckinAction(
-  planId: string,
-  answer: "safe" | "help",
-): Promise<{ ok?: true }> {
-  if (!UUID.test(planId) || !["safe", "help"].includes(answer)) return {};
-  const { supabase } = await member();
-  const { error } = await supabase.rpc("answer_checkin", { p_plan: planId, p_answer: answer });
-  if (error) console.error(`dates: check-in not saved (${error.code})`);
-  return error ? {} : { ok: true };
-}
-
 /** "Closed or wrong?": a member flags a spot for the venue admin. */
 export async function flagSpotAction(
   spotId: string,
@@ -169,4 +157,11 @@ export async function flagSpotAction(
     return { error: D.sendFailed };
   }
   return { ok: true }; // a repeat flag is fine: it's already in the queue
+}
+
+/** The chat's current plan, fetched again when a date card arrives live. */
+export async function refreshDateAction(matchId: string): Promise<DateResult> {
+  if (!UUID.test(matchId)) return { plan: null };
+  const { supabase } = await member();
+  return { plan: await loadDatePlan(supabase, matchId) };
 }

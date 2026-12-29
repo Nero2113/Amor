@@ -17,3 +17,27 @@ describe("About me / My Type lists", () => {
         expect(app.traits.labels[k as keyof typeof app.traits.labels]).toBeTruthy();
   });
 });
+
+describe("height and age wording", () => {
+  it("shows inches as feet and inches", async () => {
+    const { feet } = await import("@/lib/traits/lists");
+    expect(feet(71)).toBe(`5'11"`);
+    expect(feet(54)).toBe(`4'6"`);
+    expect(feet(84)).toBe(`7'0"`);
+  });
+  it("words a range with open ends", async () => {
+    const { rangeText } = await import("@/lib/traits/lists");
+    const T = app.traits;
+    expect(rangeText("age", 25, 32)).toBe(T.ageRange.replace("{from}", "25").replace("{to}", "32"));
+    expect(rangeText("age", 25)).toBe(T.ageFromOnly.replace("{from}", "25"));
+    expect(rangeText("age", undefined, 32)).toBe(T.ageToOnly.replace("{to}", "32"));
+    expect(rangeText("age")).toBe(T.anyAge);
+    expect(rangeText("height", 69)).toBe(T.heightFromOnly.replace("{from}", `5'9"`));
+  });
+  it("the slider limits match the database's checks", async () => {
+    const { LIMITS } = await import("@/lib/traits/lists");
+    const sql = readFileSync("supabase/migrations/20261221000001_height_age_type.sql", "utf8");
+    expect(sql).toContain(`height_in between ${LIMITS.height.min} and ${LIMITS.height.max}`);
+    expect(LIMITS.age.min).toBe(18);
+  });
+});

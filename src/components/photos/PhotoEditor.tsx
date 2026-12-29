@@ -186,6 +186,7 @@ export function PhotoEditor({
   onChooseAnother,
   onMakeMain,
   onRemove,
+  onRotate,
 }: {
   open: boolean;
   frame: number;
@@ -200,6 +201,8 @@ export function PhotoEditor({
   onChooseAnother?: () => void;
   onMakeMain?: () => void;
   onRemove?: () => void;
+  /** Turn the photo a quarter clockwise (the crop starts again). */
+  onRotate?: () => void;
 }) {
   const [crop, setCrop] = useState<Crop | null>(null);
   const [view, setView] = useState<"crop" | "whole">("crop");
@@ -256,23 +259,41 @@ export function PhotoEditor({
 
       <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {view === "crop" ? (
-          <label className="flex items-center gap-3 text-label-s">
-            {E.zoom}
-            <input
-              type="range"
-              min={1}
-              max={MAX_ZOOM}
-              step={0.01}
-              value={current.zoom}
-              onChange={(e) =>
-                photo &&
-                setCrop(
-                  settle({ ...current, zoom: Number(e.target.value) }, photo.width / photo.height),
-                )
-              }
-              className="min-h-11 flex-1 accent-accent"
-            />
-          </label>
+          <div className="flex items-center gap-3">
+            <label className="flex flex-1 items-center gap-3 text-label-s">
+              {E.zoom}
+              <input
+                type="range"
+                min={1}
+                max={MAX_ZOOM}
+                step={0.01}
+                value={current.zoom}
+                onChange={(e) =>
+                  photo &&
+                  setCrop(
+                    settle(
+                      { ...current, zoom: Number(e.target.value) },
+                      photo.width / photo.height,
+                    ),
+                  )
+                }
+                className="min-h-11 flex-1 accent-accent"
+              />
+            </label>
+            {onRotate && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setCrop(null);
+                  onRotate();
+                }}
+                className="flex min-h-11 items-center gap-1.5 rounded-full bg-white/10 px-4 text-label-s text-[#FFEDE4] hover:bg-white/20 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+              >
+                <span aria-hidden="true">↻</span> {E.rotate}
+              </button>
+            )}
+          </div>
         ) : (
           <p className="text-center text-body-s text-[#FFEDE4]/75">{app.photos.viewer.hint}</p>
         )}

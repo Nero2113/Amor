@@ -1,0 +1,425 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Nunito:wght@700;800;900&family=Playfair+Display:ital,wght@1,700;1,900&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+:root{--wine:#6B1D2F;--deep:#2E0A14;--coral:#FF6B4A;--peach:#FFEDE4;--gold:#FFB547;--cream:#FBF6EC}
+#stage{position:absolute;inset:0;overflow:hidden;font-family:Nunito,sans-serif;color:var(--peach);background:#000}
+.sc{position:absolute;inset:0;overflow:hidden;display:none;will-change:transform}
+.bg{position:absolute;inset:-4%;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75))}
+.abs{position:absolute}
+.mono{font-family:'Space Mono',monospace}.hand{font-family:Caveat,cursive}.anton{font-family:Anton,sans-serif}.play{font-family:'Playfair Display',serif;font-style:italic}
+.big{font-family:Anton;text-transform:uppercase;line-height:.92;color:#fff;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+.cursor{display:inline-block;width:.08em;height:.9em;background:currentColor;vertical-align:-.08em;margin-left:.05em}
+.pol{position:absolute;background:#fff;padding:20px 20px 86px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.pol div.im{width:100%;height:100%;background-size:cover;background-position:center}
+.pol .cap{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:700 50px Caveat;color:#2E0A14}
+.note{position:absolute;background:#FFE7B8;color:#2E0A14;padding:40px 46px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.tape{position:absolute;width:190px;height:56px;background:rgba(255,181,71,.82)}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--coral);color:#2E0A14;font:900 44px Nunito;padding:24px 44px;border-radius:8px;position:relative;white-space:nowrap}
+.btn::before{content:"";position:absolute;left:26px;top:-16px;width:110px;height:32px;background:rgba(255,181,71,.85);transform:rotate(-4deg)}
+.notif{position:absolute;left:70px;right:70px;background:rgba(245,240,235,.92);color:#1a1a1a;border-radius:34px;padding:26px 30px;display:flex;gap:22px;align-items:center;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.notif .ic{width:74px;height:74px;border-radius:18px;background:#25D366;flex:none}
+.notif b{font:900 34px Nunito}.notif span{font:700 34px Nunito;color:#444}
+/* fx layers */
+#flash{position:absolute;inset:0;z-index:60;background:#fff;opacity:0;pointer-events:none}
+#leak{position:absolute;inset:0;z-index:58;pointer-events:none;mix-blend-mode:screen;opacity:0}
+#tiles{position:absolute;inset:0;z-index:57;display:none}
+#tiles i{position:absolute;display:block;background-size:1080px 1920px}
+#rays{position:absolute;left:50%;top:50%;width:3200px;height:3200px;margin:-1600px 0 0 -1600px;z-index:56;display:none;background:repeating-conic-gradient(from 0deg,#FF6B4A 0deg 9deg,#6B1D2F 9deg 18deg)}
+#parts{position:absolute;inset:0;z-index:59;pointer-events:none}
+#parts i{position:absolute;display:block}
+#glitch{position:absolute;inset:0;z-index:61;pointer-events:none;display:none}
+#glitch i{position:absolute;left:0;right:0;display:block}
+#chapter{position:absolute;left:56px;top:120px;z-index:62;display:none}
+#chapter .n{font:700 26px 'Space Mono';color:var(--gold);letter-spacing:.14em}
+#chapter .t{font:700 130px/1 Caveat;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.6);white-space:nowrap}
+#prog{position:absolute;left:0;top:0;height:8px;z-index:63;background:var(--coral);display:none}
+#grain{position:absolute;inset:-50%;z-index:90;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#vig{position:absolute;inset:0;z-index:89;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.6))}
+#bars{position:absolute;inset:0;z-index:88;pointer-events:none}
+#bars::before,#bars::after{content:"";position:absolute;left:0;right:0;height:var(--lb,0px);background:#000}
+#bars::before{top:0}#bars::after{bottom:0}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ACT 1 -->
+<div class="sc" id="a1"><div class="bg" style="background-image:url(img/01-phone.jpg)"></div>
+ <div class="abs mono" id="a1time" style="left:0;right:0;top:300px;text-align:center;font-size:140px;font-weight:700;color:rgba(255,237,228,.92);letter-spacing:-.02em"></div>
+ <div class="notif" id="a1n1" style="top:520px"><div class="ic"></div><div><b>Tunde</b><br><span>wyd</span></div></div>
+ <div class="notif" id="a1n2" style="top:700px"><div class="ic"></div><div><b>Femi</b><br><span>wyd</span></div></div>
+ <div class="notif" id="a1n3" style="top:880px"><div class="ic"></div><div><b>Chidi</b><br><span>hey stranger</span></div></div>
+</div>
+
+<div class="sc" id="a2"><div class="bg" style="background-image:url(img/02-rain.jpg)"></div><div class="shade"></div>
+ <div class="abs big" id="a2w" style="left:60px;right:60px;top:760px;font-size:200px"></div>
+</div>
+
+<div class="sc" id="a3" style="background:#0d0306"><div id="a3strips"></div>
+ <div class="abs big" id="a3t" style="left:0;right:0;top:700px;text-align:center;font-size:230px"><span id="a3d">47 days.</span><br><span id="a3z" style="color:var(--coral)">0 dates.</span></div>
+</div>
+
+<div class="sc" id="a4" style="background:#000">
+ <svg id="a4h" class="abs" viewBox="0 0 100 92" style="left:390px;top:640px;width:300px;overflow:visible"><path d="M50 88 C20 66 4 50 4 28 A22 22 0 0 1 50 18 A22 22 0 0 1 96 28 C96 50 80 66 50 88Z" fill="none" stroke="#FF6B4A" stroke-width="5"/></svg>
+ <div class="abs play" id="a4t" style="left:60px;right:60px;top:1060px;text-align:center;font-size:86px;line-height:1.15;color:var(--peach)"></div>
+</div>
+
+<!-- ACT 2 -->
+<div class="sc" id="b1"><div class="bg" style="background-image:url(img/03-bridge.jpg)"></div>
+ <div class="abs anton" id="b1m" style="left:0;right:0;top:620px;text-align:center;font-size:420px;line-height:.9;background:url(img/12-skyline.jpg) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:4px rgba(255,255,255,.85)">LAGOS</div>
+ <div class="abs mono" id="b1s" style="left:0;right:0;top:1060px;text-align:center;font-size:40px;letter-spacing:.3em;color:#fff">IS READY TO DATE</div>
+</div>
+
+<div class="sc" id="b2" style="background:#0d0306"><div id="grid"></div></div>
+
+<div class="sc" id="b3"><div class="bg" style="background-image:url(img/08-danfo.jpg)"></div><div class="shade"></div>
+ <div class="abs big" id="b3a" style="left:60px;top:1150px;font-size:190px">Real people.</div>
+ <div class="abs big" id="b3b" style="left:60px;top:1330px;font-size:190px;color:var(--coral)">Real dates.</div>
+</div>
+
+<div class="sc" id="b4" style="background:var(--wine)">
+ <svg class="abs" id="b4ring" viewBox="0 0 200 200" style="left:240px;top:560px;width:600px;height:600px;overflow:visible"><circle cx="100" cy="100" r="96" fill="none" stroke="#FFB547" stroke-width="3" stroke-dasharray="8 10"/></svg>
+ <div class="abs" id="b4logo" style="left:0;right:0;top:760px;display:flex;justify-content:center;align-items:center;gap:26px">
+  <svg viewBox="0 0 74 100" style="height:210px"><path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/><path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#6B1D2F"/></svg>
+  <span id="b4w" style="font:900 200px/1 Nunito;letter-spacing:-.04em;color:var(--gold)">amor</span></div>
+ <div class="abs" id="b4t" style="left:0;right:0;top:1230px;text-align:center;font:800 52px Nunito">Dating in Lagos, done properly.</div>
+</div>
+
+<!-- ACT 3: features -->
+<div class="sc" id="f1"><div class="bg" style="background-image:url(img/12-skyline.jpg);filter:blur(14px) brightness(.55)"></div>
+ <div class="pol" id="f1a" style="left:200px;top:470px;width:680px;height:880px"><div class="im" style="background-image:url(img/13-cafe.jpg)"></div><div class="cap">Loves: Sunday coffee</div></div>
+ <div class="pol" id="f1b" style="left:200px;top:470px;width:680px;height:880px"><div class="im" style="background-image:url(img/04-suya.jpg)"></div><div class="cap">Loves: late-night suya</div>
+  <div class="abs anton" id="f1pass" style="right:30px;top:50px;border:10px solid var(--coral);color:var(--coral);font-size:110px;padding:0 22px;transform:rotate(12deg)">PASS</div></div>
+ <div class="pol" id="f1c" style="left:200px;top:470px;width:680px;height:880px"><div class="im" style="background-image:url(img/05-rooftop.jpg)"></div><div class="cap">Loves: rooftop nights</div>
+  <div class="abs anton" id="f1like" style="left:30px;top:50px;border:10px solid #2bd17e;color:#2bd17e;font-size:110px;padding:0 22px;transform:rotate(-14deg)">LIKE</div></div>
+ <div class="abs big" id="f1t" style="left:60px;top:1460px;font-size:120px">People near you.<br><span style="color:var(--coral)">Not bots.</span></div>
+</div>
+
+<div class="sc" id="f2"><div class="bg" style="background-image:url(img/10-mic.jpg)"></div><div class="shade"></div>
+ <svg class="abs" id="f2ring" viewBox="0 0 200 200" style="left:290px;top:380px;width:500px;height:500px;transform:rotate(-90deg)"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,237,228,.25)" stroke-width="6"/><circle id="f2arc" cx="100" cy="100" r="90" fill="none" stroke="#FF6B4A" stroke-width="8" stroke-linecap="round" stroke-dasharray="565" stroke-dashoffset="565"/></svg>
+ <div class="abs" id="f2wave" style="left:60px;right:60px;top:1000px;height:300px;display:flex;align-items:center;gap:9px"></div>
+ <div class="abs big" id="f2t" style="left:60px;top:1400px;font-size:120px">Hear them<br><span style="color:var(--coral)">before you meet them.</span></div>
+</div>
+
+<div class="sc" id="f3"><div class="bg" style="background-image:url(img/13-cafe.jpg)"></div><div class="abs" style="inset:0;background:rgba(20,5,9,.35)"></div>
+ <div class="note" id="f3n1" style="left:80px;right:80px;top:470px;transform:rotate(-2deg)"><div class="tape" style="top:-26px;left:60px;transform:rotate(-5deg)"></div>
+  <div style="font:800 46px Nunito;color:#7A4A42" id="f3q1"></div><div style="font:900 78px/1.08 Nunito;margin-top:18px" id="f3a1"></div></div>
+ <div class="note" id="f3n2" style="left:110px;right:60px;top:1000px;transform:rotate(2deg);background:#FFD9CC"><div class="tape" style="top:-26px;right:70px;transform:rotate(6deg);background:rgba(255,107,74,.78)"></div>
+  <div style="font:800 46px Nunito;color:#7A4A42" id="f3q2"></div><div style="font:900 78px/1.08 Nunito;margin-top:18px" id="f3a2"></div></div>
+</div>
+
+<div class="sc" id="f4"><div class="bg" style="background-image:url(img/07-hands.jpg)"></div><div class="shade"></div>
+ <div class="abs hand" id="f4m" style="left:0;right:0;top:470px;text-align:center;font-size:210px;color:var(--gold);text-shadow:0 10px 40px rgba(0,0,0,.6)">It's a match!</div>
+ <div class="abs" id="f4c" style="left:0;right:0;top:1250px;text-align:center">
+  <div class="mono" style="font-size:34px;color:rgba(255,237,228,.85);letter-spacing:.12em">⏳ TIME LEFT TO SAY HELLO</div>
+  <div class="anton" id="f4tm" style="font-size:230px;line-height:1.02;color:#fff;font-variant-numeric:tabular-nums">72:00:00</div>
+  <div style="font:900 52px Nunito;color:var(--coral)">No more talking stage that never ends.</div>
+ </div>
+</div>
+
+<div class="sc" id="f5" style="background:#0d0306">
+ <div class="abs" id="f5p1" style="top:0;bottom:0;left:0;width:360px;overflow:hidden"><div class="bg" style="background-image:url(img/04-suya.jpg)"></div><div class="abs anton f5l" style="left:24px;bottom:300px;font-size:64px;line-height:1">SUYA SPOT<br><span class="mono" style="font-size:26px">YABA</span></div></div>
+ <div class="abs" id="f5p2" style="top:0;bottom:0;left:360px;width:360px;overflow:hidden"><div class="bg" style="background-image:url(img/05-rooftop.jpg)"></div><div class="abs anton f5l" style="left:24px;bottom:300px;font-size:64px;line-height:1">ROOFTOP<br><span class="mono" style="font-size:26px">VICTORIA ISLAND</span></div></div>
+ <div class="abs" id="f5p3" style="top:0;bottom:0;left:720px;width:360px;overflow:hidden"><div class="bg" style="background-image:url(img/06-drinks.jpg)"></div><div class="abs anton f5l" style="left:24px;bottom:300px;font-size:64px;line-height:1">LOUNGE<br><span class="mono" style="font-size:26px">LEKKI</span></div></div>
+ <div class="note" id="f5tk" style="left:120px;right:120px;top:760px;text-align:center;transform:rotate(-3deg);padding:46px"><div class="tape" style="top:-26px;left:50%;margin-left:-95px"></div>
+  <div class="mono" style="font-size:28px;letter-spacing:.14em;color:#7A4A42">DATE SET ✓</div><div style="font:900 92px/1.05 Nunito">Saturday, 6pm</div><div style="font:800 50px Nunito;color:#6B1D2F">Suya Spot, Yaba</div></div>
+ <div class="abs big" id="f5t" style="left:60px;top:1480px;font-size:104px">A spot that's fair<br><span style="color:var(--coral)">for both of you.</span></div>
+</div>
+
+<div class="sc" id="f6"><div class="bg" style="background-image:url(img/06-drinks.jpg)"></div><div class="shade"></div>
+ <div class="abs" id="f6card" style="left:90px;right:90px;top:430px;background:#FBF6EC;color:#2E0A14;display:grid;grid-template-columns:1.25fr 1fr;transform:rotate(-3deg);box-shadow:0 30px 60px rgba(0,0,0,.5)">
+  <div style="padding:40px;border-right:3px solid #2E0A14;font:700 58px/1.22 Caveat" id="f6msg"></div>
+  <div style="padding:34px;display:flex;flex-direction:column;gap:22px"><div style="align-self:flex-end;width:120px;height:140px;border:5px dotted var(--coral);display:flex;align-items:center;justify-content:center;font:900 26px/1 Nunito;color:var(--coral);text-align:center">AMOR<br>♥</div>
+   <div class="mono" style="font-size:20px;color:#7A4A42">TELL A FRIEND</div><div style="border-bottom:3px solid #2E0A14;font:700 46px Caveat">To: Bisi</div></div></div>
+ <div class="abs big" id="f6w" style="left:60px;right:60px;top:1260px;font-size:180px"></div>
+</div>
+
+<div class="sc" id="f7"><div class="bg" style="background-image:url(img/14-home.jpg)"></div><div class="shade"></div>
+ <div class="note" id="f7n" style="left:110px;right:110px;top:1080px;transform:rotate(-1.5deg)">
+  <div style="font:900 60px/1.15 Nunito">🏠 Home safe after your date?</div>
+  <div style="margin-top:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap"><span class="btn" id="f7y">Yes, I'm home</span><span id="f7ok" style="font:900 42px Nunito;color:#16794C;white-space:nowrap">✓ Glad you're home.</span></div></div>
+ <div class="abs big" id="f7t" style="left:60px;top:470px;font-size:120px">Safety,<br><span style="color:var(--gold)">always free.</span></div>
+</div>
+
+<div class="sc" id="f8"><div class="bg" style="background-image:url(img/11-concert.jpg)"></div><div class="shade"></div>
+ <div class="abs anton" id="f8h" style="left:0;right:0;top:440px;text-align:center;font-size:230px;line-height:.9;color:#fff;text-transform:uppercase;text-shadow:0 10px 40px rgba(0,0,0,.6)">What's on</div>
+ <div class="abs" id="f8code" style="left:130px;right:130px;top:1140px;background:#FBF6EC;color:#2E0A14;padding:34px;text-align:center;transform:rotate(-3deg);box-shadow:0 20px 40px rgba(0,0,0,.5)">
+  <div class="mono" style="font-size:26px;letter-spacing:.14em">CHECK IN ON AMOR</div><div class="anton" id="f8c" style="font-size:150px;color:var(--wine);letter-spacing:.06em">AMR 4821</div></div>
+ <div class="abs big" id="f8t" style="left:60px;top:1500px;font-size:96px">Meet people where<br><span style="color:var(--coral)">you already go.</span></div>
+</div>
+
+<div class="sc" id="f9"><div class="bg" style="background-image:url(img/12-skyline.jpg)"></div><div class="abs" style="inset:0;background:radial-gradient(circle at 50% 30%,rgba(255,181,71,.25),rgba(10,2,5,.75) 70%)"></div>
+ <div class="abs" id="f9pin" style="left:0;right:0;top:300px;display:flex;justify-content:center"><svg viewBox="0 0 74 100" style="height:340px;overflow:visible"><path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/><path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#FFD66B"/><g stroke="#FFD66B" stroke-width="4" stroke-linecap="round" fill="none"><path d="M66 6v14M59 13h14"/><path d="M8 4v8M4 8h8"/></g></svg></div>
+ <div class="abs" id="f9t" style="left:0;right:0;top:700px;text-align:center;font:900 120px Nunito;letter-spacing:-.03em;color:var(--gold);text-shadow:0 8px 30px rgba(0,0,0,.6)">Amor Plus</div>
+ <div class="abs" id="f9l" style="left:150px;right:100px;top:900px;font:800 58px/1.9 Nunito;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.6)"></div>
+</div>
+
+<!-- ACT 4 -->
+<div class="sc" id="c1" style="background:#000"><div class="bg" id="c1bg"></div><div id="wall"></div></div>
+<div class="sc" id="c2"><div class="bg" style="background-image:url(img/09-sunset.jpg)"></div><div class="shade"></div>
+ <div class="abs big" id="c2t" style="left:60px;right:60px;top:1150px;font-size:170px"></div></div>
+<div class="sc" id="c3" style="background:var(--wine)">
+ <div class="abs" id="c3logo" style="left:0;right:0;top:500px;display:flex;justify-content:center;align-items:center;gap:26px">
+  <svg viewBox="0 0 74 100" style="height:200px"><path d="M37 98 C37 98 4 62 4 37 A33 33 0 0 1 70 37 C70 62 37 98 37 98Z" fill="#FF6B4A"/><path d="M37 52 C29 46 23 41 23 34 A7 7 0 0 1 37 31 A7 7 0 0 1 51 34 C51 41 45 46 37 52Z" fill="#6B1D2F"/></svg>
+  <span style="font:900 190px/1 Nunito;letter-spacing:-.04em;color:var(--gold)">amor</span></div>
+ <div class="abs big" id="c3t" style="left:0;right:0;top:790px;text-align:center;font-size:120px">Real people.<br><span style="color:var(--coral)">Real dates.</span></div>
+ <div class="abs" id="c3qr" style="left:390px;top:1110px;width:300px;background:var(--peach);padding:22px;text-align:center"><img src="img/qr.svg" style="width:256px;height:256px;display:block"><div class="mono" style="font-size:22px;color:#2E0A14;margin-top:10px;font-weight:700">JOIN FREE</div></div>
+ <div class="abs mono" id="c3u" style="left:0;right:0;top:1520px;text-align:center;font-size:50px;color:var(--peach)"></div>
+</div>
+
+<div id="tiles"></div><div id="rays"></div><div id="leak"></div><div id="parts"></div><div id="flash"></div><div id="glitch"></div>
+<div id="chapter"><div class="n" id="chN"></div><div class="t" id="chT"></div></div><div id="prog"></div>
+<div id="bars"></div><div id="vig"></div><div id="grain"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,t)=>a+(b-a)*t, p=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=t=>1-Math.pow(1-t,3), ei=t=>t*t*t, eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const back=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const rnd=s=>{let x=Math.sin(s*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const GL="!<>-_\\/[]{}=+*^?#%&$@0123456789";
+const scramble=(txt,q,seed)=>{let o="",d=Math.floor(q*txt.length);for(let i=0;i<txt.length;i++){const c=txt[i];o+=(i<d||c===" ")?c:(i<d+6?GL[Math.floor(rnd(seed*31+i*7)*GL.length)]:"")}return o};
+const typed=(s,q)=>s.slice(0,Math.round(s.length*clamp(q)));
+const blink=t=>Math.floor(t*2.2)%2===0;
+const fx=(el,{o=1,x=0,y=0,s=1,r=0,blur=0}={})=>{el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;el.style.filter=blur?`blur(${blur}px)`:""};
+const kb=(sc,l,{s0=1.05,s1=1.18,x0=0,x1=0,y0=0,y1=0,d=4})=>{const q=clamp(l/d);const b=sc.querySelector(".bg");if(b)b.style.transform=`translate(${lerp(x0,x1,q)}px,${lerp(y0,y1,q)}px) scale(${lerp(s0,s1,q)})`};
+const IMG=["01-phone","02-rain","03-bridge","04-suya","05-rooftop","06-drinks","07-hands","08-danfo","09-sunset","10-mic","11-concert","12-skyline","13-cafe","14-home"];
+
+// ---------- static builds ----------
+$("a3strips").innerHTML=Array.from({length:8},(_,i)=>`<div class="abs a3s" style="left:0;right:0;top:${i*240}px;height:240px;background:url(img/02-rain.jpg) 0 ${-i*240}px/1080px 1920px"></div>`).join("");
+const GRID=["04-suya","05-rooftop","13-cafe","11-concert","08-danfo","10-mic","06-drinks","09-sunset","14-home"];
+$("grid").innerHTML=GRID.map((g,i)=>`<div class="abs gt" style="left:${(i%3)*360+8}px;top:${Math.floor(i/3)*640+8}px;width:344px;height:624px;background:url(img/${g}.jpg) center/cover;box-shadow:0 0 0 6px #fff"></div>`).join("");
+$("f2wave").innerHTML=Array.from({length:40},()=>`<i style="display:block;flex:1;background:#FF6B4A;border-radius:6px;height:20px"></i>`).join("");
+const PLUS=["See who likes you","Add 24 hours to a match","Incognito","Unlimited rewinds"];
+$("f9l").innerHTML=PLUS.map(t=>`<div class="f9i"><span style="color:var(--gold)">✦</span> ${t}</div>`).join("");
+const WALL=["05-rooftop","04-suya","13-cafe","11-concert","06-drinks","10-mic","08-danfo","07-hands","14-home","12-skyline","03-bridge","09-sunset"];
+$("wall").innerHTML=WALL.map((g,i)=>`<div class="pol wp" style="width:330px;height:430px;padding:14px 14px 50px;left:${(i%3)*350+20}px;top:${Math.floor(i/3)*470+30}px"><div class="im" style="background-image:url(img/${g}.jpg)"></div></div>`).join("");
+$("tiles").innerHTML=Array.from({length:6*10},(_,i)=>{const c=i%6,r=Math.floor(i/6);return `<i style="left:${c*180}px;top:${r*192}px;width:180px;height:192px;background-position:${-c*180}px ${-r*192}px"></i>`}).join("");
+$("parts").innerHTML=Array.from({length:60},()=>"<i></i>").join("");
+
+// ---------- timeline ----------
+const S={a1:[0,3.6],a2:[3.1,6.6],a3:[6.5,9.0],a4:[9.0,12.0],b1:[12.0,14.1],b2:[14.0,16.1],b3:[16.0,18.1],b4:[17.9,20.6]};
+const F0=20.5,FD=4.0;["f1","f2","f3","f4","f5","f6","f7","f8","f9"].forEach((k,i)=>S[k]=[F0+i*FD-(i?0.1:0),F0+(i+1)*FD+0.05]);
+S.c1=[56.5,59.6];S.c2=[59.5,63.6];S.c3=[63.5,69];
+const DUR=69;
+const CH=["Discover","Voice intros","Prompts","It's a match","Plan a date","Tell a friend","Home safe?","What's on","Amor Plus"];
+const on=k=>{const s=$(k);s.style.display="block";return s};
+
+function seek(t){
+  const fr=Math.round(t*30);
+  document.querySelectorAll(".sc").forEach(s=>{s.style.display="none";s.style.clipPath="";s.style.transform="";s.style.filter="";s.style.opacity=1;s.style.zIndex=1});
+  $("flash").style.opacity=0;$("leak").style.opacity=0;$("tiles").style.display="none";$("rays").style.display="none";$("glitch").style.display="none";
+  $("chapter").style.display="none";$("prog").style.display="none";
+  document.querySelectorAll("#parts i").forEach(i=>i.style.display="none");
+  document.documentElement.style.setProperty("--lb","0px");
+  for(const k in S){const [a,b]=S[k];if(t>=a&&t<b){const s=on(k);s.style.zIndex=10+Object.keys(S).indexOf(k);SC[k]&&SC[k](s,t-a,b-a,t,fr)}}
+  TR(t,fr);
+}
+let shakeAmt=0;
+function shake(el,amt,fr){el.style.transform=`translate(${(rnd(fr)-.5)*amt}px,${(rnd(fr+7)-.5)*amt}px)`}
+
+// ---------- scenes ----------
+const SC={
+ a1(s,l){ // 2am phone, letterbox, notifications
+  document.documentElement.style.setProperty("--lb",(150*(1-p(l,2.6,3.4)))+"px");
+  kb(s,l,{s0:1.25,s1:1.08,d:3.6});
+  $("a1time").innerHTML=typed("2:07",p(l,0.2,0.8))+(blink(l)?'<span class="cursor"></span>':'');
+  ["a1n1","a1n2","a1n3"].forEach((id,i)=>{const a=0.9+i*0.55,q=back(p(l,a,a+0.35));fx($(id),{o:clamp(p(l,a,a+0.15)*2)*(1-p(l,3.0,3.4)),y:(1-clamp(q))*-80,s:0.9+0.1*q})});
+ },
+ a2(s,l,d,t,fr){ kb(s,l,{s0:1.1,s1:1.3,y0:0,y1:-60,d});
+  const W=["TALKING.","STILL TALKING.","STILL.<br>TALKING."];const k=l<1.4?0:(l<2.4?1:2);
+  $("a2w").innerHTML=W[k];const lk=[0.4,1.4,2.4][k];const hit=p(l,lk,lk+0.12);
+  fx($("a2w"),{o:l>0.4?1:0,s:1.35-0.35*eo(hit)});
+  if(l-lk<0.15&&l>0.4)shake(s,40,fr);
+  if(l<0.5){s.style.opacity=p(l,0,0.5)}
+ },
+ a3(s,l,d,t,fr){ // strips slide in alternating, words slam
+  document.querySelectorAll(".a3s").forEach((e,i)=>{const q=eo(p(l,i*0.05,i*0.05+0.4));const dir=i%2?1:-1;e.style.transform=`translateX(${dir*(1-q)*1080}px)`;e.style.filter=`grayscale(.6) brightness(${0.5+0.2*Math.sin(i)})`});
+  fx($("a3d"),{o:p(l,0.5,0.55),s:1.4-0.4*eo(p(l,0.5,0.7))});$("a3d").style.display="inline-block";
+  fx($("a3z"),{o:p(l,1.0,1.05),s:1.4-0.4*eo(p(l,1.0,1.2))});$("a3z").style.display="inline-block";
+  if((l>0.5&&l<0.65)||(l>1.0&&l<1.15))shake(s,50,fr);
+  // strips leave
+  if(l>2.0)document.querySelectorAll(".a3s").forEach((e,i)=>{const q=ei(p(l,2.0+i*0.03,2.4+i*0.03));e.style.transform=`translateX(${(i%2?-1:1)*q*1080}px)`});
+  fx($("a3t"),{o:1-p(l,2.1,2.4),s:1+0.2*p(l,2.1,2.4)});
+ },
+ a4(s,l){ // heartbeat + line
+  const beats=[0.5,1.0,1.75,2.25];let sc=1;beats.forEach(b=>{const q=l-b;if(q>=0&&q<0.3)sc=Math.max(sc,1+0.28*Math.exp(-q*12))});
+  $("a4h").style.transform=`scale(${sc})`;$("a4h").style.opacity=p(l,0.2,0.5);
+  $("a4h").querySelector("path").setAttribute("fill",l>1.75?`rgba(255,107,74,${p(l,1.75,2.4)})`:"none");
+  $("a4t").innerHTML=typed("You deserve more than “wyd”.",p(l,0.6,2.0));
+ },
+ b1(s,l,d){ kb(s,l,{s0:1.35,s1:1.1,d});
+  fx($("b1m"),{o:p(l,0.1,0.3),s:1.6-0.6*eo(p(l,0.05,0.5))});
+  $("b1s").textContent=scramble("IS READY TO DATE",p(l,0.6,1.3),Math.round(l*30));
+ },
+ b2(s,l){ // collage grid builds on 8ths then zooms into danfo tile (index 4)
+  document.querySelectorAll(".gt").forEach((g,i)=>{const a=i*0.15;const q=back(p(l,a,a+0.25));fx(g,{o:clamp(p(l,a,a+0.1)*3),s:0.4+0.6*q,r:(rnd(i)-.5)*10*(1-clamp(q))})});
+  const z=ei(p(l,1.5,2.1));s.style.transform=`scale(${1+z*2.2})`;s.style.transformOrigin="540px 960px";
+ },
+ b3(s,l,d,t,fr){ kb(s,l,{s0:1.3,s1:1.05,x0:-120,x1:40,d});
+  // whip in: motion blur
+  const w=1-p(l,0,0.35);s.style.filter=w>0?`blur(${w*24}px)`:"";s.style.transform=`translateX(${w*w*-600}px)`;
+  fx($("b3a"),{o:p(l,0.45,0.5),x:(1-eo(p(l,0.45,0.7)))*-400});
+  fx($("b3b"),{o:p(l,0.95,1.0),x:(1-eo(p(l,0.95,1.2)))*400});
+  if((l>0.45&&l<0.6)||(l>0.95&&l<1.1))shake(s,36,fr);
+ },
+ b4(s,l){ // iris open onto logo
+  const r=eio(p(l,0.05,0.7))*1300;s.style.clipPath=`circle(${r}px at 50% 46%)`;
+  $("b4ring").style.transform=`rotate(${l*90}deg) scale(${0.6+0.4*eo(p(l,0.2,0.9))})`;$("b4ring").style.opacity=p(l,0.2,0.6);
+  $("b4w").textContent=typed("amor",p(l,0.6,1.1));
+  fx($("b4logo"),{s:0.85+0.15*back(p(l,0.3,0.9))});
+  fx($("b4t"),{o:p(l,1.2,1.6),y:20*(1-eo(p(l,1.2,1.6)))});
+ },
+ f1(s,l){ feat(0,l);
+  const a=p(l,0.9,1.6),b=p(l,1.9,2.6);
+  fx($("f1c"),{x:eio(a)*1400,r:-3+eio(a)*30});$("f1like").style.opacity=clamp(a*3);
+  fx($("f1b"),{x:-eio(b)*1400,r:3-eio(b)*30,s:0.96+0.04*eo(a)});$("f1pass").style.opacity=clamp(b*3);
+  fx($("f1a"),{r:-2+2*eo(p(l,2.4,3)),s:0.92+0.08*eo(p(l,1.8,2.8))});
+  fx($("f1t"),{o:p(l,2.7,2.9),y:30*(1-eo(p(l,2.7,3.0)))});
+  kb(s,l,{s0:1.1,s1:1.2,d:4});
+ },
+ f2(s,l){ feat(1,l); kb(s,l,{s0:1.2,s1:1.05,d:4});
+  $("f2arc").setAttribute("stroke-dashoffset",565*(1-p(l,0.3,3.8)));
+  document.querySelectorAll("#f2wave i").forEach((b,i)=>{const beat=Math.exp(-((l*2)%1)*4);const h=(30+230*Math.abs(Math.sin(l*7+i*0.5)*Math.sin(l*2.1+i*0.23)))*(0.6+0.4*beat)*p(l,0.3,0.6);b.style.height=Math.max(12,h)+"px"});
+  fx($("f2t"),{o:p(l,1.0,1.3),y:30*(1-eo(p(l,1.0,1.4)))});
+ },
+ f3(s,l){ feat(2,l); kb(s,l,{s0:1.25,s1:1.08,d:4});
+  fx($("f3n1"),{o:p(l,0.2,0.4),y:60*(1-back(p(l,0.2,0.55))),r:-2});
+  $("f3q1").textContent=typed("My perfect Lagos Saturday is…",p(l,0.35,1.0));
+  $("f3a1").textContent=scramble("suya in Yaba, then live music.",p(l,1.0,1.8),Math.round(l*30));
+  fx($("f3n2"),{o:p(l,1.9,2.1),y:60*(1-back(p(l,1.9,2.25))),r:2});
+  $("f3q2").textContent=typed("We'll get along if…",p(l,2.05,2.5));
+  $("f3a2").textContent=scramble("you send voice notes, not “hey”.",p(l,2.6,3.4),Math.round(l*30)+99);
+ },
+ f4(s,l,d,t,fr){ feat(3,l);
+  kb(s,l,{s0:1.0,s1:1.25,d:4});
+  // heartbeat zoom pulses
+  const pulse=[0.15,0.6].reduce((m,b)=>{const q=l-b;return q>=0&&q<0.4?Math.max(m,Math.exp(-q*10)):m},0);
+  s.querySelector(".bg").style.transform+=` scale(${1+0.06*pulse})`;
+  fx($("f4m"),{o:clamp(p(l,0.4,0.55)*3)*(1-p(l,1.9,2.1)),s:0.5+0.5*back(p(l,0.4,0.8)),r:-4});
+  hearts(l-0.45,fr);
+  fx($("f4c"),{o:p(l,1.9,2.2),y:60*(1-eo(p(l,1.9,2.3)))});
+  const secs=Math.round(lerp(72*3600,72*3600-1,p(l,2.2,2.25))-p(l,2.25,3.9)*0) ; const s2=Math.round(lerp(72*3600,23*3600+59*60+59,eio(p(l,2.2,3.9))));
+  const hh=Math.floor(s2/3600),mm=Math.floor(s2%3600/60),ss=s2%60;$("f4tm").textContent=[hh,mm,ss].map(v=>String(v).padStart(2,"0")).join(":");
+ },
+ f5(s,l){ feat(4,l);
+  // vertical blinds in: panels drop from alternating directions
+  ["f5p1","f5p2","f5p3"].forEach((id,i)=>{const e=$(id);const q=eo(p(l,i*0.12,i*0.12+0.45));e.style.transform=`translateY(${(i%2?1:-1)*(1-q)*1920}px)`;
+    const pick=eio(p(l,1.6,2.2)); // suya wins
+    if(i===0){e.style.width=lerp(360,1080,pick)+"px";}else{e.style.left=lerp(i*360,1080+(i-1)*360,pick)+"px"}
+    e.querySelector(".bg").style.transform=`scale(${1.1+0.1*p(l,0,4)})`});
+  document.querySelectorAll(".f5l").forEach(x=>x.style.opacity=1-p(l,1.5,1.7));
+  fx($("f5tk"),{o:clamp(p(l,2.3,2.45)*2),s:1.5-0.5*eo(p(l,2.3,2.6)),r:-3});
+  fx($("f5t"),{o:p(l,2.8,3.0)});
+ },
+ f6(s,l){ feat(5,l); kb(s,l,{s0:1.1,s1:1.3,d:4});
+  fx($("f6card"),{o:p(l,0.2,0.4),y:-80*(1-back(p(l,0.2,0.6))),r:-3});
+  $("f6msg").innerHTML=typed("Date tonight 🙈<br>Saturday, 6pm.<br>Suya Spot, Yaba.<br>Will text when I'm home x",p(l,0.4,1.8)).replace(/<b?r?$/,"");
+  const W=["","SATURDAY.","6PM.","BUTTERFLIES."];const k=l<2.0?0:(l<2.5?1:(l<3.0?2:3));$("f6w").textContent=W[k];
+  const lk=[0,2.0,2.5,3.0][k];fx($("f6w"),{o:k?1:0,s:1.3-0.3*eo(p(l,lk,lk+0.12))});
+ },
+ f7(s,l){ feat(6,l); kb(s,l,{s0:1.3,s1:1.1,x0:0,x1:-40,d:4});
+  // iris opens on the porch light
+  const r=eio(p(l,0,0.7))*1500;s.style.clipPath=l<0.7?`circle(${r}px at 30% 25%)`:"";
+  fx($("f7t"),{o:p(l,0.5,0.8),y:30*(1-eo(p(l,0.5,0.9)))});
+  fx($("f7n"),{o:p(l,1.2,1.4),y:60*(1-back(p(l,1.2,1.6))),r:-1.5});
+  const pr=l>2.4&&l<2.6;$("f7y").style.filter=pr?"brightness(.8)":"";$("f7y").style.transform=pr?"scale(.94)":"";
+  $("f7ok").style.opacity=p(l,2.6,2.8);
+  if(l>2.6&&l<3.4)sparkles(l-2.6,0);
+ },
+ f8(s,l,d,t,fr){ feat(7,l); kb(s,l,{s0:1.15,s1:1.3,d:4});
+  // strobe on the beat
+  const beat=(l*2)%1;s.querySelector(".bg").style.filter=beat<0.08?"brightness(2.2) saturate(1.4)":(beat<0.16?"brightness(.5)":"");
+  fx($("f8h"),{o:p(l,0.15,0.3),s:1.3-0.3*eo(p(l,0.15,0.4))});
+  fx($("f8code"),{o:p(l,1.4,1.6),y:60*(1-back(p(l,1.4,1.8))),r:-3});
+  $("f8c").textContent=scramble("AMR 4821",p(l,1.6,2.4),fr);
+  fx($("f8t"),{o:p(l,2.5,2.8)});
+  confetti(l,fr);
+ },
+ f9(s,l){ feat(8,l); kb(s,l,{s0:1.2,s1:1.05,d:4});
+  const a=p(l,0.2,0.7);$("f9pin").style.transform=`scale(${0.5+0.5*back(a)}) rotate(${(1-eo(a))*-25}deg)`;$("f9pin").style.opacity=clamp(a*2);
+  fx($("f9t"),{o:p(l,0.6,0.9)});
+  document.querySelectorAll(".f9i").forEach((e,i)=>{const st=1.0+i*0.45;fx(e,{o:p(l,st,st+0.2),x:(1-eo(p(l,st,st+0.3)))*100})});
+  sparkles(l,1);
+ },
+ c1(s,l,d,t,fr){ // strobe montage then photo wall
+  const k=Math.floor(l/0.125);const img=IMG[(k*5)%IMG.length];
+  $("c1bg").style.backgroundImage=`url(img/${img}.jpg)`;$("c1bg").style.display=l<1.5?"block":"none";
+  $("c1bg").style.transform=`scale(${1.1+0.08*((l/0.125)%1)})`;$("c1bg").style.filter=k%4===3?"grayscale(1) contrast(1.4)":(k%4===1?"sepia(.6) hue-rotate(-30deg) saturate(2)":"");
+  document.querySelectorAll(".wp").forEach((w,i)=>{const a=1.5+i*0.06;const q=back(p(l,a,a+0.3));w.style.display=l>1.5?"block":"none";fx(w,{o:clamp(p(l,a,a+0.08)*3),s:0.3+0.7*q,r:(rnd(i*3)-.5)*14})});
+  if(l>2.5){s.style.transform=`scale(${1-0.25*eio(p(l,2.5,3.1))})`;}
+ },
+ c2(s,l){ kb(s,l,{s0:1.25,s1:1.05,d:4});
+  s.style.opacity=p(l,0,0.4);
+  document.documentElement.style.setProperty("--lb",(130*eo(p(l,0,0.6)))+"px");
+  $("c2t").innerHTML=typed("Stop talking.",p(l,0.4,1.2))+(l>1.4?'<br><span style="color:var(--coral)">'+typed("Start dating.",p(l,1.4,2.2))+'</span>':'')+(blink(l)?'<span class="cursor"></span>':'');
+ },
+ c3(s,l){
+  s.style.clipPath=`circle(${eio(p(l,0,0.6))*1300}px at 50% 40%)`;
+  fx($("c3logo"),{o:p(l,0.2,0.5),s:0.8+0.2*back(p(l,0.2,0.8))});
+  fx($("c3t"),{o:p(l,0.7,1.0),y:30*(1-eo(p(l,0.7,1.1)))});
+  fx($("c3qr"),{o:p(l,1.2,1.5),s:0.9+0.1*eo(p(l,1.2,1.6))});
+  $("c3u").innerHTML=typed("amor-ng.vercel.app",p(l,1.7,3.0))+(blink(l)?'<span class="cursor"></span>':'<span class="cursor" style="opacity:0"></span>');
+ }
+};
+
+function feat(k,l){ // chapter label + progress
+  const c=$("chapter");c.style.display="block";$("chN").textContent=String(k+1).padStart(2,"0")+" / 09";$("chT").textContent=CH[k];
+  const ti=eo(p(l,0.1,0.5)),to=p(l,3.5,3.9);c.style.opacity=ti*(1-to);c.style.transform=`translateX(${(1-ti)*-90}px)`;
+  const pg=$("prog");pg.style.display="block";pg.style.width=((k+clamp(l/FD))/9*100)+"%";
+}
+function hearts(l,fr){if(l<0||l>1.6)return;document.querySelectorAll("#parts i").forEach((e,i)=>{if(i>=36)return;
+  const a=rnd(i*3)*Math.PI*2,sp=300+rnd(i*7)*700,q=eo(clamp(l/1.4));e.style.display="block";
+  e.style.left=(540+Math.cos(a)*sp*q-20)+"px";e.style.top=(560+Math.sin(a)*sp*q+300*q*q-20)+"px";
+  e.style.width=e.style.height=(30+rnd(i)*40)+"px";e.style.opacity=1-clamp((l-0.8)/0.8);
+  e.style.background=i%3?"#FF6B4A":"#FFB547";e.style.clipPath="path('M20 36 C8 27 1 20 1 11 A9 9 0 0 1 20 7 A9 9 0 0 1 39 11 C39 20 32 27 20 36Z')";e.style.transform=`scale(${(30+rnd(i)*40)/40})`;e.style.borderRadius=""})}
+function confetti(l,fr){document.querySelectorAll("#parts i").forEach((e,i)=>{const st=rnd(i*5)*3.5;const q=l-st;if(q<0||q>2)return;e.style.display="block";
+  e.style.left=(rnd(i*11)*1080+Math.sin(q*3+i)*40)+"px";e.style.top=(-60+q*900)+"px";e.style.width="16px";e.style.height="34px";e.style.clipPath="";e.style.borderRadius="3px";
+  e.style.background=["#FF6B4A","#FFB547","#FFEDE4","#fff"][i%4];e.style.transform=`rotate(${q*400+i*37}deg)`;e.style.opacity=1})}
+function sparkles(l,seed){document.querySelectorAll("#parts i").forEach((e,i)=>{if(i>=30)return;const tw=0.5+0.5*Math.sin(l*8+i*1.7);e.style.display="block";
+  e.style.left=(rnd(i*13+seed)*1000+40)+"px";e.style.top=(rnd(i*17+seed)*1500+150)+"px";e.style.width=e.style.height=(10+rnd(i)*22)+"px";e.style.clipPath="polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)";
+  e.style.background="#FFD66B";e.style.borderRadius="";e.style.opacity=tw*clamp(l*2);e.style.transform=`rotate(${l*90+i*20}deg)`})}
+
+// ---------- transitions (overlay effects at scene joins) ----------
+function TR(t,fr){
+  // light leak: phone -> rain, drinks entry, sunset entry
+  [[3.1,0.8],[40.4,0.8],[59.4,0.9]].forEach(([a,d])=>{const q=p(t,a,a+d);if(q>0&&q<1){const L=$("leak");L.style.opacity=Math.sin(Math.PI*q);
+    L.style.background=`radial-gradient(circle at ${lerp(-10,110,q)}% ${lerp(30,70,q)}%,rgba(255,140,60,.95),rgba(255,60,80,.6) 25%,transparent 55%)`}});
+  // white flashes (beat drops / hits)
+  [[11.95,0.35,1],[32.4,0.25,.9],[52.4,0.3,.85],[56.45,0.15,.7],[63.45,0.2,.8]].forEach(([a,d,m])=>{const q=p(t,a,a+d);if(q>0&&q<1)$("flash").style.opacity=m*(1-q)});
+  // zoom-through at the drop: heartbeat scene punches into the bridge
+  if(t>11.75&&t<12.0){const s=$("a4");s.style.transform=`scale(${1+ei(p(t,11.75,12))*4})`;s.style.filter=`blur(${p(t,11.75,12)*12}px)`}
+  // strips wipe: logo -> discover
+  if(t>=S.f1[0]&&t<S.f1[0]+0.55){const q=eio(p(t,S.f1[0],S.f1[0]+0.55));const n=10,h=1920/n;let path="";for(let i=0;i<n;i++){const w=1080*q;const x=i%2?1080-w:0;path+=`M${x} ${i*h} h${w} v${h} h${-w} Z `}$("f1").style.clipPath=`path('${path}')`}
+  // radial burst: discover -> voice
+  if(t>S.f2[0]-0.25&&t<S.f2[0]+0.45){const q=p(t,S.f2[0]-0.25,S.f2[0]+0.45);const R=$("rays");R.style.display="block";R.style.transform=`rotate(${q*120}deg) scale(${0.2+q*1.2})`;R.style.opacity=Math.sin(Math.PI*q);
+    if(t>S.f2[0]){$("f2").style.clipPath=`circle(${eio(p(t,S.f2[0],S.f2[0]+0.45))*1300}px at 50% 50%)`;$("f2").style.zIndex=60}}
+  // torn paper: voice -> prompts
+  if(t>=S.f3[0]&&t<S.f3[0]+0.6){const q=eio(p(t,S.f3[0],S.f3[0]+0.6));const y=1920*(1-q);let pts=[`0px ${y}px`];for(let i=0;i<=24;i++)pts.push(`${i*45}px ${y+(rnd(i*7)-.5)*120}px`);pts.push("1080px 1920px","0px 1920px");$("f3").style.clipPath=`polygon(${pts.join(",")})`}
+  // heartbeat zoom: prompts -> match (out-scene scales up into flash)
+  if(t>S.f4[0]-0.25&&t<S.f4[0]+0.1){const s=$("f3");if(s.style.display==="block"){s.style.transform=`scale(${1+ei(p(t,S.f4[0]-0.25,S.f4[0]+0.1))*1.6})`}}
+  // vertical blinds handled inside f5; tiles shatter: match -> plan a date
+  if(t>=S.f5[0]-0.05&&t<S.f5[0]+0.6){const T=$("tiles");T.style.display="block";const q=p(t,S.f5[0]-0.05,S.f5[0]+0.6);
+    T.querySelectorAll("i").forEach((e,i)=>{e.style.backgroundImage="url(img/07-hands.jpg)";const d=rnd(i*3)*0.4;const k=ei(clamp((q-d)/0.6));
+      e.style.transform=`translate(${(rnd(i*5)-.5)*900*k}px,${(rnd(i*9)+.3)*1400*k}px) rotate(${(rnd(i)-.5)*180*k}deg) scale(${1-0.4*k})`;e.style.opacity=1-k})}
+  // glitch: home safe -> what's on, and before the montage
+  [[S.f8[0]-0.15,0.4],[56.2,0.3]].forEach(([a,d])=>{if(t>=a&&t<a+d){const str=Math.sin(Math.PI*(t-a)/d);const g=$("glitch");g.style.display="block";let b="";
+    for(let i=0;i<18;i++){if(rnd(fr*17+i)<.4)continue;b+=`<i style="top:${rnd(fr*7+i*3)*1920}px;height:${8+rnd(fr+i*11)*110}px;background:${rnd(i+fr)>.6?"rgba(255,42,85,.6)":(rnd(i*2+fr)>.5?"rgba(42,216,255,.5)":"rgba(0,0,0,.85)")};transform:translateX(${(rnd(fr*5+i)-.5)*320*str}px)"></i>`}
+    g.innerHTML=b;document.querySelectorAll(".sc").forEach(s=>{if(s.style.display==="block"){s.style.filter=`drop-shadow(${14*str}px 0 0 rgba(255,42,85,.8)) drop-shadow(${-14*str}px 0 0 rgba(42,216,255,.8))`}})}});
+  // gold flash tint into plus
+  if(t>S.f9[0]-0.1&&t<S.f9[0]+0.4){const q=p(t,S.f9[0]-0.1,S.f9[0]+0.4);$("flash").style.background="#FFD66B";$("flash").style.opacity=Math.max(+$("flash").style.opacity||0,0.8*(1-q))} else $("flash").style.background="#fff";
+  // fade to black at the very end
+  if(t>DUR-0.8){$("flash").style.background="#000";$("flash").style.opacity=p(t,DUR-0.8,DUR)}
+}
+window.seek=seek;window.DUR=DUR;seek(0);
+</script>
+</body>
+</html>

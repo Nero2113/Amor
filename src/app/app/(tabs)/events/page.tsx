@@ -33,6 +33,7 @@ async function Body() {
       mixers={mixers}
       city={(await myCity(supabase)).name}
       actions={{ checkIn: checkInAction }}
+      now={new Date().toISOString()}
     />
   );
 }

@@ -11,7 +11,13 @@ export type PlusStatus = {
   /** Asked to renew automatically, but Paystack couldn't save the card. */
   cardRefused: boolean;
 };
-export type PlusPerks = { superLikesLeft: number; boostLeft: boolean; boostEndsAt: string | null };
+export type PlusPerks = {
+  superLikesLeft: number;
+  boostLeft: boolean;
+  boostEndsAt: string | null;
+  /** Only people you've liked see you (Plus). */
+  incognito?: boolean;
+};
 export type PlusOffer = { priceKobo: number; amountKobo: number };
 export type Result = { error?: string };
 export type PlusActions = {

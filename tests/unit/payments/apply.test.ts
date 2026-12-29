@@ -62,7 +62,9 @@ const deps = () => ({
   secret: SECRET,
   applyVerified: vi.fn(async () => "issued"),
   markRefund: vi.fn(async () => {}),
+  settlePayout: vi.fn(async () => "ok"),
 });
+const PAYOUT = "amor_payout_0b5e2f6c-1d2a-4c3b-9e8f-7a6b5c4d3e2f";
 
 describe("Paystack's webhook", () => {
   it("refuses a body without a valid signature, and applies nothing", async () => {
@@ -102,9 +104,28 @@ describe("Paystack's webhook", () => {
     expect(d.markRefund).toHaveBeenCalledWith(R2, "failed");
   });
 
+  it("payout transfers' results are checked with Paystack, whatever the webhook says", async () => {
+    const d = deps();
+    for (const event of ["transfer.success", "transfer.failed", "transfer.reversed"]) {
+      const body = JSON.stringify({ event, data: { reference: PAYOUT, amount: 1 } });
+      expect(await handleWebhook(body, sign(body), d)).toBe(200);
+    }
+    expect(d.settlePayout).toHaveBeenCalledTimes(3);
+    expect(d.settlePayout).toHaveBeenCalledWith(PAYOUT);
+    // Not one of Amor's payouts (a charge's reference, or someone else's transfer): ignored.
+    for (const reference of [R1, "someone_elses_transfer"]) {
+      const body = JSON.stringify({ event: "transfer.success", data: { reference } });
+      expect(await handleWebhook(body, sign(body), d)).toBe(200);
+    }
+    expect(d.settlePayout).toHaveBeenCalledTimes(3);
+    const unsigned = JSON.stringify({ event: "transfer.success", data: { reference: PAYOUT } });
+    expect(await handleWebhook(unsigned, "bad", d)).toBe(401);
+    expect(d.settlePayout).toHaveBeenCalledTimes(3);
+  });
+
   it("other events, and payments that aren't Amor's, are acknowledged and ignored", async () => {
     const d = deps();
-    const other = JSON.stringify({ event: "transfer.success", data: {} });
+    const other = JSON.stringify({ event: "subscription.create", data: {} });
     const notOurs = JSON.stringify({
       event: "charge.success",
       data: { reference: "someone_else", id: 1 },

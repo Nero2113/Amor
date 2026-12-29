@@ -83,8 +83,9 @@ select public.pass_user(pg_temp.m(51));
 select throws_ok($$select public.like_user(pg_temp.m(51))$$, 'P0002', 'not available', 'a passed person can''t be liked (they never reappear)');
 select is(public.rewind_pass(), pg_temp.m(51), 'rewind brings back the most recent pass');
 select lives_ok($$select public.like_user(pg_temp.m(51))$$, 'and they can be liked after all');
-select is((select array[public.rewind_pass(), public.rewind_pass()]), array[pg_temp.m(50), pg_temp.m(49)], 'up to 3 rewinds a day');
-select throws_ok($$select public.rewind_pass()$$, 'P0001', 'no rewinds left today', 'the 4th rewind waits until tomorrow');
+-- 1 free rewind a day since 2026-12-22 (unlimited with Amor Plus, see 146).
+select throws_ok($$select public.rewind_pass()$$, 'P0001', 'no rewinds left today', 'the 2nd rewind waits until tomorrow (or Plus)');
+select is((select kind from public.swipes where from_id = auth.uid() and to_id = pg_temp.m(50)), 'pass', 'so earlier passes stay passed');
 reset role;
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c3');
 select throws_ok($$select public.rewind_pass()$$, 'P0003', 'nothing to rewind', 'nothing to rewind without a pass today');

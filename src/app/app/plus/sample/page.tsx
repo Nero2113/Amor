@@ -9,7 +9,14 @@ export const metadata: Metadata = { title: "Amor Plus preview", robots: { index:
 async function Body({
   searchParams,
 }: {
-  searchParams: Promise<{ as?: string; card?: string; paid?: string }>;
+  searchParams: Promise<{
+    as?: string;
+    card?: string;
+    paid?: string;
+    from?: string;
+    pack?: string;
+    extra?: string;
+  }>;
 }) {
   await connection();
   const q = await searchParams;
@@ -19,6 +26,9 @@ async function Body({
       now={new Date().toISOString()}
       as={as}
       paid={typeof q.paid === "string" ? q.paid : null}
+      from={typeof q.from === "string" ? q.from : null}
+      pack={typeof q.pack === "string" ? q.pack : null}
+      extra={Number(q.extra) || 0}
     />
   );
 }

@@ -45,7 +45,7 @@ insert into due select * from public.plus_renewals_due();
 select is((select array_agg(p.first_name order by p.first_name) from due d join public.profiles p on p.id = d.user_id),
   array['A1', 'D2', 'D3', 'D5'], 'renewals are due only for auto-renew members whose month ended (not cancelled, banned or suspended)');
 select is((select array[authorization_code, email, amount_kobo::text] from due where user_id = pg_temp.u('a1')),
-  array['AUTH_a1', 'a1@test.amor', public.checkout_amount(600000)::text], 'with the saved card, the email Paystack needs and the amount');
+  array['AUTH_a1', 'a1@test.amor', public.checkout_amount(2000000)::text], 'with the saved card, the email Paystack needs and the amount');
 select is((select count(*)::int from public.plus_renewals_due()), 0, 'each member is tried at most once a day');
 
 -- Charged: one more month.

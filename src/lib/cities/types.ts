@@ -58,7 +58,12 @@ export type AdminMove = {
   upcomingTickets: number;
 };
 export type MovesActions = {
-  decide: (id: string, approve: boolean, reason: MoveReason | null) => Promise<{ ok: boolean }>;
+  /** `gone`: the request was no longer open (another staff member decided it, or the member can't move now). */
+  decide: (
+    id: string,
+    approve: boolean,
+    reason: MoveReason | null,
+  ) => Promise<{ ok: boolean; gone?: boolean }>;
 };
 
 /** Areas in city order (Lagos first), then by name: editors default to the first one. */

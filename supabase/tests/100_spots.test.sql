@@ -33,13 +33,14 @@ select ok(not public.is_staff(pg_temp.u('c1')) and public.can_manage_spots(pg_te
 select ok(public.is_staff(pg_temp.u('e1')) and not public.can_manage_spots(pg_temp.u('e1')),
   'a moderator is staff but doesn''t manage spots');
 select ok(public.can_manage_spots(pg_temp.u('e2')), 'an admin manages spots');
-select throws_ok($$ insert into public.spots (name, kind, area_id, lat, lng, source) values ('Hotel', 'hotel', 1, 6.5, 3.3, 'admin') $$,
-  '23514', null, 'hotels are never a spot');
+-- Hotels became a kind of spot (owner, 2026-12-23); places of worship never are.
+select throws_ok($$ insert into public.spots (name, kind, area_id, lat, lng, source) values ('Church', 'church', 1, 6.5, 3.3, 'admin') $$,
+  '23514', null, 'places of worship are never a spot');
 select is((select count(*)::int from public.taste_spot_kinds where taste_id = 'suya' and kind = 'grill'), 1, 'suya lovers like grills');
 
 -- The Overture import (as the owner).
 select ok((select count(*) from public.spots where source = 'overture') >= 500, 'about 1,000 Lagos spots are imported');
-select is((select count(*)::int from public.spots where kind not in ('cafe','eatery','restaurant','grill','lounge','bar','cinema','gallery','theatre','park','beach','mall')), 0, 'only date-spot kinds');
+select is((select count(*)::int from public.spots where kind not in ('cafe','eatery','restaurant','grill','lounge','bar','cinema','gallery','theatre','park','beach','mall','hotel')), 0, 'only date-spot kinds');
 select is((select count(*)::int from public.spots where area_id is null), 0, 'every spot has a neighbourhood');
 
 select * from finish();

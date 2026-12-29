@@ -69,4 +69,10 @@ describe("date pushes", () => {
     expect(sent).toHaveLength(2);
     expect(d.allowed).not.toHaveBeenCalled();
   });
+
+  it("news from an organiser you follow follows the Mixers and events switch", async () => {
+    const { d } = deps();
+    await createNotifier(d)("u1", "organiser_event", payload);
+    expect(d.allowed).toHaveBeenCalledWith("u1", "mixers");
+  });
 });

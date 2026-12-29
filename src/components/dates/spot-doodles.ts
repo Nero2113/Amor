@@ -26,6 +26,8 @@ export const SPOT_DOODLES: Record<string, string> = {
     '<path d="M3 11a9 7 0 0 1 18 0z"/><path d="M8 11c0-4 2-6 4-7M16 11c0-4-2-6-4-7"/><path d="M12 11v10M7 21h10"/>',
   "shopping-bags":
     '<path d="M3 9h11l-1 12H4z"/><path d="M6 9V7a2.5 2.5 0 0 1 5 0v2"/><path d="M14 12h7l-1 9h-6"/><path d="M16 12v-1.5a1.5 1.5 0 0 1 3 0V12"/>',
+  "hotel-stay":
+    '<path d="M5 21V6h14v15"/><path d="M3 21h18"/><path d="M9.5 21v-3.5h5V21M8.5 17.5h7"/><path d="M8 9h2M14 9h2M8 12.5h2M14 12.5h2"/><path d="M12 6V2.5l3 1.2-3 1.2"/>',
 };
 
 export const KIND_DOODLE: Record<string, string> = {
@@ -41,4 +43,5 @@ export const KIND_DOODLE: Record<string, string> = {
   park: "palm-tree",
   beach: "beach-umbrella",
   mall: "shopping-bags",
+  hotel: "hotel-stay",
 };

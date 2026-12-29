@@ -1,3 +1,7 @@
+import { PlusProfileCard } from "@/components/plus/PlusProfileCard";
+import { FinishProfileCard } from "@/components/profile/FinishProfileCard";
+import { loadMissingParts } from "@/lib/profile/editor";
+import { loadPlus } from "@/lib/plus/data";
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
@@ -35,24 +39,10 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
         profile={profile}
         actions={
           <>
+            {me && profile.name && <Button href="/profile/edit">{app.profile.edit}</Button>}
             {me && profile.name && (
               <Button href={`/people/${me}`} variant="secondary">
                 {app.people.previewButton}
-              </Button>
-            )}
-            {me && profile.name && (
-              <Button href="/profile/traits" variant="ghost">
-                {app.profile.editTraits}
-              </Button>
-            )}
-            {me && profile.name && (
-              <Button href="/profile/values" variant="ghost">
-                {app.profile.editValues}
-              </Button>
-            )}
-            {me && profile.name && !!profile.loves?.length && (
-              <Button href="/profile/tastes" variant="ghost">
-                {app.profile.editTastes}
               </Button>
             )}
             <Button href="/settings" variant="ghost">
@@ -66,15 +56,60 @@ function Book({ profile, me }: { profile: ScrapbookProfile; me?: string }) {
   );
 }
 
+/** What was skipped at sign-up, for finished members. */
+async function FinishCard() {
+  await connection();
+  let missing: Awaited<ReturnType<typeof loadMissingParts>> = [];
+  try {
+    const supabase = await createServerClient();
+    const { data } = await supabase.auth.getClaims();
+    const uid = data?.claims?.sub;
+    if (uid) missing = await loadMissingParts(supabase, uid);
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error(e); // a reminder card is never worth an error page
+  }
+  return <FinishProfileCard missing={missing} />;
+}
+
+/** What Amor Plus adds, for members without it. */
+async function PlusCard() {
+  await connection();
+  const plus = await loadPlus(await createServerClient()).catch(() => null);
+  return plus && !plus.active ? <PlusProfileCard /> : null;
+}
+
+/** "Saved" after coming back from an Edit profile page. */
+async function SavedNote({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  if ((await searchParams).saved !== "1") return null;
+  return (
+    <p
+      role="status"
+      className="-rotate-1 self-start rounded-[3px] bg-[#E4F0D8] px-3 py-2 text-label-m text-ink shadow-[0_2px_6px_rgba(46,10,20,0.1)]"
+    >
+      {app.profile.editor.saved}
+    </p>
+  );
+}
+
 /** Design: "Profile — Mobile 390" (Scrapbook). */
-export default function Page() {
+export default function Page({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   return (
     <div className="flex w-full max-w-[60rem] flex-1 flex-col gap-6 self-stretch lg:self-center">
       <h1 className="animate-rise text-heading-l text-ink lg:text-display-l">
         {app.profile.title}
       </h1>
       <Suspense>
+        <SavedNote searchParams={searchParams} />
+      </Suspense>
+      <Suspense>
+        <FinishCard />
+      </Suspense>
+      <Suspense>
         <MyScrapbook />
+      </Suspense>
+      <Suspense>
+        <PlusCard />
       </Suspense>
     </div>
   );

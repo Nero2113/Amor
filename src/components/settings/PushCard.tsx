@@ -3,51 +3,24 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import app from "@/content/app.json";
-import { removePushSubscription, savePushSubscription } from "@/lib/push/actions";
+import { pushState, turnPushOff, turnPushOn, type PushState } from "@/lib/push/client";
 
 const P = app.settings.push;
-type State = "loading" | "unsupported" | "blocked" | "off" | "on" | "notReady";
-
-const key = () => process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
-function urlBase64ToUint8Array(base64: string) {
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const raw = atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
-}
 
 /** Turn web push on or off for this device (the switches below choose which kinds). */
 export function PushCard() {
-  const [state, setState] = useState<State>("loading");
+  const [state, setState] = useState<PushState>("loading");
   const [error, setError] = useState<string>();
   useEffect(() => {
-    void (async () => {
-      if (
-        !("serviceWorker" in navigator) ||
-        !("PushManager" in window) ||
-        !("Notification" in window)
-      )
-        return setState("unsupported");
-      if (!key()) return setState("notReady");
-      if (Notification.permission === "denied") return setState("blocked");
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
-      setState(sub ? "on" : "off");
-    })().catch(() => setState("unsupported"));
+    void pushState()
+      .then((st) => setState(st === "iphone" ? "unsupported" : st))
+      .catch(() => setState("unsupported"));
   }, []);
 
   async function turnOn() {
     setError(undefined);
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") return setState(permission === "denied" ? "blocked" : "off");
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(key()),
-      });
-      const r = await savePushSubscription(sub.toJSON());
-      if (!r.ok) throw new Error("not saved");
-      setState("on");
+      setState(await turnPushOn());
     } catch {
       setError(P.failed);
     }
@@ -55,13 +28,7 @@ export function PushCard() {
   async function turnOff() {
     setError(undefined);
     try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      const sub = await reg?.pushManager.getSubscription();
-      if (sub) {
-        await removePushSubscription(sub.endpoint);
-        await sub.unsubscribe();
-      }
-      setState("off");
+      setState(await turnPushOff());
     } catch {
       setError(P.failed);
     }

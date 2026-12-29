@@ -1,5 +1,8 @@
 // Manage the hosted Supabase project through the Management API.
-// The access token is injected by this environment's network proxy (never stored in the repo).
+// The access token is injected by this environment's network proxy (never stored in the repo). Node's fetch
+// only uses that proxy when told to, so run it as:
+//   NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node scripts/supabase-cloud.mjs <command>
+// (without them Supabase answers 401 "JWT could not be decoded": the placeholder token went out unreplaced).
 //   node scripts/supabase-cloud.mjs auth      configure email one-time-code login
 //   node scripts/supabase-cloud.mjs push      apply supabase/migrations/*.sql not yet applied
 //   node scripts/supabase-cloud.mjs status    show auth settings and applied migrations

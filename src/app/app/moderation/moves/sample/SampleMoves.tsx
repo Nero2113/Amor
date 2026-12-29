@@ -32,9 +32,31 @@ const MOVES: AdminMove[] = [
     hasPlus: false,
     upcomingTickets: 0,
   },
+  {
+    id: "00000000-0000-0000-0000-00000000aa03",
+    firstName: "Femi",
+    fromCity: "Lagos",
+    fromArea: "Surulere",
+    toCity: "Port Harcourt",
+    toArea: "Woji",
+    note: null,
+    createdAt: "2026-12-09T16:40:00Z",
+    accountAgeDays: 22,
+    pastMoves: 0,
+    hasPlus: false,
+    upcomingTickets: 0,
+  },
 ];
 
-/** Staff Moves page with made-up requests. Deciding here only changes the preview. */
+/** Staff Moves page with made-up requests. Deciding here only changes the preview; Femi's shows what happens when someone else got there first. */
 export function SampleMoves() {
-  return <Moves initial={MOVES} actions={{ decide: async () => ({ ok: true }) }} />;
+  return (
+    <Moves
+      initial={MOVES}
+      actions={{
+        // Femi's was already decided by another staff member.
+        decide: async (id) => (id.endsWith("aa03") ? { ok: false, gone: true } : { ok: true }),
+      }}
+    />
+  );
 }

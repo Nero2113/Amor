@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: T.title };
 async function Body() {
   const { position, supabase, uid } = await loadOnboarding();
   guard(position, "tastes");
-  const [tastes, picks] = await Promise.all([loadTastes(supabase), loadPicks(supabase, uid)]);
+  const [tastes, picks] = await Promise.all([loadTastes(supabase, uid), loadPicks(supabase, uid)]);
   return <TastesForm tastes={tastes} initial={picks} next="onboarding" />;
 }
 export default function Page() {

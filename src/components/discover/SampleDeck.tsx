@@ -1,5 +1,6 @@
 "use client";
 
+import app from "@/content/app.json";
 import { useMemo, useRef } from "react";
 import type { DeckCard } from "@/lib/discover/deck";
 import type { ScrapbookProfile } from "@/components/profile/ProfileScrapbook";
@@ -7,6 +8,7 @@ import type { MatchPhoto } from "@/lib/matches/data";
 import { sampleTastes } from "@/lib/tastes/sample";
 import type { DeckActions } from "./Deck";
 import { DiscoverDeck } from "./DiscoverDeck";
+import type { NewMatch } from "./NewMatches";
 
 /** Full profiles for the preview's made-up people (scenery photos, never real people). */
 const SAMPLE_PROFILES: Record<string, ScrapbookProfile> = {
@@ -45,13 +47,16 @@ export function SampleDeck({
   cards,
   picks = [],
   me,
+  waiting = [],
 }: {
   cards: DeckCard[];
   picks?: DeckCard[];
   me?: MatchPhoto | null;
+  waiting?: NewMatch[];
 }) {
   const passed = useRef<DeckCard[]>([]);
   const superUsed = useRef(false);
+  const rewinds = useRef(0);
   const actions = useMemo<DeckActions>(
     () => ({
       like: async () => ({}),
@@ -67,6 +72,9 @@ export function SampleDeck({
         return {};
       },
       rewind: async () => {
+        // Like a free member: one rewind a day.
+        if (rewinds.current >= 1) return { error: app.discover.deck.rewindLimit };
+        rewinds.current++;
         const card = passed.current.pop();
         return card ? { card } : { error: "Nothing to rewind in the preview." };
       },
@@ -86,5 +94,14 @@ export function SampleDeck({
     }),
     [cards, picks],
   );
-  return <DiscoverDeck initial={cards} picks={picks} me={me} actions={actions} onSeen={() => {}} />;
+  return (
+    <DiscoverDeck
+      initial={cards}
+      picks={picks}
+      me={me}
+      actions={actions}
+      waiting={waiting}
+      onSeen={() => {}}
+    />
+  );
 }

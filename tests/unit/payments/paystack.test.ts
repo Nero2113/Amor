@@ -10,6 +10,7 @@ function stub(status: number, json: unknown) {
       }),
   );
 }
+const REF = "amor_payout_0b5e2f6c-1d2a-4c3b-9e8f-7a6b5c4d3e2f";
 const make = (fetch: ReturnType<typeof stub>) =>
   createPaystack({ apiUrl: "https://paystack.test", secret: "sk_test_x", fetch });
 
@@ -76,7 +77,7 @@ describe("Paystack client", () => {
     ).rejects.toThrow();
   });
 
-  it("refunds a whole payment by its reference", async () => {
+  it("refunds a whole payment by its reference (no amount: a split comes back from both shares)", async () => {
     const fetch = stub(200, { status: true, data: { status: "pending" } });
     expect(await make(fetch).refund("amor_ref_1")).toEqual({ ok: true });
     const [url, init] = fetch.mock.calls[0]!;
@@ -184,5 +185,167 @@ describe("Paystack client", () => {
       },
     });
     expect((await make(v).verify("amor_r5"))?.authorization?.channel).toBe("bank");
+  });
+
+  it("splits a payment to an organiser's subaccount, with Amor bearing Paystack's fee", async () => {
+    const fetch = stub(200, {
+      status: true,
+      data: { authorization_url: "https://checkout.paystack.com/s" },
+    });
+    await make(fetch).initialize({
+      email: "a@b.c",
+      amountKobo: 525000,
+      reference: "amor_s1",
+      callbackUrl: "https://app.amor.example/events/e1",
+      split: { subaccount: "ACCT_abc", chargeKobo: 75000 },
+    });
+    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toMatchObject({
+      subaccount: "ACCT_abc",
+      transaction_charge: 75000,
+      bearer: "account",
+    });
+  });
+
+  it("lists Nigerian banks, one entry per code", async () => {
+    const fetch = stub(200, {
+      status: true,
+      data: [
+        { code: "058", name: "Guaranty Trust Bank", slug: "gtb" },
+        { code: "044", name: "Access Bank" },
+        { code: "058", name: "GTB again" },
+      ],
+    });
+    expect(await make(fetch).listBanks()).toEqual([
+      { code: "058", name: "Guaranty Trust Bank" },
+      { code: "044", name: "Access Bank" },
+    ]);
+    expect(fetch.mock.calls[0]![0]).toBe("https://paystack.test/bank?country=nigeria");
+  });
+
+  it("asks Paystack whose account a number is", async () => {
+    const fetch = stub(200, { status: true, data: { account_name: "TEST ACCOUNT" } });
+    expect(await make(fetch).resolveAccount("058", "0123456789")).toEqual({
+      accountName: "TEST ACCOUNT",
+    });
+    expect(fetch.mock.calls[0]![0]).toBe(
+      "https://paystack.test/bank/resolve?account_number=0123456789&bank_code=058",
+    );
+  });
+
+  it("makes a subaccount for an organiser, Amor's share 10%", async () => {
+    const fetch = stub(201, { status: true, data: { subaccount_code: "ACCT_abc" } });
+    expect(
+      await make(fetch).createSubaccount({
+        businessName: "Vibes",
+        bankCode: "058",
+        accountNumber: "0123456789",
+      }),
+    ).toEqual({ code: "ACCT_abc" });
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe("https://paystack.test/subaccount");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      business_name: "Vibes",
+      settlement_bank: "058",
+      account_number: "0123456789",
+      percentage_charge: 10,
+    });
+  });
+
+  it("makes a transfer recipient for an organiser's bank account (Amor pays them after the event)", async () => {
+    const fetch = stub(201, { status: true, data: { recipient_code: "RCP_abc" } });
+    expect(
+      await make(fetch).createTransferRecipient({
+        name: "TEST ACCOUNT",
+        bankCode: "058",
+        accountNumber: "0123456789",
+      }),
+    ).toEqual({ code: "RCP_abc" });
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe("https://paystack.test/transferrecipient");
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      type: "nuban",
+      name: "TEST ACCOUNT",
+      account_number: "0123456789",
+      bank_code: "058",
+      currency: "NGN",
+    });
+  });
+
+  it("sends a payout from Amor's balance with Amor's reference", async () => {
+    const fetch = stub(200, {
+      status: true,
+      data: { status: "pending", transfer_code: "TRF_1", reference: REF, amount: 900_000 },
+    });
+    expect(
+      await make(fetch).transfer({
+        amountKobo: 900_000,
+        recipient: "RCP_abc",
+        reference: REF,
+        reason: "Amor: Games Night",
+      }),
+    ).toEqual({ accepted: true, status: "pending", transferCode: "TRF_1" });
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe("https://paystack.test/transfer");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      source: "balance",
+      amount: 900_000,
+      recipient: "RCP_abc",
+      reference: REF,
+      reason: "Amor: Games Night",
+      currency: "NGN",
+    });
+  });
+
+  it("a transfer Paystack refuses (4xx) says so; an outage (5xx) is an error, so nothing is assumed", async () => {
+    const p = { amountKobo: 1, recipient: "RCP_abc", reference: REF, reason: "x" };
+    expect(
+      await make(stub(400, { status: false, message: "Insufficient balance" })).transfer(p),
+    ).toEqual({ accepted: false, message: "Insufficient balance" });
+    // Paystack's message is kept for staff, but never an account number in it.
+    expect(
+      await make(stub(422, { status: false, message: "Account 0123456789 is invalid" })).transfer(
+        p,
+      ),
+    ).toEqual({ accepted: false, message: "Account … is invalid" });
+    await expect(make(stub(503, {})).transfer(p)).rejects.toThrow(/503/);
+    await expect(
+      make(stub(200, {})).transfer({ ...p, reference: "amor_payout_NOT ok" }),
+    ).rejects.toThrow(/reference/);
+  });
+
+  it("verifies a transfer by its reference: status and amount; unknown is null", async () => {
+    const fetch = stub(200, {
+      status: true,
+      data: { status: "success", amount: 900_000, reference: REF, transfer_code: "TRF_1" },
+    });
+    expect(await make(fetch).verifyTransfer(REF)).toEqual({
+      status: "success",
+      amountKobo: 900_000,
+      transferCode: "TRF_1",
+    });
+    expect(fetch.mock.calls[0]![0]).toBe(`https://paystack.test/transfer/verify/${REF}`);
+    expect(await make(stub(404, { status: false })).verifyTransfer(REF)).toBeNull();
+    await expect(make(stub(500, {})).verifyTransfer(REF)).rejects.toThrow(/500/);
+  });
+
+  it("account errors never carry the account number", async () => {
+    const down = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) => {
+      throw new TypeError(`fetch failed: ${url}`);
+    });
+    for (const fetch of [stub(422, { status: false, message: "0123456789" }), down]) {
+      const p = make(fetch);
+      for (const call of [
+        () => p.resolveAccount("058", "0123456789"),
+        () =>
+          p.createSubaccount({ businessName: "V", bankCode: "058", accountNumber: "0123456789" }),
+        () =>
+          p.createTransferRecipient({ name: "V", bankCode: "058", accountNumber: "0123456789" }),
+      ]) {
+        const error = (await call().catch((e: unknown) => e)) as Error;
+        expect(error).toBeInstanceOf(Error);
+        expect(`${error.message} ${String(error.cause ?? "")}`).not.toContain("0123456789");
+      }
+    }
   });
 });

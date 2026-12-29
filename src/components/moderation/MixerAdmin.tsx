@@ -49,7 +49,7 @@ export function MixerAdmin({
   const blank = (): MixerFields => ({
     name: "",
     venue: "",
-    areaId: areas[0]?.id ?? 0,
+    areaId: 0, // no default: the first neighbourhood (Agege) is easy to miss
     startsAt: "",
     endsAt: "",
     description: "",
@@ -251,6 +251,7 @@ function MixerForm({
         onSubmit={(e) => {
           e.preventDefault();
           setError(undefined);
+          if (!f.areaId) return setError(F.needArea);
           if (!starts) return setError(A.invalid);
           const s = fromLocal(starts);
           void actions
@@ -289,9 +290,12 @@ function MixerForm({
             {F.area}
             <select
               className={input}
-              value={f.areaId}
+              value={f.areaId || ""}
               onChange={(e) => set({ areaId: Number(e.target.value) })}
             >
+              <option value="" disabled>
+                {F.chooseArea}
+              </option>
               <AreaOptions areas={areas} />
             </select>
           </label>

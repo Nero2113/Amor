@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { withBusiness } from "@/lib/site/business";
 import { Band, CtaBand, PageHero } from "@/components/site/blocks";
 import { ChevronDownIcon } from "@/components/ui/icons";
 import site from "@/content/site.json";
 
 const page = site.pages.faq;
-export const metadata: Metadata = { title: "FAQ", description: page.intro };
+export const metadata: Metadata = { title: "FAQ", description: withBusiness(page.intro) };
 
 export default function FaqPage() {
   return (
     <>
-      <PageHero title={page.title} intro={page.intro} />
+      <PageHero title={page.title} intro={withBusiness(page.intro)} />
       <Band className="gap-3">
         <h2 className="sr-only">Questions</h2>
         {page.items.map((it, i) => (

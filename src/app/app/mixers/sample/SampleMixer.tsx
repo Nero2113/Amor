@@ -17,11 +17,14 @@ export function SampleMixer({
   paid,
   vip,
   changed,
+  early = null,
 }: {
   now: string;
   paid: string | null;
   vip: boolean;
   changed: boolean;
+  /** `?early=1`: the general sale opens in 20 hours (`&plus=1`: as a Plus member). */
+  early?: { plus: boolean } | null;
 }) {
   const actions = useMemo(() => sampleActions(now), [now]);
   return (
@@ -34,6 +37,11 @@ export function SampleMixer({
       requests={vip ? SAMPLE_REQUESTS : []}
       actions={actions}
       now={now}
+      early={
+        early
+          ? { until: new Date(Date.parse(now) + 20 * 3600000).toISOString(), plus: early.plus }
+          : null
+      }
     />
   );
 }

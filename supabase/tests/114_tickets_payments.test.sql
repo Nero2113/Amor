@@ -41,6 +41,8 @@ insert into mx select 1, public.admin_save_mixer(null, jsonb_build_object('name'
     jsonb_build_object('name', 'Standard', 'price_kobo', 1000000, 'places', 2, 'perks', '[]'::jsonb),
     jsonb_build_object('name', 'VIP', 'price_kobo', 2500000, 'places_men', 1, 'places_women', 1, 'perks', '[]'::jsonb, 'vip_see', true, 'vip_sit', true))));
 reset role;
+-- Open the general sale at once (Plus early access has its own test, 150).
+update public.mixers set general_sale_at = created_at;
 insert into cls select c.name, c.id from public.mixer_classes c where c.mixer_id = (select id from mx where n = 1);
 
 -- Buying: a 15-minute hold, then Paystack's confirmation issues the ticket, exactly once.

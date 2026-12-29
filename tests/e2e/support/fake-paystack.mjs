@@ -1,6 +1,9 @@
 // A stand-in for Paystack's API in browser tests (never used by the app outside tests).
 // It starts payments, shows a one-button checkout page, signs webhooks with the test secret and sends them to
 // the app, answers verify calls, and accepts refunds (then sends refund.processed). No real money, no network.
+// GET /test/transactions/<reference> shows what the app sent (amount, split, refunds) for tests to check.
+// Organiser payouts: transfer recipients, transfers (they succeed 200 ms later and send transfer.success, or
+// transfer.failed when the recipient code contains "fail"), transfer verify, and GET /test/transfers/<reference>.
 import { createHmac } from "node:crypto";
 import { createServer, request } from "node:http";
 
@@ -8,7 +11,9 @@ const PORT = Number(process.env.FAKE_PAYSTACK_PORT ?? 4010);
 const SECRET = process.env.PAYSTACK_SECRET_KEY ?? "sk_test_amor_e2e_only_not_a_real_key";
 const APP = { host: "127.0.0.1", port: 3000, hostHeader: "app.localhost:3000" };
 const txs = new Map(); // reference → { amount, email, callback, paid, id }
-let nextId = 1000;
+const transfers = new Map(); // reference → { amount, recipient, source, reason, status, code, posts }
+// Unique across runs: webhooks are de-duplicated by Paystack id, and a local database outlives the stand-in.
+let nextId = Date.now();
 
 const json = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json" });
@@ -53,6 +58,97 @@ createServer(async (req, res) => {
   const authed = req.headers.authorization === `Bearer ${SECRET}`;
   if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true });
 
+  // Organiser payouts: the bank list, the account check (only 0123456789 exists) and subaccounts.
+  if (req.method === "GET" && url.pathname === "/bank") {
+    if (!authed) return json(res, 401, { status: false });
+    return json(res, 200, {
+      status: true,
+      data: [
+        { code: "001", name: "Test Bank" },
+        { code: "002", name: "Second Test Bank" },
+      ],
+    });
+  }
+
+  if (req.method === "GET" && url.pathname === "/bank/resolve") {
+    if (!authed) return json(res, 401, { status: false });
+    if (url.searchParams.get("account_number") !== "0123456789")
+      return json(res, 422, { status: false, message: "Could not resolve account name" });
+    return json(res, 200, { status: true, data: { account_name: "TEST ACCOUNT" } });
+  }
+
+  if (req.method === "POST" && url.pathname === "/subaccount") {
+    if (!authed) return json(res, 401, { status: false });
+    await readBody(req);
+    return json(res, 201, { status: true, data: { subaccount_code: `ACCT_test${nextId++}` } });
+  }
+
+  if (req.method === "POST" && url.pathname === "/transferrecipient") {
+    if (!authed) return json(res, 401, { status: false });
+    const b = JSON.parse(await readBody(req));
+    if (b.type !== "nuban" || b.account_number !== "0123456789")
+      return json(res, 422, { status: false, message: "Cannot resolve account" });
+    return json(res, 201, { status: true, data: { recipient_code: `RCP_test${nextId++}` } });
+  }
+
+  if (req.method === "POST" && url.pathname === "/transfer") {
+    if (!authed) return json(res, 401, { status: false });
+    const b = JSON.parse(await readBody(req));
+    const known = transfers.get(b.reference);
+    // Like Paystack: a reference is paid once; only a failed or reversed transfer can be tried again with it.
+    if (known && !["failed", "reversed"].includes(known.status))
+      return json(res, 400, { status: false, message: "Duplicate Transfer Reference" });
+    const t = known ?? { posts: 0, code: `TRF_test${nextId++}` };
+    Object.assign(t, {
+      amount: b.amount,
+      recipient: b.recipient,
+      source: b.source,
+      reason: b.reason,
+      status: "pending",
+      posts: t.posts + 1,
+    });
+    transfers.set(b.reference, t);
+    json(res, 200, {
+      status: true,
+      data: { status: "pending", transfer_code: t.code, reference: b.reference, amount: b.amount },
+    });
+    setTimeout(() => {
+      t.status = String(b.recipient).includes("fail") ? "failed" : "success";
+      void webhook(t.status === "success" ? "transfer.success" : "transfer.failed", {
+        reference: b.reference,
+        amount: b.amount,
+        status: t.status,
+        transfer_code: t.code,
+      });
+    }, 200);
+    return;
+  }
+
+  const transferVerify = url.pathname.match(/^\/transfer\/verify\/([\w.-]+)$/);
+  if (req.method === "GET" && transferVerify) {
+    if (!authed) return json(res, 401, { status: false });
+    const t = transfers.get(transferVerify[1]);
+    if (!t) return json(res, 404, { status: false, message: "Transfer not found" });
+    return json(res, 200, {
+      status: true,
+      data: {
+        status: t.status,
+        amount: t.amount,
+        reference: transferVerify[1],
+        transfer_code: t.code,
+      },
+    });
+  }
+
+  // Test-only: what the app asked Paystack to transfer for a payout.
+  const transferRecord = url.pathname.match(/^\/test\/transfers\/([\w.-]+)$/);
+  if (req.method === "GET" && transferRecord) {
+    const t = transfers.get(transferRecord[1]);
+    if (!t) return json(res, 404, { status: false });
+    const { amount, recipient, source, reason, status, posts } = t;
+    return json(res, 200, { amount, recipient, source, reason, status, posts });
+  }
+
   if (req.method === "POST" && url.pathname === "/transaction/initialize") {
     if (!authed) return json(res, 401, { status: false });
     const b = JSON.parse(await readBody(req));
@@ -62,6 +158,11 @@ createServer(async (req, res) => {
       callback: b.callback_url,
       paid: false,
       id: nextId++,
+      // A split payment (organiser tickets): recorded so tests can check what Paystack was asked to do.
+      subaccount: b.subaccount ?? null,
+      transaction_charge: b.transaction_charge ?? null,
+      bearer: b.bearer ?? null,
+      refunds: [],
     });
     return json(res, 200, {
       status: true,
@@ -69,6 +170,21 @@ createServer(async (req, res) => {
         authorization_url: `http://127.0.0.1:${PORT}/checkout/${b.reference}`,
         reference: b.reference,
       },
+    });
+  }
+
+  // Test-only: what the app asked for a payment (amount, split, refunds). Nothing secret is kept here.
+  const record = url.pathname.match(/^\/test\/transactions\/([\w.-]+)$/);
+  if (req.method === "GET" && record) {
+    const tx = txs.get(record[1]);
+    if (!tx) return json(res, 404, { status: false });
+    const { amount, subaccount, transaction_charge, bearer, refunds } = tx;
+    return json(res, 200, {
+      amount,
+      subaccount,
+      transaction_charge,
+      bearer,
+      refunds: refunds ?? [],
     });
   }
 
@@ -141,7 +257,8 @@ createServer(async (req, res) => {
 
   if (req.method === "POST" && url.pathname === "/refund") {
     if (!authed) return json(res, 401, { status: false });
-    const { transaction } = JSON.parse(await readBody(req));
+    const { transaction, amount } = JSON.parse(await readBody(req));
+    txs.get(transaction)?.refunds?.push({ amount: amount ?? null });
     json(res, 200, {
       status: true,
       data: { status: "pending", transaction: { reference: transaction } },

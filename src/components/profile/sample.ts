@@ -7,7 +7,11 @@ export const SAMPLE_PROFILE: ScrapbookProfile = {
   age: 27,
   area: "Yaba, Lagos",
   verified: false,
-  photos: [{ src: "/samples/lagoon-wide.jpg" }, { src: "/samples/palm-tall.jpg" }, {}],
+  photos: [
+    { src: "/samples/lagoon-wide.jpg" },
+    { src: "/samples/palm-tall.jpg" },
+    { src: "/samples/clip-sunset.mp4", kind: "video" },
+  ],
   prompts: [
     {
       question: "My perfect Lagos Saturday looks like…",
@@ -17,7 +21,7 @@ export const SAMPLE_PROFILE: ScrapbookProfile = {
   ],
   voiceIntroSeconds: 24,
   myType: ["Ambitious", "Funny", "Loves an owambe"],
-  aboutMe: { height: "h160_170", style: "afro_native", personality: ["funny", "ambitious"] },
+  aboutMe: { height: `5'5"`, style: "afro_native", personality: ["funny", "ambitious"] },
   loves: sampleTastes("jollof", "owambe", "beach-days"),
   hates: sampleTastes("traffic"),
 };

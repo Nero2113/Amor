@@ -14,6 +14,8 @@ if (process.env.NODE_ENV === "production") {
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // `next dev` prints every server action's arguments, which would put bank account numbers in the log.
+  logging: { serverFunctions: false },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

@@ -54,3 +54,24 @@ export function stepToFix(message: string): Step | null {
   if (/Terms and Privacy/.test(message)) return "consent";
   return null;
 }
+
+/** Steps people can skip during sign-up and fill in later from Edit profile. Consent, about
+ *  you, city and photos are the bare minimum for a profile, so they can't be skipped. */
+const SKIPPABLE: readonly Step[] = ["verify", "prompts", "tastes", "values", "voice"];
+export const isSkippable = (step: Step) => SKIPPABLE.includes(step);
+
+/** The skippable parts a finished profile is still missing, in sign-up order. Verification is
+ *  left out until members can actually verify (it's "coming soon"). */
+export function missingParts(p: {
+  prompts: number;
+  loves: number;
+  values: number;
+  voice: boolean;
+}): Step[] {
+  const missing: Step[] = [];
+  if (p.prompts < 3) missing.push("prompts");
+  if (p.loves < 3) missing.push("tastes");
+  if (p.values < 5) missing.push("values");
+  if (!p.voice) missing.push("voice");
+  return missing;
+}

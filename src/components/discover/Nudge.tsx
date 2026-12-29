@@ -42,7 +42,7 @@ export function Nudge({ values, type }: { values: boolean; type: boolean }) {
       {type && (
         <p className="flex flex-wrap items-center justify-between gap-2 text-body-s text-ink">
           {T.nudgeType}
-          <Button href="/profile/traits" variant="secondary">
+          <Button href="/profile/traits?from=discover" variant="secondary">
             {T.nudgeTypeCta}
           </Button>
         </p>

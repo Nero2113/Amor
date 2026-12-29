@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
-import { STEPS, stepNumber, type Step } from "@/lib/onboarding/steps";
+import { isSkippable, STEPS, stepNumber, type Step } from "@/lib/onboarding/steps";
+import { SkipStep } from "./SkipStep";
 
 const O = app.onboarding;
 
@@ -76,6 +77,8 @@ export function StepFrame({
           )}
         </div>
         {children}
+        {/* Verify and voice carry on without anything saved already, so only these need it. */}
+        {isSkippable(step) && step !== "verify" && step !== "voice" && <SkipStep step={step} />}
       </div>
     </>
   );

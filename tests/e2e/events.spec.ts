@@ -10,6 +10,7 @@ import {
 } from "./support/admin";
 import { newEmail } from "./support/mailbox";
 import { APP, signIn } from "./support/sign-in";
+import { publishEvent } from "./support/studio";
 
 const E = app.events;
 const O = app.organise;
@@ -54,13 +55,8 @@ test("an event's check-ins: two members both there see it on each other's profil
   await activateProfile(orgEmail, { firstName: `Org${tag}`, area: "Ikoyi" });
   await makeOrganiser(orgEmail);
   const name = `Rooftop Mixer ${tag}`;
-  await org.goto(`${APP}/organise`);
-  await org.getByRole("button", { name: O.newEvent }).click();
-  const form = org.getByRole("dialog");
-  await form.getByLabel(O.form.name).fill(name);
-  await form.getByLabel(O.form.venue).fill("Test Venue");
-  await form.getByLabel(O.form.link).fill("https://example.com/mixer");
-  await form.getByRole("button", { name: O.form.save }).click();
+  await org.goto(`${APP}/studio`);
+  await publishEvent(org, { name, link: "https://example.com/mixer" });
   const row = org.getByTestId("org-event").filter({ hasText: name });
   await expect(row).toContainText(O.checkinsLater);
   const event = await eventByName(name);
@@ -91,7 +87,7 @@ test("an event's check-ins: two members both there see it on each other's profil
   await expect(a.page.getByTestId("both-at")).toHaveText(E.bothAt.replace("{event}", name));
   await b.page.goto(`${APP}/people/${a.id}`);
   await expect(b.page.getByTestId("both-at")).toHaveText(E.bothAt.replace("{event}", name));
-  await org.goto(`${APP}/organise`);
+  await org.goto(`${APP}/studio`);
   await expect(org.getByTestId("org-event").filter({ hasText: name })).toContainText(
     O.checkins.replace("{n}", "2"),
   );

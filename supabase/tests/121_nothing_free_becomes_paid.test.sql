@@ -26,6 +26,8 @@ create temp table mx as select public.admin_save_mixer(null, jsonb_build_object(
   'area_id', pg_temp.area('Ikoyi'), 'starts_at', '2026-12-19 18:00+01', 'ends_at', '2026-12-19 23:00+01',
   'classes', jsonb_build_array(jsonb_build_object('name', 'Standard', 'price_kobo', 1000000, 'places', 50, 'perks', '[]'::jsonb)))) as id;
 reset role;
+-- Open the general sale at once (Plus early access has its own test, 150).
+update public.mixers set general_sale_at = created_at;
 create temp table cls as select c.id from public.mixer_classes c where c.mixer_id = (select id from mx);
 grant select on mx, cls to authenticated;
 

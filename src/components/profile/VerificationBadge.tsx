@@ -2,7 +2,7 @@ import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 
 /**
- * The verification mark on a profile. Verified members get an ink "rubber stamp", pressed on
+ * The verification mark on a profile. Members who pass verification get an ink "rubber stamp", pressed on
  * at a slight angle; everyone else gets a gold sticker saying they're not verified yet, so
  * people always know who has proved who they are.
  */

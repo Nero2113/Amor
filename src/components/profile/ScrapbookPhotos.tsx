@@ -1,13 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { Clip } from "@/components/photos/Clip";
 import { CroppedPhoto } from "@/components/photos/CroppedPhoto";
 import { PhotoViewer } from "@/components/photos/PhotoViewer";
 import { cn } from "@/components/ui/cn";
 import app from "@/content/app.json";
 import type { Crop } from "@/lib/photos/crop";
 
-export type ScrapbookPhoto = { src?: string; width?: number; height?: number; crop?: Crop };
+export type ScrapbookPhoto = {
+  src?: string;
+  width?: number;
+  height?: number;
+  crop?: Crop;
+  /** A short clip plays in its frame (muted, with a sound button) instead of opening full screen. */
+  kind?: "photo" | "video";
+};
 
 const POLAROIDS = [
   "left-[2%] top-4 w-[48%] h-[11.5rem] rotate-[-6deg]",
@@ -37,7 +45,7 @@ export function ScrapbookPhotos({
   const label = (i: number) => labels[i] ?? "";
   const [open, setOpen] = useState<number | null>(null);
   const viewable = photos.flatMap((p, i) =>
-    p.src ? [{ src: p.src, alt: label(i), index: i }] : [],
+    p.src && p.kind !== "video" ? [{ src: p.src, alt: label(i), index: i }] : [],
   );
   return (
     <>
@@ -57,7 +65,9 @@ export function ScrapbookPhotos({
           >
             {photo ? (
               <div className="relative size-full overflow-hidden rounded-[2px]">
-                {photo.src ? (
+                {photo.src && photo.kind === "video" ? (
+                  <Clip src={photo.src} label={label(i)} sound />
+                ) : photo.src ? (
                   <>
                     {photo.width && photo.height && photo.crop ? (
                       <CroppedPhoto

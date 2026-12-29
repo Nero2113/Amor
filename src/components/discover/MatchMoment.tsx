@@ -1,5 +1,6 @@
 "use client";
 
+import { matchChatPath } from "@/lib/chats/thread";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { FallingHearts } from "@/components/onboarding/FallingHearts";
@@ -108,7 +109,7 @@ export function MatchMoment({
               variant="gold"
               onClick={() => {
                 onClose(); // seen
-                router.push(`/chats/${match.matchId}`);
+                router.push(matchChatPath(match.matchId));
               }}
             >
               {M.sayHi}

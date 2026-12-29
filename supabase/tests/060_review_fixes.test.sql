@@ -33,7 +33,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000b2');
 select lives_ok($$select public.save_prompt_answers('[{"prompt_id":1,"answer":"One."},{"prompt_id":2,"answer":"Two."},{"prompt_id":3,"answer":"Three."}]')$$,
   'a member saves 3 answers in one go');
 select throws_ok($$select public.save_prompt_answers('[{"prompt_id":1,"answer":"New."},{"prompt_id":999999,"answer":"Bad."},{"prompt_id":3,"answer":"New."}]')$$,
-  '23503', null, 'a bad prompt is refused');
+  '23514', null, 'a bad prompt is refused');
 select is((select string_agg(answer, ' ' order by position) from public.prompt_answers where user_id = auth.uid()),
   'One. Two. Three.', 'and the saved answers are untouched (nothing deleted)');
 select throws_ok($$select public.save_prompt_answers('[{"prompt_id":1,"answer":"Only one."}]')$$,
