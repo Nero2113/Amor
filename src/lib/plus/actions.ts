@@ -114,7 +114,7 @@ export async function savePlusFiltersAction(f: {
   if (min !== null && max !== null && min > max) [min, max] = [max, min];
   const supabase = await createServerClient();
   const { error } = await supabase.rpc("save_plus_filters", {
-    p_verified: f.verifiedOnly === true,
+    p_verified: false, // no "Verified only" until NIN checks are live (nobody is verified yet)
     p_height_min: min,
     p_height_max: max,
     p_has_media: f.hasMedia === true,

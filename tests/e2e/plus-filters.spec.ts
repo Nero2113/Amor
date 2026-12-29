@@ -14,7 +14,9 @@ test("Filters on Discover: free members see them as Amor Plus (preview)", async 
     await page.getByRole("button", { name: F.open }).click({ timeout: 1000 });
     await expect(sheet).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await expect(sheet.getByRole("checkbox", { name: F.verified })).toBeDisabled();
+  await expect(sheet.getByRole("checkbox", { name: F.media })).toBeDisabled();
+  // NIN checks are coming soon, so nobody is verified yet: no "Verified only" to offer.
+  await expect(sheet.getByRole("checkbox", { name: F.verified })).toHaveCount(0);
   await expect(sheet.getByRole("link", { name: F.unlock })).toHaveAttribute(
     "href",
     "/plus?from=filters",
@@ -33,7 +35,8 @@ test("with Plus, filters save (preview)", async ({ page }) => {
     await page.getByRole("button", { name: F.open }).click({ timeout: 1000 });
     await expect(sheet).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await sheet.getByRole("checkbox", { name: F.verified }).check();
+  await expect(sheet.getByRole("checkbox", { name: F.verified })).toHaveCount(0);
+  await sheet.getByRole("checkbox", { name: F.media }).check();
   await sheet.getByLabel(F.heightMin).selectOption("70");
   await sheet.getByRole("button", { name: F.save }).click();
   await expect(sheet).toBeHidden();

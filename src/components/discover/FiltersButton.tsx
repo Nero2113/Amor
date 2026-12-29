@@ -111,7 +111,7 @@ export function FiltersButton({
               </Link>
             </p>
           )}
-          {check("verifiedOnly", F.verified)}
+          {/* "Verified only" returns once NIN checks are live: nobody is verified yet. */}
           <div className="flex gap-3">
             {height("heightMin", F.heightMin)}
             {height("heightMax", F.heightMax)}
