@@ -109,7 +109,8 @@ export function EventSheet({
     name: existing?.name ?? "",
     category: existing?.category ?? "party",
     venue: existing?.venue ?? "",
-    areaId: existing?.areaId ?? areas[0]?.id ?? 0,
+    // No default: a neighbourhood picked for you (the first, Agege) is easy to miss.
+    areaId: existing?.areaId ?? 0,
     day: first.day,
     minutes: first.minutes,
     hours: existing
@@ -201,6 +202,7 @@ export function EventSheet({
   const stepProblem = (): string | undefined => {
     const x = fields();
     if (step === 1 && (!x.name || !x.venue)) return O.form.invalid;
+    if (step === 1 && !x.areaId) return O.form.needArea;
     if (step === 3) {
       const bad = (n: number | null, lo: number, hi: number) =>
         n !== null && (!Number.isInteger(n) || n < lo || n > hi);
@@ -322,9 +324,12 @@ export function EventSheet({
                   O.form.area,
                   <select
                     className={input}
-                    value={f.areaId}
+                    value={f.areaId || ""}
                     onChange={(e) => set("areaId", Number(e.target.value))}
                   >
+                    <option value="" disabled>
+                      {O.form.chooseArea}
+                    </option>
                     <AreaOptions areas={areas} />
                   </select>,
                 )}

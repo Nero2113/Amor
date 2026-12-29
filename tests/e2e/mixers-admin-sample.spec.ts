@@ -16,6 +16,7 @@ test("staff create a mixer with Standard and VIP classes (preview)", async ({ pa
   const form = page.getByRole("dialog", { name: A.form.title });
   await form.getByLabel(A.form.name).fill("January Mixer");
   await form.getByLabel(A.form.venue).fill("The Garden Room");
+  await form.getByLabel(A.form.area).selectOption({ index: 1 });
   await form.getByLabel(A.form.starts).fill("2027-01-16T18:00");
   const classes = form.getByTestId("class-form");
   await classes.nth(0).getByLabel(A.form.className).fill("Standard");

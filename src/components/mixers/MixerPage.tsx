@@ -174,7 +174,14 @@ export function MixerPage({
       <FormError message={error} />
 
       {ticket ? (
-        <TicketView ticket={ticket} actions={actions} now={now} onChange={setTicket} />
+        <TicketView
+          ticket={ticket}
+          actions={actions}
+          now={now}
+          onChange={setTicket}
+          // Only worth asking when someone at this mixer could actually see you.
+          hasVip={classes.some((c) => c.vipSee || c.vipSit)}
+        />
       ) : (
         !confirming &&
         !lateRefund && (
@@ -379,11 +386,13 @@ function TicketView({
   actions,
   now,
   onChange,
+  hasVip,
 }: {
   ticket: MyTicket;
   actions: MixerActions;
   now: string;
   onChange: (t: MyTicket) => void;
+  hasVip: boolean;
 }) {
   // Offered once (date, time or venue changed); stays shown after asking, to say it's on its way.
   const [canRefund] = useState(
@@ -422,7 +431,7 @@ function TicketView({
           </>
         }
       />
-      {ticket.status === "paid" && <VipSwitch ticket={ticket} actions={actions} />}
+      {ticket.status === "paid" && hasVip && <VipSwitch ticket={ticket} actions={actions} />}
     </section>
   );
 }

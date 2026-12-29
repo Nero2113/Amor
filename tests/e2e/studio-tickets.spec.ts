@@ -27,6 +27,7 @@ async function toDetails(page: Page, name: string) {
   const sheet = page.getByRole("dialog", { name: O.form.title });
   await sheet.getByLabel(O.form.name).fill(name);
   await sheet.getByLabel(O.form.venue).fill("Test Venue");
+  await sheet.getByLabel(O.form.area).selectOption({ index: 1 });
   await sheet.getByRole("button", { name: S.next }).click();
   await sheet.getByRole("button", { name: S.next }).click();
   return sheet;

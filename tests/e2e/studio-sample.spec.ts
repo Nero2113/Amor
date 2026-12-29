@@ -62,6 +62,12 @@ test("Studio: the decision card, then a new event in 4 steps with a poster that 
   await sheet.getByLabel(O.form.venue).fill("Bature Brewery");
   await sheet.getByLabel(O.form.date).selectOption({ index: 2 });
   await sheet.getByLabel(O.form.start).selectOption({ label: "7:00pm" });
+  // No neighbourhood is picked for you (it once quietly said Agege): choose one to go on.
+  await expect(sheet.getByLabel(O.form.area)).toHaveValue("");
+  await sheet.getByRole("button", { name: S.next }).click();
+  await expect(sheet.getByText(O.form.needArea)).toBeVisible();
+  await expect(sheet).toContainText(S.stepOf.replace("{n}", "1"));
+  await sheet.getByLabel(O.form.area).selectOption({ label: "Yaba" });
   await sheet.getByRole("button", { name: S.next }).click();
 
   await expect(sheet).toContainText(S.stepOf.replace("{n}", "2"));
